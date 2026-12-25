@@ -16,6 +16,6 @@ void initialize_scene_slot_36(TownObjectRecord *object, ObjectPosition *unused_p
 void configure_actor_slot_26_and_render_state(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     register_object_slot_with_tables(object, 0x1A, town_slots_26_36_state_handlers, town_slots_26_36_indexed_handlers, town_slots_26_36_animation_tables,
                   town_slots_26_36_descriptor);
-    sprite->clut = 0x2C0;
+    sprite->clut = CLUT_ROWS(11);
     sprite->flags &= ~SPRITE_OWN_CLUT;
 }

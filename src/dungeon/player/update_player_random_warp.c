@@ -13,7 +13,7 @@
 void update_player_random_warp(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     switch (body->action_phase) {
     case ACTOR_RANDOM_WARP_BEGIN:
-        actor->movement_facing = actor->facing & 0xFFF;
+        actor->movement_facing = actor->facing & ANGLE_MASK;
         actor->flags1C &= ~ACTOR_UNAVAILABLE;
         body->action_phase++;
     /* fallthrough */
@@ -42,7 +42,7 @@ void update_player_random_warp(ActorRecord *body, ObjectPosition *position, Spri
         return;
     case ACTOR_RANDOM_WARP_TURN_BACK:
         actor->facing += ANGLE_STEP;
-        if ((actor->facing & 0xFFF) != (actor->movement_facing & 0xFFF)) {
+        if ((actor->facing & ANGLE_MASK) != (actor->movement_facing & ANGLE_MASK)) {
             return;
         }
         cycle_map_cell_flags(sprite->tile_x, sprite->tile_y,

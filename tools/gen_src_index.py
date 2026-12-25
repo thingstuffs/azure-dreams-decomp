@@ -35,7 +35,7 @@ FOLDER_NOTES = {
         "each such file with that id. Files named `w_<address>_owned.c` are not rows: each is a physical compile "
         "unit that defines the data its member rows share and includes those row files, together with the generated "
         "partition views under `build/partition_sources/`, so the group builds as one translation unit "
-        "(docs/SLUS_PARTITIONS.md). The other `*_owned.c` files here are owner units of the same kind."
+        "(docs/MODULES.md). The other `*_owned.c` files here are owner units of the same kind."
     ),
 }
 

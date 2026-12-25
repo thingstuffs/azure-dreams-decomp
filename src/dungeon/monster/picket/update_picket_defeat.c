@@ -7,6 +7,7 @@
 #include "dungeon/monster/picket.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "shared/audio_commands.h"
 
 /*
  * Waits for pending actions, creates an optional display, applies the defeat tint/flags with a
@@ -31,13 +32,13 @@ void update_picket_defeat(ActorRecord *body, ObjectPosition *position, SpriteFra
         }
 
         sprite->tpage_abr = BLEND_ADD;
-        sprite->clut -= 0x80;
+        sprite->clut -= CLUT_ROWS(2);
         sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         entity->flags1C |= ACTOR_NO_STATUS_TINT;
         sprite->color.word = COLOR_NEUTRAL;
         body->action_timer = 0x10;
         body->action_phase++;
-        play_sound_if_enabled(0x805);
+        play_sound_if_enabled(AUDIO_DEFEAT);
         return;
     case ACTOR_FADE_DEFEAT_FADE_OUT:
         update_actor_defeat_removal(body, position, sprite, entity);

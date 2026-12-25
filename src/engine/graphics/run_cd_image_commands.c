@@ -60,12 +60,12 @@ void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute)
             break;
 
         case 2:
-            upload_vram_row_and_cache(base + command->header.source, cmd->args.upload.x, cmd->args.upload.y, cmd->args.upload.flags);
+            upload_vram_row_and_cache(base + command->header.source, cmd->args.upload.x, cmd->args.upload.y, (s16)cmd->args.upload.flags);
             DrawSync(0);
             break;
 
         case 6:
-            item_count = (u16)cmd->args.upload.flags;
+            item_count = cmd->args.upload.flags;
             vram_offset = cmd->args.upload.x;
             tile_count = cmd->args.upload.y;
             item_count |= 2;
@@ -98,7 +98,7 @@ void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute)
             }
 
     masked_tile:
-            item_count = (u16)cmd->args.upload.flags;
+            item_count = cmd->args.upload.flags;
             vram_offset = cmd->args.upload.x;
             tile_count = cmd->args.upload.y;
             item_count |= 2;

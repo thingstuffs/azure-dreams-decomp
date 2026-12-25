@@ -120,6 +120,42 @@ class CoverageTests(unittest.TestCase):
                 B.cover_image(100,20,allocations)
 
 
+class ConstantClaimTests(unittest.TestCase):
+    """A data row and the constants that a routine brings along may not hold the same bytes."""
+    ROWS = [(0x1000, 0x40, 'dungeon/D_A'), (0x1040, 0x100, 'dungeon/func_B')]
+
+    def refused(self, rows, claims, *names):
+        with self.assertRaisesRegex(ValueError, 'bytes claimed twice in dungeon') as e:
+            B.check_constant_claims('dungeon', rows, claims)
+        for name in names:
+            self.assertIn(name, str(e.exception))
+
+    def test_neighbours_are_no_double_claim(self):
+        B.check_constant_claims('dungeon', self.ROWS, [(0xFE0, 0x20, 'table'), (0x1140, 4, 'constants')])
+        B.check_constant_claims('dungeon', self.ROWS, [])
+
+    def test_the_same_bytes_and_a_part_of_them(self):
+        for claim in ((0x1000, 0x40), (0xFF0, 0x11), (0x103C, 4), (0x1010, 4), (0xF00, 0x400)):
+            self.refused(self.ROWS, [(*claim, 'constants')], '0x%X' % max(claim[0], 0x1000), 'constants', 'dungeon/D_A')
+
+    def test_a_short_row_after_the_start_of_a_long_claim(self):
+        self.refused([(0x1000, 4, 'a'), (0x1010, 4, 'b')], [(0x1000, 0x20, 'constants')], 'constants and b')
+
+    def test_two_claims(self):
+        self.refused([], [(0x1000, 0x20, 'constants'), (0x101C, 0x20, 'table')], 'constants and table')
+
+    def test_two_rows_are_not_judged_here(self):
+        B.check_constant_claims('dungeon', [(0x1000, 0x40, 'a'), (0x1000, 0x20, 'b')], [])
+
+    def test_the_claims_of_a_tree(self):
+        text, data = dict(section='.text.*', foff=0x2000, size=0x80), dict(section='.rodata', foff=0x1000, size=0x20)
+        modules = [dict(key='m', container='dungeon', allocations=[data, text]), dict(key='n', container='town', allocations=[data]), dict(key='o', container='dungeon')]
+        table = {0x3000: dict(foff=0x3000, size=0x14, owner='dungeon/func_C')}
+        with patch.object(B, 'owner_switch_tables', return_value=table):
+            self.assertEqual(B.constant_claims('dungeon', modules, [dict(modules[0], key='p')]),
+                             [(0x1000, 0x20, 'the constants of module m'), (0x1000, 0x20, 'the constants of module p'), (0x3000, 0x14, 'the switch table of dungeon/func_C')])
+
+
 class IntervalSelectionTests(unittest.TestCase):
     def test_interval_selection_reuses_production_answer_and_detects_mutation(self):
         import types

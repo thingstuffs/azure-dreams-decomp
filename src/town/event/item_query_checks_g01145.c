@@ -180,7 +180,7 @@ void *find_unflagged_node_by_key(void (*update_callback)())
     ObjectNodeHeader *next;
     void *result;
 
-    node = active_node_list_head.head;
+    node = active_node_list_head;
     result = 0;
     while (node != 0) {
         next = node->next;

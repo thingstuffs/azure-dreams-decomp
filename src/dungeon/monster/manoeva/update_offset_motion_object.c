@@ -35,10 +35,10 @@ void update_offset_motion_object(OffsetMotionObjectBody *object, ObjectPosition 
     sprite->scale_y += 0x80;
     sprite->angle_z += 0x40;
 
-    facing = (VIEW_DIRECTION(*object->facing_source) + 2) << 9;
+    facing = (VIEW_DIRECTION(*object->facing_source) + 2) << DIRECTION_SHIFT;
     facing_test = facing;
     sprite->angle_y = facing;
-    if ((facing_test == 0x400) || (facing_test == 0xC00)) {
-        sprite->angle_y = facing + 0x100;
+    if ((facing_test == ANGLE_QUARTER_TURN) || (facing_test == 3 * ANGLE_QUARTER_TURN)) {
+        sprite->angle_y = facing + ANGLE_STEP / 2;
     }
 }

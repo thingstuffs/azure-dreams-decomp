@@ -43,7 +43,7 @@ ActorRecord *spawn_ifrit_slot_g(s16 mask, s16 tile_x, s16 tile_y, s16 spawn_heig
     saved_tile_x = tile_x;
     saved_height = spawn_height;
     saved_tile_y = tile_y;
-    object = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != 0) {
         work = NODE_BODY(object);
         object->update_callback = update_monster_motion_and_facing;

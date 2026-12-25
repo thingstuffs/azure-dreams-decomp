@@ -39,7 +39,7 @@ s32 check_any_entry_matches_predicate(void);
 void *lookup_variant_with_special_overrides(struct TownObjectSet *lookup_key, s32 unused, s32 entry_id);
 s32 consume_required_flag_once(s32 requiredFlag, s32 completionFlag);
 void *select_mode_response_marking_paty_new(s32 unused_0, s32 unused_1, s32 request_type);
-s32 *select_response_by_town_state_count(struct TownObjectSet *set, s32 check_value, s32 unused_selector);
+s32 *select_response_by_deepest_floor(struct TownObjectSet *set, s32 check_value, s32 unused_selector);
 
 void reset_sbs11_flags_and_counter(void);
 s32 bump_event_counter_to_three(void);
@@ -47,7 +47,7 @@ s32 bump_event_counter_to_three(void);
 s32 check_counter_threshold(void);
 void subtract_threshold_from_counter(void);
 
-s32 request_handler_state_9(void);
+s32 select_carpenter_building_and_query_price(void);
 s32 request_handler_command_17(void);
 
 s32 set_indexed_entry_flag_when_dac_flag_set(struct TownObjectSet *set, s32 entry_index);
@@ -75,14 +75,14 @@ s32 update_scene_and_select_action(struct TownObjectSet *set, s32 value);
 
 /* Signed scene-position deltas. */
 struct SignedPair16;
-void apply_signed_stat_deltas(void *deltas);
+void apply_signed_stat_deltas(struct SignedPair16 *deltas);
+void apply_signed_stat_deltas_80019D60(struct SignedPair16 *deltas); /* the same routine a second time in the same image */
 void apply_half_step_position_deltas(struct SignedPair16 *deltas);
-void apply_position_offset_pair(void *offset_words);
+void apply_position_offset_pair(struct SignedPair16 *offsets);
 /* Index-returning flag-table dispatchers. */
 
 #include "sdk/libgpu_types.h"
-/* The two fixed RAM buffers used by scene image transfers. */
-#define SCENE_IMAGE_BUFFER_0 ((u32 *)0x80020000)
+/* The fixed RAM of the second scene image transfer; the first one uses IMAGE_LOAD_WORDS. */
 #define SCENE_IMAGE_BUFFER_1 ((u32 *)0x80024000)
 void sb01_over_pull(void);
 
@@ -100,11 +100,11 @@ struct TownObjectSet *get_data_pointer_1691_c(void);
 struct ObjectPosition;
 struct ObjectNodeHeader;
 
-/* The slot machine of the old minigame program (create_town_hud, update_slot_machine). It allocates through
+/* The slot machine of the old minigame program (old_slots_initialize, old_slots_update_machine). It allocates through
  * that program's own function (func_800373DC), so the sizes of the allocated bodies are not known. Members
  * are named from what the creator stores and how the updater uses them. */
 
-/* Body of the machine's root node: create_town_hud allocates it, installs update_slot_machine and creates the
+/* Body of the machine's root node: old_slots_initialize allocates it, installs old_slots_update_machine and creates the
  * three reels into reels[]. */
 typedef struct SlotMachineBody {
     /* 0x00 */ SceneCollider scene; /* handed to the scene initializer */
@@ -121,7 +121,7 @@ typedef struct SlotMachineBody {
     /* 0x64 */ u16 bet; /* coins bet, 1 to 3 */
 } SlotMachineBody;
 
-/* Body of the gauge node create_town_hud creates with update callback animate_hud_gauge (installed through its
+/* Body of the gauge node old_slots_initialize creates with update callback old_slots_update_start_lever (installed through its
  * code address D_8052DE94); the creator stores the slot machine at +0. */
 typedef struct SlotGaugeBody {
     /* 0x00 */ SlotMachineBody *machine;
@@ -131,7 +131,7 @@ typedef struct SlotGaugeBody {
     /* 0x50 */ const u8 *interaction_script;
 } SlotGaugeBody;
 
-/* Body of a reel node: create_town_hud installs step_tile_column_animation, create_minigame_display_objects
+/* Body of a reel node: old_slots_initialize installs old_slots_update_reel_scroll, create_minigame_display_objects
  * update_minigame_scroll. */
 typedef struct SlotReelBody {
     /* 0x00 */ SlotMachineBody *machine;
@@ -162,7 +162,7 @@ typedef struct SlotValueLabel {
     /* 0x16 */ s16 y;
 } SlotValueLabel;
 
-/* Body of a payout coin node: update_slot_machine allocates one per coin paid, installs step_falling_town_object and gives it a
+/* Body of a payout coin node: old_slots_update_machine allocates one per coin paid, installs old_slots_update_payout_object and gives it a
  * falling scene-node record. */
 typedef struct SlotPayoutBody {
     /* 0x00 */ SlotMachineBody *machine;
@@ -173,7 +173,7 @@ typedef struct SlotPayoutBody {
     /* 0x54 */ s16 place; /* 2 hundreds, 1 tens, 0 ones: the digit this coin takes off */
 } SlotPayoutBody;
 
-void update_slot_machine(SlotMachineBody *self, struct ObjectPosition *position);
+void old_slots_update_machine(SlotMachineBody *self, struct ObjectPosition *position);
 
 #include "town/scene/object.h"
 
@@ -270,7 +270,7 @@ s32 is_bar_top_flag_set(void);
 void init_scene_node_mode_4(struct SceneCollider *collider, struct ObjectPosition *position, struct CollisionBounds *bounds);
 void set_dispatch_mode_two(s32 state_input);
 s32 find_eligible_entry(struct TownObjectSet *set);
-s32 get_linked_record_value(void);
+s32 get_deepest_floor_value(void);
 s32 get_min_surface_probe_capped(ObjectPosition *motion, struct TownVec **out_detail);
 s32 is_angle_within_tolerance(s32 value_a, s32 value_b);
 void *lookup_entry_after_grid_match(struct TownObjectSet *dispatch_context, s32 unused, s32 dispatch_arg);
@@ -297,13 +297,8 @@ s32 *select_fallback_when_below_threshold(s32 *input);
 
 struct TownObjectSet *select_alternate_data_for_conditions(s32 **out_data);
 
-/* The request a choice predicate receives; the low six bits of its last byte are the town state value. */
-typedef struct TownInput {
-    u8 pad_00[3];
-    s8 value;
-} TownInput;
 void initialize_falling_object_sprite(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
-s32 match_input_low_bits_to_state(struct TownInput *input);
+s32 match_input_low_bits_to_state(TownObjectSet *set);
 s32 is_player_in_target_region(void);
 s32 find_first_enabled_paired_entry(void);
 s32 are_all_checks_set(void);
@@ -354,8 +349,7 @@ extern char scene_sno_trace_kind_label[];
 extern char scene_sno_trace_flags_label[];
 extern char scene_sno_trace_value_label[];
 extern u8 temple_scene_record[];
-extern u8 D_800181F7[];
-extern u8 D_80018FD0[];
+extern u8 tower_level_requirement_message[];
 extern s32 hospital_cherrl_scene_default_script;
 extern s8 bar_pad15_clear_default_script[];
 extern s32 hospital_cherrl_first_visit_default_script;
@@ -379,7 +373,6 @@ void *func_80017B5C(SquareSceneEntry *, s32, s32);
 s32 func_80017D74(SquareSceneEntry *, s32);
 void *forward_values_to_fixed_data_handler(SquareSceneEntry *, s32, s32);
 void run_record_countdown_follow_up(void *, s32, s32);
-void func_80000C8C(void);
 s32 apply_stored_value_17974(void);
 
 /* init_entry_pointers installs the object-set table of the restaurant as scene_current_cell_pointer, and
@@ -406,9 +399,9 @@ struct TownSpawnEntry *func_8001A6D0(s32);
 /* Linked copy of invoke_enabled_entry_callback. */
 void func_8001DCD4(s32);
 
-/* Linked copy of run_preliminary_callback_count_ten. */
+/* Linked copy of apply_entry_values_flag_at_floor_10. */
 s32 func_8001822C(struct TownObjectSet *, s32);
-struct TownObjectSet *get_data_pointer_16400(void);
+struct TownObjectSet *get_paired_scene_second_object_sets(void);
 struct TownObjectSet *get_data_pointer_16_a_0_c(void);
 
 /* Choice predicates of TownSceneChoice.predicate (include/town/scene/object.h), installed by scene data and
@@ -431,6 +424,8 @@ void invoke_enabled_entry_callback(s32 slot_id);
 void *point_d_80018e50_at_d_80018ce8(s32 unused);
 void reset_byte_pointer(void);
 void set_script_flag_sbs20_pad07(void);
+/* Linked copy of set_script_flag_sbs20_pad07 whose call reaches clear_script_flag_bit. */
+void clear_script_flag_sbs20_pad07(void);
 
 extern u8 betting_panel_trigger_bounds[24];
 

@@ -8,6 +8,7 @@
 #include "town/player/object.h"
 
 #include "town/player/object/entity_record_fields.h"
+#include "shared/direction.h"
 
 /* Initializes an object with default state and clears the shared flag. */
 void begin_countdown_advance_cursor_action(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -16,5 +17,5 @@ void begin_countdown_advance_cursor_action(TownPlayerRecord *player, ObjectPosit
     town_action_reset_byte[0] = 0;
     player->sub_callback = &tick_countdown_or_advance_cursor;
     player->timer = 0x10;
-    player->facing = 0x400;
+    player->facing = ANGLE_QUARTER_TURN;
 }

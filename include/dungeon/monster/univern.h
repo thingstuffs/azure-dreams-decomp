@@ -36,7 +36,6 @@
 #include "dungeon/item/get_actor_height_difference_api.h"
 struct SpriteFrameState;
 
-typedef unsigned long R17_8017089C_uptr;
 
 
 
@@ -48,13 +47,11 @@ typedef unsigned long R17_8017089C_uptr;
 
 
 
-void select_sprite_entry(void *object, s16 table_index, s16 entry_index);
 
 struct ActorRecord;
 struct ObjectPosition;
 #include "dungeon/actor/lifecycle.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-s16 check_directional_move_and_terrain(s16 move_flags, struct SpriteFrameState *sprite, struct ActorRecord *body, u16 height_offset);
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
 

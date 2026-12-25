@@ -113,7 +113,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *motion, S
                     g_dungeon_status.activity_counts.parts.pending_action_count++;
                     self_object->tail.scratch.mandara.saved_facing = entity->facing;
                     entity->facing =
-                        (entity->movement_facing + ANGLE_HALF_TURN) & 0xFFF;
+                        (entity->movement_facing + ANGLE_HALF_TURN) & ANGLE_MASK;
                     sprite->flags &= ~SPRITE_ANIM_DONE;
                     self_object->action_data.halves.high = 300;
                 }
@@ -155,9 +155,9 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *motion, S
                 void *texture_word;
 
                 motion->velocity_x.v =
-                    dir_step_x[entity->movement_facing >> 9] << 16;
+                    dir_step_x[entity->movement_facing >> DIRECTION_SHIFT] << 16;
                 motion->velocity_y.v =
-                    dir_step_y[entity->movement_facing >> 9] << 16;
+                    dir_step_y[entity->movement_facing >> DIRECTION_SHIFT] << 16;
                 scale = rsin(self_object->action_data.halves.high << 8);
                 motion->velocity_x.v = motion->velocity_x.v +
                     (motion->velocity_x.v * scale >> 9);

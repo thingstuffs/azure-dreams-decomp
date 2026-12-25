@@ -148,7 +148,7 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
                     state->chase_phase = 1;
                     state->steps = 8;
                 }
-                if (sprite->color.c.r < 0x80) {
+                if (sprite->color.c.r < COLOR_NEUTRAL_LEVEL) {
                     sprite->color.word += 0x00080808;
                 }
             } else if (phase == 1) {

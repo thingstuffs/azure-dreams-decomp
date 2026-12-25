@@ -7,7 +7,7 @@
 #include "shared/object_node_flags.h"
 
 /* Clears panel flag 2 after a delay, then marks the panel for removal when the linked flag is set. */
-void advance_delayed_panel_line(SceneTileObject *panel) {
+void old_snowball_show_tile_until_complete(MenuLineBody *panel) {
     s16 state;
     s16 remaining;
     u16 next_state;
@@ -15,10 +15,10 @@ void advance_delayed_panel_line(SceneTileObject *panel) {
     TownCollectionSequence *sequence;
 
     state = panel->state;
-    sequence = panel->linked;
+    sequence = panel->owner;
     switch (state) {
     case 0:
-        remaining = --panel->delay;
+        remaining = --panel->timer;
         if (remaining <= 0) {
             next_state = panel->state;
             flags = panel->panel.flags;

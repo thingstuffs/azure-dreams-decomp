@@ -3,8 +3,6 @@
 #include "engine/scene.h"
 #include "shared/object_node_flags.h"
 
-extern ObjectNodeHeader *free_node_list_head;
-extern ObjectNodeHeader *active_node_list_head;
 
 /* Returns whether free nodes plus active nodes flagged 0x200 reach the limit. */
 s32 has_enough_available_nodes(s32 limit) {

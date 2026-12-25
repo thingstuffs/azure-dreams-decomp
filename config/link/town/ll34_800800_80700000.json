@@ -31,7 +31,7 @@
     },
     {
       "row": "town/func_80881068",
-      "tu": "src/town/devkit/shop_dispatch_entry_value.c",
+      "tu": "src/town/devkit/propagate_indexed_flag_pair.c",
       "home": "town/func_8087807C",
       "foff": "0x801068",
       "vma": "0x80700868",
@@ -47,7 +47,7 @@
     {
       "row": "town/func_808810FC",
       "home": "town/func_80878110",
-      "tu": "src/town/devkit/shop_skip_accepted_entries.c",
+      "tu": "src/town/devkit/test_flag_list_terminator.c",
       "foff": "0x8010fc",
       "vma": "0x807008fc",
       "size": 112,
@@ -60,7 +60,7 @@
     {
       "row": "town/func_8088116C",
       "home": "town/func_8088116C",
-      "tu": "src/town/devkit/trigger_selected_entry_operation.c",
+      "tu": "src/town/devkit/set_flag_278_if_entry_bit_0.c",
       "foff": "0x80116C",
       "vma": "0x8070096C",
       "size": 72,
@@ -123,7 +123,7 @@
     {
       "row": "town/func_808814D0",
       "home": "town/func_80878670",
-      "tu": "src/town/shop/state/shop_set_indexed_flag.c",
+      "tu": "src/town/devkit/set_indexed_flag.c",
       "foff": "0x8014D0",
       "vma": "0x80700CD0",
       "size": 80,
@@ -134,7 +134,7 @@
     },
     {
       "row": "town/func_80881520",
-      "tu": "src/town/shop/state/shop_clear_indexed_flag.c",
+      "tu": "src/town/devkit/clear_indexed_flag.c",
       "home": "town/func_808786C0",
       "foff": "0x801520",
       "vma": "0x80700D20",
@@ -147,7 +147,7 @@
     {
       "row": "town/func_80881574",
       "home": "town/func_80878714",
-      "tu": "src/town/shop/state/shop_test_indexed_flag.c",
+      "tu": "src/town/devkit/test_indexed_flag.c",
       "foff": "0x801574",
       "vma": "0x80700d74",
       "size": 96,
@@ -183,7 +183,7 @@
       "size": 36,
       "bindings": {
         "0x80702C14": "0x807006F8",
-        "0x807030B0": "0x80701004"
+        "0x807030A0": "0x80700FF4"
       },
       "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
     },
@@ -198,7 +198,7 @@
     },
     {
       "row": "town/func_808817C4",
-      "tu": "src/town/shop/shop_invoke_runtime_callback.c",
+      "tu": "src/town/devkit/invoke_runtime_callback.c",
       "home": "town/func_80878640",
       "foff": "0x8017C4",
       "vma": "0x80700FC4",

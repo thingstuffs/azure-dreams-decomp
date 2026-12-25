@@ -14,6 +14,6 @@ void initialize_actor_action_data(ActorRecord *body, ObjectPosition *position, S
         return;
     }
 
-    sprite->clut = 0x7E40;
+    sprite->clut = CLUT_ID(0, 505);
     sprite->flags |= SPRITE_OWN_CLUT;
 }

@@ -27,7 +27,7 @@ ObjectNodeHeader *allocate_display_object_and_copy_state(TransformSpellState *ow
         display = object->sprite;
         display->color.c.r = display->color.c.g = display->color.c.b = COLOR_NEUTRAL_LEVEL;
         display->source = transform_effect_sprite_source;
-        display->clut = 0x7E02;
+        display->clut = CLUT_ID(32, 504);
         display->flags |= SPRITE_OWN_CLUT;
         rounded_random = rand();
         random_or_height = rounded_random;
@@ -136,7 +136,7 @@ ObjectNodeHeader *create_randomized_transform_effect(TransformSpellState *owner,
         state->stage_ticks = 0;
         state->stage_length = 0x10;
         sprite = return_value->sprite;
-        sprite->clut = 0x7E02;
+        sprite->clut = CLUT_ID(32, 504);
         sprite->color.c.b = 0;
         sprite->color.c.g = 0;
         sprite->color.c.r = 0;

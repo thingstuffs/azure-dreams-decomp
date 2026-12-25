@@ -24,9 +24,8 @@
 #include "slus.h"
 
 
-
 static __inline__ SignedPair16 *script_direction_at(SignedPair16 *base, u16 angle) {
-    return &base[(angle >> 9) & 7];
+    return &base[FACING_DIRECTION(angle)];
 }
 
 
@@ -34,8 +33,10 @@ static __inline__ SignedPair16 *script_direction_at(SignedPair16 *base, u16 angl
 /* Runs Beldo's timed leaps, turns, and sprite effects, changes map flags, and saves party state for a
  * scene change. */
 void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
-    Table32 offset_table;
-    Table32 direction_table;
+    Table32 offset_table = beldo_direction_steps;
+    SignedPair16 direction_table[8] = {
+        { 1, 0 }, { 1, 1 }, { 0, 1 }, { -1, 1 }, { -1, 0 }, { -1, -1 }, { 0, -1 }, { 1, -1 }
+    };
     s16 right_angle;
     s16 quarter_turn;
     s16 sprite_dir;
@@ -78,8 +79,6 @@ void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *moti
     u16 next_frame;
     u16 next_bounce_frame;
 
-    offset_table = *&beldo_direction_steps;
-    direction_table = *&beldo_script_velocity_steps;
     map_info = &g_game_work.map;
     map_tiles = map_info->cells;
     owner_state = NODE_BODY(beldo_script_node);
@@ -202,7 +201,7 @@ void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *moti
             owner_state->facing = angle_input_m;
             actor->sprite_direction = 1;
             SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_14, owner_state->facing);
-            direction_base = direction_table.pair;
+            direction_base = direction_table;
             motion->velocity_x.v = (0 - (script_direction_at(direction_base, owner_state->facing)->x << 0x10));
             motion->velocity_y.v = (0 - (script_direction_at(direction_base, owner_state->facing)->y
                 << 0x10));
@@ -261,8 +260,8 @@ void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *moti
                 angle_input_m = angle_tmp - ANGLE_FULL_TURN;
             }
             direction_offset = FACING_DIRECTION((u16)angle_input_m);
-            motion->velocity_x.v = direction_table.pair[direction_offset].x << 0x10;
-            motion->velocity_y.v = direction_table.pair[direction_offset].y << 0x10;
+            motion->velocity_x.v = direction_table[direction_offset].x << 0x10;
+            motion->velocity_y.v = direction_table[direction_offset].y << 0x10;
         }
         update_phase_driven_motion_offset(actor, motion, sprite);
         break;
@@ -391,7 +390,7 @@ void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *moti
             sprite->frameTable = beldo_large_frame_set_8;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
             select_sprite_entry(sprite, beldo_large_frame_set_8[VIEW_DIRECTION(owner_state->facing)], 0);
-            direction_base = direction_table.pair;
+            direction_base = direction_table;
             motion->velocity_x.v = (script_direction_at(direction_base, owner_state->facing)->x << 0x14);
             motion->velocity_y.v = (script_direction_at(direction_base, owner_state->facing)->y << 0x14);
             motion->velocity_z.v = -0x100000;
@@ -415,7 +414,7 @@ void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *moti
             u16 angle;
             u16 direction_y;
             angle = owner_state->facing;
-            direction_base = direction_table.pair;
+            direction_base = direction_table;
             motion->velocity_x.v = (script_direction_at(direction_base, angle)->x << 0x13);
             direction_y = script_direction_at(direction_base, owner_state->facing)->y;
             motion->velocity_z.v = -0x50000;
@@ -501,7 +500,6 @@ void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *moti
     case 34:
         {
             s16 direction_y;
-            SignedPair16 *direction_base;
 
             actor->action_timer++;
             if ((actor->action_timer & 3) == 3) {
@@ -515,10 +513,9 @@ void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *moti
                 owner_state->facing = angle_input_m;
             }
             speed = ((0x61 - actor->action_timer) * 0x60000) / 97;
-            direction_base = direction_table.pair;
-            motion->velocity_x.v = speed * (script_direction_at(direction_base, owner_state->facing)->x);
-            angle_tmp = (s32)&direction_table;
-            direction_y = script_direction_at((SignedPair16 *)angle_tmp, owner_state->facing)->y;
+            motion->velocity_x.v = speed * script_direction_at(direction_table, owner_state->facing)->x;
+            angle_tmp = owner_state->facing;
+            direction_y = script_direction_at(direction_table, angle_tmp)->y;
             motion->velocity_y.v = speed * direction_y;
             motion->x.v += motion->velocity_x.v;
             motion->y.v += motion->velocity_y.v;

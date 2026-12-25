@@ -5,8 +5,8 @@
 #include "town/scene/service/price_threshold_data.h"
 
 
-/* Invoke the current object callback with bytes 0x10, 0x17, 0, 0; save its result and return it to the calling script. */
-s32 request_handler_kind_10_17(void)
+/* Asks the town service for the buy price of subtype 0x10 of item kind 0x17, keeps it and returns it to the script. */
+s32 query_scene_item_buy_price(void)
 {
     s8 args[4];
 

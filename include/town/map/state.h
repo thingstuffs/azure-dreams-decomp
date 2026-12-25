@@ -55,6 +55,4 @@ void spin_object_until_outside_bounds(TownObjectRecord *object, ObjectPosition *
 /* fade_sprite_until_animation_ends.c */
 void fade_sprite_until_animation_ends(void *flags_end, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
-extern const u16 wrapped_map_tile_pairs[8];
-
 #endif

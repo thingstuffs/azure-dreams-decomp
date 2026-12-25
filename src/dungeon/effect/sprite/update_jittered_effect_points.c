@@ -35,7 +35,6 @@
 
 
 
-extern u32 D_800814A0[];
 
 
 /* The module's entry pointer, the first word of its read-only data. The state table of the switch below
@@ -217,7 +216,7 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosit
         g_dungeon_status.active_actor = 0;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         NODE_HEADER(sequence)->flags |= NODE_REMOVE;
-        D_800814A0[0] |= OBJECT_REMOVE_PENDING;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 
         return;
     }

@@ -1,4 +1,5 @@
 #include "engine/graphics/sprite_animation.h"
+#include "engine/object.h"
 #include "shared/object_node.h"
 #include "slus.h"
 
@@ -52,7 +53,7 @@ s32 town_map_set(u8 *entries, s32 entry_count)
             WindowModel **resource_start = resources;
             do {
                 resource_slot--;
-                clear_word(&(*resource_slot)->unk_00);
+                clear_word(&(*resource_slot)->in_use);
             } while (resource_slot != resource_start);
         }
         return 0;
@@ -100,7 +101,7 @@ void initialize_town_map_object_state(s32 mode, TownMapBody *parent, ObjectNodeH
 
 
     init_context->update_callback = run_map_object_callback;
-    register_node(init_context, town_map_tag);
+    register_node(init_context, draw_linked_sprite_nodes);
     transform = init_context->position;
     display = init_context->sprite;
 

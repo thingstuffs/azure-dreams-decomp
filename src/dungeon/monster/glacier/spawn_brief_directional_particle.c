@@ -55,7 +55,7 @@ void spawn_brief_directional_particle(GlacierIceBody *push, ObjectPosition *orig
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->flags |= SPRITE_OWN_CLUT;
-        sprite->clut = 0x7DCE;
+        sprite->clut = CLUT_ID(224, 503);
         select_record_entry_and_value(sprite, fading_sprite_entries, 0);
     }
 }

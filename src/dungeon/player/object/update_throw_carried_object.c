@@ -55,10 +55,10 @@ void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, Spr
         }
         player = (PlayerRecord *)actor;
 
-        player->unk_124->flags1C |= ACTOR_THROW_ACTIVE;
-        player->unk_124->action_param = action_result;
-        player->unk_124->accuracy = 0x78;
-        player->unk_124->attack_bonus = 2;
+        player->carried_or_pushed_object->flags1C |= ACTOR_THROW_ACTIVE;
+        player->carried_or_pushed_object->action_param = action_result;
+        player->carried_or_pushed_object->accuracy = 0x78;
+        player->carried_or_pushed_object->attack_bonus = 2;
         entity->flags1C &= ~ACTOR_CARRYING;
         saved_held_item_word = *(s32 *)&held_item_record;
         *(s32 *)&held_item_record = 0;

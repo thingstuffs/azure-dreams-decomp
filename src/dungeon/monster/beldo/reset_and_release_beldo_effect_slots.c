@@ -11,10 +11,10 @@
 /* Resets state and processes occupied entries in the two-slot object table. */
 void reset_and_release_beldo_effect_slots(void) {
     GameState *game = GAME_STATE;
-    BeldoEffectScriptState *state = NODE_BODY(beldo_active_entity);
+    ActorRecord *state = NODE_BODY(beldo_active_entity);
     s16 slot;
 
-    state->script_active = 1;
+    state->tail.scratch.beldo.script_active = 1;
     beldo_command_ticks = 0;
     game->log.head.cursor = 0;
     game->log.head.repeat = 0;
@@ -22,7 +22,7 @@ void reset_and_release_beldo_effect_slots(void) {
     game->log.head.flags = (game->log.head.flags | (LOG_SCRIPTED_SCENE | LOG_PLAYBACK)) & ~LOG_SCRIPT_ENDED;
     game->log.data = beldo_entry_log_script_pointers[3];
     beldo_effect_stream = beldo_effect_scripts[0];
-    state->script_index = 0;
+    state->tail.scratch.beldo.script_index = 0;
 
     for (slot = 0; slot < 2; slot++) {
         ActorRecord *familiar = dungeon_actor_ring_anchor->tail.player.familiars[slot];

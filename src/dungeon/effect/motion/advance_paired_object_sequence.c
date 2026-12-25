@@ -110,17 +110,17 @@ void advance_paired_object_sequence(ActorRecord *body, ObjectPosition *position,
         body->action_timer = 32;
         /* fallthrough */
     case PLAYER_FUSION_GATHER:
-        brightness = scene->view.tint.parts.tint_r + (32 - scene->view.tint.parts.tint_r) / body->action_timer;
+        brightness = scene->view.tint.parts.r + (32 - scene->view.tint.parts.r) / body->action_timer;
         tint = &scene->view.tint;
-        scene->view.tint.parts.tint_r = brightness;
-        tint->parts.tint_g = brightness;
-        tint->parts.tint_b = brightness;
+        scene->view.tint.parts.r = brightness;
+        tint->parts.g = brightness;
+        tint->parts.b = brightness;
         for (object_index_m = 0; object_index_m < 2; object_index_m++) {
             table_index_m = (((object_index_m << 11) - g_game_work.view.camera_rotation.parts.viewAngle + 0x100) >> 9) & 7;
             familiar = body->tail.player.familiars[object_index_m];
             child_position = NODE_HEADER(familiar)->position;
-            child_position->x.w.i += (((sprite->tile_x + dir_step_x[table_index_m]) << 6) + TILE_SIZE / 2 - child_position->x.w.i) / body->action_timer;
-            child_position->y.w.i += (((sprite->tile_y + dir_step_y[table_index_m]) << 6) + TILE_SIZE / 2 - child_position->y.w.i) / body->action_timer;
+            child_position->x.w.i += (((sprite->tile_x + dir_step_x[table_index_m]) << TILE_SHIFT) + TILE_SIZE / 2 - child_position->x.w.i) / body->action_timer;
+            child_position->y.w.i += (((sprite->tile_y + dir_step_y[table_index_m]) << TILE_SHIFT) + TILE_SIZE / 2 - child_position->y.w.i) / body->action_timer;
             child_position->z.w.i += (position->z.w.i - child_position->z.w.i) / body->action_timer;
 
             if (VIEW_DIRECTION(familiar->facing) != 2) {
@@ -141,9 +141,9 @@ void advance_paired_object_sequence(ActorRecord *body, ObjectPosition *position,
             table_index = (((object_index_m << 11) - g_game_work.view.camera_rotation.parts.viewAngle + 0x100) >> 9) & 7;
             x = sprite->tile_x + dir_step_x[table_index];
             child_position = NODE_HEADER(familiar)->position;
-            child_position->x.w.i = (x << 6) + TILE_SIZE / 2;
+            child_position->x.w.i = (x << TILE_SHIFT) + TILE_SIZE / 2;
             y = sprite->tile_y + dir_step_y[table_index];
-            child_position->y.w.i = (y << 6) + TILE_SIZE / 2;
+            child_position->y.w.i = (y << TILE_SHIFT) + TILE_SIZE / 2;
             child_position->z.w.i = position->z.w.i;
         }
         body->action_timer = 16;
@@ -225,11 +225,11 @@ void advance_paired_object_sequence(ActorRecord *body, ObjectPosition *position,
                     s32 index;
                     s32 x;
                     s32 y;
-                    index = ((-g_game_work.view.camera_rotation.parts.viewAngle + 0x500) >> 9) & 7;
+                    index = ((-g_game_work.view.camera_rotation.parts.viewAngle + 0x500) >> DIRECTION_SHIFT) & DIRECTION_MASK;
                     x = sprite->tile_x + dir_step_x[index];
                     y = sprite->tile_y + dir_step_y[index];
-                    create_positioned_graphic_object((x << 6) + TILE_SIZE / 2,
-                        (y << 6) + TILE_SIZE / 2,
+                    create_positioned_graphic_object(tile_center(x),
+                        tile_center(y),
                         actor->ground_height, slot_index, familiar);
                 }
             }
@@ -238,7 +238,7 @@ void advance_paired_object_sequence(ActorRecord *body, ObjectPosition *position,
                 child_sprite = NODE_HEADER(familiar)->sprite;
                 child_sprite->tpage_abr = BLEND_ADD;
                 child_sprite->flags = SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                child_sprite->clut -= 128;
+                child_sprite->clut -= CLUT_ROWS(2);
             }
             body->action_timer = 38;
             body->action_phase++;
@@ -319,11 +319,11 @@ update_familiar_slot:
             child_sprite->tpage_abr = 0;
             child_sprite->clut &= 0x3F;
             child_sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
-            index = ((-restore_scene->view.camera_rotation.parts.viewAngle + 0x500) >> 9) & 7;
+            index = ((-restore_scene->view.camera_rotation.parts.viewAngle + 0x500) >> DIRECTION_SHIFT) & DIRECTION_MASK;
             x = sprite->tile_x + row_x[index];
-            child_position->x.w.i = (x << 6) + TILE_SIZE / 2;
+            child_position->x.w.i = (x << TILE_SHIFT) + TILE_SIZE / 2;
             y = sprite->tile_y + dir_step_y[index];
-            child_position->y.w.i = (y << 6) + TILE_SIZE / 2;
+            child_position->y.w.i = (y << TILE_SHIFT) + TILE_SIZE / 2;
             child_position->z.w.i = position->z.w.i;
             create_four_groups_of_angular_effects(child_position->x.w.i, child_position->y.w.i,
                 child_position->z.w.i - 0x20, 16);
@@ -351,20 +351,20 @@ update_familiar_slot:
         s32 shade;
 
         tint = &scene->view.tint;
-        shade = scene->view.tint.parts.tint_r + (128 - scene->view.tint.parts.tint_r) / body->action_timer;
-        scene->view.tint.parts.tint_r = shade;
-        tint->parts.tint_b = shade;
-        tint->parts.tint_g = shade;
+        shade = scene->view.tint.parts.r + (COLOR_NEUTRAL_LEVEL - scene->view.tint.parts.r) / body->action_timer;
+        scene->view.tint.parts.r = shade;
+        tint->parts.b = shade;
+        tint->parts.g = shade;
         for (object_index_m = 0; object_index_m < 2; object_index_m++) {
             familiar = body->tail.player.familiars[object_index_m];
             if (familiar != 0) {
 
                 child_sprite = NODE_HEADER(familiar)->sprite;
                 child_position = NODE_HEADER(familiar)->position;
-                child_position->x.w.i += ((child_sprite->tile_x << 6) + TILE_SIZE / 2 - child_position->x.w.i) / body->action_timer;
-                child_position->y.w.i += ((child_sprite->tile_y << 6) + TILE_SIZE / 2 - child_position->y.w.i) / body->action_timer;
+                child_position->x.w.i += ((child_sprite->tile_x << TILE_SHIFT) + TILE_SIZE / 2 - child_position->x.w.i) / body->action_timer;
+                child_position->y.w.i += ((child_sprite->tile_y << TILE_SHIFT) + TILE_SIZE / 2 - child_position->y.w.i) / body->action_timer;
                 child_position->z.w.i += (familiar->ground_height - child_position->z.w.i) / body->action_timer;
-                familiar->facing &= 0xFFF;
+                familiar->facing &= ANGLE_MASK;
                 familiar->action_param &= 0xFFF;
                 if (familiar->facing != familiar->action_param) {
                     familiar->facing += ANGLE_STEP;

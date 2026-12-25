@@ -24,7 +24,7 @@ void card_boot_initialize_dialog_draw_nodes(CardMessageDialogBody *entity, s32 n
         entity->nodes[i].vector = &entity->vector;
         entity->blocks[i].words[3] = w3;
     }
-    entity->vector.unk0 = display_vector_defaults.unk0;
-    entity->vector.unk4 = display_vector_defaults.unk4;
-    entity->vector.unk8 = display_vector_defaults.unk8;
+    entity->vector.rotation_xy = display_vector_defaults.rotation_xy;
+    entity->vector.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
+    entity->vector.offset_yz = display_vector_defaults.offset_yz;
 }

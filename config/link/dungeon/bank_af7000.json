@@ -381,7 +381,8 @@
         "0x80174E54": "0x80162E54",
         "0x80171728": "0x8015F728",
         "0x80173D4C": "0x80161D4C",
-        "0x8016D2C0": "0x8016D2C0"
+        "0x8016D2C0": "0x8016D2C0",
+        "0x80174574": "0x801623E8"
       },
       "evidence": "LL3a attestation sha256:b315c75a4d5c16195c99284727c68a9541bb9dcb6d9acc4160005f2519593dab; current-TU paired HI16/LO16 relocation screen; scoped window gate"
     },
@@ -393,7 +394,8 @@
       "vma": "0x801620DC",
       "size": 780,
       "bindings": {
-        "0x8016D2C0": "0x8016D2C0"
+        "0x8016D2C0": "0x8016D2C0",
+        "0x80174574": "0x801623E8"
       }
     },
     {

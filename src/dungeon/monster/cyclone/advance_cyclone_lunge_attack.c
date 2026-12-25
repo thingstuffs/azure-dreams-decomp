@@ -64,7 +64,7 @@ void advance_cyclone_lunge_attack(ActorRecord *body, ObjectPosition *motion, Spr
             body->tail.scratch.cyclone.timer--;
             create_directional_effect(body, motion, animation);
             create_offset_directional_effect(body, motion, animation);
-            play_sound_if_enabled(0x80E);
+            play_sound_if_enabled(AUDIO_MONSTER_LUNGE);
             body->action_phase++;
             body->action_timer = 0;
         }
@@ -81,7 +81,7 @@ void advance_cyclone_lunge_attack(ActorRecord *body, ObjectPosition *motion, Spr
         body->action_timer++;
         if ((body->action_timer == 5) || (animation->flags & SPRITE_OFFSCREEN)) {
             resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
-            play_sound_if_enabled(0x808);
+            play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         }
 
     /* fallthrough */

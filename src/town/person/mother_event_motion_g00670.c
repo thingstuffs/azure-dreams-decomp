@@ -5,6 +5,7 @@
 #include "town/person/motion.h"
 #include "town/scene/motion.h"
 #include "town/person/object.h"
+#include "shared/direction.h"
 
 /* Applies a motion offset or interpolates the position toward the object coordinates. */
 void apply_mother_event_motion_offset(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -79,7 +80,7 @@ void choose_mother_event_direction(TownObjectRecord *entity, ObjectPosition *pos
             upper_edge += extent;
             bound_test = bound_test < upper_edge;
             if (bound_test != 0) {
-                entity->heading = 0x400;
+                entity->heading = ANGLE_QUARTER_TURN;
                 break;
             }
         } else if (direction == 1) {
@@ -107,7 +108,7 @@ void choose_mother_event_direction(TownObjectRecord *entity, ObjectPosition *pos
             lower_edge -= extent;
             lower_edge = lower_edge < bound_coord;
             if (lower_edge != 0) {
-                entity->heading = 0xC00;
+                entity->heading = 3 * ANGLE_QUARTER_TURN;
                 break;
             }
         } else {
@@ -121,7 +122,7 @@ void choose_mother_event_direction(TownObjectRecord *entity, ObjectPosition *pos
             lower_edge -= extent;
             lower_edge = lower_edge < bound_coord;
             if (lower_edge != 0) {
-                entity->heading = 0x800;
+                entity->heading = ANGLE_HALF_TURN;
                 break;
             }
         }

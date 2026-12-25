@@ -39,7 +39,7 @@ void advance_maximum_attack_animation(ActorRecord *body, ObjectPosition *positio
         if (((animation->frame_index == 6) &&
              (animation->flags & SPRITE_ANIM_STEPPED)) ||
             (animation->flags & SPRITE_OFFSCREEN)) {
-            play_sound_if_enabled(0x808);
+            play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
             resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
             body->action_phase = ACTOR_LONG_ATTACK_FINISH;
         }

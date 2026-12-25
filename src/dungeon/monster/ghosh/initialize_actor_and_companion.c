@@ -37,7 +37,7 @@ ActorRecord *initialize_actor_and_companion(s16 mode_flags, s16 tile_x, s16 tile
     s32 mode_kind;
 
     work = 0;
-    object = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != 0) {
         work = NODE_BODY(object);
         ghosh_actor_node = object;

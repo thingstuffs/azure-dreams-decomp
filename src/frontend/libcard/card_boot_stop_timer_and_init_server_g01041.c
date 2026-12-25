@@ -24,7 +24,7 @@ void card_boot_destroy_card_chooser(ObjectNodeHeader *node) {
         configure_shared_fade_primitive();
     }
     node->flags |= NODE_REMOVE;
-    D_800814A0 |= OBJECT_REMOVE_PENDING;
+    object_removal_flags |= OBJECT_REMOVE_PENDING;
 }
 
 /* Run setup and dispatch the request in mode 1. */

@@ -299,14 +299,14 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
     scaled_x = grid_axis << 16;
     centered_coord = coords->x.w.i;
     scaled_x >>= 10;
-    centered_coord -= 0x20;
+    centered_coord -= TILE_SIZE / 2;
 
     fallback_x = scaled_x - centered_coord;
     effect_state->vector_x.w.i = fallback_x / 2;
     centered_coord = coords->y.w.i;
     scaled_y = (grid_y << 16) >> 10;
     effect_state->vector_z.w.i = 0;
-    centered_coord -= 0x20;
+    centered_coord -= TILE_SIZE / 2;
     fallback_y = scaled_y - centered_coord;
     effect_state->vector_y.w.i = fallback_y / 2;
 }

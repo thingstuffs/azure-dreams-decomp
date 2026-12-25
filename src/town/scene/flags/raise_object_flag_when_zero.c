@@ -5,7 +5,7 @@
 #include "town/data.h"
 #include "shared/object_node_flags.h"
 
-void raise_object_flag_when_zero(TownCollectionLine *line) {
+void old_snowball_retire_transient_line(TownCollectionLine *line) {
     if (line->state == 0) {
         u16 *flags = &NODE_HEADER(line)->flags;
         *flags |= NODE_REMOVE;

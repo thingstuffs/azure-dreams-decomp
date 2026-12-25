@@ -7,7 +7,7 @@
 #include "town/scene/value_total_data.h"
 
 /* Slides panel choices and records a hit choice when the shared value is at least 1000. */
-void update_item_panel_selection(BettingPanel *control_data, ObjectPosition *position, LitMeshSprite *output_data) {
+void old_wheel_update_choice_panel(BettingPanel *control_data, ObjectPosition *position, LitMeshSprite *output_data) {
     BettingGame *game;
     s16 hit;
 

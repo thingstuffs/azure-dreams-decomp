@@ -1,5 +1,5 @@
 #include "town/player/state.h"
-#include "town/scene/event/counter_callback.h"
+#include "town/scene/sbs42_scene_data.h"
 #include "script_symbols.h"
 #include "shared/town_root.h"
 #include "shared/town_state.h"
@@ -7,19 +7,19 @@
 #include "shared/record_ptrs.h"
 #include "town/scene.h"
 #include "town/data.h"
-#include "dungeon/level.h"
 
 
 
-/* Installs the town callback, enforces a minimum town value of 40, and runs the setup sequence. */
+/* Installs the object sets of scene 42, raises the best takoyaki score to at least 40 and resets the scene's event
+ * counter and flags. */
 void init_town_event_counter(void)
 {
-    s32 current_town_value;
+    s32 best_score;
     GameState *town = town_scene_root->town_state;
 
-    current_town_value = town->tako_best_score;
-    scene_counter_clear_callback = clear_thirty_six_table_fields;
-    if (current_town_value < 40) {
+    best_score = town->tako_best_score;
+    sbs42_active_object_sets = sbs42_object_sets;
+    if (best_score < 40) {
         town->tako_best_score = 40;
     }
     clear_script_flag_bit(F_sbs42_pad11);

@@ -13,7 +13,6 @@
 /* Six scale settings selected by the directional attack timer. */
 typedef UnsignedPair16 TargetSpriteScale;
 
-extern TargetSpriteScale target_sprite_scale_pairs[6];
 void func_80065770(void *, void *, void *, void *, void *, s32);
 
 void move_effect_toward_target(TargetEasingEffectBody *motion, ObjectPosition *position, SpriteFrameState *visual);

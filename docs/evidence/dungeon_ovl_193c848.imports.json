@@ -51,17 +51,6 @@
       "map": "native_bank_native_switch_193c800_map",
       "evidence": "docs/evidence/dungeon_ovl_193c848.imports.json"
     },
-    "D_80045C34": {
-      "symbol": "D_80045C34",
-      "kind": "data",
-      "vma": 2147769396,
-      "foff": 103476,
-      "view_bytes": 1,
-      "owner": "retail_asset:baserom/slus_006.14",
-      "asset": "baserom/slus_006.14",
-      "map": "slus_load",
-      "evidence": "docs/evidence/dungeon_ovl_193c848.imports.json"
-    },
     "D_8006CCD8": {
       "symbol": "D_8006CCD8",
       "kind": "data",

@@ -12,12 +12,12 @@ void *select_lookup_with_progress_threshold(struct TownObjectSet *set, s32 check
         return &scene_result_fallback;
     }
     result = apply_entry_position(&fur_shop_progress_threshold_response_entries, &scene_override_context, set, selector);
-    if (get_town_state_count() >= 5) {
+    if (get_deepest_floor() >= 5) {
         func_80019880();
         result = &fur_shop_progress_threshold_response;
     }
     if (resolve_entry_flag(&fur_shop_progress_threshold_response_entries, set, selector) != 0) {
-        result = select_response_by_town_state_count(set, check_value, selector);
+        result = select_response_by_deepest_floor(set, check_value, selector);
     }
     return result;
 }

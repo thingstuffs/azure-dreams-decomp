@@ -104,6 +104,7 @@ typedef struct JitteredPointSequenceBody {
 
 /* Body shared by the ramping-color updater and its four-quad draw callback. */
 typedef struct OffsetColorEffectBody {
+    /* PAD: Bytes 0x0F-0xC7 keep the body layout. Nothing uses them after the node is cleared. */
     struct FacingTravelSpell *owner;
     s16 elapsed_ticks;
     s16 reserved_06; /* cleared at creation; never read */
@@ -515,9 +516,6 @@ void D_80025AC4(void *body, struct ObjectPosition *position, struct SpriteFrameS
 extern u8 paired_random_effect_sprite_commands[12];
 extern u8 owner_positioned_sprite_ellipse_parameters[12];
 extern u8 owner_positioned_sprite_offset_ellipse_parameters[12];
-
-/* Eight signed XY velocity steps, selected by the high three angle bits. */
-extern SignedPair16 damped_projectile_direction_steps[8];
 
 s16 has_active_dungeon_cell_key(s32 key_high, s32 key_low);
 s16 has_saved_entry_key(s32 key, s32 key_low);

@@ -4,24 +4,14 @@
 #include "common.h"
 #include "shared/animation_views.h"
 
-struct SpritePartCommand;
-
-/* Eight-byte entry of a sprite bundle's part list (SpritePartList.list after its leading words): an entry
- * of kind 2 points at a chain of part commands that ends at the command with flag 0x80; the bundle loaders
- * mark a processed chain's first command with flag 8. */
-typedef struct SpritePartListEntry {
-    s16 unk_00;
-    s16 kind;
-    struct SpritePartCommand *parts;
-} SpritePartListEntry;
-
-/* Leading part-list fields of a sprite bundle: the list of words, the count of leading pointer words, then
- * eight-byte entries up to listEnd. It is passed to the chain stamper after its pointers are adjusted to
- * where it was loaded. */
+/* Leading part-list fields of a sprite bundle: the list of words, the count of leading pointer words, then frame
+ * entries up to listEnd. An entry of kind 2 points at a chain of part commands that ends at the command with flag
+ * 0x80; the loaders mark the first command of a processed chain with flag 8. The list is passed to the chain stamper
+ * after its pointers are adjusted to where it was loaded. */
 typedef struct SpritePartList {
     AnimationFrameEntry **list; /* frame-group pointers, followed by the frame entries themselves */
     s32 index;
-    SpritePartListEntry *listEnd;
+    AnimationFrameEntry *listEnd;
 } SpritePartList;
 
 /* Header of a loaded sprite bundle (the resources of indexed_sprite_bundle_records, the input buffer of the

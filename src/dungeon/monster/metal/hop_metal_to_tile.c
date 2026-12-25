@@ -36,8 +36,8 @@ void hop_metal_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
             break;
         }
         sprite->frameTable = metal_movement_frames;
-        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
-        select_sprite_entry(sprite, metal_movement_frames[direction_index & 7], 0);
+        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(sprite, metal_movement_frames[direction_index & DIRECTION_MASK], 0);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         entity->flags1C &= ~ACTOR_GROUNDED;
         body->action_count = HOP_FRAMES;
@@ -79,8 +79,8 @@ void hop_metal_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         sprite->frameTable = metal_frame_set_2;
-        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
-        select_sprite_entry(sprite, metal_frame_set_2[direction_index & 7], 0);
+        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(sprite, metal_frame_set_2[direction_index & DIRECTION_MASK], 0);
         body->action_phase++;
         break;
     default:

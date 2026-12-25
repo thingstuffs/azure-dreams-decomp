@@ -12,7 +12,7 @@
  * Sets pulsing_bolt_effect_updated, subtracts twelve from the signed 16-bit counter at offset 0x32, and flags
  * removal at zero or below.
  */
-void decrement_effect_counter_by_twelve(JitteredCountdownParticleBody *body)
+void fade_jittered_particle(JitteredCountdownParticleBody *body)
 {
     pulsing_bolt_effect_updated = 1;
     body->brightness -= 12;
@@ -49,7 +49,7 @@ void create_jittered_countdown_effect(
         ObjectPosition *y_dest;
         ObjectPosition *z_dest;
 
-        object->update_callback = decrement_effect_counter_by_twelve;
+        object->update_callback = fade_jittered_particle;
 
         x_jitter = rand() & 0x1F;
         x_pos = (u16)parent->position->x.w.i;

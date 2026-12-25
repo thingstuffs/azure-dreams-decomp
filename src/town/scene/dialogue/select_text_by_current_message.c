@@ -13,11 +13,11 @@ u8 *select_text_by_current_message(void)
     if (message != 0 && message[0] == 2 && message[1] == 0x13) {
         if (town_scene_root->services->callback_300(0) == -1) {
             if (town_scene_root->entry_index != 0x29) {
-                return D_80016300;
+                return monster_hut_capacity_message;
             }
         }
         if (town_scene_root->entry_index == 0x25) {
-            return D_80016300;
+            return monster_hut_capacity_message;
         }
     }
     return monster_hut_default_message;

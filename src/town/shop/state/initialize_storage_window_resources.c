@@ -21,9 +21,9 @@ s32 initialize_storage_window_resources(StorageMenuObject *menu, s32 entry_count
     menu->parts = setup_result;
     if (setup_result != 0) {
         defaults = &display_vector_defaults;
-        menu->vector.words.unk0 = display_vector_defaults.unk0;
-        menu->vector.words.unk4 = defaults->unk4;
-        menu->vector.words.unk8 = defaults->unk8;
+        menu->vector.words.rotation_xy = display_vector_defaults.rotation_xy;
+        menu->vector.words.rotation_z_offset_x = defaults->rotation_z_offset_x;
+        menu->vector.words.offset_yz = defaults->offset_yz;
         set_menu_part_vectors(menu->parts, &menu->vector, 0x21);
         init_result = append_allocated_node_body(state_data, 0xC);
         success = init_result != 0;

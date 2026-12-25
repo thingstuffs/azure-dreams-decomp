@@ -16,7 +16,7 @@
 /* Processes the selected entry stream and updates the drawing buffer and mode mask. */
 void runtime_load_packed_resource_chunks(s16 entry_id, u8 *stream)
 {
-    ResourceChunkRequest request;
+    CdReadCommand request;
     u8 *stream_start;
     u8 *buffer_start;
     s32 data_offset;
@@ -29,16 +29,16 @@ void runtime_load_packed_resource_chunks(s16 entry_id, u8 *stream)
 
     request = *(resource_type_list_layouts[entry_id]->data);
     remaining = resource_type_list_layouts[entry_id]->packed_chunk_count;
-    data_offset = resource_type_list_layouts[entry_id]->data->words[CD_READ_START_SECTOR];
+    data_offset = resource_type_list_layouts[entry_id]->data->location;
 
     if (remaining > 0) {
         do {
-            Control_CD(CdlReadN, request.words, 0);
+            Control_CD(CdlReadN, &request, 0);
             data_offset += 0x10;
             drain_cd_command_queue();
             stream = decompress_lz(gpu_scratch_write_pointer, stream);
             remaining--;
-            pack_tagged_resource_descriptor(0x10, 0, request.words, data_offset);
+            pack_tagged_resource_descriptor(0x10, 0, &request, data_offset);
         } while (remaining > 0);
     }
 

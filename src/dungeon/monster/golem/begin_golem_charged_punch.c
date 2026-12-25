@@ -67,7 +67,7 @@ s32 begin_golem_charged_punch(ActorRecord *body, ObjectPosition *position, Sprit
         world_x = tile_origin(tile_x);
         world_y = tile_origin(tile_y);
         if (check_layer_offset_height(world_x, world_y,
-                           actor->ground_height, direction << 9) != 0) {
+                           actor->ground_height, direction << DIRECTION_SHIFT) != 0) {
             break;
         }
 

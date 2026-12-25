@@ -9,6 +9,7 @@
 #include "dungeon/effect/sprite.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/data.h"
+#include "shared/direction.h"
 
 /* Creates an object at its owner's position and initializes its sprite and angle. */
 void create_owner_positioned_sprite(ObjectNodeHeader *owner, s16 angle) {
@@ -28,7 +29,7 @@ void create_owner_positioned_sprite(ObjectNodeHeader *owner, s16 angle) {
         node->source = screen_effect_sprite_entries;
         node->scale_x = node->scale_y = 0x2800;
         node->depth_bias = 8;
-        node->angle_z = angle + 0x400;
+        node->angle_z = angle + ANGLE_QUARTER_TURN;
         tail = NODE_BODY(spawned);
         node->color.word = COLOR_NEUTRAL;
         tail->owner = owner;

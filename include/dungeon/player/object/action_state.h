@@ -5,7 +5,6 @@
 #include "common.h"
 #include "shared/entity.h"
 
-struct EntityRec;
 
 /* Dungeon action blocking predicate. */
 s16 is_dungeon_action_blocked(void);

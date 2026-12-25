@@ -132,7 +132,7 @@ void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, u16 lef
                 audio_voice_records[voice_slot].pitch_bend_up = tone->pbmax;
                 audio_voice_records[voice_slot].index = voice_slot;
                 audio_voice_records[voice_slot].program_id = program_id;
-                audio_voice_records[voice_slot].unk_08 = tone_id;
+                audio_voice_records[voice_slot].tone_index = tone_id;
                 audio_voice_records[voice_slot].note = note_pitch >> 8;
                 audio_voice_records[voice_slot].channel = 0x11;
                 audio_voice_records[voice_slot].active = 1;
@@ -149,7 +149,7 @@ void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, u16 lef
                 if (pan >= 0x80) {
                     pan = 0x7F;
                 }
-                audio_voice_records[voice_slot].unk_18 = pan;
+                audio_voice_records[voice_slot].pan = pan;
                 volume =
                     ((audio_bank_slots[bank_id].transfer.volume * audio_voice_records[voice_slot].program_volume) * audio_voice_records[voice_slot].tone_volume)
                 >> 7;

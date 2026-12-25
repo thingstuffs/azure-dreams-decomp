@@ -1,7 +1,6 @@
 #include "frontend/libcard.h"
 #include "shared/object_flags.h"
 #include "engine/menu.h"
-extern s32 D_800814A0;
 
 void release_card_record_handles(ObjectNodeHeader *object) {
     CardSaveMenuBody *menu;
@@ -16,6 +15,6 @@ void release_card_record_handles(ObjectNodeHeader *object) {
             func_80024184(handle);
         }
         object->flags |= NODE_REMOVE;
-        D_800814A0 |= OBJECT_REMOVE_PENDING;
+        object_removal_flags |= OBJECT_REMOVE_PENDING;
     }
 }

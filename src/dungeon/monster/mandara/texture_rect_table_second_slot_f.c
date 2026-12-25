@@ -1,8 +1,3 @@
-#include "common.h"
+#include "sdk/libgpu.h"
 
-
-
-const u32 mandara_slot_f_wavy_strip_texture_rect[2] __attribute__((aligned(4))) = {
-    0x01000340,
-    0x00400040
-};
+const RECT mandara_slot_f_wavy_strip_texture_rect __attribute__((aligned(4))) = {832, 256, 64, 64};

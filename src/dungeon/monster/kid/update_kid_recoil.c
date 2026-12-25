@@ -87,13 +87,13 @@ void update_hovering_monster_recoil(ActorRecord *body, ObjectPosition *motion, S
             s32 tile_delta;
             s32 position;
 
-            tile_delta = sprite->tile_x << 6;
+            tile_delta = sprite->tile_x << TILE_SHIFT;
             position = motion->x.w.i;
             position -= TILE_SIZE / 2;
             tile_delta -= position;
             tile_delta <<= 15;
             motion->velocity_x.v = tile_delta >> 1;
-            tile_delta = sprite->tile_y << 6;
+            tile_delta = sprite->tile_y << TILE_SHIFT;
             position = motion->y.w.i;
             position -= TILE_SIZE / 2;
             tile_delta -= position;

@@ -6,10 +6,10 @@
 #include "shared/object_node_flags.h"
 
 /* Decrement the countdown and set record and global flags when it expires. */
-void raise_object_flag_when_countdown_expires(FallingSceneLabel *label) {
+void old_mole_retire_on_countdown(TextGlyphBody *label) {
     u16 countdown;
 
-    countdown = --label->ticks;
+    countdown = --label->timer;
     if ((countdown << 0x10) <= 0) {
         u16 *flags = &NODE_HEADER(label)->flags;
         *flags |= NODE_REMOVE;

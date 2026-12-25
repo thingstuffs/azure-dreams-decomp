@@ -37,13 +37,13 @@ void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused
         }
         if (state == PLAYER_PUT_DOWN_RELEASE) {
             if (find_flagged_record_by_id(sprite->source, 0) == 0) {
-                target = action->unk_124;
+                target = action->carried_or_pushed_object;
                 player_put_down_target = target;
                 /* The carried kind byte is -1 on a dropped-item body: read it signed. */
                 if ((s8)target->species <= 0) {
                     player_put_down_target = 0;
                 }
-                target_flags = action->unk_124;
+                target_flags = action->carried_or_pushed_object;
                 target_flags->flags1C &= ~ACTOR_LIFTED;
                 actor->flags1C &= ~ACTOR_CARRYING;
                 get_offset_map_cell_value_and_flags(sprite->tile_x,

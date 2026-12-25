@@ -20,9 +20,9 @@ s32 update_actor_fade_in(ActorRecord *actor, ObjectPosition *unused_position, Sp
     switch (phase) {
     case ACTOR_FADE_IN_BRIGHTEN:
         sprite->color.c.code++;
-        sprite->color.c.r += (0x80 - sprite->color.c.r) / sprite->color.c.code;
-        sprite->color.c.g += (0x80 - sprite->color.c.g) / sprite->color.c.code;
-        sprite->color.c.b += (0x80 - sprite->color.c.b) / sprite->color.c.code;
+        sprite->color.c.r += (COLOR_NEUTRAL_LEVEL - sprite->color.c.r) / sprite->color.c.code;
+        sprite->color.c.g += (COLOR_NEUTRAL_LEVEL - sprite->color.c.g) / sprite->color.c.code;
+        sprite->color.c.b += (COLOR_NEUTRAL_LEVEL - sprite->color.c.b) / sprite->color.c.code;
         if (sprite->color.c.code >= 8) {
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             actor->action_phase++;
@@ -35,7 +35,7 @@ s32 update_actor_fade_in(ActorRecord *actor, ObjectPosition *unused_position, Sp
         }
         owner = NODE_HEADER(actor);
         unlink_node(owner);
-        sprite->clut += 0x80;
+        sprite->clut += CLUT_ROWS(2);
         sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         register_node(owner, project_sprite_chain);
         g_dungeon_status.activity_counts.parts.pending_action_count--;

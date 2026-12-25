@@ -35,7 +35,7 @@ void advance_effect_fade_and_flag(OppositeOffsetEffectBody *effect, ObjectPositi
         faded_red = red - effect->red_step;
         sprite->color.c.r = faded_red;
         if (faded_red >= 0x81) {
-            sprite->color.c.r = 0x80;
+            sprite->color.c.r = COLOR_NEUTRAL_LEVEL;
         }
     }
     green = sprite->color.c.g;
@@ -43,7 +43,7 @@ void advance_effect_fade_and_flag(OppositeOffsetEffectBody *effect, ObjectPositi
         faded_green = green - effect->green_step;
         sprite->color.c.g = faded_green;
         if (faded_green >= 0x81) {
-            sprite->color.c.g = 0x80;
+            sprite->color.c.g = COLOR_NEUTRAL_LEVEL;
         }
     }
     blue = sprite->color.c.b;
@@ -51,7 +51,7 @@ void advance_effect_fade_and_flag(OppositeOffsetEffectBody *effect, ObjectPositi
         faded_blue = blue - effect->blue_step;
         sprite->color.c.b = faded_blue;
         if (faded_blue >= 0x81) {
-            sprite->color.c.b = 0x80;
+            sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         }
     }
     effect->lifetime--;

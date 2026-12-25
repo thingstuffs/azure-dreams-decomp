@@ -13,7 +13,7 @@ void remove_all_controller_nodes(ScriptController *controller) {
         ObjectNodeHeader *object;
 
         if (owner->model != 0)
-            clear_word(&owner->model->unk_00);
+            clear_word(&owner->model->in_use);
         unlink_owner_list_node(node);
         object = NODE_HEADER(owner);
         unlink_node(object);

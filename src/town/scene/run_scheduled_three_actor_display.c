@@ -1,5 +1,5 @@
 /* The state two flag test reads the flags through the pointer controller_flags, which keeps the read after
- * the write to devkit_player_record.angle as in the original. */
+ * the write to devkit_player_record.facing as in the original. */
 #include "common.h"
 #include "shared/game_state.h"
 #include "town/scene/collection.h"
@@ -10,10 +10,11 @@
 #include "town/scene/score_sprite_data.h"
 #include "town/scene/object.h"
 #include "shared/object_node_flags.h"
+#include "shared/direction.h"
 
 
-/* Per-frame town-state step: run the arrival/idle/departure machine and drive its actors. */
-void run_scheduled_three_actor_display(TownScoreCounterBody *town_state)
+/* Runs the older tako game: calls its three targets by the timing table and keeps the best score. */
+void old_tako_update_controller(TownScoreCounterBody *town_state)
 {
     RisingScorePanelNode *actor;
     s32 i;
@@ -31,12 +32,12 @@ void run_scheduled_three_actor_display(TownScoreCounterBody *town_state)
     switch (town_state->state) {
     case 0:
         load_default_object_palette_8003F8A8(5);
-        D_805305A0.x.v = 0x05600000;
-        D_805305A0.y.v = 0x03E00000;
-        D_805305A0.z.v = 0;
-        D_805305A0.velocity_z.v = 0;
-        D_805305A0.velocity_y.v = 0;
-        D_805305A0.velocity_x.v = 0;
+        devkit_player_start_position.x.v = 0x05600000;
+        devkit_player_start_position.y.v = 0x03E00000;
+        devkit_player_start_position.z.v = 0;
+        devkit_player_start_position.velocity_z.v = 0;
+        devkit_player_start_position.velocity_y.v = 0;
+        devkit_player_start_position.velocity_x.v = 0;
         initialize_global_player_object_8024A884();
         town_state->state = 1;
         /* fallthrough */
@@ -52,7 +53,7 @@ void run_scheduled_three_actor_display(TownScoreCounterBody *town_state)
     {
         u16 *controller_flags = &town_state->flags;
 
-        devkit_player_record.angle = 0x400;
+        devkit_player_record.facing = ANGLE_QUARTER_TURN;
         if (*controller_flags & 1) {
             town_state->flags &= ~1;
             town_state->index++;
@@ -114,7 +115,7 @@ void run_scheduled_three_actor_display(TownScoreCounterBody *town_state)
             for (i = 7; i >= 0; i--) {
                 x = (((rand_80071494() & 0x3F) - 0x20) << 16) + town_motion_state.x.v;
                 y = (((rand_80071494() & 0x3F) - 0x20) << 16) + town_motion_state.y.v;
-                create_colored_object_at_position(0x00F0F0F0, x, y, 0);
+                old_tako_create_tinted_particle(0x00F0F0F0, x, y, 0);
             }
         }
         if (town_state->flags & 2) {
@@ -129,8 +130,8 @@ void run_scheduled_three_actor_display(TownScoreCounterBody *town_state)
 
     case 5:
         func_8024A900();
-        if (GAME_STATE->best_score_339E < town_state->score) {
-            GAME_STATE->best_score_339E = town_state->score;
+        if (GAME_STATE->old_tako_best_score < town_state->score) {
+            GAME_STATE->old_tako_best_score = town_state->score;
             set_resident_bit_80050BFC(0xAE4);
         } else {
             clear_resident_bit_80050BD8(0xAE4);

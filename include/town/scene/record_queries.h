@@ -41,8 +41,8 @@ extern u8 town_map_square_alternate_response[];
 extern u8 town_map_square_entry_response_entries[];
 extern u8 town_map_square_fallback_response[];
 extern u8 town_map_square_fallback_response_entries[];
-extern const u8 D_80019ACC[];
+extern const u8 sbs07_pad21_first_time_response[];
 extern u8 nico_house_low_value_entry_11_response[];
 extern u8 library_pad25_response[16];
-extern u8 theater_override_miss_response[];
+extern u8 theater_out_of_region_response[];
 #endif

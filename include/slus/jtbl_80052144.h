@@ -8,7 +8,6 @@
 struct ObjectNodeHeader;
 
 
-extern s32 D_800814A0;
 
 extern void mark_staged_motion_effect_complete(struct ObjectNodeHeader *);
 extern void mark_sine_motion_effect_complete(struct ObjectNodeHeader *node);

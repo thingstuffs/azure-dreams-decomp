@@ -117,7 +117,7 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *body, ObjectPosition *mot
                 return;
             }
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            play_sound_if_enabled(0x703);
+            play_sound_if_enabled(AUDIO_SPELL_CAST);
             body->action_phase++;
             new_effect = (SentinelSpriteNode *)allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
             body->action_work.effect_node = new_effect;
@@ -141,7 +141,7 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *body, ObjectPosition *mot
             sprite_angle = sprite->clut;
             effect_sprite->tpage_abr = 0;
             effect_sprite->flags = sprite_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-            effect_sprite->clut = sprite_angle - 0x80;
+            effect_sprite->clut = sprite_angle - CLUT_ROWS(2);
             effect_sprite->color.word = sprite->color.word;
             select_sprite_entry(effect_sprite, effect_anim, 0);
             return;

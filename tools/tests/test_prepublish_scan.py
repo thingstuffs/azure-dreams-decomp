@@ -1,5 +1,8 @@
 """tools/prepublish_scan.py rule `provenance` (R12): no lane/run/batch ids or internal paths in public text.
 All fixtures are synthetic."""
+import contextlib
+import io
+import json
 import os
 import sys
 import tempfile
@@ -82,6 +85,35 @@ class ProvenanceRule(unittest.TestCase):
             self.assertEqual(ps.main(["--root", d, "--no-allowlist"]), 1)
             (Path(d) / "src/a.c").write_text("/* nothing */\n")
             self.assertEqual(ps.main(["--root", d, "--no-allowlist"]), 0)
+
+
+class LargeFiles(unittest.TestCase):
+    """A file that may be large is still held against the other rules."""
+    LONG = "x" * 200 + "\n"
+
+    def scan(self, *args, listed=True, text="see 10" + ".1.2.3\n"):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "ledger").mkdir()
+            (Path(d) / "ledger/a.jsonl").write_text(self.LONG + text)
+            al = Path(d) / "al.txt"
+            al.write_text("ledger/a.jsonl size\nal.txt *\n" if listed else "al.txt *\n")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                rc = ps.main(["--root", d, "--allowlist", str(al), "--max-bytes", "100", "--json", *args])
+            return rc, [f["rule"] for f in json.loads(out.getvalue())["findings"]]
+
+    def test_a_listed_file_is_read(self):
+        self.assertEqual(self.scan(), (1, ["private-ip"]))
+        self.assertEqual(self.scan(text="nothing\n"), (0, []))
+
+    def test_a_file_that_is_not_listed_is_refused_by_its_size_and_not_read(self):
+        self.assertEqual(self.scan(listed=False), (1, ["size"]))
+        self.assertEqual(self.scan("--deep", listed=False), (1, ["size", "private-ip"]))
+
+    def test_only_the_named_large_files(self):
+        self.assertEqual(self.scan("--read-large", ""), (0, []))
+        self.assertEqual(self.scan("--read-large", "ledger/a.jsonl"), (1, ["private-ip"]))
+        self.assertEqual(self.scan("--read-large", "ledger/a.jsonl", listed=False), (1, ["size", "private-ip"]))
 
 
 class ExtraPatterns(unittest.TestCase):

@@ -1,6 +1,7 @@
 #ifndef DUNGEON_RESOURCE08_SLOT0_H
 #define DUNGEON_RESOURCE08_SLOT0_H
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "engine/node.h"
 #include "dungeon/system/get_tile_chebyshev_distance_api.h"
 #include "shared/dungeon_image_buffer.h"
 #include "engine/entity/effect_slots.h"
@@ -66,7 +67,6 @@ extern s32 Control_CD(s32 event_code, void *event_data, void *payload);
 #include "engine/scene.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/motion.h"
-s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
 struct ObjectNodeHeader;
@@ -75,7 +75,6 @@ struct ObjectNodeHeader;
 #include "dungeon/effect/particle.h"
 
 
-void unlink_node(ObjectNodeHeader *);
 #include "engine/graphics.h"
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/item.h"

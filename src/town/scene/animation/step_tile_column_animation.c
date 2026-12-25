@@ -3,14 +3,14 @@
 #include "town/scene/motion.h"
 
 /* Advance the reel and draw its column at the current angle. */
-void step_tile_column_animation(SlotReelBody *reel)
+void old_slots_update_reel_scroll(SlotReelBody *reel)
 {
     s32 state = reel->state;
 
     switch (state) {
     case 0:
         reel->step = reel->angle = 0;
-        draw_wrapped_tile_column(reel->index, reel->symbol, reel->angle);
+        old_slots_draw_reel(reel->index, reel->symbol, reel->angle);
         reel->state = 1;
         return;
 
@@ -30,7 +30,7 @@ void step_tile_column_animation(SlotReelBody *reel)
             reel->angle += 32;
             reel->symbol = (reel->symbol + 1) % 12;
         }
-        draw_wrapped_tile_column(reel->index, reel->symbol, reel->angle);
+        old_slots_draw_reel(reel->index, reel->symbol, reel->angle);
         break;
 
     case 4:
@@ -40,7 +40,7 @@ void step_tile_column_animation(SlotReelBody *reel)
             reel->state = 0;
         }
 
-        draw_wrapped_tile_column(reel->index, reel->symbol, reel->angle);
+        old_slots_draw_reel(reel->index, reel->symbol, reel->angle);
 
     /* fallthrough */
     case 1:

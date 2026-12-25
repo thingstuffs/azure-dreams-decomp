@@ -34,9 +34,9 @@ void init_lit_mesh_object(TownObjectRecord *object, ObjectPosition *position, Li
     sprite->scale[0] = ONE;
     sprite->scale[1] = ONE;
     sprite->scale[2] = ONE;
-    sprite->color.c.r = g_game_work.view.tint.parts.tint_r;
-    sprite->color.c.g = g_game_work.view.tint.parts.tint_g;
-    sprite->color.c.b = g_game_work.view.tint.parts.tint_b;
+    sprite->color.c.r = g_game_work.view.tint.parts.r;
+    sprite->color.c.g = g_game_work.view.tint.parts.g;
+    sprite->color.c.b = g_game_work.view.tint.parts.b;
     position->z.v += 0x200000;
 
     init_scene_node_mode_3(&object->collider.head, position, town_lit_mesh_collision_bounds);
@@ -49,7 +49,7 @@ void update_spinning_object(TownObjectRecord *object, ObjectPosition *position, 
     retire_object_when_out_of_bounds(object, position);
     *angle += 0x20;
     t = *angle;
-    *angle = t & 0xFFF;
+    *angle = t & ANGLE_MASK;
 }
 
 /* Install the update handler and select mesh 30. */

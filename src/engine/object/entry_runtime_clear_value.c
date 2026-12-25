@@ -10,7 +10,7 @@ void clear_object_pool_records(void) {
 
     record = runtime_object_pool;
     for (record_index = 0; record_index < 0x14; record_index++) {
-        clear_word(&record->unk_00);
+        clear_word(&record->in_use);
         record++;
     }
 }

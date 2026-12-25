@@ -24,9 +24,9 @@ static s32 load_item_menu_display_resource(ItemMenuTransition *transition, s32 r
 
     transition->parts = parts;
     if (parts != 0) {
-        transition->part_vector.words.unk0 = display_vector_defaults.unk0;
-        transition->part_vector.words.unk4 = display_vector_defaults.unk4;
-        transition->part_vector.words.unk8 = display_vector_defaults.unk8;
+        transition->part_vector.words.rotation_xy = display_vector_defaults.rotation_xy;
+        transition->part_vector.words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
+        transition->part_vector.words.offset_yz = display_vector_defaults.offset_yz;
         set_menu_part_vectors(parts, &transition->part_vector, 0x1A);
         success = 1;
     }

@@ -151,7 +151,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
         }
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
         body->action_phase++;
-        play_sound_if_enabled(0x703);
+        play_sound_if_enabled(AUDIO_SPELL_CAST);
 
     /* fallthrough */
     case ACTOR_CHARGED_SPELL_CHARGE:
@@ -178,7 +178,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
                 item_sprite->frameTable = saber_item_effect_frames;
                 select_sprite_entry(item_sprite, animation_id, 0);
                 item_sprite->tpage_abr = BLEND_ADD;
-                item_sprite->clut = 0xFF80;
+                item_sprite->clut = -CLUT_ROWS(2);
                 item_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
                 actor_model = action_object->sprite;
@@ -218,7 +218,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
             body->action_state_flags |= ACTION_SPELL_RELEASED;
             sprite->flags |= SPRITE_OWN_CLUT;
             body->tail.scratch.saber.saved_clut = sprite->clut;
-            sprite->clut = 0x7E80;
+            sprite->clut = CLUT_ID(0, 506);
             body->action_phase++;
         }
 

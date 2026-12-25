@@ -35,7 +35,7 @@ ActorRecord *spawn_clown_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spa
 
     saved_tile_x = tile_x;
     saved_tile_y = tile_y;
-    object = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != NULL) {
         actor = NODE_BODY(object);
         actor_state = actor;

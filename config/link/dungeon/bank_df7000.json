@@ -102,7 +102,8 @@
         "0x800D36D0": "0x800D36D0",
         "0x80171DA0": "0x80154D74",
         "0x80171F64": "0x80154F38",
-        "0x80172628": "0x80155050"
+        "0x80172628": "0x80155050",
+        "0x8014D810": "0x801545C8"
       },
       "evidence": "; LL3a preserves prior rule-3 binding"
     },
@@ -293,7 +294,8 @@
       "vma": "0x80156584",
       "size": 780,
       "bindings": {
-        "0x800D36D0": "0x800D36D0"
+        "0x800D36D0": "0x800D36D0",
+        "0x80174574": "0x80156890"
       },
       "evidence": "; LL3a preserves prior rule-3 binding"
     },

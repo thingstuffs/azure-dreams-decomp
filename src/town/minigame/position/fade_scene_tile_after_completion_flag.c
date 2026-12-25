@@ -7,11 +7,11 @@
 
 
 /* Waits for a trigger flag, then decreases the level and sets completion flags. */
-void fade_scene_tile_after_completion_flag(SceneTileObject *tile, s32 unused_lower_color, s32 unused_saved_upper_color, s32 unused_upper_color) {
+void fade_scene_tile_after_completion_flag(MenuLineBody *tile, s32 unused_lower_color, s32 unused_saved_upper_color, s32 unused_upper_color) {
     MoleGameController *trigger;
     s16 phase;
 
-    trigger = tile->linked;
+    trigger = tile->owner;
     phase = tile->state;
 
     switch (phase) {

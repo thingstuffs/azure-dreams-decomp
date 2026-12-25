@@ -8,7 +8,7 @@
 #include "shared/object_node_flags.h"
 
 /* Advance motion and reduce scale, marking the effect complete at the scale threshold. */
-void advance_effect_and_reduce_scale(RisingScoreChild *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
+void old_tako_drift_and_shrink_effect(RisingScoreChild *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     u16 *flags;
     u16 next_scale;
     RisingScorePanel *panel;

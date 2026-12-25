@@ -11,16 +11,16 @@ void initialize_display_instances(ItemMenuDisplayLinks *owner, StorageDisplayBlo
     block->words[0] = display_defaults->words[0];
     block->words[1] = display_defaults->words[1];
     block->words[2] = display_defaults->words[2];
-    first_word = vector_defaults->unk0;
+    first_word = vector_defaults->rotation_xy;
     block->words[3] = display_defaults->words[3];
 
-    position->words.unk0 = first_word;
-    position->words.unk4 = vector_defaults->unk4;
-    position->words.unk8 = vector_defaults->unk8;
+    position->words.rotation_xy = first_word;
+    position->words.rotation_z_offset_x = vector_defaults->rotation_z_offset_x;
+    position->words.offset_yz = vector_defaults->offset_yz;
 
     owner->display = &block->display;
     owner->position = position;
-    owner->unk_00 = 0;
+    owner->draw_commands = 0;
 
     owner->display->x = -60;
     owner->display->y = -92;

@@ -5,8 +5,7 @@
 
 /* Return the selected value from the three global entries. */
 s32 get_mode_selected_value(void) {
-    u8 values[3];
+    u8 values[3] = { 10, 30, 60 };
 
-    memcpy(values, home_rank_storage_capacities, 3);
     return values[get_player_homerank()];
 }

@@ -37,7 +37,7 @@ void update_lift_object(PlayerRecord *effect_state, ObjectPosition *unused_posit
     u8 state;
     SpriteFrameState *target;
 
-    if (effect_state->unk_124 != 0) {
+    if (effect_state->carried_or_pushed_object != 0) {
         if (!(animation->flags & SPRITE_ANIM_DONE)) {
             return;
         }
@@ -51,7 +51,7 @@ void update_lift_object(PlayerRecord *effect_state, ObjectPosition *unused_posit
 
             lift_jitter_offsets[0] = 0;
             lift_jitter_offsets[1] = 0;
-            carried = effect_state->unk_124;
+            carried = effect_state->carried_or_pushed_object;
             entity_flags = carried->flags1C;
             effect_target = animation;
             if (!(entity_flags & ACTOR_PLAYER_SIDE)) {
@@ -84,9 +84,9 @@ void update_lift_object(PlayerRecord *effect_state, ObjectPosition *unused_posit
                 return;
             }
             play_sound_if_enabled(0x510);
-            adjust_source_value_and_finalize(effect_state->unk_124, dungeon_lift_object_dislike_tail_message);
+            adjust_source_value_and_finalize(effect_state->carried_or_pushed_object, dungeon_lift_object_dislike_tail_message);
 
-            entity = effect_state->unk_124;
+            entity = effect_state->carried_or_pushed_object;
             saved_global = *(s32 *)&held_item_record;
             *(s32 *)&held_item_record = 0;
             entity->flags1C &= ~ACTOR_LIFTED;

@@ -11,7 +11,7 @@ struct FreeSlotDisplayEffectBody;
 struct DisplaySpawnerEffectBody;
 struct SpellEffectHeader;
 struct SpriteFrameState;
-void spawn_free_slot_display_effect(struct DisplaySpawnerEffectBody *);
+void spawn_green_player_afterimage(struct DisplaySpawnerEffectBody *);
 void create_display_spawner_effect(struct SpellEffectHeader *, ObjectPosition *, SpriteFrameState *);
 
 /* The palette transition stores the sprite resource and lifetime on each child. */

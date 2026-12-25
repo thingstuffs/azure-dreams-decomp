@@ -4,7 +4,6 @@
 #include "engine/node.h"
 #include "shared/object_node_flags.h"
 
-extern ObjectNodeHeader *active_node_list_head;
 
 /* Clear flag bits 0xC00 in every node of the global list. */
 void unflag_all_active_nodes(void)

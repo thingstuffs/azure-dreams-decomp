@@ -12,6 +12,7 @@
 
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "shared/actor_action_flags.h"
+#include "shared/audio_commands.h"
 
 /* ActorRecord.action_phase of the attack. */
 enum HikewneAttackPhase {
@@ -64,7 +65,7 @@ void advance_hikewne_attack_animation(ActorRecord *body, ObjectPosition *positio
         if (body->action_timer != 6) {
             return;
         }
-        play_sound_if_enabled(0x808);
+        play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         return;
 
     case HIKEWNE_ATTACK_STEP_ON:

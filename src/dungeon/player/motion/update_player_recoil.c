@@ -53,9 +53,9 @@ void update_player_recoil(PlayerRecord *player, ObjectPosition *motion, SpriteFr
     if (frames_left > 0) {
         pos_x = motion->x.v;
         pos_y = motion->y.v;
-        motion->x.v = pos_x + (((((sprite->tile_x << 6) + TILE_SIZE / 2)
+        motion->x.v = pos_x + (((((sprite->tile_x << TILE_SHIFT) + TILE_SIZE / 2)
             << 0x10) - pos_x) / frames_left);
-        motion->y.v = pos_y + (((((sprite->tile_y << 6) + TILE_SIZE / 2)
+        motion->y.v = pos_y + (((((sprite->tile_y << TILE_SHIFT) + TILE_SIZE / 2)
             << 0x10) - pos_y) / player->actor.action_timer);
         velocity_x = motion->velocity_x.v;
         motion->velocity_x.v = (s32) (velocity_x + (velocity_x >> 0x1F)) >> 1;

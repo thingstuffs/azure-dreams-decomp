@@ -55,7 +55,7 @@ DungeonItemEntry *register_item_object_in_free_slot(DungeonItemEntry *item_recor
             slot = &GAME_STATE->items[index];
             *(u32 *)slot = *(u32 *)&held_item_record;
             *(u32 *)&held_item_record = 0;
-            ((PlayerRecord *)primary_actor_record)->unk_124 = 0;
+            ((PlayerRecord *)primary_actor_record)->carried_or_pushed_object = 0;
             primary_actor_record->flags1C &= ~ACTOR_CARRYING;
         } else {
 

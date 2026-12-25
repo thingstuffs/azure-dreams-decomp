@@ -8,7 +8,7 @@
 #include "shared/object_node_flags.h"
 
 /* Advance position by velocity, update the object, and propagate its status flags. */
-void advance_object_by_velocity(void *body, ObjectPosition *motion, SpriteFrameState *sprite) {
+void old_tako_move_particle_until_animation_ends(void *body, ObjectPosition *motion, SpriteFrameState *sprite) {
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
     motion->z.v += motion->velocity_z.v;

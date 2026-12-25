@@ -16,9 +16,9 @@ void init_animated_panel_elements(AnimatedMenuPanelBody *obj)
     u8 elem_index;
     s32 end_marker;
 
-    obj->vector.unk0 = display_vector_defaults.unk0;
-    obj->vector.unk4 = display_vector_defaults.unk4;
-    obj->vector.unk8 = display_vector_defaults.unk8;
+    obj->vector.rotation_xy = display_vector_defaults.rotation_xy;
+    obj->vector.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
+    obj->vector.offset_yz = display_vector_defaults.offset_yz;
     for (i = 0; i < 4; i++) {
         obj->elements[i].block.words[0] = display_block_defaults.words[0];
         obj->elements[i].block.words[1] = display_block_defaults.words[1];

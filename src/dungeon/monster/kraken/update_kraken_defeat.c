@@ -21,6 +21,7 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "shared/audio_commands.h"
 
 
 /* Advance an entity through motion, fading, and removal. */
@@ -73,10 +74,10 @@ void update_kraken_defeat(ActorRecord *body, ObjectPosition *motion, SpriteFrame
                 announce_familiar_defeat(entity);
             }
         }
-        play_sound_if_enabled(0x805);
+        play_sound_if_enabled(AUDIO_DEFEAT);
         sprite->tpage_abr = BLEND_ADD;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        sprite->clut -= 0x80;
+        sprite->clut -= CLUT_ROWS(2);
         body->action_phase++;
     /* fallthrough */
     case ACTOR_HOP_DEFEAT_PLAY_OUT:

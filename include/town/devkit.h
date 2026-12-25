@@ -20,10 +20,9 @@ typedef struct DevkitFlagState {
 extern DevkitFlagState *devkit_flag_state;
 
 struct ObjectNodeHeader;
-struct CopyBlock;
 typedef struct OvWork {
     s32 unk_00;
-    s32 unk_04;
+    s32 *flag_words; /* the bitmap of the indexed flags */
     s32 kind;
     TownSceneListOwner *list_owner;
     u32 packed_index_offset; /* shift_index_and_add_offset_b adds it */
@@ -140,7 +139,7 @@ void clear_stored_id_bits(void);
 void copy_overlay_work_record_trace(struct OvWork *p);
 
 /* copy_scene_buffer_data.c */
-void copy_scene_buffer_data(struct CopyBlock *source);
+void copy_scene_buffer_data(OvWork *source);
 
 
 /* copy_trace_overlay_work_record.c */
@@ -364,15 +363,15 @@ s32 check_devkit_secondary_condition_8070021c(s32 value_index);
 extern DevkitPageState *devkit_state_block_pointer;
 extern u8 devkit_block_assert_format[];
 extern u8 devkit_block_assert_filename[];
-extern s32 D_80702C14[];
-extern s32 devkit_scale_base;
+extern s32 devkit_scene_resource_entry[];
 extern s32 devkit_stored_runtime_word;
 extern s32 devkit_special_value;
 /* The first slot is the list owner in the copied work record at +0x0C. */
 extern TownSceneListRow devkit_block_override_scene_rows[];
 extern TownSceneListRow *devkit_block_scene_row_tables[];
 extern s32 devkit_block_list_busy_flag;
-extern s32 *devkit_block_row_index_lookup[];
+extern OvWork devkit_scene_overlay_work;
+extern OvWork devkit_scene_copy_buffer; /* the copy another build of the scene image keeps */
 extern s32 devkit_indexed_operation_offsets[];
 extern s16 devkit_leading_flag_ids[];
 

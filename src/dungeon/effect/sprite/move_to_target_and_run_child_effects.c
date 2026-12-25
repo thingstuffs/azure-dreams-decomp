@@ -16,7 +16,6 @@
 #include "shared/direction.h"
 
 /* The first word of object_flag_block, as a scalar of its own. */
-extern s32 D_800814A0;
 
 /* spell.phase of the spiral spell. */
 enum SpiralSpellPhase {
@@ -164,8 +163,8 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
             target_2[2].v = 0;
             target_2[1].v = 0;
             ctrl->target[0].v = 0;
-            target_2[0].w.i = ((target_cell_x << 16) >> 10) + 32;
-            target_2[1].w.i = ((target_cell_y[0] << 16) >> 10) + 32;
+            target_2[0].w.i = ((target_cell_x << 16) >> 10) + TILE_SIZE / 2;
+            target_2[1].w.i = ((target_cell_y[0] << 16) >> 10) + TILE_SIZE / 2;
             target_2[2].w.i = -1024;
             target_2[2].w.i = sample_terrain_surface_height(target_2[0].w.i, target_2[1].w.i, TERRAIN_FROM_TOP);
             if (target_2[2].w.i >= 513) {
@@ -226,7 +225,7 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
         do {
             if (ctrl->children[index] != 0) {
                 ctrl->children[index]->flags |= NODE_REMOVE;
-                D_800814A0 |= OBJECT_REMOVE_PENDING;
+                object_removal_flags |= OBJECT_REMOVE_PENDING;
                 ctrl->children[index] = 0;
             }
             index--;

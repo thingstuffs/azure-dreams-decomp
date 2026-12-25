@@ -40,7 +40,7 @@ ActorRecord *create_configured_actor_sprite(s16 mode, s16 tile_x, s16 tile_y, s1
     ActorRecord *work_copy;
 
     work = 0;
-    object = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != 0) {
         work = NODE_BODY(object);
         object->update_callback = update_actor_visual_motion;

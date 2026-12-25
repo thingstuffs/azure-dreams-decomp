@@ -13,5 +13,5 @@
 void initialize_scene_slot_60(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite)
 {
     register_object_slot_with_tables(object, 60, town_slot_60_state_handlers, town_slot_60_indexed_handlers, town_slot_60_animation_tables, town_slot_60_descriptor);
-    sprite->clut = 0x40;
+    sprite->clut = CLUT_ROWS(1);
 }

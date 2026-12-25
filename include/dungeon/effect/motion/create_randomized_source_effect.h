@@ -1,6 +1,7 @@
 #ifndef DUNGEON_OVL_193C848_H
 #define DUNGEON_OVL_193C848_H
 #include "engine/scene.h"
+#include "engine/audio.h"
 #include "shared/sprite_part_command.h"
 #include "dungeon/effect/spell_effect.h"
 #include "dungeon/level/tile_flags.h"
@@ -30,7 +31,7 @@ typedef struct TargetLiftSpellBody {
     u8 pad_0C[0x2];
     s16 direction;
     s16 timer;
-    s16 unk_12;
+    s16 travel_frames;
     s16 child_updates;
     s16 target_ground_height;
     u16 saved_facing;
@@ -70,12 +71,10 @@ typedef struct RandomSourceMotionScratch {
 
 /* Updates effect movement, target spinning, and completion across animation states. */
 #include "slus.h"
-void drain_audio_commands_and_service_channels(void);
 void D_80024048(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 #include "modules/dungeon_ovl_1852800.h"
 #include "shared/entity.h"
 extern SpritePartCommand scaled_rotating_effect_commands;
-#include "engine/graphics/lit_mesh_callback_data.h"
 void move_sprite_in_radial_direction(RandomizedSourceEffectBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
 void *create_randomized_source_effect(TargetLiftSpellBody *parent);
 void advance_scaled_rotating_effect(ScaledRotatingEffectBody *body, ObjectPosition *motion, SpriteFrameState *sprite);

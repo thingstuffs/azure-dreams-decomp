@@ -97,7 +97,7 @@ void advance_boss_actor_movement_state(ActorRecord *body, ObjectPosition *unused
                     s32 dir_index;
 
                     x_table_base = dir_step_x;
-                    dir_index = (actor->approach_direction + ((*heading_ref)->facing >> 9)) & 7;
+                    dir_index = (actor->approach_direction + ((*heading_ref)->facing >> DIRECTION_SHIFT)) & DIRECTION_MASK;
                     target_x = position_base->tile_x + (u16)x_table_base[dir_index];
                     target_y = reference_tile_object.tile_y + (u16)dir_step_y[dir_index];
                     if ((sprite->tile_x != (target_x & 0xFFFFU))

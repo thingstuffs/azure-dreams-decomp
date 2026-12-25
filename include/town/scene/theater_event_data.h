@@ -13,6 +13,6 @@ extern TownObjectSet theater_object_sets[];
 extern TownObjectSet *theater_active_sets;
 extern u8 theater_fixed_entry_script[];
 extern u8 theater_pad36_script[];
-extern u8 theater_override_match_response[];
+extern u8 theater_in_region_response[];
 
 #endif

@@ -10,14 +10,14 @@
       "evidence": "docs/evidence/town_pending_record_values_g00577.imports.json",
       "declaration": "include/town/player/pending_record_values_g00577.h"
     },
-    "D_80082EA8": {
-      "symbol": "D_80082EA8",
+    "D_80082E80": {
+      "symbol": "D_80082E80",
       "kind": "runtime_data",
-      "vma": 2148019880,
-      "view_bytes": 12,
+      "vma": 2148019840,
+      "view_bytes": 64,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_pending_record_values_g00577.imports.json",
-      "declaration": "include/town/player/pending_record_values_g00577.h"
+      "declaration": "include/shared/tile_object.h"
     }
   },
   "views": {},

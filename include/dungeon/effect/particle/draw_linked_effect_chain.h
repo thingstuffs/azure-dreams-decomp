@@ -70,7 +70,7 @@ typedef struct LinkedTrailSpellBody {
     u8 pad38[2];
     u16 age;
     u8 pad3C[0x18];
-    s16 path[24];
+    s16 path[8][3]; /* eight points of three coordinates */
     s16 base[3];
 } LinkedTrailSpellBody;
 
@@ -94,7 +94,7 @@ void project_vertex_shaded_effect_quad(EntityEffectSequencePrefix *quad, ObjectP
 s32 draw_linked_effect_chain(EntityEffectSequencePrefix *quad, ObjectPosition *position, SpriteFrameState *sprite);
 void update_effect_countdown_fields(EntityEffectSequenceBody *body);
 void fade_moving_effect(RotatingDirectionalSpriteBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
-void fade_gray_sprite_by_remaining_life(GrayFadeEffectBody *fadeState, void *unused, SpriteFrameState *sprite);
+void fade_gray_sprite_by_remaining_life(GrayFadeEffectBody *fadeState, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void fade_quad_vertex_colors(EntityEffectSequencePrefix *fade);
 void interpolate_quad_geometry_and_fade_colors(EntityEffectSequencePrefix *effect);
 void fade_and_rotate_effect_sprite(EntityEffectSequenceBody *effect, s32 unused, SpriteFrameState *sprite);

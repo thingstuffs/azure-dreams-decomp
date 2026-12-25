@@ -35,7 +35,7 @@ ActorRecord *spawn_kewne_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spaw
     entity_data = 0;
     saved_tile_x = tile_x;
     saved_tile_y = tile_y;
-    entity = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    entity = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (entity != 0) {
         entity_data = NODE_BODY(entity);
         entity->update_callback = update_kewne_actor;

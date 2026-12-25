@@ -133,7 +133,7 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
             }
             body->action_timer = 10;
             body->action_phase++;
-            play_sound_if_enabled(0x703);
+            play_sound_if_enabled(AUDIO_SPELL_CAST);
             return;
         }
         position->velocity_x.v = position->velocity_y.v = position->velocity_z.v = 0;
@@ -180,7 +180,7 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
             effect_sprite->frameTable = glacier_spell_effect_frames;
             select_sprite_entry(effect_sprite, animation_id, 0);
             effect_sprite->tpage_abr = BLEND_ADD;
-            effect_sprite->clut = 0xFF80;
+            effect_sprite->clut = -CLUT_ROWS(2);
             effect_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
             owner_sprite = owner_object->sprite;

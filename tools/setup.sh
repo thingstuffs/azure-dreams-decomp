@@ -185,7 +185,7 @@ fi
 
 if [ $fail = 0 ]; then
   say "OK: toolchain, assembler, mkpsxiso, venv, disc and containers provisioned under $ROOT"
-  say "next: tools/build/build_slus.sh (SLUS SHA-1 gate), tools/build/mk_ovl_root.sh + tools/build/gate_all.py (overlay windows)"
+  say "next: make configure, make -j4, make check (docs/BUILD.md)"
 else
   say "setup incomplete (see GAP lines)"; exit 1
 fi

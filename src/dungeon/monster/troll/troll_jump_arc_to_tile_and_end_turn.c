@@ -35,7 +35,7 @@ void troll_jump_arc_to_tile_and_end_turn(ActorRecord *body, ObjectPosition *moti
         if (arc_ticks != 0) {
             target_x = sprite->tile_x;
             world_x = motion->x.w.i;
-            target_x <<= 6;
+            target_x <<= TILE_SHIFT;
             world_x -= TILE_SIZE / 2;
 
             motion->velocity_x.v =

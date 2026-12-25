@@ -177,6 +177,24 @@ class StepTests(unittest.TestCase):
             with self.assertRaises(P.StepFailure, msg=(code, out)):
                 P.scan_findings(code, out, 'Traceback', 'scan')
 
+    def test_publish_scan_reads_the_large_files_a_change_touches(self):
+        """A large file is a size finding on both sides, so only its text can say what the change put into it."""
+        s, line, mail = Scratch(), 'x' * 99 + '\n', 'write to a.person' + '@' + 'mail.org\n'
+        (s.root/'tools').mkdir()
+        (s.root/'tools/prepublish_scan.py').write_text((ROOT/'tools/prepublish_scan.py').read_text())
+        (s.root/'tools/prepublish_allowlist.txt').write_text('ledger/listed.jsonl size\ntools/* *\n')
+        big = line * ((1 << 20) // len(line) + 1)
+        for name in ('listed', 'other', 'untouched'):
+            (s.root/'ledger'/(name + '.jsonl')).write_text(big + (mail if name != 'listed' else ''))
+        git(s.root, 'add', '-A')
+        git(s.root, 'commit', '-qm', 'large files, two with an address')
+        s.base = git(s.root, 'rev-parse', 'HEAD').strip()
+        s.commit({'ledger/other.jsonl': big + line + mail, 'ledger/listed.jsonl': big + line})
+        self.assertIn('no rule counts more', s.preflight().step_publish_scan())
+        s.commit({'ledger/listed.jsonl': big + mail})
+        with self.assertRaisesRegex(P.StepFailure, 'ledger/listed.jsonl email 0 -> 1'):
+            s.preflight().step_publish_scan()
+
     def test_crashing_regeneration_restores_what_it_wrote(self):
         s = Scratch()
         (s.root/'tools').mkdir()
@@ -286,6 +304,42 @@ class StepTests(unittest.TestCase):
                                                               '--root', str(s.root)]))
         self.assertEqual(argv[-2:], ['--covered', str(Path('holds.tsv').resolve())])
         self.assertNotIn('--fail-uncovered', argv)
+
+    def docs_step(self, *answers):
+        pf = Scratch().preflight()
+        pf.tmp.mkdir(parents=True, exist_ok=True)
+        answers = list(answers)
+        pf.tool = lambda *argv, **kw: answers.pop(0)
+        return pf.step_docs()
+
+    def test_the_pages_are_checked_after_the_steps_that_read_the_source(self):
+        names = [name for name, _ in P.Preflight.STEPS]
+        self.assertGreater(names.index('docs'), names.index('header-declarations'))
+        good = (0, 'figures: 1 old, 0 errors\n', '')
+        self.assertEqual(self.docs_step(good, (0, '75 pages; 0 findings\n', '')), '75 pages; 0 findings; figures: 1 old, 0 errors')
+        with self.assertRaisesRegex(P.StepFailure, 'link docs/a.md:3 gone.md'):
+            self.docs_step(good, (1, 'old\tSTATUS.md:9\tdocs/B.md\tolder\nlink\tdocs/a.md:3\tgone.md\tno file\n1 pages; 1 findings\n', ''))
+        with self.assertRaisesRegex(P.StepFailure, 'no block is called'):
+            self.docs_step((1, 'ERROR: README.md: no block is called x\nfigures: 0 old, 1 errors\n', ''))
+
+    def test_a_check_of_the_pages_that_takes_too_long_was_not_run(self):
+        late = (124, '', 'timeout after 600s')
+        with self.assertRaisesRegex(P.StepSkip, 'NOT RUN'):
+            self.docs_step(late)
+        with self.assertRaisesRegex(P.StepSkip, 'NOT RUN'):
+            self.docs_step((0, 'figures: 0 old, 0 errors\n', ''), late)
+        code, out, err = P.run([sys.executable, '-u', '-c', 'import sys,time; print("a"); print("b", file=sys.stderr); time.sleep(20)'],
+                               '.', timeout=2)
+        self.assertEqual((code, out, err), (124, 'a\n', 'b\n\ntimeout after 2s'))
+
+    def test_the_check_of_the_pages_waits_for_a_busy_disk(self):
+        pf = Scratch().preflight()
+        pf.tmp.mkdir(parents=True, exist_ok=True)
+        waits = []
+        pf.tool = lambda *argv, timeout=None, **kw: waits.append(timeout) or (0, 'done\n', '')
+        pf.step_docs()
+        self.assertEqual(len(waits), 2)
+        self.assertGreaterEqual(min(waits), 300)    # the same check once took 104 s for 5 s of work
 
     def test_headers_that_disagree_stop_the_preflight(self):
         self.assertIn(('header-declarations', 'gate'), P.Preflight.STEPS)

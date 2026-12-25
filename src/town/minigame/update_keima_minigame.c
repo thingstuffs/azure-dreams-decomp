@@ -349,7 +349,7 @@ void update_race_track_minigame(KeimaState *game) {
         }
         game->timer--;
         if ((s16)game->timer <= 0) {
-            SD_Call(0x72);
+            SD_Call(AUDIO_STOP_EFFECTS);
             game->timer = 0x1E;
             game->flags |= 0x8000;
             game->stage++;

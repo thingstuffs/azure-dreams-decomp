@@ -3,6 +3,7 @@
 #include "town/person/position.h"
 #include "town/player/motion.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/direction.h"
 
 extern void initialize_target_and_handler_table();
 
@@ -18,10 +19,10 @@ void move_entity_in_current_direction(TownPlayerRecord *move_state, ObjectPositi
     }
     direction = move_state->facing;
     switch (direction) {
-    case 0x400:
+    case ANGLE_QUARTER_TURN:
         position->x.v += 0x120000;
         break;
-    case 0xC00:
+    case 3 * ANGLE_QUARTER_TURN:
         position->x.v -= 0x120000;
         break;
     case 0:

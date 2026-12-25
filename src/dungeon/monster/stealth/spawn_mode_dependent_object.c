@@ -40,7 +40,7 @@ ActorRecord *spawn_stealth_slot_g(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_h
 
     result = 0;
     mode = 1;
-    object = allocate_list_node(274, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != 0) {
         body = object + 1;
         result = body;
@@ -83,7 +83,7 @@ ActorRecord *spawn_stealth_slot_g(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_h
             actor->action_data.halves.high = 1;
             part1->tpage_abr = BLEND_ADD_QUARTER;
             part1->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            part1->clut -= 0x80;
+            part1->clut -= CLUT_ROWS(2);
             unlink_node(object_base);
             retire_tracked_effect_by_id(object_base);
         }

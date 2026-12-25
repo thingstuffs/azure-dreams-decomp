@@ -1,4 +1,5 @@
 #include "town/data.h"
+#include "slus.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "engine/graphics/sprite_animation.h"
 #include "shared/dungeon_item_entries.h"
@@ -71,9 +72,9 @@ void initialize_sprite_defaults(TownObjectRecord *body, SpriteFrameState *sprite
     object->clut = 0;
     object->flags = 0;
     object->tpage_abr = 0;
-    object->color.c.r = g_game_work.view.tint.parts.tint_r;
-    object->color.c.g = g_game_work.view.tint.parts.tint_g;
-    object->color.c.b = g_game_work.view.tint.parts.tint_b;
+    object->color.c.r = g_game_work.view.tint.parts.r;
+    object->color.c.g = g_game_work.view.tint.parts.g;
+    object->color.c.b = g_game_work.view.tint.parts.b;
     object->flags = 0;
     object->rotation[2] = 0;
     object->rotation[1] = 0;
@@ -81,7 +82,7 @@ void initialize_sprite_defaults(TownObjectRecord *body, SpriteFrameState *sprite
     object->frame_entry = 0;
     object->frame_index = 0;
     object->frame_ticks = 0;
-    register_node(NODE_HEADER(body), lit_mesh_renderer_address);
+    register_node(NODE_HEADER(body), draw_linked_lit_meshes);
     object->mesh_index = mesh_index;
 }
 
@@ -284,7 +285,7 @@ s32 spawn_town_entry_object(s32 callback_id, s32 angle_index, s32 state_94, u8 s
 
     saved_angle_index = angle_index;
     saved_state_94 = state_94;
-    object = allocate_list_node(0x136, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
     if (object == 0) {
         return 0;
     }
@@ -635,11 +636,11 @@ void set_window_sprite_for_mode(TownObjectRecord *owner, SpriteFrameState *sprit
     }
     select_record_entry_and_value(sprite, window_sprites[mode], 0);
     if (flags & 2) {
-        sprite->clut = 0x100;
+        sprite->clut = CLUT_ROWS(4);
         return;
     }
     if (flags & 4) {
-        sprite->clut = 0x200;
+        sprite->clut = CLUT_ROWS(8);
         return;
     }
     sprite->clut = 0;
@@ -728,7 +729,7 @@ ObjectNodeHeader *create_selection_entry_object(DungeonItemEntry *item, Fixed161
     TownObjectRecord *object;
     u8 type;
 
-    created = allocate_list_node(0x136, &scene_object_list_anchor.next);
+    created = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
     if (created == 0) {
         return 0;
     }
@@ -901,7 +902,7 @@ void initialize_town_object_by_mode(TownObjectRecord *object, ObjectPosition *po
             object->item.kind = GAME_STATE->town_monster_entries[object->item_slot].kind;
             object->item.amount = GAME_STATE->town_monster_entries[object->item_slot].amount;
             object->item.flags = GAME_STATE->town_monster_entries[object->item_slot].flags;
-            start_entity_bob(object, object, position, sprite);
+            start_entity_bob(object, &object->collider, position, sprite);
         }
 
     if (is_map_state_in_special_range() == 0) {

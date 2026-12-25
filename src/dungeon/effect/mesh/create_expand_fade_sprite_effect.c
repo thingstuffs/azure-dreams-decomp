@@ -51,7 +51,7 @@ void create_expand_fade_sprite_effect(void)
         render_config = expand_fade_sprite_source;
         motion->height_offset = height_or_shade;
         render_data = obj->sprite;
-        render_data->color.c.b = (height_or_shade = 0x80);
+        render_data->color.c.b = (height_or_shade = COLOR_NEUTRAL_LEVEL);
         render_data->color.c.r = render_data->color.c.g = height_or_shade;
         select_record_entry_and_value(render_data, render_config, 0);
         render_data->scale_x = render_data->scale_y = 0x200;

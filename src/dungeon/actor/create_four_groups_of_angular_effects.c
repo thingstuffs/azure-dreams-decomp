@@ -32,16 +32,16 @@ void *create_four_groups_of_angular_effects(s16 pos_x, s16 pos_y, s16 pos_z, s32
 
     rect.words[0] = 0x01800380;
     rect.words[1] = 0x400040;
-    angle = ((view_facing_angle_alias + 0x500) >> 9) & 7;
-    facing = angle << 9;
+    angle = ((view_facing_angle_alias + 0x500) >> DIRECTION_SHIFT) & DIRECTION_MASK;
+    facing = angle << DIRECTION_SHIFT;
     sprite = angular_effect_ellipse_source;
     data = &rect;
     draw_textured_ellipse(sprite, data, 1, 0);
-    base_angle = angle << 9;
+    base_angle = angle << DIRECTION_SHIFT;
     group_index = 0;
 next_group:
     sample_index = 0;
-    motion_angle = base_angle + 0x400;
+    motion_angle = base_angle + ANGLE_QUARTER_TURN;
     scale_shift = 5 - group_index;
 spawn:
     effect = allocate_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);

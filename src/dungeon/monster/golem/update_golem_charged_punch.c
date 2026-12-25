@@ -14,6 +14,7 @@
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "shared/actor_action_flags.h"
 #include "shared/actor_property_flags.h"
+#include "shared/audio_commands.h"
 
 
 /* ActorRecord.action_phase of the charged punch. */
@@ -65,7 +66,7 @@ void update_golem_charged_punch(ActorRecord *body, ObjectPosition *motion, Sprit
         if (!(flags & SPRITE_ANIM_STEPPED)) {
             return;
         }
-        play_sound_if_enabled(0x808);
+        play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         body->tail.scratch.golem.child = create_randomized_offset_object(body, motion, sprite);
         body->action_phase++;
         return;

@@ -147,13 +147,13 @@ s32 find_min_qualifying_plane_height(u32 query_x, u32 query_y, s16 query_height,
             }
             cell_x_coord = x;
             cell = world->maskX & (cell_x_coord / 64);
-            scratch->lookup.index = cell;
+            scratch->cell_index = cell;
             cell_y_coord = y;
             cell += (s16)(world->maskY & (cell_y_coord / 64)) << world->shiftX;
-            scratch->lookup.index = cell;
+            scratch->cell_index = cell;
             if (tiles[cell] != 0) {
                 scratch->x = scratch->base_x - scratch->scan.inner_offset;
-                face = world->cell_faces[(tiles[scratch->lookup.index] & 0x3FFF)];
+                face = world->cell_faces[(tiles[scratch->cell_index] & 0x3FFF)];
                 while (scratch->planes[face->plane].z < 0) {
                     if (!(face->edge_flags & 1)) {
                         local_x = scratch->x;
@@ -300,15 +300,15 @@ s16 find_highest_surface_within_range(s32 world_x, s32 world_y, s16 height) {
             if (biased_x < 0)
                 biased_x += 0x3F;
             tile_x = (u16)map->maskX & (biased_x >> 6);
-            scratch->lookup.index = tile_x;
+            scratch->cell_index = tile_x;
             biased_y = scan_y;
             tile_index = tile_x + ((s16)(map->maskY & (biased_y / 64)) << map->shiftX);
-            scratch->lookup.index = tile_index;
+            scratch->cell_index = tile_index;
 
-            if (grid[scratch->lookup.index] != 0) {
+            if (grid[scratch->cell_index] != 0) {
                 TownHeightFace *cell;
                 scratch->x = scratch->base_x - scratch->scan.inner_offset;
-                cell = map->cell_faces[grid[scratch->lookup.index] & 0x3FFF];
+                cell = map->cell_faces[grid[scratch->cell_index] & 0x3FFF];
                 /* The indexed face is as long as two of these records; its flags end the second. */
                 if (!(cell[1].edge_flags & 0x40)) {
                     cell--;
@@ -445,14 +445,14 @@ s16 find_smallest_surface_x_across_tiles(s32 query_x, s32 query_y, s32 query_z)
                 break;
             }
 
-            scratch->lookup.index = grid->maskX &
+            scratch->cell_index = grid->maskX &
                 (x / 64);
-            tile = scratch->lookup.index +
+            tile = scratch->cell_index +
                 ((grid->maskY & (y / 64)) << grid->shiftX);
-            scratch->lookup.index = tile;
+            scratch->cell_index = tile;
             if (occupancy[tile] != 0) {
                 scratch->query.search.inner_offset = scratch->scan.inner_offset;
-                entry = grid->cell_faces[occupancy[scratch->lookup.index] & 0x3FFF];
+                entry = grid->cell_faces[occupancy[scratch->cell_index] & 0x3FFF];
                 for (;;) {
                     TownIndexedSurfaceCell *current = entry;
                     if (scratch->planes[current->plane].x < 0 &&
@@ -582,14 +582,14 @@ s16 find_greatest_cell_intersection(s32 x, s32 y, s32 z)
             }
 
             tile_x = map->maskX & (scan_x / 64);
-            scratch->lookup.index = tile_x;
-            scratch->lookup.index += (map->maskY & (scan_z / 64)) << map->shiftX;
+            scratch->cell_index = tile_x;
+            scratch->cell_index += (map->maskY & (scan_z / 64)) << map->shiftX;
 
-            if (tiles[scratch->lookup.index] != 0) {
+            if (tiles[scratch->cell_index] != 0) {
                 TownIndexedSurfaceCell *cell;
 
                 scratch->query.search.inner_offset = scratch->scan.inner_offset;
-                cell = map->cell_faces[tiles[scratch->lookup.index] & 0x3FFF];
+                cell = map->cell_faces[tiles[scratch->cell_index] & 0x3FFF];
                 for (;; cell++) {
                     if (scratch->planes[cell->plane].x > 0 &&
                         !(cell->edge_flags & 1)) {
@@ -725,17 +725,17 @@ s16 find_lowest_surface_height(s32 world_x, s32 world_y, s32 z)
             }
             cell_y = scan_y;
             column = cell_x >> 6;
-            scratch->lookup.index = map->maskX & column;
+            scratch->cell_index = map->maskX & column;
             if (cell_y < 0) {
                 cell_y += 0x3F;
             }
-            scratch->lookup.index = (scratch->lookup.index + ((s16)(map->maskY & (cell_y >> 6)) << map->shiftX));
+            scratch->cell_index = (scratch->cell_index + ((s16)(map->maskY & (cell_y >> 6)) << map->shiftX));
 
-            if (grid[scratch->lookup.index] != 0) {
+            if (grid[scratch->cell_index] != 0) {
                 TownIndexedSurfaceCell *record;
 
                 scratch->query_x = scratch->tile_query_x - scratch->scan.inner_offset;
-                record = map->cell_faces[grid[scratch->lookup.index] & 0x3FFF];
+                record = map->cell_faces[grid[scratch->cell_index] & 0x3FFF];
                 for (;;) {
                     if ((scratch->planes[record->plane].y < 0) && !(record->edge_flags & 1)) {
                         s32 height;
@@ -868,19 +868,19 @@ s16 find_highest_valid_cell_height(s32 world_x, s32 world_z, s32 world_y)
             }
 
             grid_x = scan_x;
-            scratch->lookup.index = map->maskX & (grid_x / 64);
+            scratch->cell_index = map->maskX & (grid_x / 64);
 
             grid_z = scan_z;
-            scratch->lookup.index +=
+            scratch->cell_index +=
                 (s16)(map->maskY & (grid_z / 64)) << map->shiftX;
 
-            if (tiles[scratch->lookup.index] != 0) {
+            if (tiles[scratch->cell_index] != 0) {
                 u16 tile_entry;
                 TownIndexedSurfaceCell *cell;
 
                 scratch->query_x =
                     scratch->tile_query_x - scratch->scan.inner_offset;
-                tile_entry = tiles[scratch->lookup.index];
+                tile_entry = tiles[scratch->cell_index];
                 cell = map->cell_faces[tile_entry & 0x3FFF];
 
                 for (;;) {

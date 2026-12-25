@@ -10,7 +10,6 @@
 
 /* Monster-owned imports; preserve their registered declaration contracts. */
 /* Eight interleaved particle velocity adjustments selected by facing. */
-extern const SignedPair16 blume_slot_g_direction_steps[8];
 
 extern u8 blume_direction_frames[];
 extern u8 blume_direction_frames_2[];

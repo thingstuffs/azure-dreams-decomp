@@ -221,9 +221,9 @@ s32 prepare_familiar_prompt(CachedFamiliarPrompt *prompt, s32 count)
     if (prompt->parts != 0) {
         prompt->packets = append_allocated_node_body(resources, 9);
         if (prompt->packets != 0) {
-            prompt->part_common.words.unk0 = display_vector_defaults.unk0;
-            prompt->part_common.words.unk4 = display_vector_defaults.unk4;
-            prompt->part_common.words.unk8 = display_vector_defaults.unk8;
+            prompt->part_common.words.rotation_xy = display_vector_defaults.rotation_xy;
+            prompt->part_common.words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
+            prompt->part_common.words.offset_yz = display_vector_defaults.offset_yz;
             set_menu_part_vectors(prompt->parts, &prompt->part_common, 27);
             ready = 1;
         }
@@ -241,15 +241,15 @@ void configure_familiar_prompt_links(CachedFamiliarPrompt *prompt, ItemMenuDispl
     block->words[0] = display_block_defaults.words[0];
     block->words[1] = words[1];
     block->words[2] = words[2];
-    coordinate = display_vector_defaults.unk0;
+    coordinate = display_vector_defaults.rotation_xy;
     block->words[3] = words[3];
-    vector->words.unk0 = coordinate;
-    vector->words.unk4 = defaults->unk4;
-    vector->words.unk8 = defaults->unk8;
+    vector->words.rotation_xy = coordinate;
+    vector->words.rotation_z_offset_x = defaults->rotation_z_offset_x;
+    vector->words.offset_yz = defaults->offset_yz;
 
     links->display = &block->display;
     links->position = vector;
-    links->unk_00 = 0;
+    links->draw_commands = 0;
     links->display->x = x.coordinate;
     links->display->y = y.coordinate;
     links->display->depth = 512;

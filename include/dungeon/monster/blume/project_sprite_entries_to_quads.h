@@ -7,51 +7,9 @@
 #define RotMatrix __sdk_RotMatrix
 #include "sdk/libgte.h"
 #undef RotMatrix
+#include "engine/graphics/sprite_packet.h"
 #include "shared/game_work.h"
 #include "shared/sprite_part_command.h"
-
-
-typedef struct T_80170874_S_80DB9000_9 {
-    u8 pad_00[0x3]; s8 unk_03;
-    s32 unk_04;
-    u16 unk_08;
-    u16 unk_0A;
-    s16 unk_0C;
-    s16 unk_0E;
-    u16 unk_10;
-    u16 unk_12;
-    /* UNION: project_sprite_entries_to_quads writes the +0x14 UV pair in the current packet from
-     * packetCursor, then corrects U by byte on that packet. */
-    union {
-        s16 s16;
-        u8 u8;
-    } unk_14;
-    u16 unk_16;
-    u16 unk_18;
-    u16 unk_1A;
-    /* UNION: project_sprite_entries_to_quads writes the +0x1C UV pair in the current packet from
-     * packetCursor, then corrects V by byte on that packet. */
-    union {
-        s16 s16;
-        struct {
-            u8 pad_1C[0x1];
-            u8 unk_1D;
-        } u8;
-    } unk_1C;
-    u8 pad_1E[0x2];
-    u16 unk_20;
-    s16 unk_22;
-    /* UNION: project_sprite_entries_to_quads writes the +0x24 UV pair in the current packet from
-     * packetCursor, then corrects U and V by byte on that packet. */
-    union {
-        s16 s16;
-        struct {
-            u8 unk_24;
-            u8 unk_25;
-        } u8;
-    } unk_24;
-} T_80170874_S_80DB9000_9;
-
 
 extern void RotMatrix();
 #endif

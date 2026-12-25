@@ -13,6 +13,7 @@
 #define AZ_FOREIGN_LOCAL_SD_CALL_80058F88
 #include "town/devkit/old_minigame_imports.h"
 #include "shared/object_node_flags.h"
+#include "shared/direction.h"
 #undef AZ_FOREIGN_LOCAL_SD_CALL_80058F88
 
 void SD_Call_80058F88();         /* SD_Call_80058F88 is SD_Call(int). It is declared without a prototype because the extra arguments passed to it are needed to match. */
@@ -23,8 +24,8 @@ typedef struct CollectionLineSpawnData {
 } CollectionLineSpawnData;
 
 /* Advances the animation and item collection sequence and clamps its position. */
-void run_collection_round_sequence(TownCollectionSequence *sequence) {
-    TownCollectionText record_params;
+void old_snowball_update_controller(TownCollectionSequence *sequence) {
+    TextGlyphBody record_params;
     CollectionLineSpawnData line_params;
     s32 sound;
     s16 state;
@@ -48,7 +49,7 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
     ObjectPosition *position;
     ObjectPosition *item_position;
     s16 *position_x;
-    TownRoundAnimation *work;
+    TownPlayerRecord *work;
     TownCollectionActor *actor;
     s32 direction_flags;
     s32 saved_flags;
@@ -73,12 +74,12 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
         sequence->saved_y = start_y;
         town_motion_state.velocity_z.v = -0x200000;
         town_motion_state.velocity_x.v = town_motion_state.velocity_y.v = -0x200000;
-        work->action_callback = (s32) &invoke_object_state_callback_802483B8;
+        work->action_callback = invoke_object_state_callback_802483B8;
         work->sub_callback = fall_to_ground_height;
 
     /* fallthrough */
     case 1:
-        work->angle = (work->angle + 0x200) & 0xFFF;
+        work->facing = (work->facing + ANGLE_STEP) & ANGLE_MASK;
         sequence->timer_or_angle--;
         if (sequence->timer_or_angle <= 0) {
             sequence->timer_or_angle = 0x10;
@@ -93,7 +94,7 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
 
     case 2:
         position_x = &town_motion_state.x.w.i;
-        work->angle = (work->angle + 0x200) & 0xFFF;
+        work->facing = (work->facing + ANGLE_STEP) & ANGLE_MASK;
         if (*position_x < 0x420) {
             *position_x = 0x420;
         }
@@ -119,12 +120,12 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
             *position_y = eased_y;
         }
         position = &town_motion_state;
-        work->angle = (work->angle + 0x200) & 0xFFF;
+        work->facing = (work->facing + ANGLE_STEP) & ANGLE_MASK;
         height_or_index = func_8025E01C(position);
         if (!(town_motion_state.z.w.i < height_or_index)) {
-            if (work->angle == 0x800) {
+            if (work->facing == ANGLE_HALF_TURN) {
                 sequence->state = 4;
-                create_eight_objects_from_kind_table(sequence);
+                old_snowball_create_targets(sequence);
                 initialize_scene_action_record_80244660(work, position, &devkit_reference_tile_object);
             }
         }
@@ -138,14 +139,14 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
         break;
 
     case 5:
-        angle = work->angle;
-        if (angle >= 0x801) {
-            work->angle -= 0x200;
-        } else if (angle < 0x800) {
-            work->angle += 0x200;
+        angle = work->facing;
+        if (angle > ANGLE_HALF_TURN) {
+            work->facing -= ANGLE_STEP;
+        } else if (angle < ANGLE_HALF_TURN) {
+            work->facing += ANGLE_STEP;
         }
         if ((service_script_controller_80052374(angle) == 0) && (actor->state == 8)) {
-            work->angle = 0x800;
+            work->facing = ANGLE_HALF_TURN;
             stop_scene_player_and_defer_action_setup_80244588();
             apply_global_scene_value_802445FC(devkit_movement_interaction_direction_frames);
             sequence->saved_x = town_motion_state.x.w.i;
@@ -190,14 +191,14 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
         if (actor->state == 9) {
             stop_scene_player_and_defer_action_setup_80244588();
             apply_global_scene_value_802445FC(devkit_movement_interaction_direction_frames);
-            create_object_from_pairs_and_words(&raise_object_flag_when_linked_state_7, line_params.points, line_params.colors, sequence);
+            old_snowball_create_line(&old_snowball_retire_last_line, line_params.points, line_params.colors, sequence);
             sequence->timer_or_angle = 0x200;
             sequence->angle_step = 0;
             sequence->state = 7;
             sequence->flags &= 0x7FFF;
             break;
         }
-        create_object_from_pairs_and_words(&set_bit_preceding_flags_global, line_params.points, line_params.colors, sequence);
+        old_snowball_create_line(&old_snowball_retire_transient_line, line_params.points, line_params.colors, sequence);
         break;
 
     case 7:
@@ -222,16 +223,16 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
             sequence->flags = direction_flags;
         }
         sequence->timer_or_angle = ((sequence->timer_or_angle
-            + sequence->angle_step + 0x1000) & 0xFFF);
-        draw_rotating_collection_frame(sequence);
+            + sequence->angle_step + ANGLE_FULL_TURN) & ANGLE_MASK);
+        old_snowball_create_line_cage(sequence);
         if (actor->state == 0xA) {
             initialize_town_context_action_802441A4();
-            work->action_callback = (s32) &func_80243A38;
+            work->action_callback = update_actor_interaction_actions_80243A38;
             round_index = sequence->round_index;
             record_params.y = 0xB6;
-            record_params.style = 3;
-            record_params.color = 0x808080;
-            record_params.clut = 0x7C80;
+            record_params.blend_mode = 3;
+            record_params.color = COLOR_NEUTRAL;
+            record_params.clut = CLUT_ID(0, 498);
             record_params.x = (round_index * 0x10) + 0x64;
             /* NOTE: record_params is not initialised here, so this clears bit 0 of whatever stale stack word retail leaves
              * in flags; the other bits keep that stale value too. */
@@ -240,9 +241,9 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
             record_params.text = record_addr;
             round_count_addr = &collection_round_item_counts[sequence->round_index];
             record_params.state = 0;
-            record_params.sequence = sequence;
+            record_params.owner = sequence;
             record_params.value = round_count_addr;
-            create_record_with_three_data_blocks(&tick_timed_object_and_mark_complete, &record_params);
+            old_minigame_create_text(&old_snowball_update_round_text, &record_params);
             sequence->state = 8;
         }
         break;
@@ -294,7 +295,7 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
                 sequence->state = 0xFF;
                 break;
             }
-            create_eight_objects_from_kind_table(sequence);
+            old_snowball_create_targets(sequence);
             sequence->state = 4;
         }
         break;

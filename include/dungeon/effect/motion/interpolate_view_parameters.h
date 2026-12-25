@@ -37,7 +37,6 @@ typedef struct TargetedDamageSpell {
 
 /* Initializes a dispatch request and reports changes to its identifier and prior mode. */
 /* Advance motion counters and position, and set completion flags past the lifetime. */
-typedef s32 Row_81916AEC_unk32;
 
 
 /* The flash reports each rendered frame to the spell that created it. */
@@ -60,7 +59,7 @@ typedef struct TargetCompletionEffectBody {
     u16 completion_count;
 } TargetCompletionEffectBody;
 
-/* Body of the trail sprite create_radial_effect_from_source places behind its source: the owner whose update
+/* Body of the trail sprite create_orbit_projectile_trail places behind its source: the owner whose update
  * count it advances (copied from the source's first word) and the two angles of the direction it moves in. */
 typedef struct OrbitTrailBody {
     TargetedDamageSpell *owner;
@@ -122,7 +121,7 @@ void queue_screen_flash_tile(ScreenFlashBody *flash, ObjectPosition *unused_posi
 void create_translucent_screen_quad(TargetedDamageSpell *owner);
 void update_completion_counting_particle(TargetCompletionEffectBody *object_slot, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 void *create_rotating_particle_sprite(OrbitProjectileBody *projectile, ObjectPosition *origin);
-ObjectNodeHeader *create_radial_effect_from_source(OrbitProjectileBody *source, ObjectPosition *origin, s16 size_step);
+ObjectNodeHeader *create_orbit_projectile_trail(OrbitProjectileBody *source, ObjectPosition *origin, s16 size_step);
 void burst_orbit_projectile(OrbitProjectileBody *projectile, ObjectPosition *position, struct SpriteFrameState *visual);
 void update_orbit_projectile(OrbitProjectileBody *motion, ObjectPosition *position, struct SpriteFrameState *sprite);
 void *create_orbit_projectile(AttachedRandomAngleEffectBody *owner, ObjectPosition *start_pos);

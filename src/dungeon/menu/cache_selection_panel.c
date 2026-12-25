@@ -166,19 +166,19 @@ void initialize_selection_display(CachedSelectionPanel *panel, ItemMenuDisplayLi
 {
     MenuDisplayBlock *display_defaults = &display_block_defaults;
     DisplayPositionWords *position_defaults = &display_vector_defaults;
-    s32 *first_position_word = &position_defaults->unk0;
+    s32 *first_position_word = &position_defaults->rotation_xy;
 
     display->words[0] = display_defaults->words[0];
     display->words[1] = display_defaults->words[1];
     display->words[2] = display_defaults->words[2];
     display->words[3] = display_defaults->words[3];
-    position->words.unk0 = *first_position_word;
-    position->words.unk4 = position_defaults->unk4;
-    position->words.unk8 = position_defaults->unk8;
+    position->words.rotation_xy = *first_position_word;
+    position->words.rotation_z_offset_x = position_defaults->rotation_z_offset_x;
+    position->words.offset_yz = position_defaults->offset_yz;
 
     links->display = &display->display;
     links->position = position;
-    links->unk_00 = 0;
+    links->draw_commands = 0;
     links->display->x = 176;
     links->display->y = -88;
     links->display->depth = 0x200;
@@ -289,9 +289,9 @@ s32 prepare_selection_parts(CachedSelectionPanel *panel, s32 count)
     if (panel->parts != 0) {
         panel->row_packets = append_allocated_node_body(resources, 8);
         if (panel->row_packets != 0) {
-            panel->part_vector.words.unk0 = display_vector_defaults.unk0;
-            panel->part_vector.words.unk4 = display_vector_defaults.unk4;
-            panel->part_vector.words.unk8 = display_vector_defaults.unk8;
+            panel->part_vector.words.rotation_xy = display_vector_defaults.rotation_xy;
+            panel->part_vector.words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
+            panel->part_vector.words.offset_yz = display_vector_defaults.offset_yz;
             set_menu_part_vectors(panel->parts, &panel->part_vector, 10);
             ready = 1;
         }

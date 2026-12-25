@@ -36,7 +36,7 @@ void init_fading_particle_from_emitter(ObjectNodeHeader *object, TimedParticleEm
     state->color.word = emitter->color;
     source_value = emitter->color;
     flags = render_data->flags;
-    render_data->clut = 0x7DCF;
+    render_data->clut = CLUT_ID(240, 503);
     flags |= SPRITE_OWN_CLUT;
     render_data->color.word = source_value;
     render_data->flags = flags;

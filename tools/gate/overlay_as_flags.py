@@ -6,7 +6,7 @@ Background
 maspsx/as flags are a *per-translation-unit* dial in this project, never a
 global one: ``--expand-div`` was tried globally and **VETOED 2026-07-03** (it
 changes already-matched runtime-div functions and shifts later symbol
-addresses; see ``tools/maspsx_leads.md`` LEAD 12/12b).  The main-EXE route is
+addresses).  The main-EXE route is
 ``tools/configure.py::AS_FLAGS``, keyed by the TU path ``src/w_XXXXXXXX.c``;
 ``match.py`` turns those stems into ``func_XXXXXXXX`` keys
 (``match.DEFAULT_FUNC_AS_FLAGS``).  Overlay rows have no ``src/*.c`` TU, so

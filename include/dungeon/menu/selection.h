@@ -43,7 +43,6 @@ extern void *text_editor_window_record_lists[2];
 extern void *func_80048EE4(void **pool, s32 record_count);
 #include "engine/graphics.h"
 #include "dungeon/menu.h"
-extern int D_800814A0;
 extern u8 text_editor_empty_pair[12];
 void position_text_editor_cursor(struct ItemMenuPart **parts, s32 index);
 s32 wrap_text_editor_selection(s32 input_value, s32 selection, s32 lookup_index);

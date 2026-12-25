@@ -13,7 +13,7 @@
 
 
 static inline s32 wrap_angle(s32 angle) {
-    return angle % 4096;
+    return angle % ANGLE_FULL_TURN;
 }
 
 /* Draws a shaded, textured cylindrical wall using 16 quads. */
@@ -54,7 +54,7 @@ s32 draw_shaded_textured_cylinder(OrbitBurstSpell *spell, MovingPosition *center
                 GetTPage(0, blend_mode, 0x280, 0x100);
         }
 
-        prim->clut = 0x7E00;
+        prim->clut = CLUT_ID(0, 504);
         {
             s32 texture_u_max = 0x3F;
 

@@ -71,7 +71,7 @@ void advance_actor_animation_and_fall(ActorRecord *body, ObjectPosition *motion,
                 sprite->flags |= SPRITE_ANIM_PAUSED;
             }
             if (body->action_timer == 9) {
-                play_sound_if_enabled(0x809);
+                play_sound_if_enabled(AUDIO_MONSTER_STRIKE_3);
                 return;
             }
             return;

@@ -8,7 +8,7 @@
  * to their registered PointRecord renderers. Color +08 is copied into the
  * packet; +32 is a signed brightness/movement/fade counter. The spawn
  * parameter +14 is a signed halfword (a direction index in the 183a800
- * movement callback). Its meaning is independent of EntityRec.flags14.
+ * movement callback).
  * Position comes through node->unk_08; flags 0x211 place that cursor at
  * node +0xDC, separate from this payload. */
 /* Colored point-effect payload at pooled node +0x20; point spawners allocate it with flags 0x211.

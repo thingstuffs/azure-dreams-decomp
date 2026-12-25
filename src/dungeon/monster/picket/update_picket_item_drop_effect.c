@@ -40,7 +40,7 @@ void update_carried_item_drop_effect(ActorRecord *drop, ObjectPosition *motion, 
         next_height = motion->z.v + speed_or_z;
         motion->velocity_z.v = speed_or_z;
         current_z = motion->y.w.i - TILE_SIZE / 2;
-        z_step <<= 6;
+        z_step <<= TILE_SHIFT;
         motion->z.v = next_height;
         z_step -= current_z;
         z_step >>= 1;

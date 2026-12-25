@@ -18,6 +18,7 @@
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
 #include "engine/entity.h"
+#include "shared/audio_commands.h"
 
 /* Apply the level-down item effect to an entity and finish item use. */
 s32 use_item_to_lower_attack(ActorRecord *entity, DungeonItemEntry *item, s16 action)
@@ -37,7 +38,7 @@ s32 use_item_to_lower_attack(ActorRecord *entity, DungeonItemEntry *item, s16 ac
     }
 
     if (entity->current_attack >= 2) {
-        play_sound_if_enabled(0x615);
+        play_sound_if_enabled(AUDIO_HARM);
         entity->current_attack--;
         apply_entity_effects(entity);
         if (entity->flags14 & ACTOR_PARTY_MEMBER) {

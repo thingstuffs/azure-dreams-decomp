@@ -22,5 +22,5 @@ void invalidate_hud_cache(ObjectNodeHeader *node) {
     update_state_activity_flags(state);
     do {
         slide_menu_cursor_to_index(state);
-    } while (state->unk_58 != 0);
+    } while (state->moving != 0);
 }

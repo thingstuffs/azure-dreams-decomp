@@ -76,7 +76,8 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
         u16 flags;
 
         for (index = 7; index >= 0; index--) {
-            ObjectNodeHeader *particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
+            ObjectNodeHeader *particle = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE,
+                &scene_object_list_anchor.next);
 
             if (particle != 0) {
                 void *effect_type;
@@ -161,7 +162,7 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
         action->wait_ticks = 8;
 
         velocity = object->target_tile_x;
-        velocity <<= 6;
+        velocity <<= TILE_SHIFT;
         x_position = (u16)motion_arg->x.w.i;
         x_position -= TILE_SIZE / 2;
         velocity -= x_position;
@@ -171,7 +172,7 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
         motion_arg->velocity_x.v = quotient;
 
         velocity_2 = object->target_tile_y;
-        velocity_2 <<= 6;
+        velocity_2 <<= TILE_SHIFT;
         y_position = motion_arg->y.w.i;
         y_position -= TILE_SIZE / 2;
         motion_arg->velocity_y.w.i = velocity_2 - y_position;
@@ -212,7 +213,7 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
         }
 
         for (index = 8; index >= 0; index -= 4) {
-            effect = allocate_list_node(0x201, &scene_object_list_anchor.next);
+            effect = allocate_list_node(NODE_PLAIN_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (effect != 0) {
                 body = NODE_BODY(effect);
                 effect->update_callback = animate_jittering_five_point_effect;
@@ -232,7 +233,7 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
 
     case FADING_SPRITE_SPELL_HIT:
         if (action->wait_ticks < 6) {
-            effect = allocate_list_node(0x201, &scene_object_list_anchor.next);
+            effect = allocate_list_node(NODE_PLAIN_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (effect != 0) {
                 body = NODE_BODY(effect);
                 effect->update_callback = fade_packed_object_color_to_zero;
@@ -279,7 +280,7 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
 
     case FADING_SPRITE_SPELL_SCATTER:
     {
-        effect = allocate_list_node(0x312, &scene_object_list_anchor.next);
+        effect = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (effect != 0) {
             AnimationFrameEntry *frame;
             void *source;
@@ -382,7 +383,7 @@ void advance_motion_and_fade_sprite(EffectRecord *effect, ObjectPosition *motion
 
 
 /* Project linked shapes and queue four textured quads for each visible shape. */
-s32 project_linked_shape_quads(void *shape_data)
+s32 project_linked_shape_quads(FivePointProjectionBody *shape_data)
 {
     ScratchPair points[5];
     s32 half_width;

@@ -12,7 +12,6 @@
 typedef struct { u16 pad0, x, pad4, y, pad8, z; } ParticleVector;
 struct ObjectNodeHeader *allocate_list_node(s32, void *);
 
-extern u8 D_80020000[];
 s32 random_sign(void);
 struct ObjectPosition;
 /* Raise the point until its brightness reaches zero. */

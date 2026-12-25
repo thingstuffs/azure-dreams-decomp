@@ -50,11 +50,11 @@ void update_player_eating_action(PlayerRecord *player, ObjectPosition *target_po
             return;
         }
         if (player->pending_item_action == &held_item_record) {
-            player->unk_124 = 0;
+            player->carried_or_pushed_object = 0;
             player->actor.flags1C &= ~ACTOR_CARRYING;
         }
         spawned = create_item_render_object(
-            NODE_HEADER(player), player->pending_item_action, 0, 0, 0);
+            &NODE_HEADER(player)->next, player->pending_item_action, 0, 0, 0);
         if (spawned != NULL) {
             spawned->update_callback = update_held_item_attachment;
             position = spawned->position;

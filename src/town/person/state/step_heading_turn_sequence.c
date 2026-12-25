@@ -1,5 +1,6 @@
 #include "common.h"
 #include "town/person/state.h"
+#include "shared/direction.h"
 
 
 
@@ -12,7 +13,7 @@ void step_heading_turn_sequence(TownObjectRecord *sequence)
     state = (s16)sequence->sequence_step;
     switch (state) {
     case 0:
-        value = 0xC00;
+        value = 3 * ANGLE_QUARTER_TURN;
         sequence->heading = value;
         sequence->timer = 3;
         sequence->sequence_step++;

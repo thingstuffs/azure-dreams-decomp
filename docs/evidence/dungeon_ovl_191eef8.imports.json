@@ -73,6 +73,17 @@
       "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
       "map": "native_bank_native_selector_40_external_1920628",
       "evidence": "docs/evidence/dungeon_ovl_191eef8.imports.json"
+    },
+    "D_80025EE8": {
+      "symbol": "D_80025EE8",
+      "kind": "data",
+      "vma": 2147639016,
+      "foff": 26347240,
+      "view_bytes": 1,
+      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+      "map": "native_bank_native_selector_40_external_1920628",
+      "evidence": "docs/evidence/dungeon_ovl_191eef8.imports.json"
     }
   },
   "runtime_views": {

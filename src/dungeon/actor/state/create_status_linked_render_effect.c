@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/sprite_part_command.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
 #include "shared/entity.h"
@@ -11,7 +12,7 @@ struct Entry;
 #include "engine/node/registration.h"
 
 /* Create an object with the supplied position and render settings, and clear its status flag. */
-void *create_status_linked_render_effect(ObjectPosition *source_pos, void *render_param, s16 initial_state, s8 *status) {
+void *create_status_linked_render_effect(ObjectPosition *source_pos, SpritePartCommand *sprite_source, s16 initial_state, s8 *status) {
     ObjectNodeHeader *object;
     StatusLinkedRenderBody *body;
     SpriteFrameState *render_data;
@@ -26,7 +27,7 @@ void *create_status_linked_render_effect(ObjectPosition *source_pos, void *rende
         position->y.w.i = source_pos->y.w.i;
         position->z.w.i = source_pos->z.w.i;
         render_data = object->sprite;
-        render_data->source = render_param;
+        render_data->source = sprite_source;
         render_data->color.word = COLOR_NEUTRAL;
         render_data->scale_x = render_data->scale_y = ONE;
         body = NODE_BODY(object);

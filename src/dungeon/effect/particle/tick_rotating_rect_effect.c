@@ -10,10 +10,9 @@
 /* Updates a timed effect around the rectangle's center and flags its expiration. */
 void tick_rotating_rect_effect(RotatingClippedSpriteBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
-    Rect rect;
+    Rect rect = { 896, 256, 64, 64 };
     SignedPair16 center;
 
-    rect = rotating_rect_effect_clip_rect;
     center.x = rect.x + (rect.w >> 1);
     center.y = rect.y + (rect.h >> 1);
     sprite->angle_z += 0x28;

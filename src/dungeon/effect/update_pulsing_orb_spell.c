@@ -56,9 +56,9 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
         spell->part = pulsing_orb_sprite_part;
         sprite->source = &spell->part;
         spell->direction = FACING_DIRECTION(caster->facing);
-        pulsing_orb_ellipse_parameters.center_color.c.r = 0x80;
-        pulsing_orb_ellipse_parameters.center_color.c.g = 0x80;
-        pulsing_orb_ellipse_parameters.center_color.c.b = 0x80;
+        pulsing_orb_ellipse_parameters.center_color.c.r = COLOR_NEUTRAL_LEVEL;
+        pulsing_orb_ellipse_parameters.center_color.c.g = COLOR_NEUTRAL_LEVEL;
+        pulsing_orb_ellipse_parameters.center_color.c.b = COLOR_NEUTRAL_LEVEL;
         pulsing_orb_ellipse_parameters.outer_color.c.r = 4;
         pulsing_orb_ellipse_parameters.outer_color.c.g = 4;
         pulsing_orb_ellipse_parameters.outer_color.c.b = 4;
@@ -132,8 +132,8 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
             break;
         }
         sprite->angle_z += 400;
-        if (sprite->angle_z > 0x1000) {
-            sprite->angle_z -= 0x1000;
+        if (sprite->angle_z > ANGLE_FULL_TURN) {
+            sprite->angle_z -= ANGLE_FULL_TURN;
         }
         if (!spell->shrinking) {
             sprite->scale_x += spell->pulse_step;
@@ -171,8 +171,8 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
         break;
     case PULSING_SPELL_IMPACT_DELAY:
         sprite->angle_z += 400;
-        if (sprite->angle_z > 0x1000) {
-            sprite->angle_z -= 0x1000;
+        if (sprite->angle_z > ANGLE_FULL_TURN) {
+            sprite->angle_z -= ANGLE_FULL_TURN;
         }
         if (!spell->shrinking) {
             sprite->scale_x += spell->pulse_step;
@@ -258,8 +258,8 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
         for (i = 0; i < 5; i++) {
         }
         sprite->angle_z += 400;
-        if (sprite->angle_z > 0x1000) {
-            sprite->angle_z -= 0x1000;
+        if (sprite->angle_z > ANGLE_FULL_TURN) {
+            sprite->angle_z -= ANGLE_FULL_TURN;
         }
         if (!spell->shrinking) {
             sprite->scale_x += spell->pulse_step;

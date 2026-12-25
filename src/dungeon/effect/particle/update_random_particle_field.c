@@ -20,7 +20,7 @@ s32 decrement_flagged_item_parameters(ActorRecord *actor) {
     DungeonItemEntry *entry;
 
     changed_count = 0;
-    if (has_anchor_linked_object_flag(actor) != 0) {
+    if (is_actor_equipment_rustproof(actor) != 0) {
         return changed_count;
     }
     entry = actor->weapon;
@@ -82,17 +82,17 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPos
             return;
         }
         *output_data = view_reference_entity;
-        self->unk_10 = view_reference_entity.x.w.i;
-        self->unk_12 = view_reference_entity.y.w.i;
+        self->center_x = view_reference_entity.x.w.i;
+        self->center_y = view_reference_entity.y.w.i;
         page_value = (u16)view_reference_entity.z.w.i;
-        self->unk_0C = 0x3C;
+        self->phase_ticks_left = 0x3C;
         self->spell.phase++;
-        self->unk_14 = page_value;
+        self->center_z = page_value;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
     }
         /* fallthrough */
     case PARTICLE_FIELD_RUN:
-        spawn_index = 0x3C - self->unk_0C;
+        spawn_index = 0x3C - self->phase_ticks_left;
         if (spawn_index >= 8) {
             spawn_index = 8;
         }
@@ -106,7 +106,7 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPos
 
                     rand_quotient = rand();
                     random_value = rand_quotient;
-                    origin_component = self->unk_10;
+                    origin_component = self->center_x;
                     rand_quotient = random_value / 512;
                     value = origin_component + ((random_value % 512)) - 0x100;
                     if (value < 0) {
@@ -117,7 +117,7 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPos
 
                     rand_quotient = rand();
                     random_value = rand_quotient;
-                    origin_component = self->unk_12;
+                    origin_component = self->center_y;
                     rand_quotient = random_value / 512;
                     value = origin_component + ((random_value % 512)) - 0x100;
                     if (value < 0) {
@@ -126,7 +126,7 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPos
                     search_origin->tail.vy = value;
                     search_origin->pos_y.w.i = value;
 
-                    value = self->unk_14 - 0x100;
+                    value = self->center_z - 0x100;
                     search_origin->tail.vz = value;
                     search_origin->pos_z.w.i = value;
                     search_origin->owner = self;
@@ -135,7 +135,7 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPos
             } while (spawn_index >= 0);
         }
 
-        if (self->unk_0C == 0x1E) {
+        if (self->phase_ticks_left == 0x1E) {
             target = primary_actor_record;
             if (target != NULL) {
                 ActorRecord *lookup_origin = target;
@@ -149,17 +149,17 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPos
             }
         }
 
-        self->unk_0C--;
-        if (self->unk_0C > 0) {
+        self->phase_ticks_left--;
+        if (self->phase_ticks_left > 0) {
             return;
         }
-        self->unk_0C = 8;
+        self->phase_ticks_left = 8;
         self->spell.phase = PARTICLE_FIELD_FINISH;
         return;
 
     case PARTICLE_FIELD_FINISH:
-        self->unk_0C--;
-        if (self->unk_0C > 0) {
+        self->phase_ticks_left--;
+        if (self->phase_ticks_left > 0) {
             return;
         }
         value = (s16)self->particle_flags;
@@ -186,34 +186,34 @@ void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody *effect
     FallingParticleFieldSpellBody *owner;
 
     owner = effect->owner;
-    effect->unk_48--;
+    effect->ticks_left--;
     owner->particle_flags |= 0x8000;
-    switch (effect->unk_4C) {
+    switch (effect->phase) {
     case 0:
-        effect->unk_48 = 3;
-        effect->unk_28.w.i = -4;
-        effect->unk_30.w.i = 0x10;
-        effect->unk_4C++;
+        effect->ticks_left = 3;
+        effect->velocity_x.w.i = -4;
+        effect->velocity_z.w.i = 0x10;
+        effect->phase++;
 
                         /* fallthrough */
     case 1:
-        effect->pos_x.v += effect->unk_28.v;
-        ticks_left = effect->unk_48;
-        effect->pos_z.v += effect->unk_30.v;
+        effect->pos_x.v += effect->velocity_x.v;
+        ticks_left = effect->ticks_left;
+        effect->pos_z.v += effect->velocity_z.v;
         if (ticks_left > 0) {
             return;
         }
-        effect->unk_4C++;
+        effect->phase++;
         return;
     case 2:
-        effect->pos_x.v += effect->unk_28.v;
-        effect->tail.vx += (effect->unk_28.w.i * 3) >> 2;
-        effect->tail.vz += (effect->unk_30.w.i * 3) >> 2;
-        effect->pos_z.v += effect->unk_30.v;
+        effect->pos_x.v += effect->velocity_x.v;
+        effect->tail.vx += (effect->velocity_x.w.i * 3) >> 2;
+        effect->tail.vz += (effect->velocity_z.w.i * 3) >> 2;
+        effect->pos_z.v += effect->velocity_z.v;
         surface_height = sample_terrain_surface_height(effect->pos_x.w.i, effect->pos_y.w.i, TERRAIN_FROM_TOP);
         if (surface_height > TERRAIN_NO_FLOOR) {
             if (effect->pos_z.w.i > 0) {
-                effect->unk_4C = 0xFF;
+                effect->phase = 0xFF;
                 return;
             }
         }
@@ -246,15 +246,15 @@ void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody *effect
             impact_sprite->frame_index = 0;
             impact_sprite->frame_ticks = 0;
         }
-        effect->unk_4C++;
+        effect->phase++;
         return;
     case 3:
-        effect->tail.vx += (effect->unk_28.w.i * 3) >> 2;
-        final_display_y = effect->tail.vz + ((effect->unk_30.w.i * 3) >> 2);
+        effect->tail.vx += (effect->velocity_x.w.i * 3) >> 2;
+        final_display_y = effect->tail.vz + ((effect->velocity_z.w.i * 3) >> 2);
         effect->tail.vz = final_display_y;
         if (effect->pos_z.w.i < final_display_y) {
             effect->tail.vz = effect->pos_z.w.i;
-            effect->unk_4C = 0xFF;
+            effect->phase = 0xFF;
         }
         return;
     case 0xFF:

@@ -21,6 +21,7 @@
 #include "dungeon/level/movement_limits.h"
 #include "shared/direction.h"
 #include "shared/audio_commands.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *caster = spell->effect.caster;
@@ -50,17 +51,17 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
         caster->target = scan_actor_along_heading(caster, caster_sprite->tile_x,
             caster_sprite->tile_y, caster->facing, get_spell_range(4));
         if (!caster->target) {
-            endpoint.x.w.i = ((caster_sprite->tile_x + dx * get_spell_range(4)) << 6) + TILE_SIZE / 2;
+            endpoint.x.w.i = ((caster_sprite->tile_x + dx * get_spell_range(4)) << TILE_SHIFT) + TILE_SIZE / 2;
             /* BUG: The no-target endpoint uses tile_x as the origin for both axes. */
-            endpoint.y.w.i = ((caster_sprite->tile_x + dy * get_spell_range(4)) << 6) + TILE_SIZE / 2;
+            endpoint.y.w.i = ((caster_sprite->tile_x + dy * get_spell_range(4)) << TILE_SHIFT) + TILE_SIZE / 2;
             endpoint.z.w.i = sample_terrain_surface_height(endpoint.x.w.i, endpoint.y.w.i,
                                                             caster_node->position->z.w.i - 48);
             if (endpoint.z.w.i > 0) {
                 endpoint.z.w.i = 0;
             }
             for (distance = 0; get_spell_range(4) > distance; distance++) {
-                i = ((caster_sprite->tile_x + dx * distance) << 6) + TILE_SIZE / 2;
-                j = ((caster_sprite->tile_y + dy * distance) << 6) + TILE_SIZE / 2;
+                i = tile_center(caster_sprite->tile_x + dx * distance);
+                j = tile_center(caster_sprite->tile_y + dy * distance);
                 /* The callee's last parameter is an integer in its other callers; the target pointer is passed as its value. */
                 if (check_enabled_neighbor_height((u16)i, (u16)j, sample_terrain_surface_height(i, j, TERRAIN_FROM_TOP),
                         caster->facing, (long)caster->target) ||
@@ -104,8 +105,8 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
                     child = NODE_BODY(node);
                     node->update_callback = advance_delayed_sprite_animation;
                     particle = node->sprite;
-                    node->position->x.w.i = ((caster_sprite->tile_x + i * dx) << 6) + TILE_SIZE / 2 + dx * (j << 4);
-                    node->position->y.w.i = ((caster_sprite->tile_y + i * dy) << 6) + TILE_SIZE / 2 + dy * (j << 4);
+                    node->position->x.w.i = ((caster_sprite->tile_x + i * dx) << TILE_SHIFT) + TILE_SIZE / 2 + dx * (j << 4);
+                    node->position->y.w.i = ((caster_sprite->tile_y + i * dy) << TILE_SHIFT) + TILE_SIZE / 2 + dy * (j << 4);
                     node->position->z.w.i = sample_terrain_surface_height(node->position->x.w.i,
                         node->position->y.w.i,
                                                                           caster_node->position->z.w.i - 48);

@@ -29,7 +29,7 @@ void create_baloon_translucent_copy(void *unused, ObjectPosition *source_motion,
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->tpage_abr = BLEND_ADD;
-        sprite->clut = 0xFF80;
+        sprite->clut = -CLUT_ROWS(2);
         sprite->depth_bias = -6;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         register_node(object, project_sprite_chain);

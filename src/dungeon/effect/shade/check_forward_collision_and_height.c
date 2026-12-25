@@ -21,8 +21,8 @@ s16 check_forward_collision_and_height(ObjectPosition *position, ActorRecord *ac
     probe_height = height - 0x20;
     offset_table = actor_direction_step_pairs;
     offset = &offset_table[FACING_DIRECTION(actor->facing)];
-    probe_x = (position->x.w.i + (offset->x << 6)) & 0xFFFF;
-    probe_y = (position->y.w.i + (offset->y << 6)) & 0xFFFF;
+    probe_x = (position->x.w.i + (offset->x << TILE_SHIFT)) & 0xFFFF;
+    probe_y = (position->y.w.i + (offset->y << TILE_SHIFT)) & 0xFFFF;
     if (check_left_tile_and_center_height(probe_x, probe_y, probe_height) == 0) {
         surface_height = sample_terrain_surface_height(probe_x, probe_y, probe_height);
         if (!(surface_height < TERRAIN_NO_FLOOR &&

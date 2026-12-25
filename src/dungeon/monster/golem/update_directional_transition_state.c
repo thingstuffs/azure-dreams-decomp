@@ -27,8 +27,7 @@ void update_directional_transition_state(ActorRecord *entity, ObjectPosition *po
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             sprite->frameTable = golem_alt_direction_frames;
             select_sprite_entry(sprite,
-                golem_alt_direction_frames[((scene_data->view.camera_rotation.parts.viewAngle +
-                    actor->facing + 0x100) >> 9) & 7], 0);
+                golem_alt_direction_frames[NEAREST_DIRECTION(scene_data->view.camera_rotation.parts.viewAngle + actor->facing)], 0);
             entity->action_phase++;
         }
         break;
@@ -45,8 +44,7 @@ void update_directional_transition_state(ActorRecord *entity, ObjectPosition *po
         if (!(scene_flags & 0x100) && (scene_flags & 0xFFFF)) {
             sprite->frameTable = golem_direction_frames;
             select_sprite_entry(sprite,
-                golem_direction_frames[((scene_data->view.camera_rotation.parts.viewAngle +
-                    actor->facing + 0x100) >> 9) & 7], 0);
+                golem_direction_frames[NEAREST_DIRECTION(scene_data->view.camera_rotation.parts.viewAngle + actor->facing)], 0);
             entity->action_callback.handler = update_golem_actor_behavior;
             entity->action_data.halves.high = 0;
             g_dungeon_status.activity_counts.parts.pending_action_count--;

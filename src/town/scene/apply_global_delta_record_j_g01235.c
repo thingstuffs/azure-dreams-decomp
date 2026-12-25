@@ -1,23 +1,23 @@
 #include "town/scene.h"
-/* Apply global delta record j. */
+#include "town/scene/position_delta_data.h"
 #include "town/scene/apply_global_delta_record_j_g01235.h"
 
-/* Pass the global object town_scene_delta_words_b to apply_signed_stat_deltas. */
+/* Four ways to move the position record of the scene by the fourth step of the home. */
 void apply_global_delta_record_j(void) {
-    apply_signed_stat_deltas(&town_scene_delta_words_b);
+    apply_signed_stat_deltas(&home_step_deltas[3]);
 }
 
-/* Passes D_80017BAC to func_80019D60. */
+/* The short step, through the second copy of the same routine. */
 void apply_global_delta_record_k(void) {
-    func_80019D60(&scene_delta_k_input);
+    apply_signed_stat_deltas_80019D60(&home_short_step_deltas[3]);
 }
 
-/* Pass town_scene_delta_words_b to apply_half_step_position_deltas. */
+/* Half the step. */
 void apply_global_delta_record_l(void) {
-    apply_half_step_position_deltas(&town_scene_delta_words_b);
+    apply_half_step_position_deltas(&home_step_deltas[3]);
 }
 
-/* Passes town_scene_delta_words_b to apply_position_offset_pair. */
+/* The step along x, half the step less 0x40 along y. */
 void apply_global_delta_record_m(void) {
-    apply_position_offset_pair(&town_scene_delta_words_b);
+    apply_position_offset_pair(&home_step_deltas[3]);
 }

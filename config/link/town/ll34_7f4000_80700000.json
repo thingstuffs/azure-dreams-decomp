@@ -40,7 +40,7 @@
     },
     {
       "row": "town/func_80874D54",
-      "tu": "src/town/scene/set_devkit_flag_by_index.c",
+      "tu": "src/town/devkit/set_devkit_flag_for_index.c",
       "home": "town/func_80874D54",
       "foff": "0x7F4D54",
       "vma": "0x80700D54",
@@ -95,7 +95,7 @@
     {
       "row": "town/func_80875124",
       "home": "town/func_80875124",
-      "tu": "src/town/devkit/state/run_devkit_page_flag_scan.c",
+      "tu": "src/town/devkit/run_devkit_page_3_flag_scan.c",
       "foff": "0x7F5124",
       "vma": "0x80701124",
       "size": 40,
@@ -113,7 +113,7 @@
     {
       "row": "town/func_80875204",
       "home": "town/func_80875204",
-      "tu": "src/town/devkit/run_devkit_page_redraw_scan.c",
+      "tu": "src/town/devkit/run_devkit_page_0_flag_scan.c",
       "foff": "0x7F5204",
       "vma": "0x80701204",
       "size": 52,
@@ -158,7 +158,7 @@
     {
       "row": "town/func_80875404",
       "home": "town/func_80875404",
-      "tu": "src/town/devkit/call_devkit_callback_at_first_failure.c",
+      "tu": "src/town/devkit/call_page_1_callback_at_first_clear_flag.c",
       "foff": "0x7F5404",
       "vma": "0x80701404",
       "size": 236,
@@ -167,7 +167,7 @@
     {
       "row": "town/func_808754F0",
       "home": "town/func_808754F0",
-      "tu": "src/town/devkit/state/run_devkit_page_1_failure_callback.c",
+      "tu": "src/town/devkit/run_devkit_page_1_failure_callback.c",
       "foff": "0x7f54f0",
       "vma": "0x807014f0",
       "size": 40,
@@ -216,7 +216,7 @@
     {
       "row": "town/func_8087568C",
       "home": "town/func_8087568C",
-      "tu": "src/town/scene/call_indexed_callback_failed_test.c",
+      "tu": "src/town/devkit/call_page_2_callback_at_first_clear_flag.c",
       "foff": "0x7F568C",
       "vma": "0x8070168C",
       "size": 236,
@@ -225,7 +225,7 @@
     {
       "row": "town/func_80875778",
       "home": "town/func_80875778",
-      "tu": "src/town/devkit/state/run_devkit_page_2_failed_test_callback.c",
+      "tu": "src/town/devkit/run_devkit_page_2_failed_test_callback.c",
       "foff": "0x7f5778",
       "vma": "0x80701778",
       "size": 40,
@@ -251,7 +251,7 @@
     },
     {
       "row": "town/func_80875808",
-      "tu": "src/town/shop/state/shop_set_indexed_flag.c",
+      "tu": "src/town/devkit/set_indexed_flag.c",
       "home": "town/func_80878670",
       "foff": "0x7F5808",
       "vma": "0x80701808",
@@ -263,7 +263,7 @@
     },
     {
       "row": "town/func_80875858",
-      "tu": "src/town/shop/state/shop_clear_indexed_flag.c",
+      "tu": "src/town/devkit/clear_indexed_flag.c",
       "home": "town/func_808786C0",
       "foff": "0x7F5858",
       "vma": "0x80701858",
@@ -275,7 +275,7 @@
     },
     {
       "row": "town/func_808758AC",
-      "tu": "src/town/shop/state/shop_test_indexed_flag.c",
+      "tu": "src/town/devkit/test_indexed_flag.c",
       "home": "town/func_80878714",
       "foff": "0x7F58AC",
       "vma": "0x807018AC",

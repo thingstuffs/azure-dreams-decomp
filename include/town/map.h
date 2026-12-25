@@ -35,13 +35,13 @@ typedef struct WhitePointScratch {
 } WhitePointScratch;
 #define WHITE_POINT_SCRATCH ((WhitePointScratch *)0x1F800000)
 
-struct TownRingProjection;
+struct SpriteLinkedScratch;
 struct GameWork;
 struct ScratchQuad;
 struct SpriteFrameState;
 struct TownCameraState;
 struct TownMapSpawnState;
-struct TownStripScratch;
+struct SpriteQuadScratch;
 
 /* adjust_record_fields.c */
 void adjust_record_fields(TownObjectRecord *unused, ObjectPosition *motion, SpriteFrameState *unused_sprite);
@@ -283,7 +283,7 @@ void load_and_apply_town_building_tiles(void);
 s32 draw_linked_shaded_quad_rings(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* queue_adjacent_shaded_quads.c */
-void queue_adjacent_shaded_quads(struct TownRingProjection *strip);
+void queue_adjacent_shaded_quads(struct SpriteLinkedScratch *strip);
 
 /* radial_motion_effect_g00586.c */
 void spawn_radial_effect_objects(ObjectPosition *center, IntVector3 *spread, s32 count);
@@ -391,7 +391,7 @@ struct ObjectPosition;
 struct SpriteFrameState;
 s32 emit_linked_segment_chain(struct MenuAnimationPhaseObject *state, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 s32 emit_bidirectional_angular_segments(struct MenuAnimationPhaseObject *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void *project_visible_textured_strips(struct MenuAnimationPhaseObject *origin, struct SpriteFrameState *sprite, struct TownStripScratch *draw_state, void *prim_buffer, u16 texture_index);
+void *project_visible_textured_strips(struct MenuAnimationPhaseObject *origin, struct SpriteFrameState *sprite, struct SpriteQuadScratch *draw_state, void *prim_buffer, u16 texture_index);
 void create_resource_display_object(s16 resource_index);
 
 /* town_map_mod_yorozu_item.c */

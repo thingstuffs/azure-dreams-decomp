@@ -272,15 +272,6 @@
       "kind": "runtime_data",
       "evidence": "docs/evidence/dungeon_ovl_7ce800.imports.json"
     },
-    "D_80083150": {
-      "symbol": "D_80083150",
-      "vma": 2148020560,
-      "view_bytes": 20,
-      "owner": "resident_runtime:slus",
-      "declaration": "src/dungeon/item/create_positioned_view_marker.c",
-      "kind": "runtime_data",
-      "evidence": "docs/evidence/dungeon_ovl_7ce800.imports.json"
-    },
     "D_80083160": {
       "symbol": "D_80083160",
       "vma": 2148020576,

@@ -51,16 +51,25 @@ python3 tools/evidence.py show town/func_8032F844
 ```
 
 `tools/evidence.py` joins the committed facts into per-row evidence. Resolve the
-row's source with [SOURCE_LAYOUT.md](SOURCE_LAYOUT.md). Generated status reports
+row's source with [the source resolver](LAYOUT.md#find-the-file-of-a-row). Generated status reports
 coverage; old research-note counts are measurements of their stated snapshots.
 
-## Applying evidence
+## Choosing a name
 
-Keep proven original developer names. New function and global names use
-snake_case, types use PascalCase, and macros use UPPER_SNAKE_CASE. Keep names
-unique within a link (resident executable plus the selected overlay). Do not
-infer a semantic name from an address alone. See [SYMBOLS.md](SYMBOLS.md) and
-[decisions 61 and 63](evidence/r97_decisions.md).
+- Keep a name that the disc proves to be the developers' own, with its spelling.
+- Write new function and global names in `snake_case`, without a prefix for the program they are in. Types
+  use `PascalCase`, macros `UPPER_SNAKE_CASE`. A name must be unique among everything that is linked together:
+  the executable and the overlay that is loaded with it.
+- Say what the code shows. The number of a table slot, an address, or a label from a randomizer patch does not
+  tell what the whole function does.
+- Leave `unk_XX` where the meaning of a field is not known. A good guess may be written down as a guess.
+
+These rules come from [decisions 61 and 63](DECISIONS.md).
+
+The readable name, the row ID and the address symbol are three things. The build turns the readable name back into
+its address symbol (`func_` or `D_`), and the row ID stays when a name or file changes.
+
+## Applying evidence
 
 Function/global aliases are recorded in `config/names.tsv`; the build's alias
 lowering retains canonical address symbols. Member names belong in the shared
@@ -78,6 +87,40 @@ Debug/development copies remain subject to the same evidence rules. A copy or
 an apparent debug purpose does not prove runtime unreachability; moving code
 to leftovers requires the separate reachability evidence in decision 68.
 
+## Names present on the disc
+
+Assertion strings identify source files including `lshop.c`, `main.c`,
+`player.c`, `c_server.c` and memory-card UI files. The
+[assertion catalogue](evidence/konami_assertion_sites.md) records sites and
+copies. Keep a filename's exact spelling when a complete TU supports it;
+do not rename an inferred mixed group solely from one asserted function.
+
+Debug expression strings preserve identifiers such as `OSETDT`, `ost_w`,
+`osel_w`, `cdhd_cnt`, `ov_work.kind` and `gsw->check_sum`. They prove the text,
+while an owning module or full type layout may remain inferred. The table above
+points to the machine-readable records.
+
+### Script numbers and dispatch
+
+The symbol dump uses 36-byte records: a 32-byte name followed by a little-endian
+32-bit value. Earlier notes parsed the fields in the wrong order and assigned
+each name the preceding value. The current interpretation is **call number n
+selects entry n**, with no added offset. The
+[call-table investigation](evidence/script_call_table_20260908.md) preserves
+that correction and its evidence.
+
+Use `include/script_symbols.h` and the current `ledger/evidence/` records when
+interpreting script constants. `S_`/`FNO_` dispatch names, flags, scene steps and
+variable-table indices are distinct families. Replace a literal only after
+identifying the accessor or dispatch operation that consumes it. Identical
+numbers from different families do not establish equivalent meanings.
+
+Resident function-pointer tables similarly establish slot/handler identity.
+Read a handler and its callers before giving the slot a semantic opcode name.
+The [randomizer address evidence](evidence/adrando-findings.md) supplies verified
+data-table facts and patch-site roles, with the same distinction between a
+site's use and the surrounding function's full purpose.
+
 ## Reproduction and limits
 
 Committed evidence is usable without the disc. Re-extracting script symbols
@@ -90,5 +133,5 @@ python3 tools/evidence.py build
 
 These commands regenerate evidence, so review their output as a change. Keep
 research receipts compact and retain hashes for archived detail; do not add
-retail binary payloads to evidence. The [decision record](evidence/r97_decisions.md)
+retail binary payloads to evidence. The [decision record](history/decisions.md)
 preserves earlier rulings and their later amendments.

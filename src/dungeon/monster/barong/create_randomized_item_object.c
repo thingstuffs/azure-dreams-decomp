@@ -7,6 +7,7 @@
 #include "shared/slus_callbacks.h"
 #include "engine/node.h"
 #include "dungeon/data.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Creates a dungeon entity with the supplied position, direction, and object data. */
 void create_randomized_item_object(ActorRecord *body, ObjectPosition *source_pos, SpriteFrameState *unused_sprite,
@@ -53,8 +54,8 @@ void create_randomized_item_object(ActorRecord *body, ObjectPosition *source_pos
     render->depth_bias = barong_direction_vectors[FACING_DIRECTION(actor->facing)].y * 6;
 
     body->action_work.parts.high = 0x4D;
-    work->cell_x = source_pos->x.w.i / 0x40;
-    work->cell_y = source_pos->y.w.i / 0x40;
+    work->cell_x = source_pos->x.w.i / TILE_SIZE;
+    work->cell_y = source_pos->y.w.i / TILE_SIZE;
 
     results = item_display_icon_words;
     item_category_table = item_category_groups;

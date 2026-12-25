@@ -161,7 +161,7 @@ void create_converging_fading_sprite(
     SpriteFrameState *sprite;
     u16 sprite_flags;
 
-    node = allocate_flagged_object_node(0x212);
+    node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (node != 0) {
         node->update_callback = move_and_shrink_fading_effect;
 
@@ -215,7 +215,7 @@ ActorRecord *spawn_snowman(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
     ActorRecord *result_copy;
 
     result = 0;
-    object = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != 0) {
         void *direction_frames;
 
@@ -775,9 +775,9 @@ void choose_snowman_move(ActorRecord *body, ObjectPosition *position, SpriteFram
                 u16 target_x;
                 u16 target_y;
                 target_x = reference_tile_object.tile_x +
-                    dir_step_x[(actor_data->approach_direction + (primary_actor_record->facing >> 9)) & 7];
+                    dir_step_x[(actor_data->approach_direction + (primary_actor_record->facing >> DIRECTION_SHIFT)) & DIRECTION_MASK];
                 target_y = reference_tile_object.tile_y +
-                    dir_step_y[(actor_data->approach_direction + (primary_actor_record->facing >> 9)) & 7];
+                    dir_step_y[(actor_data->approach_direction + (primary_actor_record->facing >> DIRECTION_SHIFT)) & DIRECTION_MASK];
 
                 if (sprite->tile_x == target_x &&
                     sprite->tile_y == target_y) {
@@ -815,7 +815,7 @@ void choose_snowman_move(ActorRecord *body, ObjectPosition *position, SpriteFram
             (blocker->flags1C & ACTOR_PLAYER_SIDE) &&
             get_actor_height_difference(blocker, actor_data) < 0x81) {
             if (check_diagonal_side_height(
-                    (actor_data->facing >> 9) & 0xFFFF, sprite->tile_x, sprite->tile_y,
+                    (actor_data->facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x, sprite->tile_y,
                         actor_data->ground_height - HEIGHT_STEP) != 0) {
                 actor_data->movement_queue_state &= PATH_LENGTH_MASK;
                 return;
@@ -831,7 +831,7 @@ void choose_snowman_move(ActorRecord *body, ObjectPosition *position, SpriteFram
                     target_position->tile_x, target_position->tile_y) != 0) {
                 if (get_actor_height_difference(primary_actor_record, actor_data) < 0x81) {
                     if (check_diagonal_side_height(
-                            (actor_data->facing >> 9) & 0xFFFF, sprite->tile_x, sprite->tile_y,
+                            (actor_data->facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x, sprite->tile_y,
                                 actor_data->ground_height - HEIGHT_STEP) != 0) {
                         actor_data->movement_queue_state &= PATH_LENGTH_MASK;
                         return;
@@ -1090,7 +1090,7 @@ void hop_snowman_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         if (move_ticks != 0) {
             target_x = sprite->tile_x;
             pos_x = motion->x.w.i;
-            target_x <<= 6;
+            target_x <<= TILE_SHIFT;
             pos_x -= TILE_SIZE / 2;
 
             motion->velocity_x.v = ((target_x - pos_x) << 16) / move_ticks;
@@ -1216,7 +1216,7 @@ void advance_timed_attack_animation_and_damage(ActorRecord *body, ObjectPosition
             body->action_phase++;
         }
         if (body->action_timer == 5) {
-            play_sound_if_enabled(0x808);
+            play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
             return;
         }
         return;
@@ -1328,7 +1328,7 @@ void advance_snowman_spell_action(ActorRecord *body, ObjectPosition *motion, Spr
         }
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
         body->action_phase++;
-        play_sound_if_enabled(0x703);
+        play_sound_if_enabled(AUDIO_SPELL_CAST);
 
     /* fallthrough */
     case ACTOR_HELD_SPELL_RELEASE:
@@ -1655,8 +1655,8 @@ void advance_snowman_mp_action(ActorRecord *body, ObjectPosition *position, Spri
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         sprite->frameTable = snowman_alt_direction_frames;
-        direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
-        select_sprite_entry(sprite, snowman_alt_direction_frames[direction & 7], 0);
+        direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(sprite, snowman_alt_direction_frames[direction & DIRECTION_MASK], 0);
         body->action_phase++;
         return;
 
@@ -1665,8 +1665,8 @@ void advance_snowman_mp_action(ActorRecord *body, ObjectPosition *position, Spri
             DungeonGlobalStatus *shared_counter;
 
             sprite->frameTable = snowman_frame_set_1;
-            direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
-            select_sprite_entry(sprite, snowman_frame_set_1[direction & 7], 0);
+            direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+            select_sprite_entry(sprite, snowman_frame_set_1[direction & DIRECTION_MASK], 0);
             shared_counter = &g_dungeon_status;
             shared_counter->activity_counts.parts.pending_action_count++;
             body->action_phase++;
@@ -1711,8 +1711,8 @@ void advance_snowman_mp_action(ActorRecord *body, ObjectPosition *position, Spri
                 return;
             }
             sprite->frameTable = snowman_frame_set_1;
-            direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
-            select_sprite_entry(sprite, snowman_frame_set_1[direction & 7], 0);
+            direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+            select_sprite_entry(sprite, snowman_frame_set_1[direction & DIRECTION_MASK], 0);
             shared_state->activity_counts.parts.pending_action_count++;
         }
         body->action_phase++;
@@ -2086,15 +2086,15 @@ void update_effect_motion_and_brightness(RandomizedOscillatingEffectBody *effect
 
     effect->age++;
 
-    if (sprite->angle_z >= 0x1000) {
-        sprite->angle_z -= 0x1000;
+    if (sprite->angle_z >= ANGLE_FULL_TURN) {
+        sprite->angle_z -= ANGLE_FULL_TURN;
     }
 
     phase_angle = sprite->angle_z;
-    phase_offset = phase_angle - 0x400;
+    phase_offset = phase_angle - ANGLE_QUARTER_TURN;
     phase_angle = phase_offset;
     if ((s16)phase_offset < 0) {
-        phase_angle = phase_offset + 0x1000;
+        phase_angle = phase_offset + ANGLE_FULL_TURN;
     }
     normalized_phase = phase_angle;
     sine = rcos(normalized_phase);
@@ -2109,12 +2109,12 @@ void update_effect_motion_and_brightness(RandomizedOscillatingEffectBody *effect
     heading_x = effect->heading;
     radius = effect->swing_radius;
 
-    direction.x = directions.entries[((heading_x - 0x400) >> 9) & 7].x;
+    direction.x = directions.entries[((heading_x - ANGLE_QUARTER_TURN) >> DIRECTION_SHIFT) & DIRECTION_MASK].x;
 
     cosine_product = radius * phase_offset;
     heading_y = effect->heading;
 
-    direction_entry += ((heading_y - 0x400) >> 9) & 7;
+    direction_entry += ((heading_y - ANGLE_QUARTER_TURN) >> DIRECTION_SHIFT) & DIRECTION_MASK;
     direction.y = direction_entry->y;
 
     height_step = cosine_product << 4;
@@ -2150,11 +2150,11 @@ void spawn_randomized_oscillating_effect(ActorRecord *body, ObjectPosition *orig
     SpriteFrameState *display;
 
     directions = oscillating_effect_directions;
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     state = NODE_BODY(object);
     if (object != 0) {
         state->age = 0;
-        for (angle = 0; angle < 0x1000; angle += 0x200) {
+        for (angle = 0; angle < ANGLE_FULL_TURN; angle += ANGLE_STEP) {
             if (VIEW_DIRECTION(angle) == 2) {
                 state->heading = angle;
             }
@@ -2182,8 +2182,8 @@ void spawn_randomized_oscillating_effect(ActorRecord *body, ObjectPosition *orig
         transform->z.w.i = coordinate;
 
         direction_entry = directions.entries;
-        direction.x = directions.entries[((state->heading - 0x400) >> 9) & 7].x;
-        direction_entry += ((state->heading - 0x400) >> 9) & 7;
+        direction.x = directions.entries[((state->heading - ANGLE_QUARTER_TURN) >> DIRECTION_SHIFT) & DIRECTION_MASK].x;
+        direction_entry += ((state->heading - ANGLE_QUARTER_TURN) >> DIRECTION_SHIFT) & DIRECTION_MASK;
         direction.y = direction_entry->y;
         x_offset = direction.x << 19;
         transform->velocity_x.v = x_offset;
@@ -2194,7 +2194,7 @@ void spawn_randomized_oscillating_effect(ActorRecord *body, ObjectPosition *orig
         display = object->sprite;
         display->scale_x = display->scale_y = 0x200;
         display->color.c.r = display->color.c.g = display->color.c.b = 0x20;
-        display->clut = 0x7DCF;
+        display->clut = CLUT_ID(240, 503);
         display->flags |= SPRITE_OWN_CLUT;
         state->sprite_source = snowman_particle_sprite_source;
         display->source = &state->sprite_source;
@@ -2236,12 +2236,12 @@ void restore_snowman_scene_tint(MonsterTintTransition *task, ObjectPosition *pos
             return;
         }
     } else {
-        fade_state->view.tint.parts.tint_r +=
-            (0x80 - fade_state->view.tint.parts.tint_r) / task->ticks;
-        fade_state->view.tint.parts.tint_g +=
-            (0x80 - fade_state->view.tint.parts.tint_g) / task->ticks;
-        fade_state->view.tint.parts.tint_b +=
-            (0x80 - fade_state->view.tint.parts.tint_b) / task->ticks;
+        fade_state->view.tint.parts.r +=
+            (COLOR_NEUTRAL_LEVEL - fade_state->view.tint.parts.r) / task->ticks;
+        fade_state->view.tint.parts.g +=
+            (COLOR_NEUTRAL_LEVEL - fade_state->view.tint.parts.g) / task->ticks;
+        fade_state->view.tint.parts.b +=
+            (COLOR_NEUTRAL_LEVEL - fade_state->view.tint.parts.b) / task->ticks;
 
         task->ticks--;
         if (task->ticks <= 0) {
@@ -2306,18 +2306,18 @@ void advance_snowman_cd_image_sequence(ActorRecord *body, ObjectPosition *positi
             return;
         }
         target_color = actor_effect_color_targets[lookup_masked_byte_table(actor)];
-        scene_color->view.tint.parts.tint_r +=
-            (target_color->r - scene_color->view.tint.parts.tint_r) / body->action_timer;
-        scene_color->view.tint.parts.tint_g +=
-            (target_color->g - scene_color->view.tint.parts.tint_g) / body->action_timer;
-        scene_color->view.tint.parts.tint_b +=
-            (target_color->b - scene_color->view.tint.parts.tint_b) / body->action_timer;
+        scene_color->view.tint.parts.r +=
+            (target_color->r - scene_color->view.tint.parts.r) / body->action_timer;
+        scene_color->view.tint.parts.g +=
+            (target_color->g - scene_color->view.tint.parts.g) / body->action_timer;
+        scene_color->view.tint.parts.b +=
+            (target_color->b - scene_color->view.tint.parts.b) / body->action_timer;
         return;
     case ACTOR_REPLACE_CREATE_OVERLAY:
     {
         s16 effect_index;
 
-        node = allocate_flagged_object_node(0x12);
+        node = allocate_flagged_object_node(NODE_WITH_SPRITE);
         if (node == NULL) {
             return;
         }

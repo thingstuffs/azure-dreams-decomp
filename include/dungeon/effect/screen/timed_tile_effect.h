@@ -6,19 +6,9 @@
 struct ObjectPosition;
 struct SpriteFrameState;
 
-/* The countdown and cleanup view of the central effect body. */
-typedef struct TimedTileEffectBody {
-    u8 pad00[0x10];
-    s16 tile_x;
-    s16 tile_y;
-    u8 pad14[6];
-    u16 unk1A;
-    s16 tile_flag_mode;
-    s16 ticks_left;
-    s16 slot_index;
-} TimedTileEffectBody;
+struct CentralChildEffectState;
 
-void update_timed_tile_effect(TimedTileEffectBody *body, struct ObjectPosition *unused_position,
+void update_timed_tile_effect(struct CentralChildEffectState *body, struct ObjectPosition *unused_position,
     struct SpriteFrameState *sprite);
 
 #endif

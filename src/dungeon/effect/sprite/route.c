@@ -511,7 +511,7 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
             sprite = obj->sprite;
             sprite->scale_y = sprite->scale_x = ONE / 2;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-            sprite->clut = 0x7DCF;
+            sprite->clut = CLUT_ID(240, 503);
             sprite->flags |= SPRITE_OWN_CLUT;
             select_record_entry_and_value(sprite, effect_sprite_sources, 0);
         }
@@ -538,7 +538,7 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
                 sprite->scale_y = sprite->scale_x = ONE / 2;
                 growing->velocity_z = rand() - 0x20000;
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-                sprite->clut = 0x7DC0;
+                sprite->clut = CLUT_ID(0, 503);
                 sprite->flags |= SPRITE_OWN_CLUT;
                 select_record_entry_and_value(sprite, directional_sprite_entries, 0);
             }

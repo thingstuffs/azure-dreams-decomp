@@ -18,14 +18,14 @@ void set_texture_quad_32_uv(u16 texture_page, u16 palette, u8 texture_u, u8 text
     u8 right_u;
     u8 bottom_v;
 
-    uv->u0 = uv->u2 = texture_u;
+    uv->uv0_clut.bytes.u = uv->uv2.bytes.u = texture_u;
     right_u = texture_u + 0x1F;
-    uv->v0 = uv->v1 = texture_v;
+    uv->uv0_clut.bytes.v = uv->uv1_tpage.bytes.v = texture_v;
     bottom_v = texture_v + 0x1F;
-    uv->u1 = uv->u3 = right_u;
-    uv->v2 = uv->v3 = bottom_v;
-    uv->tpage = texture_page;
-    uv->clut = palette;
+    uv->uv1_tpage.bytes.u = uv->uv3.bytes.u = right_u;
+    uv->uv2.bytes.v = uv->uv3.bytes.v = bottom_v;
+    uv->uv1_tpage.halves.attr = texture_page;
+    uv->uv0_clut.halves.attr = palette;
 }
 
 /* Render visible town map tiles as shaded polygons in the ordering table. */
@@ -53,7 +53,7 @@ void render_shaded_map_tiles(void) {
     LitMeshQuadPacket *packet;
     SVECTOR *view_bounds;
     MapGrid *map_data;
-    const MapTilePacketCoords *tile_uvs;
+    const MapTileTextureCoords *tile_uvs;
     LitMeshFace *polygon;
     u32 packed_xy;
     u32 coord_offset;
@@ -117,7 +117,7 @@ void render_shaded_map_tiles(void) {
     if (scratch.ptr->edge_count != 0) {
         one = 1;
         vertex_input = &scratch.ptr->v[0].xy;
-        tile_uvs = (const MapTilePacketCoords *)&map_tile_uvs;
+        tile_uvs = &map_tile_uvs;
         do {
             for (edge_index = 3; edge_index >= 0; edge_index--) {
                 if (scratch.ptr->edges[edge_index].state == 0) {
@@ -194,12 +194,12 @@ void render_shaded_map_tiles(void) {
                             gte_stotz(&scratch.ptr->depth);
                             gte_stsxy3_g3(packet);
                             gte_ldv0(&scratch.ptr->v[3]);
-                            packet->uv_clut.word = ((s32 *)&map_tile_uvs)[0];
+                            packet->uv_clut.word = map_tile_uvs.uv0_clut.word;
                             gte_rtps_b();
                             gte_stsxy(&packet->xy3);
-                            packet->uv_page.word = tile_uvs->uv1_tpage;
-                            packet->uv2 = tile_uvs->uv2;
-                            packet->uv3 = tile_uvs->uv3;
+                            packet->uv_page.word = tile_uvs->uv1_tpage.word;
+                            packet->uv2 = tile_uvs->uv2.uv;
+                            packet->uv3 = tile_uvs->uv3.uv;
                             gte_stszotz(&scratch.ptr->fourth_depth);
                             scratch.ptr->depth = ((scratch.ptr->depth + scratch.ptr->depth * 2 + scratch.ptr->fourth_depth + 3) >> 2) + 4;
                             if ((u32)scratch.ptr->depth >= 0x200) {
@@ -703,7 +703,7 @@ void draw_empty_map_cell_quads(u8 *packet_limit)
                             quad->v0 = quad->v1 = uv_top;
                             v_scroll = (u8)scratch->uv_scroll;
                             quad->tpage = 0x2D;
-                            quad->clut = 0x75C1;
+                            quad->clut = CLUT_ID(16, 471);
                             quad->r0 = red >> 1;
                             quad->g0 >>= 1;
                             uv_bottom = 0x3F - v_scroll;

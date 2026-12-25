@@ -6,6 +6,6 @@
 /* Copy the recorded rectangle to its fixed HUD buffer position. */
 void copy_cached_hud_rectangle_to_fixed_position(void)
 {
-    RECT rectangle = hud_vram_copy_source_rect;
+    RECT rectangle = { 476, 456, 28, 16 };
     MoveImage(&rectangle, 0x1C2, 0x19C);
 }

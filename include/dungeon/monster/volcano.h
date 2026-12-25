@@ -2,6 +2,9 @@
 #define MODULE_DUNGEON_OVL_E0365C_H
 
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "shared/dungeon_height_query.h"
+#include "dungeon/actor/position.h"
+#include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "dungeon/player/object/pending_activity.h"
 #include "dungeon/monster/action_effects.h"
@@ -222,25 +225,19 @@ extern u8 volcano_action_suffix_text[];
 extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 extern void func_80042640(void *, s32);
 
-void select_sprite_entry(void *object_data, s16 table_index, s16 entry_index);
 
 #include "dungeon/item/message/buffer.h"
-s16 check_diagonal_side_height(u16 direction, s16 tile_x, s16 tile_y, s16 height);
-extern s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 /* One declaration serves the whole bank. */
-extern s16 get_actor_height_difference(struct ActorRecord *left_actor, struct ActorRecord *right_actor);
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
 extern s16 try_claim_dungeon_action_slot();
-
 extern s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
+
 struct ObjectNodeHeader;
 #include "dungeon/actor/lifecycle.h"
 #include "dungeon/actor/motion.h"
 
-extern s32 interpolate_actor_to_terrain_tile(ActorRecord *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 
-extern struct ActorRecord *create_actor_with_tile_flags(s32, s16, s16, s16); /* Unprototyped: this call retains its local argument widths */
 
 struct ActorRecord *spawn_mode_dependent_112_object(s16 flags,s16 tile_x,s16 tile_y,s16 spawn_height);
 void update_volcano_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *monster);

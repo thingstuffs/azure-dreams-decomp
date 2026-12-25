@@ -38,7 +38,7 @@ void initialize_entity_sprite_effect(ObjectNodeHeader *node, ObjectPosition *pos
 
 /* Create an object and initialize its components and flags from the mode and supplied values. */
 void *create_actor_node_at_tile(s16 mode, s32 tile_x, s32 tile_y, s32 spawn_height,
-                    void *sprite_source)
+                    SpritePartCommand *sprite_source)
 {
     s16 saved_tile_x;
     SpriteFrameState *sprite;

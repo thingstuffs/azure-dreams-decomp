@@ -1,10 +1,6 @@
-#include "common.h"
+#include "sdk/libgpu.h"
 
-
-
-const u32 ifrit_slot_f_texture_rects[4] __attribute__((aligned(4))) = {
-    0x01000340,
-    0x00800040,
-    0x01000340,
-    0x00400040
+const RECT ifrit_slot_f_texture_rects[2] __attribute__((aligned(4))) = {
+    {832, 256, 64, 128},
+    {832, 256, 64, 64}
 };

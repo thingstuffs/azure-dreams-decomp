@@ -21,13 +21,13 @@ void update_attached_effect(AttachedEffectBody *effect, ObjectPosition *position
     position->z.w.i = source_position->z.w.i - 0x32;
     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x28;
     sprite->angle_z += 0x190;
-    if (effect->unk_5A & 1) {
+    if (effect->color_mask & 1) {
         sprite->color.c.r = 0x64;
     }
-    if (effect->unk_5A & 2) {
+    if (effect->color_mask & 2) {
         sprite->color.c.g = 0x64;
     }
-    if (effect->unk_5A & 4) {
+    if (effect->color_mask & 4) {
         sprite->color.c.b = 0x64;
     }
     if (sprite->scale_x < 0x1800U) {

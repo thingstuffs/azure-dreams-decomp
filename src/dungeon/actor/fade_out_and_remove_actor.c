@@ -33,7 +33,7 @@ void fade_out_and_remove_actor(ActorRecord *actor_data, s32 unused, SpriteFrameS
     case ACTOR_FADE_OUT_BEGIN:
         draw_node = NODE_HEADER(actor_data);
         unlink_node(draw_node);
-        visual->clut -= 0x80;
+        visual->clut -= CLUT_ROWS(2);
         visual->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         register_node(draw_node, process_linked_states_mode_zero);
         visual->color.c.code = 0;

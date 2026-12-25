@@ -12,8 +12,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/sprite_part_command.h"
 
-#define S16_AT(p, o) (*(s16 *)((u8 *)(p) + (o)))
-
 typedef struct TimedColorFadeObject {
     /* 0x00 */ s16 state;
     /* 0x02 */ u16 timer;
@@ -33,10 +31,8 @@ typedef struct TownBannerPositions {
 } TownBannerPositions;
 
 extern SpritePartTexture banner_decoded_glyph_buffer[];
-void create_positioned_callback_object(SignedPair16 *position, void (*callback)(), void *source);
-extern u8 banner_sprite_commands[8];
-extern TownBannerPositions text_banner_entry_positions;
-extern TownBannerPositions minigame_banner_entry_positions;
+void create_positioned_callback_object(SignedPair16 *position, void (*callback)(), SpritePartTexture *source);
+extern SpritePartTexture banner_sprite_commands[];
 
 
 #endif

@@ -8,15 +8,15 @@ restores temporary headers. Omit `--decide-only` to write accepted edits.
 
 ## Extern wave (one folder per run)
 
-`tools/headers/extern_wave.py` is the lane driver for the local_externs debt
-(tools/lint/debt_check.py). One run plans one folder, byte-decides every
+`tools/headers/extern_wave.py` removes local `extern` lines, which
+`tools/lint/debt_check.py` counts as `local_externs`. One run plans one folder, byte-decides every
 (TU, header) include, applies the accepted edits and proves complete-TU
 identity for every registered physical TU whose include closure contains an
 edited file (the folder TUs and every consumer of a changed header):
 
 ```sh
 python3 tools/headers/extern_wave.py --folder src/engine/audio --recursive \
-    --skip-list <files owned by other lanes> --out <dir> --workers 4 \
+    --skip-list <files to leave alone> --out <dir> --workers 4 \
     --deps-cache <dir>/../deps.json.gz [--data] [--dry-run]
 ```
 

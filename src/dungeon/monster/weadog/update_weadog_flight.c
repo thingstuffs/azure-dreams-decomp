@@ -101,8 +101,8 @@ fall:
         motion->velocity_x += motion->acceleration_x;
         position->y.v += motion->velocity_y;
         motion->velocity_y += motion->acceleration_y;
-        if (motion->spawner_tile_x + tile_steps[motion->direction].x == position->x.w.i / 64 &&
-            motion->spawner_tile_y + tile_steps[motion->direction].y == position->y.w.i / 64) {
+        if (motion->spawner_tile_x + tile_steps[motion->direction].x == position->x.w.i / TILE_SIZE &&
+            motion->spawner_tile_y + tile_steps[motion->direction].y == position->y.w.i / TILE_SIZE) {
             if (check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
                 position->z.w.i) != 0 ||
                 sample_terrain_surface_height(position->x.w.i, position->y.w.i,

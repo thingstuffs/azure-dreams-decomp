@@ -40,17 +40,6 @@
       "map": "native_bank",
       "evidence": "docs/evidence/dungeon_ovl_1829800.imports.json"
     },
-    "D_8002713A": {
-      "symbol": "D_8002713A",
-      "kind": "data",
-      "vma": 2147643706,
-      "foff": 25344314,
-      "view_bytes": 2,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "native_bank",
-      "evidence": "docs/evidence/dungeon_ovl_1829800.imports.json"
-    },
     "D_80027156": {
       "symbol": "D_80027156",
       "kind": "data",

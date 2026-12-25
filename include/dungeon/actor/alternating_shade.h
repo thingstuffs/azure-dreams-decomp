@@ -5,6 +5,8 @@
 
 /* Created by create_alternating_shade_sprite and advanced through its installed shade callback. */
 typedef struct AlternatingShadeBody {
+    /* PAD: Bytes 0x00-0x65 keep the body layout.
+     * Nothing uses them after the node is cleared. Observed from creation to removal. */
     u8 pad_00[0x66];
     u16 ticks_left;
     u16 frame;

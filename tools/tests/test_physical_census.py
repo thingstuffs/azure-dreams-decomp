@@ -3331,6 +3331,25 @@ class PhysicalCensusTests(unittest.TestCase):
         self.assertEqual(census.C.overlay_c_ranges(rows, 'dungeon', {'dungeon': records}),
                          ([[8, 24]], [[0, 4]], [[4, 8]]))
 
+    def test_data_that_a_routine_brings_along_counts_without_a_row(self):
+        """Constants of a module, of its placed copy, and registered switch tables."""
+        constants = lambda foff: [dict(section='.rodata', foff=foff, size=8), dict(section='.text.*', foff=foff + 8, size=16)]
+        with tempfile.TemporaryDirectory() as folder:
+            overlays = Path(folder) / 'config/overlays'
+            overlays.mkdir(parents=True)
+            self.assertEqual(census.C.module_data_ranges(folder), {})
+            (overlays / 'modules.json').write_text(json.dumps(dict(modules=[
+                dict(key='m', container='dungeon', allocations=constants(0)), dict(key='n', container='town')])))
+            self.assertEqual(census.C.overlay_c_ranges([], 'dungeon', census.C.module_data_ranges(folder))[1], [[0, 8]])
+            (overlays / 'module_placements.json').write_text(json.dumps(dict(placements=[
+                dict(key='m_copy', module='m', allocations=constants(0x40)), dict(key='n_copy', module='n')])))
+            (overlays / 'town.switch_tables.jsonl').write_text(json.dumps(dict(foff='0x100', size=20)) + '\n')
+            native = census.C.module_data_ranges(folder)
+        self.assertEqual(census.C.overlay_c_ranges([], 'dungeon', native), ([], [[0, 8], [0x40, 0x48]], []))
+        rows = [dict(container='town', func='func_example', foff=0xF0, size=0x40)]
+        self.assertEqual(census.C.overlay_c_ranges(rows, 'town', native),
+                         ([[0xF0, 0x100], [0x114, 0x130]], [[0x100, 0x114]], []))
+
     def test_link_map_binds_load_bounds_and_wrapped_input_sections(self):
         executable = bytearray(0x820)
         executable[:8] = b'PS-X EXE'

@@ -33,7 +33,7 @@ typedef struct EffectAndInitializeSpriteBody {
     u16 *spell_context;
     s16 phase;
     s16 creation_clear; /* zeroed by allocate_effect_and_initialize_sprite; no reader */
-    s16 unk_10;
+    s16 phase_ticks_left;
     u16 unk_12;
 } EffectAndInitializeSpriteBody;
 
@@ -51,10 +51,8 @@ typedef struct TexturedOffsetObjectBody {
     u8 pad_28[0x4];
     s16 radius;
     s16 angle;
-    u8 unk_30;
+    u8 first_update;
 } TexturedOffsetObjectBody;
-typedef TexturedOffsetObjectBody Row_8194CD5C_S_8002455C_0;
-typedef TexturedOffsetObjectBody Row_8194CF00_S_80024700_0;
 
 /* Creates a textured object from the source and applies a transformed positional offset. */
 typedef struct EffectWithEndpointsBody {
@@ -106,7 +104,7 @@ typedef struct ThreeWayTargetSpellBody {
 extern SpritePartCommand three_way_target_effect_sprite_source[];
 
 void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
-void allocate_effect_and_initialize_sprite(ObjectNodeHeader *effect_data, u16 *effect_param, void *render_param);
+void allocate_effect_and_initialize_sprite(ObjectNodeHeader *effect_data, u16 *effect_param, SpritePartCommand *sprite_source);
 void update_circling_offset_effect(TexturedOffsetObjectBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void create_textured_offset_object(EffectWithEndpointsBody *source_object);
 void update_textured_offset_effect(EffectWithEndpointsBody *body);

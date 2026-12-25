@@ -7,5 +7,5 @@
 /* Copy the selected entry value to the current object's destination field. */
 void copy_selected_row_to_player_position(void) {
     TownPositionState *position = town_scene_root->position;
-    position->script_var_0 = scene_rows[selected_scene_row_index].unk_14;
+    position->script_var_0 = restaurant_dishes[selected_dish_index].dish_number;
 }

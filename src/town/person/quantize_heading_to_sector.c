@@ -19,9 +19,9 @@ s32 quantize_heading_to_sector(s32 referenceAngle, s16 sectorCount)
     if (sectorCount == 0) {
         effectiveSectorCount = 1;
     }
-    sectorAngle = 0x1000 / effectiveSectorCount;
+    sectorAngle = ANGLE_FULL_TURN / effectiveSectorCount;
     roundedAngle = sharedState->view.camera_rotation.parts.viewAngle + sectorAngle / 2;
     roundedAngle += ANGLE_QUARTER_TURN;
     roundedAngle -= referenceAngle;
-    return (roundedAngle & 0xFFF) / sectorAngle;
+    return (roundedAngle & ANGLE_MASK) / sectorAngle;
 }

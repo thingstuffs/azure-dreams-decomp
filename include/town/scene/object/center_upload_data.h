@@ -3,6 +3,4 @@
 
 #include "sdk/libgpu_types.h"
 
-extern RECT collection_center_upload_rectangles[];
-
 #endif

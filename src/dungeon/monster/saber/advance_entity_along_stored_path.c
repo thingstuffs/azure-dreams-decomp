@@ -1,4 +1,5 @@
 #include "shared/entity.h"
+#include "shared/dungeon_height_query.h"
 #include "common.h"
 #include "dungeon/monster/saber_frames.h"
 #include "shared/sprite_frame_state.h"
@@ -14,7 +15,6 @@
 #include "dungeon/level/tile.h"
 #include "dungeon/level/movement_limits.h"
 
-extern s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 
 
 

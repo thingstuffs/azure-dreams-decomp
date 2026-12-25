@@ -29,7 +29,7 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/data.h"
 
-void (*const dungeon_198a800_entry)(StagedParticleSpell *, s32, s32) = update_staged_particle_effect;
+void (*const dungeon_198a800_entry)(StagedParticleSpell *, ObjectPosition *, SpriteFrameState *) = update_staged_particle_effect;
 const StagedParticleDirectionTable target_effect_direction_steps = {{{1,0},{1,1},{0,1},{-1,1},{-1,0},{-1,-1},{0,-1},{1,-1}}};
 const RectTable target_particle_texture_rects = {{{832,320,64,64},{832,384,64,64},{832,448,64,64},{896,256,64,64},{896,320,64,64},{896,384,64,64},{896,448,64,64},{832,256,64,64}}};
 
@@ -303,7 +303,7 @@ void fade_staged_rectangle_sprite(StagedRectangleSpriteBody *effect, s32 unused,
 }
 
 /* Creates an effect with randomized position offsets and initializes its rendering state. */
-void create_randomized_paletted_sprite(void *unused_0, void *unused_1, void *unused_2, s16 x, s16 y, s16 z) {
+void create_randomized_paletted_sprite(void *unused_owner, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, s16 x, s16 y, s16 z) {
     ObjectNodeHeader *node;
     RandomizedPalettedSpriteBody *state;
     SpriteFrameState *render;
@@ -346,7 +346,7 @@ void create_randomized_paletted_sprite(void *unused_0, void *unused_1, void *unu
         render->scale_x = 0xC00;
         render->scale_y = 0xC00;
         render->color.c.r = render->color.c.g = render->color.c.b = COLOR_NEUTRAL_LEVEL;
-        render->clut = 0x7DCF;
+        render->clut = CLUT_ID(240, 503);
         render->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(render, effect_sprite_sources, 0);
     }
@@ -355,7 +355,7 @@ void create_randomized_paletted_sprite(void *unused_0, void *unused_1, void *unu
 
 
 /* Spawns a sprite effect with randomized position and motion based on the source direction. */
-void create_lingering_ballistic_sprite(StagedParticleSpell *spell, s32 unused_1, s32 unused_2, s16 offset_x, s16 offset_y,
+void create_lingering_ballistic_sprite(StagedParticleSpell *spell, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y,
                    s16 offset_z)
 {
     StagedParticleDirectionTable direction_points;
@@ -416,7 +416,7 @@ void create_lingering_ballistic_sprite(StagedParticleSpell *spell, s32 unused_1,
         sprite->scale_x = sprite->scale_y = ONE / 2;
         sprite->color.c.r = sprite->color.c.g =
             sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-        sprite->clut = 0x7DCE;
+        sprite->clut = CLUT_ID(224, 503);
         sprite->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(sprite, shared_sprite_entries, 0);
     }
@@ -426,7 +426,7 @@ void create_lingering_ballistic_sprite(StagedParticleSpell *spell, s32 unused_1,
 
 
 /* Spawns an effect with randomized position and direction-based motion. */
-void create_brief_ballistic_sprite(StagedParticleSpell *spell, s32 unused_1, s32 unused_2, s16 x, s16 y,
+void create_brief_ballistic_sprite(StagedParticleSpell *spell, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, s16 x, s16 y,
                    s16 z)
 {
     StagedParticleDirectionTable points;
@@ -487,7 +487,7 @@ void create_brief_ballistic_sprite(StagedParticleSpell *spell, s32 unused_1, s32
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->color.c.r = sprite->color.c.g =
             sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-        sprite->clut = 0x7DCE;
+        sprite->clut = CLUT_ID(224, 503);
         sprite->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(sprite, fading_sprite_entries, 0);
     }
@@ -563,7 +563,7 @@ void create_timed_rectangle_effect(StagedRectangleSpriteBody *owner) {
    /* The staged rectangle reads its source position pointer from the header preceding the source body. */
 
 /* Creates a display object at the source position with zero scale and color. */
-void create_staged_rectangle_sprite(StagedParticleSpell *spell, s32 unused_position, s32 unused_render) {
+void create_staged_rectangle_sprite(StagedParticleSpell *spell, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     ObjectNodeHeader *object;
     StagedRectangleSpriteBody *object_state;
     SpriteFrameState *display;
@@ -804,7 +804,7 @@ enum StagedParticlesPhase {
 };
 
 /* Update the staged particle effect and clear its actor state when it finishes. */
-void update_staged_particle_effect(StagedParticleSpell *work, s32 position_arg, s32 sprite_arg)
+void update_staged_particle_effect(StagedParticleSpell *work, ObjectPosition *position_arg, SpriteFrameState *sprite_arg)
 {
     StagedParticleDirectionTable offsets;
     ObjectNodeHeader *effect;

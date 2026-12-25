@@ -17,7 +17,7 @@ void init_sixteen_packed_templates(void)
         record->offset_x = 0;
         record->offset_y = 0;
         record->tpage = 0xE;
-        record->clut = 0x7080;
+        record->clut = CLUT_ID(0, 450);
         record->data.texture.u0 = 0;
         record->data.texture.v0 = record_index << 4;
         record->data.texture.width = 0xFC;

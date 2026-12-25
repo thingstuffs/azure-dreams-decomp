@@ -41,14 +41,14 @@ void configure_storage_display_blocks(ItemMenuDisplayLinks *links, StorageDispla
     primary->words[0] = display_block_defaults.words[0];
     primary->words[1] = defaults[1];
     primary->words[2] = defaults[2];
-    head = display_vector_defaults.unk0;
+    head = display_vector_defaults.rotation_xy;
     primary->words[3] = defaults[3];
-    secondary->words.unk0 = head;
-    secondary->words.unk4 = vector->unk4;
-    secondary->words.unk8 = vector->unk8;
+    secondary->words.rotation_xy = head;
+    secondary->words.rotation_z_offset_x = vector->rotation_z_offset_x;
+    secondary->words.offset_yz = vector->offset_yz;
     links->display = &primary->display;
     links->position = secondary;
-    links->unk_00 = 0;
+    links->draw_commands = 0;
     links->display->x = offset;
     links->display->y = offset;
     links->display->depth = 0x200;
@@ -87,9 +87,9 @@ s32 prepare_storage_parts(CachedStoragePanel *panel, s32 count)
 
     panel->parts = rebuild_pointer_pool(panel->resources, count, 8);
     if (panel->parts != 0) {
-        panel->part_common.words.unk0 = display_vector_defaults.unk0;
-        panel->part_common.words.unk4 = display_vector_defaults.unk4;
-        panel->part_common.words.unk8 = display_vector_defaults.unk8;
+        panel->part_common.words.rotation_xy = display_vector_defaults.rotation_xy;
+        panel->part_common.words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
+        panel->part_common.words.offset_yz = display_vector_defaults.offset_yz;
         set_menu_part_vectors(panel->parts, &panel->part_common, 11);
         ready = 1;
     }

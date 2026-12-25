@@ -166,7 +166,7 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
             unlink_node(object);
             register_node(object, process_linked_states_mode_zero);
             sprite->color.c.code = 0;
-            sprite->clut -= 0x80;
+            sprite->clut -= CLUT_ROWS(2);
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             unlink_entity_node(actor);
             callback_flags = node_storage;
@@ -201,9 +201,9 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
         unlink_node(object);
         retire_tracked_effect_by_id(object);
         sprite->color.c.code = 0;
-        sprite->color.word = 0x00808080;
+        sprite->color.word = COLOR_NEUTRAL;
         sprite->flags |= SPRITE_ANIM_PAUSED;
-        sprite->clut += 0x80;
+        sprite->clut += CLUT_ROWS(2);
         sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         body->action_phase++;
         return;

@@ -15,6 +15,7 @@
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "shared/audio_commands.h"
 
 /*
  * Starts Stealth's directional attack, resolves damage after two ticks, then recenters, spends MP,
@@ -43,7 +44,7 @@ void perform_stealth_directional_attack(ActorRecord *body, ObjectPosition *motio
         if (body->action_timer != 2) {
             return;
         }
-        play_sound_if_enabled(0x804);
+        play_sound_if_enabled(AUDIO_MONSTER_STRIKE_2);
         resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
         body->action_phase++;
         return;

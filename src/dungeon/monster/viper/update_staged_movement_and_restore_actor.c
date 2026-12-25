@@ -39,8 +39,8 @@ enum ViperAttackPhase {
 /* Animates Viper's backward leap and forward strike, draws its attack trail, then returns, spends MP, and
  * may lower the attack of the target by one. */
 void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    ViperTrailWaveTable effect_vectors_a;
-    ViperTrailWaveTable effect_vectors_b;
+    ViperTrailWave effect_vectors_a[3] = { { 0, 2048, 128 }, { 32, 2048, 128 }, { 0, 2048, 128 } };
+    ViperTrailWave effect_vectors_b[3] = { { 32, 2048, 64 }, { 0, 2048, 128 }, { 16, 0, 128 } };
     s32 reverse_facing;
     ActorRecord *actor_handle;
     s32 facing;
@@ -55,8 +55,6 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
     ViperTrailBody *effect_data;
     ObjectNodeHeader *effect;
 
-    effect_vectors_a = viper_attack_trail_vertical_waves;
-    effect_vectors_b = viper_attack_trail_horizontal_waves;
     switch (body->action_phase) {
     default:
         return;
@@ -114,7 +112,7 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
             body->tail.scratch.viper.sum.vy += motion->y.w.i;
             body->tail.scratch.viper.sum.vz += motion->z.w.i;
         } else {
-            effect = allocate_list_node(1, &scene_object_list_anchor.next);
+            effect = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
             if (effect != NULL) {
                 s32 texture_span;
                 s32 light_gray;
@@ -153,8 +151,8 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
                 fade_steps = 6 - sprite->frame_index;
                 base_gray = 0x141414;
                 effect_data->color_step = (fade_steps * 0x30303) + base_gray;
-                effect_data->vertical = effect_vectors_a.item[sprite->frame_index - 3];
-                effect_data->horizontal = effect_vectors_b.item[sprite->frame_index - 3];
+                effect_data->vertical = effect_vectors_a[sprite->frame_index - 3];
+                effect_data->horizontal = effect_vectors_b[sprite->frame_index - 3];
                 effect_data->tpage = GetTPage(0, 1, 0x2C0, 0x100);
                 effect_data->clut = GetClut(0, 0x1F8);
             }
@@ -162,7 +160,7 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
         body->action_timer--;
         if (body->action_timer == 0 || (sprite->flags & SPRITE_OFFSCREEN)) {
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
-            play_sound_if_enabled(0x808);
+            play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         }
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;

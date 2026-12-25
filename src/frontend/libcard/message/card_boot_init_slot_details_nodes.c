@@ -20,7 +20,7 @@ void card_boot_init_slot_details_nodes(CardBootSlotDetails *panel, s32 count)
         panel->nodes[i].vector = &panel->vector;
         panel->blocks[i].words[3] = word3;
     }
-    panel->vector.unk0 = display_vector_defaults.unk0;
-    panel->vector.unk4 = display_vector_defaults.unk4;
-    panel->vector.unk8 = display_vector_defaults.unk8;
+    panel->vector.rotation_xy = display_vector_defaults.rotation_xy;
+    panel->vector.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
+    panel->vector.offset_yz = display_vector_defaults.offset_yz;
 }

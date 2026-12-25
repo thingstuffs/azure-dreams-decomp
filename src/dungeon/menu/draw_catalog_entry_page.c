@@ -2,12 +2,12 @@
 #include "dungeon/menu.h"
 #include "town/menu/catalog.h"
 #include "town/menu.h"
+#include "town/data.h"
 #include "town/menu/catalog_glyph_data.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgpu_types.h"
 
 
-extern u8 D_8011ACD8;
 
 /* Draws available entries for the selected group at fixed screen positions. */
 void draw_catalog_entry_page(CatalogDisplay *display) {
@@ -25,7 +25,7 @@ void draw_catalog_entry_page(CatalogDisplay *display) {
     draw_rect.w = 0x36;
     draw_rect.h = 0x60;
     ClearImage(&draw_rect, 0, 0, 0);
-    draw_cached_catalog_text(&D_8011ACD8, 0x192, 0xD0);
+    draw_cached_catalog_text(&catalog_page_footer_text, 0x192, 0xD0);
     DrawSync(0);
     slot = 0;
     if (display->page_index == 3) {

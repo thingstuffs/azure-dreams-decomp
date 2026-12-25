@@ -16,7 +16,7 @@ void *select_event_response_with_flag_overrides(struct TownObjectSet *set, s32 c
     result = default_result;
     if (resolve_entry_flag(&fur_shop_flag_override_response_entries, set, selector) != 0) {
         if (get_script_flag_mask(set->entry_flag) != 0) {
-            result = select_response_by_town_state_count(set, check_value, selector);
+            result = select_response_by_deepest_floor(set, check_value, selector);
         } else {
             result = &fur_shop_unflagged_override_response;
         }

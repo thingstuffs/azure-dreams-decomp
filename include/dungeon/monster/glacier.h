@@ -17,7 +17,7 @@ typedef struct GlacierIceBody {
     s16 direction;
     s16 timer;
     u8 pad_20[6];
-    s16 unk_26;
+    s16 next_tile_blocked;
     ActorRecord *owner;
     struct ObjectNodeHeader *primary;
     struct ObjectNodeHeader *secondary;

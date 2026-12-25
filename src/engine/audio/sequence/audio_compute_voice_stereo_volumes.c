@@ -23,7 +23,7 @@ void audio_compute_voice_stereo_volumes(SoundVoiceRecord *voice, AudioChannelCon
     bank = &banks[audio_current_bank_slot];
     pan_sum = bank->transfer.pan + voice->program_pan;
     pan_sum += voice->tone_pan;
-    pan_value_2 = sound_params->unk_04;
+    pan_value_2 = sound_params->pan;
     pan_sum += pan_value_2;
     pan_value = pan_sum - 0xC0;
     if (audio_force_center_pan[0] != 0) {
@@ -35,11 +35,11 @@ void audio_compute_voice_stereo_volumes(SoundVoiceRecord *voice, AudioChannelCon
     if (pan_value >= 0x80) {
         pan_value = 0x7F;
     }
-    voice->unk_18 = pan_value;
+    voice->pan = pan_value;
 
     product = bank->transfer.volume * audio_master_level;
-    product *= sound_params->unk_14;
-    product *= sound_params->unk_0C;
+    product *= sound_params->expression;
+    product *= sound_params->volume;
     product = (u32)product >> 0xE;
     product *= voice->program_volume;
     scale = product * voice->tone_volume;
@@ -67,7 +67,7 @@ void audio_compute_voice_stereo_volumes(SoundVoiceRecord *voice, AudioChannelCon
     voice->left_volume = (left_volume * (voice->velocity_flags & 0x7F)) >> 7;
     voice->right_volume = (right_volume * (voice->velocity_flags & 0x7F)) >> 7;
 
-    if ((u32)sound_params->unk_2C >= 0x40) {
+    if ((u32)sound_params->volume_squaring >= 0x40) {
         voice->left_volume = (voice->left_volume * voice->left_volume) >> 14;
         voice->right_volume = (voice->right_volume * voice->right_volume) >> 14;
     }

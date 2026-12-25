@@ -106,9 +106,9 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
     if (!(status & SPRITE_OFFSCREEN)) {
         u16 frame_status;
         u16 cleared_status;
-        state_bits = g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100;
-        state_bits = (s32)state_bits >> 9;
-        direction = state_bits & 7;
+        state_bits = g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2;
+        state_bits = (s32)state_bits >> DIRECTION_SHIFT;
+        direction = state_bits & DIRECTION_MASK;
         if (body->sprite_direction != direction) {
             u8 *facing_steps = sprite->frameTable;
             if (facing_steps != NULL) {

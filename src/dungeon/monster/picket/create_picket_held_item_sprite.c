@@ -32,7 +32,7 @@ void create_picket_held_item_sprite(ObjectPosition *origin, SpriteFrameState *ho
     ObjectPosition *transform;
 
     if ((actor->carried_item.kind != ITEM_KIND_NONE) &&
-        (object = allocate_flagged_object_node(0x12), object != NULL)) {
+        (object = allocate_flagged_object_node(NODE_WITH_SPRITE), object != NULL)) {
         init_object = object;
         transform = object->position;
         coord_value = origin->x.v;

@@ -6,6 +6,7 @@
 #include "town/map/object.h"
 #include "town/map/motion.h"
 #include "town/data.h"
+#include "shared/direction.h"
 
 
 
@@ -13,8 +14,8 @@
 void init_minigame_player_actor(TownPlayerRecord *object_data, struct ObjectPosition *unused_position, SpriteFrameState *sprite) {
     NODE_HEADER(object_data)->update_callback = &update_player_minigame_motion;
     object_data->facing_sector = -1;
-    object_data->facing = 0xC00;
-    object_data->display_facing = 0xC00;
+    object_data->facing = 3 * ANGLE_QUARTER_TURN;
+    object_data->display_facing = 3 * ANGLE_QUARTER_TURN;
     sprite->scale_x = sprite->scale_y = ONE;
     sprite->color.word = COLOR_NEUTRAL;
     sprite->frameTable = minigame_player_direction_frames;

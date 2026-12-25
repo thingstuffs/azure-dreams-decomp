@@ -6,6 +6,7 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
 #include "town/devkit/old_minigame_imports.h"
+#include "shared/direction.h"
 
 typedef struct {
     RECT rect;
@@ -13,8 +14,8 @@ typedef struct {
 } LocalRecord;
 
 
-/* Per-frame camera/approach step: measure the distance to the target, then run the six-state approach machine. */
-void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectPosition *position, SpriteFrameState *sprite)
+/* The wheel of the older casino game: keeps the player on or outside it, turns it and reads the result when it stops. */
+void old_wheel_update_spin(CollectionCenterControlBody *ctrl, ObjectPosition *position, SpriteFrameState *sprite)
 {
     LocalRecord local;
     BettingGame *work;
@@ -111,7 +112,7 @@ void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectP
     switch (ctrl->phase) {
 
     case 0:
-        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b += (0x80 - sprite->color.c.b) >> 1;
+        sprite->color.c.r = sprite->color.c.g = sprite->color.c.b += (COLOR_NEUTRAL_LEVEL - sprite->color.c.b) >> 1;
         ctrl->saved_position.velocity_z.v = 0x00080000;
         break;
 
@@ -206,7 +207,7 @@ void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectP
         }
     }
 
-    sprite->angle_z &= 0xFFF;
+    sprite->angle_z &= ANGLE_MASK;
     if ((old_angle >> 8) !=
         (sprite->angle_z >> 8)) {
         SD_Call_80058F88(0x701);

@@ -23,6 +23,8 @@
 /* The restoration sprite grows, restores both familiars, then emits an
  * orbiting ring as the color fades. */
 typedef struct FamiliarRestorationBody {
+    /* PAD: Bytes 0x00-0x47, 0x52-0x57 keep the body layout.
+     * Nothing uses them after the node is cleared. Observed from creation to removal. */
     u8 pad_00[0x48];
     s16 orbit_radius_shift;
     s16 mode;
@@ -39,7 +41,6 @@ struct DungeonItemEntry;
 struct DroppedObjectMotionBody;
 
 
-#include "engine/graphics/lit_mesh_callback_data.h"
 
 /* Shared import declarations; data casts preserve each measured view. */
 

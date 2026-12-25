@@ -197,7 +197,7 @@ state1_case2:
                     }
                     saved_facing = actor->facing; actor->facing -= ANGLE_QUARTER_TURN;
                     if (actor->facing < 0) {
-                        actor->facing = saved_facing + 0xC00;
+                        actor->facing = saved_facing + 3 * ANGLE_QUARTER_TURN;
                     }
                     if (check_forward_collision_and_height(position, actor) != 0) {
                         body->tail.scratch.u_boat.substep = 0;

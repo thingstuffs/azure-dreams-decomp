@@ -46,7 +46,7 @@ void initialize_scene_slot_24(TownObjectRecord *object, ObjectPosition *unused_p
 void configure_actor_slot_25_and_render_state(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     register_object_slot_with_tables(object, 0x19, scene_slot_b_value_58, scene_slot_b_value_5c, scene_slot_b_value_7c,
                   scene_slot_b_value_80);
-    sprite->clut = 0x240;
+    sprite->clut = CLUT_ROWS(9);
     sprite->flags &= ~SPRITE_OWN_CLUT;
 }
 

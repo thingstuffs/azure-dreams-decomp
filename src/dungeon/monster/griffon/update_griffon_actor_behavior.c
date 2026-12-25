@@ -55,7 +55,7 @@ ActorRecord *spawn_griffon_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 sp
     work = 0;
     saved_tile_x = tile_x;
     saved_tile_y = tile_y;
-    obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    obj = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (obj != 0) {
         work = NODE_BODY(obj);
         obj->update_callback = update_griffon_motion_and_facing;
@@ -453,7 +453,7 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
         return;
     }
 
-    effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    effect = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     actor->action_work.effect_node = effect;
     /* The null check reuses the sprite register. */
     object = effect;
@@ -621,9 +621,9 @@ void choose_griffon_move(ActorRecord *body, ObjectPosition *position, SpriteFram
                 u16 target_x;
                 u16 target_y;
                 target_x = reference_tile_object.tile_x +
-                    dir_step_x[(actor_data->approach_direction + (primary_actor_record->facing >> 9)) & 7];
+                    dir_step_x[(actor_data->approach_direction + (primary_actor_record->facing >> DIRECTION_SHIFT)) & DIRECTION_MASK];
                 target_y = reference_tile_object.tile_y +
-                    dir_step_y[(actor_data->approach_direction + (primary_actor_record->facing >> 9)) & 7];
+                    dir_step_y[(actor_data->approach_direction + (primary_actor_record->facing >> DIRECTION_SHIFT)) & DIRECTION_MASK];
 
                 if (sprite->tile_x == target_x &&
                     sprite->tile_y == target_y) {
@@ -661,7 +661,7 @@ void choose_griffon_move(ActorRecord *body, ObjectPosition *position, SpriteFram
             (blocker->flags1C & ACTOR_PLAYER_SIDE) &&
             get_actor_height_difference(blocker, actor_data) < 0x81) {
             if (check_diagonal_side_height(
-                    (actor_data->facing >> 9) & 0xFFFF, sprite->tile_x, sprite->tile_y,
+                    (actor_data->facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x, sprite->tile_y,
                         actor_data->ground_height - HEIGHT_STEP) != 0) {
                 actor_data->movement_queue_state &= PATH_LENGTH_MASK;
                 return;
@@ -677,7 +677,7 @@ void choose_griffon_move(ActorRecord *body, ObjectPosition *position, SpriteFram
                     target_position->tile_x, target_position->tile_y) != 0) {
                 if (get_actor_height_difference(primary_actor_record, actor_data) < 0x81) {
                     if (check_diagonal_side_height(
-                            (actor_data->facing >> 9) & 0xFFFF, sprite->tile_x, sprite->tile_y,
+                            (actor_data->facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x, sprite->tile_y,
                                 actor_data->ground_height - HEIGHT_STEP) != 0) {
                         actor_data->movement_queue_state &= PATH_LENGTH_MASK;
                         return;
@@ -940,7 +940,7 @@ void hop_griffon_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         if (move_ticks != 0) {
             target_x = sprite->tile_x;
             pos_x = motion->x.w.i;
-            target_x <<= 6;
+            target_x <<= TILE_SHIFT;
             pos_x -= TILE_SIZE / 2;
 
             motion->velocity_x.v = ((target_x - pos_x) << 16) / move_ticks;
@@ -1071,7 +1071,7 @@ void advance_griffon_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        play_sound_if_enabled(0x808);
+        play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         SELECT_VIEW_FRAMES(sprite, griffon_frame_set_2, actor->facing);
         body->action_timer = 0x14;
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
@@ -1139,7 +1139,7 @@ void advance_griffon_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
 
 /* Starts a targeted spell with a two-row effect, then restores movement and status after the animation. */
 void update_item_activation_and_cleanup(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    u16 position[3];
+    SVECTOR position;
     s16 is_special;
     ActorAbility *item_slot;
     ActorRecord *node;
@@ -1213,13 +1213,13 @@ void update_item_activation_and_cleanup(ActorRecord *body, ObjectPosition *motio
             }
 
 
-            position[0] = motion->x.w.i;
-            position[1] = motion->y.w.i;
-            position[2] = motion->z.w.i;
+            position.vx = motion->x.w.i;
+            position.vy = motion->y.w.i;
+            position.vz = motion->z.w.i;
             if (create_actor_spell_effect(actor, item_slot, is_special, &body->action_state_flags)) {
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
-                play_sound_if_enabled(0x703);
-                create_two_row_object_group(position, (item_slot->id - 1) % 3);
+                play_sound_if_enabled(AUDIO_SPELL_CAST);
+                create_two_row_object_group(&position, (item_slot->id - 1) % 3);
                 body->action_phase++;
                 return;
             }
@@ -1757,7 +1757,7 @@ void create_tinted_rotated_sprite(PositionedSpriteEffectBody *unused_0, ObjectPo
     ObjectPosition *position;
     u8 *node_params;
 
-    node = allocate_flagged_object_node(0x212);
+    node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (node != NULL) {
         node->update_callback = spin_and_grow_sprite;
         register_node(node, project_sprite_chain);
@@ -1817,7 +1817,7 @@ void create_black_sprite_effect(ActorRecord *unused_actor, ObjectPosition *sourc
     SpriteFrameState *sprite;
     ObjectPosition *effect_pos;
 
-    effect_node = allocate_flagged_object_node(0x212);
+    effect_node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect_node != NULL) {
         node_storage = effect_node;
         effect = node_storage + 0x20;
@@ -1872,12 +1872,12 @@ void finish_griffon_effect_and_tint(MonsterTintTransition *task, ObjectPosition 
             return;
         }
     } else {
-        fade_state->view.tint.parts.tint_r +=
-            (0x80 - fade_state->view.tint.parts.tint_r) / task->ticks;
-        fade_state->view.tint.parts.tint_g +=
-            (0x80 - fade_state->view.tint.parts.tint_g) / task->ticks;
-        fade_state->view.tint.parts.tint_b +=
-            (0x80 - fade_state->view.tint.parts.tint_b) / task->ticks;
+        fade_state->view.tint.parts.r +=
+            (COLOR_NEUTRAL_LEVEL - fade_state->view.tint.parts.r) / task->ticks;
+        fade_state->view.tint.parts.g +=
+            (COLOR_NEUTRAL_LEVEL - fade_state->view.tint.parts.g) / task->ticks;
+        fade_state->view.tint.parts.b +=
+            (COLOR_NEUTRAL_LEVEL - fade_state->view.tint.parts.b) / task->ticks;
 
         task->ticks--;
         if (task->ticks <= 0) {
@@ -1941,12 +1941,12 @@ void advance_griffon_replacement(ActorRecord *body, ObjectPosition *position, Sp
             return;
         }
         target_color = actor_effect_color_targets[lookup_masked_byte_table(actor)];
-        scene_color->view.tint.parts.tint_r +=
-            (target_color->r - scene_color->view.tint.parts.tint_r) / body->action_timer;
-        scene_color->view.tint.parts.tint_g +=
-            (target_color->g - scene_color->view.tint.parts.tint_g) / body->action_timer;
-        scene_color->view.tint.parts.tint_b +=
-            (target_color->b - scene_color->view.tint.parts.tint_b) / body->action_timer;
+        scene_color->view.tint.parts.r +=
+            (target_color->r - scene_color->view.tint.parts.r) / body->action_timer;
+        scene_color->view.tint.parts.g +=
+            (target_color->g - scene_color->view.tint.parts.g) / body->action_timer;
+        scene_color->view.tint.parts.b +=
+            (target_color->b - scene_color->view.tint.parts.b) / body->action_timer;
         return;
     case ACTOR_REPLACE_CREATE_OVERLAY:
     {
@@ -1954,7 +1954,7 @@ void advance_griffon_replacement(ActorRecord *body, ObjectPosition *position, Sp
         ObjectPosition *effect_position;
         s32 position_z;
 
-        node = allocate_flagged_object_node(0x12);
+        node = allocate_flagged_object_node(NODE_WITH_SPRITE);
         if (node == NULL) {
             return;
         }

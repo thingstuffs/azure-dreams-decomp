@@ -1,4 +1,5 @@
 #include "common.h"
+#include "engine/menu.h"
 #include "engine/node.h"
 #include "shared/object_node.h"
 #include "engine/scene.h"
@@ -15,6 +16,6 @@ void create_settings_value_entry(void (*update)(MainTitleValueEntry *), const Ma
         entry = NODE_BODY(record);
         *entry = *data;
         record->update_callback = update;
-        register_node(record, display_registration_tag);
+        register_node(record, build_menu_line_tile_packets);
     }
 }

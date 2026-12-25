@@ -15,7 +15,7 @@ Commands:
   assertions [--only ID,ID]                         refresh assertion evidence without scanning unrelated C sources
   show <row-id>                                    print the evidence block a lane receives for one row
   census                                           coverage table (markdown) for STATUS.md
-  symbols                                          write docs/SYMBOLS.md, the human-readable catalogue
+  symbols                                          write build/symbols.md, the human-readable catalogue
 """
 import argparse, csv, json, re, struct, sys
 from collections import defaultdict, Counter
@@ -536,7 +536,7 @@ def build():
                 new = e["dev_name"]; note = ""
                 if new.startswith("func_"): new = "scr_" + new; note = " (developer name starts with func_, which the alias mechanism reserves; prefixed scr_)"
                 prop.append(f"0x{int(e['row_func'][5:], 16):08X}\t{e['row_func']}\t{new}\tscript call number {e['number']}: the town call table {ft['vram']} entry {e['number']} = this function; developer symbol {'/'.join(e['symbols'])} (TOWN.BIN symbol dump; rule proven by the 2026-09-08 research workflow, numbering corrected 2026-09-28){note}")
-        (EV / "names_proposed.tsv").write_text("# Proposed function renames from the script symbol dump (docs/SYMBOLS.md §5). Same columns as config/names.tsv;\n# apply at L4 with the gate (tools/build/ccproc.py alias mechanism). Not applied yet.\n" + "\n".join(prop) + "\n")
+        (EV / "names_proposed.tsv").write_text("# Proposed function renames from the script symbol dump (build/symbols.md §5, `evidence.py symbols`). Same columns as config/names.tsv;\n# apply at L4 with the gate (tools/build/ccproc.py alias mechanism). Not applied yet.\n" + "\n".join(prop) + "\n")
     # 5. applied names
     for r in rs:
         syms = (r.get("defs") or []) + ([r["func"]] if r.get("func") else [])
@@ -622,7 +622,7 @@ def census(md=True):
     return "\n".join(out)
 
 def symbols_md():
-    """docs/SYMBOLS.md: the human-readable catalogue of every real name the tree has recovered and how it is used."""
+    """build/symbols.md: the human-readable catalogue of every real name the tree has recovered and how it is used."""
     adr = json.loads((EV / "adrando_map.json").read_text()) if (EV / "adrando_map.json").exists() else {"romAddresses": []}
     vm = json.loads((EV / "vm_tables.json").read_text()) if (EV / "vm_tables.json").exists() else []
     asr = list(read_jsonl(EV / "assertions.jsonl")) if (EV / "assertions.jsonl").exists() else []
@@ -883,7 +883,8 @@ def main():
     elif a.cmd == "show": print(prompt_block(a.row) or f"(no evidence for {a.row})")
     elif a.cmd == "census": print(census())
     elif a.cmd == "symbols":
-        (ROOT / "docs" / "SYMBOLS.md").write_text(symbols_md()); print("docs/SYMBOLS.md written")
+        (ROOT / "build").mkdir(exist_ok=True)
+        (ROOT / "build" / "symbols.md").write_text(symbols_md()); print("build/symbols.md written")
 
 if __name__ == "__main__":
     main()

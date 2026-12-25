@@ -19,6 +19,8 @@ typedef struct HikewneCountdownBody {
 
 /* The template effect follows its source transform as the sprite expands and fades. */
 typedef struct HikewneExpandingFadeBody {
+    /* PAD: Bytes 0x00-0x95, 0x98-0xA9, 0xAC-0xAF keep the body layout.
+     * Nothing uses them after the node is cleared. Observed from creation to removal. */
     u8 pad_00[0x96];
     u16 ticks_left;
     u8 pad_98[0x12];

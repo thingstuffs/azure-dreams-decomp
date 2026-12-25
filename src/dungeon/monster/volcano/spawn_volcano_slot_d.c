@@ -27,7 +27,7 @@ ActorRecord *spawn_volcano(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
 
     saved_tile_x = tile_x;
     saved_tile_y = tile_y;
-    root = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    root = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     held_flags = spawn_flags;
     if (root != NULL) {
         result = NODE_BODY(root);

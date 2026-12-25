@@ -15,6 +15,7 @@
 #include "shared/gpu_packets.h"
 #include "dungeon/data.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/level/movement_limits.h"
 
 
 
@@ -81,8 +82,8 @@ void update_weadog_projectile_attack(ActorRecord *body, ObjectPosition *position
                 spawned_sprite->scale_x = spawned_sprite->scale_y = ONE;
                 spawned_sprite->depth_bias = direction_vectors[FACING_DIRECTION(actor->facing)].y * 6;
                 body->action_data.halves.low = 0x4D;
-                spawned_work->spawner_tile_x = position->x.w.i / 64;
-                spawned_work->spawner_tile_y = position->y.w.i / 64;
+                spawned_work->spawner_tile_x = position->x.w.i / TILE_SIZE;
+                spawned_work->spawner_tile_y = position->y.w.i / TILE_SIZE;
                 spawned_sprite->color.c.r = spawned_sprite->color.c.g = spawned_sprite->color.c.b =
                     COLOR_NEUTRAL_LEVEL;
                 spawned_sprite->source = weadog_projectile_sprite_source;

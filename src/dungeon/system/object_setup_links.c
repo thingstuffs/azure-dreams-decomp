@@ -3,6 +3,7 @@
 #include "dungeon/menu.h"
 #include "dungeon/menu/callback_position_updates_g00373.h"
 #include "dungeon/menu/object_table_initialization_g00375.h"
+#include "shared/direction.h"
 
 
 static void initialize_nine_entry_links(MenuTableSetup *setup, s32 enable_flag);
@@ -30,7 +31,7 @@ static void initialize_nine_entry_links(MenuTableSetup *setup, s32 enable_flag) 
     setup->blocks[8].fields.x = 0x9A;
     setup->blocks[8].fields.y = 0x69;
     setup->vectors[8].position.offset_y = -0xF;
-    setup->vectors[8].position.rotation_x = 0x800;
+    setup->vectors[8].position.rotation_x = ANGLE_HALF_TURN;
 
     if (enable_flag != 0) {
         return set_object_value_and_negation(setup, 0x400);

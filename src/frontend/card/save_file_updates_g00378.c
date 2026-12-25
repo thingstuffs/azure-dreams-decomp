@@ -68,7 +68,7 @@ s32 card_boot_load_save_and_clear_marker(s32 entry_index, CardSaveImage *save, s
                 card_boot_store_save_xor_checksum(save);
                 entry_table = card_save_slot_metadata;
                 entry = &entry_table[entry_index];
-                entry->load_marker = 0;
+                entry->saved_mode.parts.dungeon_save_marker = 0;
                 entry->checksum = save->checksum;
                 card_boot_write_file_units_128(context, entry, 1, 4, entry->marker);
                 result = card_boot_write_file_units_128(context, save, 1, 0, entry->marker);

@@ -18,7 +18,7 @@ ObjectNodeHeader *create_random_variant_effect(DirectedMovementSpell *owner, Obj
     ColorCyclingBurstEffect *state;
     ObjectNodeHeader *object;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != 0) {
         state = NODE_BODY(object);
         object->update_callback = animate_color_cycling_sprite_burst;
@@ -30,7 +30,7 @@ ObjectNodeHeader *create_random_variant_effect(DirectedMovementSpell *owner, Obj
         state->duration = owner->duration;
         render_data = object->sprite;
         render_data->color.c.r = render_data->color.c.g = render_data->color.c.b = COLOR_NEUTRAL_LEVEL;
-        render_data->clut = 0x7DCF;
+        render_data->clut = CLUT_ID(240, 503);
         render_data->flags = render_data->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         render_data->tpage_abr |= BLEND_ADD;
         render_data->flags |= SPRITE_OWN_CLUT;

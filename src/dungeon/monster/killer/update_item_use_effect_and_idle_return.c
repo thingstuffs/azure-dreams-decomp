@@ -36,7 +36,7 @@ void update_item_use_effect_and_idle_return(ActorRecord *actor, ObjectPosition *
     ActorRecord *target;
     u8 *item_slot;
     SpriteFrameState *effect_sprite;
-    Vec3s sound_pos;
+    SVECTOR sound_pos;
     u32 kind_index;
 
     switch (actor->action_phase) {
@@ -120,9 +120,9 @@ void update_item_use_effect_and_idle_return(ActorRecord *actor, ObjectPosition *
                 }
             }
 
-            sound_pos.x = motion->x.w.i;
-            sound_pos.y = motion->y.w.i;
-            sound_pos.z = motion->z.w.i;
+            sound_pos.vx = motion->x.w.i;
+            sound_pos.vy = motion->y.w.i;
+            sound_pos.vz = motion->z.w.i;
 
             if (!(actor->action_state_flags & KILLER_AFTERIMAGE_MADE)) {
                 effect = actor->tail.scratch.killer.effect =
@@ -164,7 +164,7 @@ void update_item_use_effect_and_idle_return(ActorRecord *actor, ObjectPosition *
             }
             actor->action_state_flags &= ~KILLER_AFTERIMAGE_MADE;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            play_sound_if_enabled(0x703);
+            play_sound_if_enabled(AUDIO_SPELL_CAST);
             create_two_row_object_group(&sound_pos, (*item_slot - 1) % 3);
             actor->action_phase++;
             return;

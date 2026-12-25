@@ -100,7 +100,7 @@ retail lbu at file 0xF1248/0xF124C/0xF1250. The entity controller has one unchan
 16-bit flags write-back, retaining retail lhu at file 0xED8D4. All four stores
 compile away; the reads exist in retail and no additional read is inserted.
 These are the explicitly allowed decision-39 reconstruction in
-r97_decisions.md, with source comments and exact receipts. Removing the packet
+docs/history/decisions.md, with source comments and exact receipts. Removing the packet
 write-backs measures aligned 7 (2 substitutions, 5 indels). No new volatile,
 asm, fake dependency, dead arm, function, or prototype arity was introduced to
 preserve these sites. The source-transfer advisories remain available in the

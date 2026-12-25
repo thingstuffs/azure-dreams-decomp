@@ -44,16 +44,16 @@ void update_ramping_color_effect(OffsetColorEffectBody *effect, ObjectPosition *
     phase = effect->elapsed_ticks % 4;
     switch (phase) {
     case 0:
-        cycle_value = 0x7DCF;
+        cycle_value = CLUT_ID(240, 503);
         break;
     case 1:
-        cycle_value = 0x7E00;
+        cycle_value = CLUT_ID(0, 504);
         break;
     case 2:
-        cycle_value = 0x7E01;
+        cycle_value = CLUT_ID(16, 504);
         break;
     case 3:
-        cycle_value = 0x7E02;
+        cycle_value = CLUT_ID(32, 504);
         break;
     default:
         return;

@@ -16,6 +16,5 @@
 
 
 
-extern s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 #include "dungeon/monster/tyrant/actions.h"
 #endif

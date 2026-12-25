@@ -19,8 +19,8 @@ static inline PairedIndicators *paired_indicators(ObjectNodeHeader *node) {
     return NODE_BODY(node);
 }
 
-/* Build the town HUD: the frame object, its three child slots, the gauge sprite and the five icons. */
-void create_town_hud(void) {
+/* Starts the older slot machine: the machine, its three reels, the mesh that is probably the lever and the five pay lines. */
+void old_slots_initialize(void) {
     ObjectNodeHeader *object;
     ObjectNodeHeader *controller;
     SlotMachineBody *parent;
@@ -40,14 +40,14 @@ void create_town_hud(void) {
         controller = object;
         parent = NODE_BODY(controller);
         position = object->position;
-        controller->update_callback = update_slot_machine;
+        controller->update_callback = old_slots_update_machine;
         position->x.v = 0x04600000;
         position->y.v = 0x03600000;
         parent->interaction_script = interaction_script;
         func_8023FA58(parent, position, devkit_slot_machine_trigger_bounds);
     }
 
-    child_handler = step_tile_column_animation;
+    child_handler = old_slots_update_reel_scroll;
     i = 2;
     do {
         object = allocate_flagged_object_node_800373DC(2);
@@ -69,14 +69,14 @@ void create_town_hud(void) {
         /* UNION: The initialized rgb local receives the color copied to the new display state. */
         union { s32 v; } rgb = { i };
 
-        register_node_8003BC18(object, town_hud_object_template);
+        register_node_8003BC18(object, draw_linked_lit_meshes_8003D588);
         position = object->position;
         {
             /* UNION: The state initializer takes the new object's sprite pointer for the stores below. */
             union { LitMeshSprite *v; } state = { (LitMeshSprite *)object->sprite };
             LitMeshSprite *mesh = state.v;
 
-            object->update_callback = animate_hud_gauge;
+            object->update_callback = old_slots_update_start_lever;
             gauge = NODE_BODY(object);
             gauge->machine = parent;
             mesh->scale[0] = ONE;
@@ -106,9 +106,9 @@ void create_town_hud(void) {
         object = allocate_flagged_object_node_800373DC(0x100);
         if (object != NULL) {
             indicator = NODE_BODY(object);
-            register_node_8003BC18(object, build_visible_item_line_packets);
+            register_node_8003BC18(object, old_slots_draw_pay_lines);
             indicator->owner = parent;
-            object->update_callback = animate_paired_threshold_indicators;
+            object->update_callback = old_slots_update_pay_line;
             indicator->kind = i;
             switch (i) {
             case 0:

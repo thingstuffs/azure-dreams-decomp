@@ -6,8 +6,8 @@
 #include "town/devkit/old_minigame_imports.h"
 #include "shared/object_node_flags.h"
 
-/* Step the record's two-state timer, raising the finished bit when it runs out. */
-void play_timed_sound_sequence(TimedSoundObject *object) {
+/* Plays the start sound once, counts down, plays the end sound and removes the node. */
+void old_tako_tick_timed_sound(TimedSoundObject *object) {
     s16 state;
     s16 timer;
 

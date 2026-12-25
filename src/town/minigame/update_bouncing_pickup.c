@@ -17,14 +17,11 @@
 #include "shared/sprite_source.h"
 
 
-
-
-
 /* Updates a bouncing pickup, awards its value on collection, and expires it. */
 void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     TownEffect *source_object = pickup->owner;
-    TownRewardValues reward_units = pickup_denomination_reward_units;
+    int reward_units[3] = { 1, 10, 100 };
     s16 timer;
     s32 reward = 1;
 
@@ -113,7 +110,7 @@ void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *moti
         }
         if (offset_boxes_overlap(minigame_source_bounds, motion, &view_reference_bounds, &view_reference_entity) != 0) {
             SD_Call(0x516);
-            reward = reward_units.values[pickup->x] * 100;
+            reward = reward_units[pickup->x] * 100;
             GAME_STATE->town_money += reward;
             pickup_reward_total[0] += reward;
             pickup->kind = PICKUP_RETIRE;
@@ -136,7 +133,7 @@ void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *moti
     case PICKUP_REST:
         if (offset_boxes_overlap(minigame_source_bounds, motion, &view_reference_bounds, &view_reference_entity) != 0) {
             SD_Call(0x516);
-            reward = reward_units.values[pickup->x] * 100;
+            reward = reward_units[pickup->x] * 100;
             GAME_STATE->town_money += reward;
             pickup_reward_total[0] += reward;
             pickup->kind = PICKUP_RETIRE;
@@ -157,7 +154,7 @@ void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *moti
         }
         if (offset_boxes_overlap(minigame_source_bounds, motion, &view_reference_bounds, &view_reference_entity) != 0) {
             SD_Call(0x516);
-            reward = reward_units.values[pickup->x] * 100;
+            reward = reward_units[pickup->x] * 100;
             GAME_STATE->town_money += reward;
             pickup_reward_total[0] += reward;
             pickup->kind = PICKUP_RETIRE;

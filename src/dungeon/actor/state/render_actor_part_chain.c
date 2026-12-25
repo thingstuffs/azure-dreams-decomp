@@ -1,8 +1,7 @@
 #include "common.h"
 #include "dungeon/actor/state.h"
+#include "dungeon/actor/effect.h"
 #include "shared/object_node.h"
-
-extern void render_actor_sprite_parts(void *unused, void *position, SpriteFrameState *sprite, s16 depth_bias);
 
 /* Draw callback: draws the sprite parts of every unflagged sprite on this callback's registration chain,
  * starting at the body the dispatcher passes and following each node header's chain_next. */

@@ -4,7 +4,7 @@
 #include "town/scene.h"
 
 
-/* Return the lookup value indexed by the selected entry's byte at 0x16. */
+/* The remark on the ordered dish. */
 s32 get_row_lookup_value(void) {
-    return scene_row_lookup_values[scene_rows[selected_scene_row_index].lookup_index];
+    return restaurant_dish_remarks[restaurant_dishes[selected_dish_index].remark_index];
 }

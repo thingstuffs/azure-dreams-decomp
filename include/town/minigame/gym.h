@@ -30,6 +30,8 @@ typedef struct GymPhaseSpriteBody {
 } GymPhaseSpriteBody;
 
 typedef struct GymScoreObject {
+    /* PAD: Bytes 0x04-0x4F keep the body layout.
+     * Nothing uses them after the node is cleared. Observed from creation to removal. */
     GymState *controller;
     u8 pad_04[0x4C];
     s16 state;

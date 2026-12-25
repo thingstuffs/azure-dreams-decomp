@@ -14,6 +14,7 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/map_cell_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "shared/audio_commands.h"
 
 /* Advance the action phase and process the actor when the tile flags are set. */
 void remove_defeated_battnel(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -36,7 +37,7 @@ void remove_defeated_battnel(ActorRecord *body, ObjectPosition *unused_position,
         }
 
         body->action_phase++;
-        play_sound_if_enabled(0x805);
+        play_sound_if_enabled(AUDIO_DEFEAT);
         /* fall through */
     case ACTOR_SHORT_DEFEAT_REMOVE:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {

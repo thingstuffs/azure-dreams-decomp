@@ -3,7 +3,7 @@
 #include "town/devkit/old_minigame_imports.h"
 
 /* Increment the record counter and pass it to the resource handler. */
-void increment_counter_and_load_resource(GymTimerBody *body) {
+void old_gym_count_up(GymTimerBody *body) {
     u16 counter;
 
     counter = ++body->counter;

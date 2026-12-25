@@ -16,7 +16,7 @@ void move_value_toward_target(DungeonMenuSetupBody *menu, s32 unused_coord, s32 
     MenuDisplayNode *result;
 
     state = &menu->tables;
-    flags = menu->unk_50;
+    flags = menu->display_flags;
     current = state->vectors[1].position.rotation_y;
     /* BYTES: The flag bit is itself the byte offset; every index form shifts it first. */
     target = *(s16 *)((u8 *)dungeon_menu_slot_callbacks.row_rotations + (flags & 2));
@@ -37,11 +37,11 @@ void move_value_toward_target(DungeonMenuSetupBody *menu, s32 unused_coord, s32 
     }
 
     if (current != target) {
-        menu->unk_58 = 1;
+        menu->moving = 1;
         handle = menu->tables.nodes;
         mode = 0;
     } else {
-        mode = menu->unk_50;
+        mode = menu->display_flags;
         handle = menu->tables.nodes;
         mode = mode >> 1;
         mode ^= 1;
@@ -73,38 +73,38 @@ void slide_menu_cursor_to_index(DungeonMenuSetupBody *menu)
     UnsignedPair16 *target;
 
     positions = menu_cursor_target_positions;
-    index = menu->unk_50;
+    index = menu->display_flags;
     holder = menu->tables.nodes;
     target = &positions[index];
     target_x = target->x;
     target_y = target->y;
     position = holder->block;
-    menu->unk_58 = 0;
+    menu->moving = 0;
     delta_x = target_x - position->fields.x;
     if (delta_x != 0) {
-        menu->unk_58 = 1;
+        menu->moving = 1;
         coord = position->fields.x;
         biased_dx = delta_x > 0 ? delta_x + 3 : delta_x - 3;
         position->fields.x = coord + (biased_dx >> 2);
     }
     delta_y = (s16)target_y - position->fields.y;
     if (delta_y != 0) {
-        menu->unk_58 = 1;
+        menu->moving = 1;
         coord = position->fields.y;
         biased_dy = delta_y > 0 ? delta_y + 3 : delta_y - 3;
         position->fields.y = coord + (biased_dy >> 2);
     }
     move_value_toward_target(menu, coord, target_y);
-    if (menu->unk_58 != 0) {
+    if (menu->moving != 0) {
         return;
     }
-    if (menu->unk_50 == menu->unk_54) {
+    if (menu->display_flags == menu->target_display_flags) {
         return;
     }
-    if ((menu->unk_54 ^ menu->unk_50) & 2) {
+    if ((menu->target_display_flags ^ menu->display_flags) & 2) {
         SD_Call(AUDIO_CURSOR_SLIDE);
     }
-    menu->unk_50 = menu->unk_54;
+    menu->display_flags = menu->target_display_flags;
 }
 
 /* Updates the low flag bits and activity field from the referenced state. */
@@ -112,26 +112,26 @@ void update_state_activity_flags(DungeonMenuSetupBody *menu) {
     s32 state_or_flags;
     s32 flag_value;
 
-    menu->unk_5C = 0;
+    menu->switched_off = 0;
     state_or_flags = *menu->cycle_index_ptr;
     flag_value = 1;
     if (state_or_flags == 0) {
-        state_or_flags = menu->unk_54;
+        state_or_flags = menu->target_display_flags;
         state_or_flags |= 3;
     } else if (state_or_flags == flag_value) {
-        state_or_flags = menu->unk_54;
+        state_or_flags = menu->target_display_flags;
         flag_value = ~2;
         state_or_flags |= 1;
         state_or_flags &= flag_value;
     } else {
-        state_or_flags = menu->unk_54;
-        menu->unk_5C = flag_value;
+        state_or_flags = menu->target_display_flags;
+        menu->switched_off = flag_value;
         flag_value = ~1;
         state_or_flags &= flag_value;
         flag_value = ~2;
         state_or_flags &= flag_value;
     }
-    menu->unk_54 = state_or_flags;
+    menu->target_display_flags = state_or_flags;
 }
 
 /* Advances the menu's referenced cycle index modulo three and updates its activity flags. */

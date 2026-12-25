@@ -85,7 +85,7 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
             u16 travel_frames;
 
             travel_frames = 10;
-            effect->unk_10 = travel_frames;
+            effect->phase_ticks_left = travel_frames;
             effect->phase += 1;
         }
         break;
@@ -106,23 +106,23 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
 
         motion->x.v +=
             (motion->velocity_x.v - motion->x.v) /
-            effect->unk_10;
+            effect->phase_ticks_left;
         motion->y.v +=
             (motion->velocity_y.v - motion->y.v) /
-            effect->unk_10;
+            effect->phase_ticks_left;
         motion->z.v +=
             (motion->velocity_z.v - motion->z.v) /
-                effect->unk_10 -
-            (rsin(effect->unk_10 * 0xAA) << 7);
-        effect->unk_10--;
-        if (effect->unk_10 > 0) {
+                effect->phase_ticks_left -
+            (rsin(effect->phase_ticks_left * 0xAA) << 7);
+        effect->phase_ticks_left--;
+        if (effect->phase_ticks_left > 0) {
             break;
         }
 
         motion->x.v = motion->velocity_x.v;
         motion->y.v = motion->velocity_y.v;
         motion->z.v = motion->velocity_z.v;
-        effect->unk_10 = state;
+        effect->phase_ticks_left = state;
         effect->phase += 1;
         break;
 
@@ -131,8 +131,8 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
         brightness = sprite->color.c.b + 8;
         sprite->scale_x = sprite->scale_y = scale_2;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
-        effect->unk_10--;
-        if (effect->unk_10 > 0) {
+        effect->phase_ticks_left--;
+        if (effect->phase_ticks_left > 0) {
             break;
         }
 
@@ -145,16 +145,16 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
 
 /* Creates a gray sprite with the supplied image and installs the callback that follows its source and
    arcs to the actor. */
-void allocate_effect_and_initialize_sprite(ObjectNodeHeader *effect_data, u16 *effect_param, void *render_param)
+void allocate_effect_and_initialize_sprite(ObjectNodeHeader *effect_data, u16 *effect_param, SpritePartCommand *sprite_source)
 {
     int color;
     ObjectNodeHeader *effect;
     EffectAndInitializeSpriteBody *state;
     SpriteFrameState *sprite;
-    effect = allocate_list_node(0x12, &scene_object_list_anchor.next);
+    effect = allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
     if (effect != 0) {
         effect->update_callback = &update_homing_arc_and_brighten_effect;
-        color = 0x80;
+        color = COLOR_NEUTRAL_LEVEL;
         state = NODE_BODY(effect);
         state->phase = 0;
         state->creation_clear = 0;
@@ -164,8 +164,8 @@ void allocate_effect_and_initialize_sprite(ObjectNodeHeader *effect_data, u16 *e
         sprite = effect->sprite;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = color;
         sprite->scale_x = sprite->scale_y = ONE;
-        sprite->clut = 0x7E00;
-        sprite->source = render_param;
+        sprite->clut = CLUT_ID(0, 504);
+        sprite->source = sprite_source;
         sprite->tpage_abr |= BLEND_ADD;
         sprite->flags = sprite->flags | (SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT);
     }
@@ -198,8 +198,8 @@ void update_circling_offset_effect(TexturedOffsetObjectBody *effect, ObjectPosit
     position->x.w.i += rotated_offset.vx;
     position->y.w.i += rotated_offset.vy;
     position->z.w.i += rotated_offset.vz;
-    if (effect->unk_30 != 0) {
-        effect->unk_30 = 0;
+    if (effect->first_update != 0) {
+        effect->first_update = 0;
     }
     brightness = sprite->color.c.b - 8;
     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
@@ -230,7 +230,7 @@ void create_textured_offset_object(EffectWithEndpointsBody *source_object)
     ObjectPosition *position;
     s32 angle_or_zero;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         link = update_circling_offset_effect;
         object->update_callback = link;
@@ -242,7 +242,7 @@ void create_textured_offset_object(EffectWithEndpointsBody *source_object)
         angle_or_zero = 0;
         data->radius = offset_length;
         offset_angle = source_object->phase;
-        data->unk_30 = 1;
+        data->first_update = 1;
         data->angle = offset_angle;
 
         sprite_state = object->sprite;
@@ -319,7 +319,7 @@ void allocate_effect_with_endpoints(ThreeWayTargetSpellBody *object_value, Objec
     EffectWithEndpointsBody *state;
     ObjectNodeHeader *object;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != 0) {
         state = NODE_BODY(object);
         object->update_callback = &update_textured_offset_effect;
@@ -400,7 +400,8 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
         effect_arg->elapsed_ticks = 0;
         effect_arg->spell.phase++;
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = 0;
-        allocate_effect_and_initialize_sprite(NODE_HEADER(effect_arg->spell.caster), effect_arg->spell.context, three_way_target_effect_sprite_source);
+        allocate_effect_and_initialize_sprite(NODE_HEADER(effect_arg->spell.caster), effect_arg->spell.context,
+            three_way_target_effect_sprite_source);
     /* fallthrough */
     case THREE_WAY_SPELL_WAIT_RELEASE:
         if (*effect_arg->spell.context & 0x80) {
@@ -443,9 +444,9 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
         state_or_heading = actor_value->facing;
         offset_mode = 0;
         view_heading += state_or_heading;
-        view_heading += 0x100;
+        view_heading += ANGLE_STEP / 2;
         if (resolve_record_orientation_or_fallback(
-                actor_direction_sprites[(view_heading >> 9) & 7],
+                actor_direction_sprites[FACING_DIRECTION(view_heading)],
                 reference_sprite, &offset, offset_mode) != 0) {
             position->x.v += offset.vx << 0x10;
             position->y.v += offset.vy << 0x10;
@@ -464,9 +465,9 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
             for (step_count = 0; step_count < 8; step_count++) {
                 actor = primary_actor_record;
                 forward_dx = dir_step_x[FACING_DIRECTION(actor->facing)];
-                target_pos->x.w.i += forward_dx << 6;
+                target_pos->x.w.i += forward_dx << TILE_SHIFT;
                 forward_dy = dir_step_y[FACING_DIRECTION(actor->facing)];
-                target_pos->y.w.i += forward_dy << 6;
+                target_pos->y.w.i += forward_dy << TILE_SHIFT;
                 target_pos->z.w.i = actor->ground_height;
                 ground_height = get_surface_height_at_record(target_pos);
                 target_pos->z.w.i = ground_height;
@@ -524,15 +525,15 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
                 effect_data->color.c.r -= 8;
                 effect_data->color.c.g += 8;
                 effect_data->color.c.b += 8;
-                if (effect_data->color.c.r < 0x80) {
-                    effect_data->color.c.r = 0x80;
+                if (effect_data->color.c.r < COLOR_NEUTRAL_LEVEL) {
+                    effect_data->color.c.r = COLOR_NEUTRAL_LEVEL;
                 }
                 if (effect_data->color.c.g >= 0x81) {
-                    effect_data->color.c.g = 0x80;
+                    effect_data->color.c.g = COLOR_NEUTRAL_LEVEL;
                 }
                 blue_component = effect_data->color.c.b;
                 if (blue_component >= 0x81U) {
-                    effect_data->color.c.b = 0x80;
+                    effect_data->color.c.b = COLOR_NEUTRAL_LEVEL;
                 }
             }
         } else {

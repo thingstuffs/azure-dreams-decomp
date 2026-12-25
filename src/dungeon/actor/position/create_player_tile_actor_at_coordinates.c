@@ -69,7 +69,7 @@ void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, s16 height
         state->action_data.address = salam_tile_actor_frames;
         sprite->frameTable = salam_tile_actor_frames;
         camera = &g_game_work;
-        direction = ((camera->view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7;
+        direction = NEAREST_DIRECTION(camera->view.camera_rotation.parts.viewAngle + state->facing);
         frames = state->action_data.address;
         select_record_entry_and_value(sprite, frames[direction], 0);
         insert_node_before_primary_actor(entity);
@@ -77,7 +77,7 @@ void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, s16 height
         state->flags1C |= ACTOR_REFRESH_GROUND;
         state->movement_queue_state = 0;
         state_tail = state;
-        if (dir_sprite_flag[((camera->view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7] != 0) {
+        if (dir_sprite_flag[NEAREST_DIRECTION(camera->view.camera_rotation.parts.viewAngle + state->facing)] != 0) {
             sprite->flags |= SPRITE_FLIP_X;
         } else {
             sprite->flags &= ~SPRITE_FLIP_X;

@@ -2,9 +2,8 @@
 
 The source tree groups code by subsystem and feature. Disc containers,
 registered rows and compiler inputs keep separate identities. Start with
-[the reader guides](guide/README.md) for concrete functions and call paths;
-use [the source resolver](SOURCE_LAYOUT.md) whenever an old address name does
-not lead to a file.
+[the reader guides](guide/README.md) for concrete functions and call paths.
+The [glossary](GLOSSARY.md) explains the words this page uses.
 
 ## Top-level map
 
@@ -48,15 +47,11 @@ is not a guarantee of one function or one original object file. Some folders
 and names remain provisional; use the cited implementation and evidence to
 assess their meaning.
 
-Ten `func_<address>.c` files keep an address name on purpose, at the top of
-`src/town/` and `src/dungeon/`. Four are relinked copies of a matched function
-(`src/town/func_800156DC.c`, `src/dungeon/func_80F90A60.c`,
-`src/dungeon/func_8127E460.c`, `src/dungeon/func_80F908F4.c`): each stays a
-separate file until a link-list placement can bind a copy inside the same
-image. Six are one-line stubs that return zero or nothing
-(`src/town/func_8047F470.c`, `func_8065C054.c`, `func_805D35FC.c`,
-`func_805D36F8.c`, `func_804731D4.c`, `func_8046BECC.c`); they keep the
-address until evidence supports a name.
+A few files at the top of `src/town/` and `src/dungeon/` keep an address name
+(`func_<address>.c`) on purpose. Those of the town return zero or do nothing, so
+nothing shows what they are for. The one of the dungeon,
+[func_80F90A60.c](../src/dungeon/func_80F90A60.c), is a second copy of other
+code that refers to other symbols.
 
 ## Rows, translation units and placements
 
@@ -67,7 +62,10 @@ at another address or in another image, including across containers. Source
 folders describe ownership, so engine and frontend source can still belong
 to rows whose IDs say `town`, `dungeon` or `main`.
 
-Run from the repository root without a disc:
+## Find the file of a row
+
+An ID is not a path: `src/main/` holds no C, and the files of MAIN's rows are under
+`src/frontend/`. Ask the resolver. It needs neither a disc nor a compiler:
 
 ```sh
 python3 tools/source_layout.py path town/func_8008D54C
@@ -75,12 +73,20 @@ python3 tools/source_layout.py ids src/town/scene/copy_words_backward_from_offse
 python3 tools/source_layout.py --root . check
 ```
 
-The first resolves to `src/town/scene/copy_words_backward_from_offset.c` at
-this snapshot; the second finds associated row IDs. Resolve again after a
-source move. `ledger/layout.jsonl` maps homes, `ledger/layout_inline.jsonl`
-records members merged into larger TUs, and placement/link records identify
-reused source. Generated container indexes under `src/` list row recipes and
-locations. See [source layout](SOURCE_LAYOUT.md) and [link lists](LINK_LISTS.md).
+The first command prints the file of a row, here
+`src/town/scene/copy_words_backward_from_offset.c`. The second prints all rows of a
+file. The third checks the tables. Ask again after an update, because files move.
+
+| Table | What it holds |
+| --- | --- |
+| `ledger/layout.jsonl` | The file of each row |
+| `ledger/layout_inline.jsonl` | Where each row begins and ends inside a file that holds several |
+| `config/link/` | [Placements](LINK_LISTS.md), which have no file of their own |
+| `src/*/INDEX.md` | Generated lists of the rows of one container |
+
+A path such as `src/<container>/<address>.c` in an old record or a build recipe can be a
+generated view and not a file you can edit; the resolver decides. The rules are in
+[decisions 61 and 65](DECISIONS.md).
 
 Edit the complete physical TU. Do not recreate removed per-row files or copy
 a shared implementation into a second folder. Moves must update layout,
@@ -91,10 +97,10 @@ source move are different operations.
 
 | Need | Start here |
 | --- | --- |
-| Function/data aliases and their evidence | [config/names.tsv](../config/names.tsv), [symbol rules](SYMBOLS.md), [evidence guide](EVIDENCE.md) |
+| Function/data aliases and their evidence | [config/names.tsv](../config/names.tsv), [choosing a name](EVIDENCE.md#choosing-a-name) |
 | Common integer types and basic declarations | [include/common.h](../include/common.h) |
 | Shared game records | [include/shared/](../include/shared/), including [entity.h](../include/shared/entity.h) and [game_work.h](../include/shared/game_work.h) |
-| Reusable offset-anchored record views awaiting fuller names | [include/records/](../include/records/), [type consolidation](TYPE_CONSOLIDATION.md) |
+| The few generated record views that still wait for a name | [include/records/](../include/records/), [type consolidation](TYPE_CONSOLIDATION.md) |
 | Named IDs, masks and selectors | Concept headers such as [item_ids.h](../include/shared/item_ids.h), [monster_ids.h](../include/shared/monster_ids.h), [actor_status_flags.h](../include/shared/actor_status_flags.h) and [object_flags.h](../include/shared/object_flags.h) |
 | Function prototypes and owned data declarations | The defining feature's header under `include/<subsystem>/`; see the ownership rule below |
 | Library calls with no C definition here | Project declarations in [include/sdk/](../include/sdk/), without copied SDK header text |
@@ -131,7 +137,7 @@ belong in `include/sdk/<lib>.h` and are project-written stand-ins.
 Some existing declarations still have byte-sensitive exceptions. A prototype
 move or type correction must preserve every consumer's complete-TU output;
 keep the unresolved exception documented when it changes bytes. The
-[decision record](evidence/r97_decisions.md) is authoritative, especially
+[decision record](DECISIONS.md) is authoritative, especially
 61 (names), 73 (records), 74 (headers) and 75 (shared placements).
 
 For changes and proof requirements, continue with

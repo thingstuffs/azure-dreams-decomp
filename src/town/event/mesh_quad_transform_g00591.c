@@ -96,18 +96,18 @@ void transform_and_queue_mesh_quads(MeshQuadRecord *mesh, Fixed1616 origin[3])
 
             scratch->ordering_depth = RotTransPers4(
                 vertex_0, vertex_1, vertex_2, vertex_3,
-                (s32 *)&scratch->screen[0], (s32 *)&scratch->screen[1],
-                (s32 *)&scratch->screen[2], (s32 *)&scratch->screen[3],
+                &scratch->screen[0].word, &scratch->screen[1].word,
+                &scratch->screen[2].word, &scratch->screen[3].word,
                 &scratch->depth_cue, &scratch->gte_flag) - 0x30;
 
-            quad->vertices[0].x = scratch->screen[0].x;
-            quad->vertices[0].y = scratch->screen[0].y;
-            quad->vertices[1].x = scratch->screen[1].x;
-            quad->vertices[1].y = scratch->screen[1].y;
-            quad->vertices[2].x = scratch->screen[2].x;
-            quad->vertices[2].y = scratch->screen[2].y;
-            quad->vertices[3].x = scratch->screen[3].x;
-            quad->vertices[3].y = scratch->screen[3].y;
+            quad->vertices[0].x = scratch->screen[0].point.x;
+            quad->vertices[0].y = scratch->screen[0].point.y;
+            quad->vertices[1].x = scratch->screen[1].point.x;
+            quad->vertices[1].y = scratch->screen[1].point.y;
+            quad->vertices[2].x = scratch->screen[2].point.x;
+            quad->vertices[2].y = scratch->screen[2].point.y;
+            quad->vertices[3].x = scratch->screen[3].point.x;
+            quad->vertices[3].y = scratch->screen[3].point.y;
 
             if (scratch->ordering_depth >= 0x1E0)
                 scratch->ordering_depth = 0x1DF;

@@ -19,10 +19,10 @@ typedef struct StaleActorPage {
 /* Resets state and processes occupied entries in the two-slot object table. */
 void reset_and_release_beldo_effect_slots_variant(void) {
     GameState *game = GAME_STATE;
-    BeldoEffectScriptState *state = NODE_BODY(beldo_active_entity_stale_bank);
+    ActorRecord *state = NODE_BODY(beldo_active_entity_stale_bank);
     s16 slot;
 
-    state->script_active = 1;
+    state->tail.scratch.beldo.script_active = 1;
     beldo_command_ticks_stale_bank = 0;
     game->log.head.cursor = 0;
     game->log.head.repeat = 0;
@@ -30,7 +30,7 @@ void reset_and_release_beldo_effect_slots_variant(void) {
     game->log.head.flags = (game->log.head.flags | (LOG_SCRIPTED_SCENE | LOG_PLAYBACK)) & ~LOG_SCRIPT_ENDED;
     game->log.data = beldo_reset_log_data_pointer[0];
     beldo_effect_stream_stale_bank = beldo_effect_scripts_stale_bank[0];
-    state->script_index = 0;
+    state->tail.scratch.beldo.script_index = 0;
 
     for (slot = 0; slot < 2; slot++) {
         StaleActorPage *page = (StaleActorPage *)0x800E0000;

@@ -19,12 +19,6 @@
 #include "shared/entity.h"
 struct InputRecord;
 
-typedef struct {
-    ObjectNodeHeader *head;
-    s32 pad[2];
-} ListHead;
-
-
 s32 check_door_status_inverted(TownObjectRecord *door);
 
 void check_door_entry_and_open(TownObjectRecord *entity, TownObjectRecord *collision_body, ObjectPosition *position);
@@ -39,7 +33,6 @@ extern void clear_resident_bit_patterns(void);
 extern void sync_resident_flag_pairs(void);
 
 extern CollisionBounds town_door_collision_bounds;
-extern ListHead active_node_list_head;
 extern s32 dungeon_entrance_door_key;
 extern DoorTransitionEffect door_transition_state;
 #include "shared/dungeon_floor.h"

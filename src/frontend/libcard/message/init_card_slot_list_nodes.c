@@ -23,7 +23,7 @@ void init_card_slot_list_nodes(CardSlotWindow *window, s32 count)
         window->nodes[i].vector = &window->vector;
         window->blocks[i].words[3] = word3;
     }
-    window->vector.unk0 = display_vector_defaults.unk0;
-    window->vector.unk4 = display_vector_defaults.unk4;
-    window->vector.unk8 = display_vector_defaults.unk8;
+    window->vector.rotation_xy = display_vector_defaults.rotation_xy;
+    window->vector.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
+    window->vector.offset_yz = display_vector_defaults.offset_yz;
 }

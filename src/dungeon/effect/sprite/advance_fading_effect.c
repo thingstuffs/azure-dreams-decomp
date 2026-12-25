@@ -19,6 +19,7 @@
 #include "shared/dungeon_height_query.h"
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/data.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 void (*const dungeon_ovl_188298c_entry)(LinkedTargetEffectBody *ctrl, ObjectPosition *motion, SpriteFrameState *render_data) = move_to_linked_object;
 
 /* Attempts a status effect on compatible, eligible actors within two tiles of the supplied center. */
@@ -86,11 +87,11 @@ void spawn_rising_sprite_at_source(LinkedTargetEffectBody *owner, ObjectPosition
         component = obj->sprite;
         render = component;
         body->replayed = 0;
-        white = 0x80;
+        white = COLOR_NEUTRAL_LEVEL;
         render->color.c.r = render->color.c.g = render->color.c.b = white;
         select_record_entry_and_value(render, rising_sprite_entries, 0);
         render->scale_x = render->scale_y = ONE;
-        render->clut = 0x7E0B;
+        render->clut = CLUT_ID(176, 504);
         render->tpage_abr |= BLEND_ADD_QUARTER;
         render->flags = render->flags | (SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT);
         register_node(obj, project_sprite_chain);
@@ -149,7 +150,7 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
             select_record_entry_and_value(effect_data, countdown_sprite_entries, 0);
             effect_data->scale_x = ONE;
             effect_data->scale_y = 0x3000;
-            effect_data->clut = 0x7E0B;
+            effect_data->clut = CLUT_ID(176, 504);
             effect_data->tpage_abr |= BLEND_ADD;
             effect_data->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
             register_node(effect, project_sprite_chain);
@@ -162,12 +163,12 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
         for (direction = 0; direction < 8; direction++) {
             if (blocked_dirs[direction] == 0) {
                 source_x = origin->x.w.i;
-                tile_x = (source_x / 64) + (dir_step_x[direction] * radius_arg);
+                tile_x = (source_x / TILE_SIZE) + (dir_step_x[direction] * radius_arg);
                 source_y = origin->y.w.i;
-                tile_dy = (source_y / 64) + dir_step_y[direction] * radius_arg;
+                tile_dy = (source_y / TILE_SIZE) + dir_step_y[direction] * radius_arg;
                 origin_z = origin->z.w.i;
-                target_x = ((tile_x << 0x10) >> 0xA) + 0x20;
-                target_y = ((tile_dy << 0x10) >> 0xA) + 0x20;
+                target_x = tile_center(tile_x);
+                target_y = tile_center(tile_dy);
                 if (check_left_tile_and_center_height(target_x & 0xFFE0, target_y & 0xFFE0, origin_z) != 0) {
                     blocked_dirs[direction] = 1;
                     continue;
@@ -183,7 +184,7 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
                     select_record_entry_and_value(effect_data, countdown_sprite_entries, 0);
                     effect_data->scale_x = ONE;
                     effect_data->scale_y = 0x1800;
-                    effect_data->clut = 0x7E0B;
+                    effect_data->clut = CLUT_ID(176, 504);
                     effect_data->tpage_abr |= BLEND_ADD;
                     effect_data->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
                     register_node(effect, project_sprite_chain);
@@ -548,8 +549,8 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
             target_2[2].v = 0;
             target_2[1].v = 0;
             target_2[0].v = 0;
-            target_2[0].w.i = ((final_x << 16) >> 10) + 32;
-            target_2[1].w.i = ((final_y << 16) >> 10) + 32;
+            target_2[0].w.i = ((final_x << 16) >> 10) + TILE_SIZE / 2;
+            target_2[1].w.i = ((final_y << 16) >> 10) + TILE_SIZE / 2;
             target_2[2].w.i = -1024;
             target_2[2].w.i = sample_terrain_surface_height(target_2[0].w.i, target_2[1].w.i, TERRAIN_FROM_TOP);
             if (target_2[2].w.i >= 513) {

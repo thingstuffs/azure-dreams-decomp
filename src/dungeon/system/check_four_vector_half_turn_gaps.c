@@ -1,6 +1,7 @@
 #include "common.h"
 #include "dungeon/system.h"
 #include "sdk/libgte.h"
+#include "shared/direction.h"
 
 /* Checks successive angular gaps between four vectors, accepting zero vectors. */
 s32 check_four_vector_half_turn_gaps(
@@ -39,26 +40,26 @@ s32 check_four_vector_half_turn_gaps(
         y_a_shifted = y_a << 16;
     }
 
-    base_angle = ratan2(y_a_shifted >> 16, x_a) & 0xFFF;
-    angle_b = ratan2(y_b, x_b) & 0xFFF;
-    angle_c = ratan2(y_c, x_c) & 0xFFF;
-    angle_d = ratan2(y_d, x_d) & 0xFFF;
-    angle_d = (angle_d - base_angle) & 0xFFF;
-    angle_c = (angle_c - base_angle) & 0xFFF;
-    angle_b = (angle_b - base_angle) & 0xFFF;
+    base_angle = ratan2(y_a_shifted >> 16, x_a) & ANGLE_MASK;
+    angle_b = ratan2(y_b, x_b) & ANGLE_MASK;
+    angle_c = ratan2(y_c, x_c) & ANGLE_MASK;
+    angle_d = ratan2(y_d, x_d) & ANGLE_MASK;
+    angle_d = (angle_d - base_angle) & ANGLE_MASK;
+    angle_c = (angle_c - base_angle) & ANGLE_MASK;
+    angle_b = (angle_b - base_angle) & ANGLE_MASK;
     angle_work = angle_c - angle_b;
-    gap_bc = angle_work & 0xFFF;
+    gap_bc = angle_work & ANGLE_MASK;
     angle_work = angle_d - angle_c;
-    gap_cd = angle_work & 0xFFF;
-    angle_work = 0x1000;
+    gap_cd = angle_work & ANGLE_MASK;
+    angle_work = ANGLE_FULL_TURN;
     angle_d = angle_work - angle_d;
 
-    if (angle_b < 0x801 && gap_bc < 0x801) {
-        if (gap_cd >= 0x801) {
+    if (angle_b <= ANGLE_HALF_TURN && gap_bc <= ANGLE_HALF_TURN) {
+        if (gap_cd > ANGLE_HALF_TURN) {
             accepted = 0;
             return accepted;
         }
-        angle_d = angle_d < 0x801;
+        angle_d = angle_d <= ANGLE_HALF_TURN;
         if (angle_d != 0) {
             accepted = 1;
             return accepted;

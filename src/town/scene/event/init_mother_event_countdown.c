@@ -9,6 +9,7 @@
 
 #include "town/person/action_heading_tables.h"
 #include "town/person.h"
+#include "shared/direction.h"
 
 
 
@@ -21,5 +22,5 @@ void init_mother_event_countdown(TownObjectRecord *object, struct ObjectPosition
     D_800826B8 = 0;
     object->handler = restore_heading_when_timer_ends;
     object->timer = 0xA;
-    object->heading = 0x400;
+    object->heading = ANGLE_QUARTER_TURN;
 }

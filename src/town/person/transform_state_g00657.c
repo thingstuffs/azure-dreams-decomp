@@ -3,6 +3,7 @@
 #include "town/person/transform_state_g00657.h"
 #include "town/person.h"
 #include "town/scene.h"
+#include "shared/direction.h"
 
 /* Returns the address of the indexed 24-byte entry. */
 CollisionBounds *get_transform_entry_by_index(s32 entry_index) {
@@ -18,7 +19,7 @@ void update_transform_motion_page(TownObjectRecord *object_data, ObjectPosition 
     }
     init_scene_node_mode_1(&object_data->collider.head, motion, get_transform_entry_by_index(0));
     object_data->state_callback = update_transform_state_value;
-    object_data->collider.head.angle = (object_data->heading - 0x800) & 0xFFF;
+    object_data->collider.head.angle = (object_data->heading - ANGLE_HALF_TURN) & ANGLE_MASK;
 }
 
 /* Update the object's state value according to whether the pair check returns zero. */

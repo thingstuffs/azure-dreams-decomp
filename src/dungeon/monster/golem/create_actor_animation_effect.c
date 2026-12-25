@@ -21,7 +21,7 @@ void * create_actor_animation_effect(ActorRecord *unused_actor, ObjectPosition *
     ObjectPosition *object_data;
     SpriteFrameState *primitive;
 
-    object = allocate_flagged_object_node(0x312);
+    object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_EVICTABLE);
     if (object != 0) {
         object->update_callback = golem_object_callback;
         register_node(object, project_sprite_chain);

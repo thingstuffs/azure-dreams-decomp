@@ -19,6 +19,7 @@
 #include "shared/actor_action_flags.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/direction.h"
+#include "shared/audio_commands.h"
 
 
 /* ActorRecord.action_phase of the attack with a jump. */
@@ -53,7 +54,7 @@ void advance_actor_height_arc(ActorRecord *body, ObjectPosition *motion, SpriteF
             direction = FACING_DIRECTION(actor->facing);
             if (check_layer_offset_height(tile_origin(sprite->tile_x), tile_origin(sprite->tile_y),
                                    actor->ground_height,
-                                   direction << 9) == 0) {
+                                   direction << DIRECTION_SHIFT) == 0) {
                 if ((u16)((sample_terrain_surface_height(tile_center(sprite->tile_x + dir_step_x[direction]),
                     tile_center(sprite->tile_y + dir_step_y[direction]),
                     actor->ground_height - HEIGHT_STEP)) - actor->ground_height + 0x3F) >= 0x7F) {
@@ -145,7 +146,7 @@ void advance_actor_height_arc(ActorRecord *body, ObjectPosition *motion, SpriteF
              (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             if (resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1) != 0) {
-                play_sound_if_enabled(0x809);
+                play_sound_if_enabled(AUDIO_MONSTER_STRIKE_3);
                 create_large_animation_effect(body, motion, sprite);
             }
         }

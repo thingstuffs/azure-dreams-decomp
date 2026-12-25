@@ -32,7 +32,6 @@
 #include "dungeon/player/object/action_state.h"
 #include "engine/graphics.h"
 #include "engine/resource.h"
-extern void (*actor_command_handlers[])(void);
 #include "dungeon/player/button_latch_data.h"
 #include "shared/actor_status_flags.h"
 #include "shared/pad_state.h"
@@ -164,18 +163,18 @@ void handle_player_input(PlayerRecord *player, ObjectPosition *motion, register 
                 }
                 normalized &= 0xFF;
                 target_angle = normalized << 9;
-                angle_bits = old_angle & 0xFFF;
+                angle_bits = old_angle & ANGLE_MASK;
                 requested_angle = (normalized << 10) >> 1;
                 actor->facing = angle_bits;
                 if (angle_bits != requested_angle) {
-                    normalized = old_angle & 0x800;
+                    normalized = old_angle & ANGLE_HALF_TURN;
                     if (!normalized) {
                         normalized = old_angle & 0x7FF;
                     } else {
                         normalized = angle_bits | 0xF800;
                     }
                     actor->facing = normalized;
-                    normalized = target_angle & 0x800;
+                    normalized = target_angle & ANGLE_HALF_TURN;
                     if (!normalized) {
                         normalized = target_angle & 0x7FF;
                     } else {
@@ -190,8 +189,8 @@ void handle_player_input(PlayerRecord *player, ObjectPosition *motion, register 
                     if (angle_delta < 0) {
                         angle_delta = 0 - angle_delta;
                     }
-                    if (angle_delta >= 0x801) {
-                        actor->facing = ((target_angle & ~0xFFF) | (angle_raw & 0xFFF));
+                    if (angle_delta > ANGLE_HALF_TURN) {
+                        actor->facing = ((target_angle & ~ANGLE_MASK) | (angle_raw & ANGLE_MASK));
                     }
                     angle_or_flags = actor->facing;
                     angle_raw = (u16)actor->facing;

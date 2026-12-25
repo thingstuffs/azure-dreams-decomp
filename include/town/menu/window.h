@@ -89,7 +89,6 @@ struct ObjectNodeHeader;
 #include "engine/item.h"
 #include "town/shop/resource_entry_initialization_g01156.h"
 
-#include "engine/graphics/lit_mesh_callback_data.h"
 extern TownRectangle **town_script_slot_cursor;
 extern s32 entry_builder_controller_buffer;
 extern TownRectangle *town_overlap_slots[];

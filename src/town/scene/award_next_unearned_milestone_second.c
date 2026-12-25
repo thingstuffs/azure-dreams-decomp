@@ -32,7 +32,7 @@ void *award_next_unearned_milestone(s32 counter_id)
     base = bar_milestone_award_levels;
     slot = &base[index];
     if (*slot == 0) {
-        count = get_town_state_count();
+        count = get_deepest_floor();
         if (count < 5 || (event_base = milestone_flag_ids,
                           events = event_base[index].ids,
                           get_script_flag_mask(events[0])) == 0) {

@@ -29,7 +29,7 @@ s32 update_actor_random_warp(ActorRecord *body, ObjectPosition *position, Sprite
 
     switch (body->action_phase) {
     case ACTOR_RANDOM_WARP_BEGIN:
-        actor->movement_facing = actor->facing & 0xFFF;
+        actor->movement_facing = actor->facing & ANGLE_MASK;
         body->action_phase++;
                 /* fall through */
     case ACTOR_RANDOM_WARP_RISE:

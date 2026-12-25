@@ -18,7 +18,7 @@ void create_short_lived_red_spark(ObjectNodeHeader *source, s16 direction, s32 u
     ShortLivedRedSparkBody *effect_state;
     ObjectNodeHeader *effect;
 
-    effect = allocate_flagged_object_node(0x212);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         effect->update_callback = tick_linear_effect_with_double_refresh;
         effect->position->x.w.i =
@@ -48,7 +48,7 @@ void create_short_lived_red_spark(ObjectNodeHeader *source, s16 direction, s32 u
         sprite_flags = sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         sprite_flags |= SPRITE_FLIP_Y;
         sprite->flags = sprite_flags;
-        sprite->clut = 0x7DCF;
+        sprite->clut = CLUT_ID(240, 503);
         sprite_flags |= SPRITE_OWN_CLUT;
         sprite->flags = sprite_flags;
         select_record_entry_and_value(sprite, effect_sprite_sources, 0);

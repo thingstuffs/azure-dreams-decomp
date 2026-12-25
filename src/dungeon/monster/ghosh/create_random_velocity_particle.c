@@ -56,7 +56,7 @@ void create_random_velocity_particle(ObjectPosition *position, s32 x_offset, s32
         display = object->sprite;
         display->scale_x = display->scale_y = 0x400;
         display->color.c.r = display->color.c.g = display->color.c.b = 0x16;
-        display->clut = 0x7DCF;
+        display->clut = CLUT_ID(240, 503);
         display->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(display, effect_sprite_sources, 0);
     }

@@ -35,9 +35,9 @@ void fade_scene_for_message(GhoshFadeMessageBody *effect) {
 
     switch (state) {
     case 0:
-        if (fade_colors->view.tint.parts.tint_r >= 0x65) {
-            fade_colors->view.tint.parts.tint_r -= 4;
-            fade_colors->view.tint.parts.tint_g -= 4; fade_colors->view.tint.parts.tint_b -= 4;
+        if (fade_colors->view.tint.parts.r >= 0x65) {
+            fade_colors->view.tint.parts.r -= 4;
+            fade_colors->view.tint.parts.g -= 4; fade_colors->view.tint.parts.b -= 4;
             return;
         }
         effect->state = state_arg + 1;
@@ -65,14 +65,14 @@ void fade_scene_for_message(GhoshFadeMessageBody *effect) {
         return;
 
     case 2:
-        cur = fade_colors->view.tint.parts.tint_r;
-        if (cur < 0x80) {
-            fade_colors->view.tint.parts.tint_r = cur + 4;
-            fade_colors->view.tint.parts.tint_g += 4; fade_colors->view.tint.parts.tint_b += 4;
+        cur = fade_colors->view.tint.parts.r;
+        if (cur < COLOR_NEUTRAL_LEVEL) {
+            fade_colors->view.tint.parts.r = cur + 4;
+            fade_colors->view.tint.parts.g += 4; fade_colors->view.tint.parts.b += 4;
             return;
         }
-        fade_colors->view.tint.parts.tint_r = fade_colors->view.tint.parts.tint_g =
-            fade_colors->view.tint.parts.tint_b = 0x80;
+        fade_colors->view.tint.parts.r = fade_colors->view.tint.parts.g =
+            fade_colors->view.tint.parts.b = COLOR_NEUTRAL_LEVEL;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         NODE_MARK_REMOVE(effect);
         return;

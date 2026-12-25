@@ -20,7 +20,7 @@ void setup_town_scene(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
     VSync(0);
     VSync(0);
     DrawSync(0);
-    SD_Call(0x7F);
+    SD_Call(AUDIO_STOP_ALL);
     drain_audio_commands_and_service_channels();
     VSync(0);
     town_movie_exe(0x16, 0x5DB);

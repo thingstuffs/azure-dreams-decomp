@@ -236,15 +236,6 @@
     }
   },
   "runtime_views": {
-    "D_80046398": {
-      "symbol": "D_80046398",
-      "kind": "runtime_data",
-      "vma": 2147771288,
-      "view_bytes": 4,
-      "owner": "resident_runtime:slus",
-      "declaration": "include/town/menu/window.h",
-      "evidence": "docs/evidence/town_town_windows_1f5b8.imports.json"
-    },
     "D_8006ADBC": {
       "symbol": "D_8006ADBC",
       "kind": "runtime_data",

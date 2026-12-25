@@ -9,7 +9,7 @@ void ease_rgb_to_neutral_gray(StorageMenuObject *object) {
     s32 target_delta;
 
     channel_value = object->display.color.c.r;
-    target_delta = 0x80 - channel_value;
+    target_delta = COLOR_NEUTRAL_LEVEL - channel_value;
     if (target_delta < 0) {
         target_delta += 3;
         blended_value = channel_value + (target_delta >> 2);

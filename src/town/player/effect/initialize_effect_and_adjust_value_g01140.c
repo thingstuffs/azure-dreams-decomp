@@ -75,17 +75,17 @@ void turn_entity_toward_target(TownPlayerRecord *entity, struct ObjectPosition *
     if (entity_type == update_actor_movement_and_actions && (input_state->buttons & PAD_RIGHT)) {
         target_angle = entity->facing;
         current_angle = entity->display_facing;
-        target_angle -= 0x200;
-        entity->display_facing = step_angle_toward(current_angle, target_angle, 0x200);
+        target_angle -= ANGLE_STEP;
+        entity->display_facing = step_angle_toward(current_angle, target_angle, ANGLE_STEP);
     } else if (entity_type == update_actor_movement_and_actions && (input_state->buttons & PAD_LEFT)) {
         target_angle = entity->facing;
         current_angle = entity->display_facing;
-        target_angle += 0x200;
-        entity->display_facing = step_angle_toward(current_angle, target_angle, 0x200);
+        target_angle += ANGLE_STEP;
+        entity->display_facing = step_angle_toward(current_angle, target_angle, ANGLE_STEP);
     } else {
         current_angle = entity->display_facing;
         target_angle = entity->facing;
-        entity->display_facing = step_angle_toward(current_angle, target_angle, 0x200);
+        entity->display_facing = step_angle_toward(current_angle, target_angle, ANGLE_STEP);
     }
     direction = view_relative_angle_sector(entity->display_facing);
     if (entity->facing_sector != direction) {
@@ -153,10 +153,10 @@ void update_object_view_transition(TownPlayerRecord *state_arg, ObjectPosition *
     }
     apply_velocity_friction(motion);
     apply_velocity_friction(motion);
-    target_yaw = (state_arg->facing - 0x800) & 0xFFF;
+    target_yaw = (state_arg->facing - ANGLE_HALF_TURN) & ANGLE_MASK;
     yaw = step_angle_toward(town->view.camera_rotation.parts.viewAngle, target_yaw, 0x80);
     town->view.camera_rotation.parts.viewAngle = yaw;
-    yaw_delta = abs((yaw & 0xFFF) - target_yaw);
+    yaw_delta = abs((yaw & ANGLE_MASK) - target_yaw);
     if (yaw_delta < 0x80) {
         town->view.camera_rotation.parts.viewAngle = target_yaw;
     }
@@ -197,7 +197,7 @@ void update_actor_movement_and_actions(TownPlayerRecord *player, ObjectPosition 
         spawn_directional_effects(motion, (u16)scale_random_by_limit(2) + 2);
     }
 
-    direction = ((u16)input->view.camera_rotation.parts.viewAngle + ANGLE_HALF_TURN) & 0xFFF;
+    direction = ((u16)input->view.camera_rotation.parts.viewAngle + ANGLE_HALF_TURN) & ANGLE_MASK;
     player->facing = direction;
 
     if (input->buttons & PAD_CIRCLE) {
@@ -317,7 +317,7 @@ void update_actor_effect_transition(TownPlayerRecord *player, ObjectPosition *mo
     apply_velocity_friction((motion));
     angle = step_angle_toward(scene_state->view.camera_rotation.parts.viewAngle, 0, 0x80);
     scene_state->view.camera_rotation.parts.viewAngle = angle;
-    if ((angle & 0xFFF) < 0x80) {
+    if ((angle & ANGLE_MASK) < 0x80) {
         scene_state->view.camera_rotation.parts.viewAngle = 0;
     }
     ticks_left = --player->timer;

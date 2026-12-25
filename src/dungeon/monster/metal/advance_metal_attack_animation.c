@@ -55,7 +55,7 @@ void advance_metal_attack_animation(ActorRecord *body, ObjectPosition *motion, S
         if (body->action_timer == 8 ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            play_sound_if_enabled(0x808);
+            play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
             body->action_timer = 0;
             body->action_phase++;
             return;

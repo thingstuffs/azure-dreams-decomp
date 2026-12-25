@@ -3,7 +3,7 @@
 #include "town/scene/collection.h"
 #include "town/devkit/old_minigame_imports.h"
 /* Draw three stacked rotating square outlines with complementary grayscale colors. */
-void draw_rotating_collection_frame(TownCollectionSequence *sequence)
+void old_snowball_create_line_cage(TownCollectionSequence *sequence)
 {
     u16 *origin;
     SVECTOR edge[2];
@@ -13,7 +13,7 @@ void draw_rotating_collection_frame(TownCollectionSequence *sequence)
     s32 index;
     s32 layer;
 
-    color[0].word = 0x00808080;
+    color[0].word = COLOR_NEUTRAL;
     color[1].word = 0x00FFFFFF;
     for (index = 3, origin = town_motion_state_integer_position_alias; index >= 0; index--) {
         s32 angle_offset = index << 10;
@@ -41,7 +41,7 @@ void draw_rotating_collection_frame(TownCollectionSequence *sequence)
         for (index = 3; index >= 0; index--) {
             edge[0] = corner[index];
             edge[1] = corner[(index + 1) & 3];
-            create_object_from_pairs_and_words(raise_object_flag_when_zero, edge, color, sequence);
+            old_snowball_create_line(old_snowball_retire_transient_line, edge, color, sequence);
         }
         for (index = 3; index >= 0; index--)
             corner[index].vz += 0x20;

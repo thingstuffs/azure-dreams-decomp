@@ -32,7 +32,7 @@ void *create_owner_tinted_effect(FacingTravelSpell *owner, ObjectPosition *origi
         state->lifetime = owner->duration;
         render = object->sprite;
         render->color.c.r = render->color.c.g = render->color.c.b = COLOR_NEUTRAL_LEVEL;
-        render->clut = 0x7E01;
+        render->clut = CLUT_ID(16, 504);
         render->source = tinted_sprite_entries;
         render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render->tpage_abr |= BLEND_ADD;

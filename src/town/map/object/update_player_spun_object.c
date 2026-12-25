@@ -8,6 +8,7 @@
 #include "sdk/libc.h"
 #include "town/map/object.h"
 #include "town/menu.h"
+#include "shared/direction.h"
 
 
 
@@ -71,6 +72,6 @@ void update_player_spun_object(TownObjectRecord *object, ObjectPosition *origin,
     angle_step = (u16)object->unk_66 + 0x80;
     mesh->rotation[2] += angle_step;
     t = (u16)mesh->rotation[2];
-    mesh->rotation[2] = t & 0xFFF;
+    mesh->rotation[2] = t & ANGLE_MASK;
 
 }

@@ -95,17 +95,6 @@
       "map": "slus_load",
       "evidence": "docs/evidence/dungeon_ovl_197281c.imports.json"
     },
-    "D_800CEEFC": {
-      "symbol": "D_800CEEFC",
-      "kind": "data",
-      "vma": 2148331260,
-      "foff": 956316,
-      "view_bytes": 1,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "dungeon_resident",
-      "evidence": "docs/evidence/dungeon_ovl_197281c.imports.json"
-    },
     "D_800DF334": {
       "symbol": "D_800DF334",
       "kind": "data",

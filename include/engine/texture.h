@@ -23,8 +23,9 @@ struct ItemMenuPart;
 union StorageVector;
 void set_menu_part_vectors(struct ItemMenuPart **entries, union StorageVector *value, s32 count);
 
-struct SlotLinkOwner;
 struct SpritePartList;
+struct SpriteFrameState;
+struct AnimationFrameEntry;
 
 /* build_reverse_indexed_chain.c */
 struct ItemMenuPart *build_reverse_indexed_chain(void *table, const u8 *indices, s32 index_limit);
@@ -97,7 +98,7 @@ void texture_handle_installs_selected_animation_frame_secondary_pointer_updates_
 void stamp_sprite_part_chain_values(struct SpritePartList *entries);
 
 /* init_slot_end_record.c */
-void *init_slot_end_record(struct SlotLinkOwner *obj, s16 slot_index, s16 base_index, s16 entry_index);
+struct AnimationFrameEntry *init_slot_end_record(struct SpriteFrameState *sprite, s16 slot_index, s16 base_index, s16 entry_index);
 
 /* texture_set_the_active_entries_matching_id_in_type_table_slots.c */
 void set_animation_child_source(SpriteFrameState *sprite, void *source, s32 entry_id);

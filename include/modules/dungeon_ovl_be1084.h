@@ -48,15 +48,8 @@ extern struct ObjectNodeHeader *allocate_list_node(s32, void *);
 #include "dungeon/monster/metal/build_projected_tile_packets.h"
 
 void advance_damped_motion_and_fade_effect(DampedFadeBody *,ObjectPosition *);
-/* Compatibility for registered relink copies pending LL4 removal. */
 
-/* Compatibility for registered relink copies pending LL4 removal. */
-typedef MovingPosition S_80BC172C_4;
 
-/* Compatibility for registered relink copies pending LL4 removal. */
-typedef ObjectRetirementFlags S_80BC1880_1_pre;
 
-/* Compatibility for registered relink copies pending LL4 removal. */
-typedef MovingPosition S_80BC1880_2;
 
 #endif

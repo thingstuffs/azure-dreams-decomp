@@ -64,7 +64,7 @@ typedef struct BankEffectFadeBody {
 
 void begin_zu_bark(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *part_b, ActorRecord *actor);
 void update_zu_bark(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *animation_input, ActorRecord *actor);
-void create_cylindrical_effect(struct CylindricalEffectWork *actor);
+void update_blinking_light_beam(struct CylindricalEffectWork *actor);
 extern const u8 zu_action_message_suffix[20];
 
 struct ActorRecord *create_flagged_dungeon_object(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);

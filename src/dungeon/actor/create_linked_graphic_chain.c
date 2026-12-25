@@ -1,4 +1,5 @@
 #include "engine/node/allocation.h"
+#include "dungeon/effect/oriented_mesh_quads_g00367.h"
 #include "common.h"
 #include "engine/node/registration.h"
 #include "shared/entity.h"
@@ -39,7 +40,7 @@ void *create_linked_graphic_chain(ObjectPosition *source_pos, ActorRecord *owner
             break;
         }
         object->update_callback = update_position_history_and_shading;
-        register_node(object, linked_object_draw_address);
+        register_node(object, draw_linked_oriented_mesh_quads);
         position = object->position;
         pos_x = source_pos->x.w.i;
         position->x.w.i = pos_x;
@@ -60,7 +61,7 @@ void *create_linked_graphic_chain(ObjectPosition *source_pos, ActorRecord *owner
         sprite->flags = new_flags;
         effect_state = NODE_BODY(object);
         effect_state->trail.owner = owner;
-        effect_state->trail.target = (TrailVector *)source_pos;
+        effect_state->trail.target = (FixedVector3 *)source_pos;
         effect_state->trail.timer = 0x20;
         effect_state->trail.shade_offset = object_index;
         fixed_x = position->x.v;

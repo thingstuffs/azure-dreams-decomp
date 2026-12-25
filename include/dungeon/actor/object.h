@@ -10,7 +10,7 @@ s32 count_occupied_entity_slots(struct ActorRecord *entity);
 
 /* Functions and data declared for other files. */
 struct ActorRecord;
-s32 has_anchor_linked_object_flag(struct ActorRecord *actor);
+s32 is_actor_equipment_rustproof(struct ActorRecord *actor);
 s16 find_actor_ring_slot_by_value(struct ActorRecord *target_actor);
 void *select_object_by_flags_and_keys(struct ActorRecord *first, struct ActorRecord *second, s16 *out_mask);
 

@@ -21,11 +21,11 @@
 /* Spell state for the falling particle field and its timed attack. */
 typedef struct FallingParticleFieldSpellBody {
     SpellEffectHeader spell;
-    s16 unk_0C;
+    s16 phase_ticks_left;
     u16 particle_flags;
-    s16 unk_10;
-    s16 unk_12;
-    u16 unk_14;
+    s16 center_x;
+    s16 center_y;
+    u16 center_z;
 } FallingParticleFieldSpellBody;
 
 struct FallingParticleEffectBody;
@@ -42,13 +42,13 @@ typedef struct FallingParticleEffectBody {
     UFixed1616 pos_x;
     UFixed1616 pos_y;
     Fixed1616 pos_z;
-    Fixed1616 unk_28;
+    Fixed1616 velocity_x;
     u8 pad_2C[0x4];
-    Fixed1616 unk_30;
+    Fixed1616 velocity_z;
     u8 pad_34[0x14];
-    s16 unk_48;
+    s16 ticks_left;
     u8 pad_4A[0x2];
-    s16 unk_4C;
+    s16 phase;
 } FallingParticleEffectBody;   /* particle node body passed to drop_particle_to_terrain_and_spawn_impact */
 
 /* Body of the impact node a falling particle leaves on the ground: the owner whose flags the node's update callback sets. */

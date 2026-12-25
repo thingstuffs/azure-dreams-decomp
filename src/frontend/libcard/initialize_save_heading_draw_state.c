@@ -15,7 +15,7 @@ void initialize_save_heading_draw_state(CardHeadingDrawState *heading, s32 count
         heading->nodes[i].block = &heading->blocks[i];
         heading->nodes[i].vector = &heading->common;
     }
-    heading->common.unk0 = display_vector_defaults.unk0;
-    heading->common.unk4 = display_vector_defaults.unk4;
-    heading->common.unk8 = display_vector_defaults.unk8;
+    heading->common.rotation_xy = display_vector_defaults.rotation_xy;
+    heading->common.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
+    heading->common.offset_yz = display_vector_defaults.offset_yz;
 }

@@ -44,8 +44,8 @@ MonsterFactory load_monster_code_module(s32 resource_id, MonsterResourceSlot *en
             slot_sector = slot * 12 + 0x4340;
             sector = module_sector + slot_sector;
         }
-        pack_tagged_resource_descriptor(sector_count, module, monster_module_read_descriptor, sector);
-        Control_CD(CdlReadN, monster_module_read_descriptor, 0);
+        pack_tagged_resource_descriptor(sector_count, module, &monster_module_read_descriptor, sector);
+        Control_CD(CdlReadN, &monster_module_read_descriptor, 0);
         if ((s16)wait != 0) {
             drain_cd_command_queue();
             if (entry->type != 2) {

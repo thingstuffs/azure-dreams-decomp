@@ -1,4 +1,5 @@
 #include "dungeon/player.h"
+#include "engine/graphics/sprite_list.h"
 /* Starts the effects for restoring a familiar. */
 #include "shared/entity.h"
 #include "shared/dungeon_item_entries.h"
@@ -168,7 +169,7 @@ void *create_familiar_restoration_effect(s32 tile_x, s32 tile_y, s32 z) {
     object = allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
     if (object != 0) {
         object->update_callback = update_familiar_restoration_effect;
-        register_node(object, clipped_sprite_renderer_address);
+        register_node(object, draw_linked_sprites_clipped);
         position = object->position;
         position->x.w.i = ((tile_x << 0x10) >> 0xA) + 0x20;
         position->y.w.i = ((tile_y << 0x10) >> 0xA) + 0x20;

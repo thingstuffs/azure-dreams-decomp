@@ -2,15 +2,16 @@
 #define TOWN_LINE_PACKETS_H
 
 #include "shared/gpu_packets.h"
+#include "shared/sprite_frame_state.h"
 
-/* The two-vertex line renderer reserves five words, copies both colors and
- * projected XY pairs, and links the packet by its low 24 address bits. */
-typedef struct TownGradientLinePacket {
+/* Shaded two-point line, five words. Each point is stored as one packed screen coordinate,
+ * and the packet is linked by its low 24 address bits. */
+typedef struct GradientLinePacket {
     GpuLinkTag tag;
-    int first_color;
-    int first_xy;
-    int second_color;
-    int second_xy;
-} TownGradientLinePacket;
+    SpriteColor color0;
+    int xy0;
+    SpriteColor color1;
+    int xy1;
+} GradientLinePacket;
 
 #endif

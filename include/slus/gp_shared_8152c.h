@@ -10,6 +10,5 @@ extern SpriteBundle resource_queue_input_buffer;
 
 #include "engine/scene.h"
 extern SpriteBundle *func_80047AB0(SpriteBundle *a0, unsigned short a1, int a2, int a3, void *a4);
-extern SpriteBundle *upload_image_tiles(SpriteBundle *object, unsigned short texture_page, int clut_id, int alternate_page, void *image);
 
 #endif

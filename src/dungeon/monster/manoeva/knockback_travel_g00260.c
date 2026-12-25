@@ -67,7 +67,7 @@ void create_knockback_travel_object(ActorRecord *body, ObjectPosition *origin, S
         return;
     }
 
-    direction = ((actor->facing >> 9) + 4) & 7;
+    direction = ((actor->facing >> DIRECTION_SHIFT) + 4) & DIRECTION_MASK;
     initial_result = check_adjacent_tile_height(source_sprite->tile_x, source_sprite->tile_y, origin->z.w.i, direction, &hit) << 16;
     if (initial_result == 0) {
         for (trial_dir = 0; trial_dir < 8; trial_dir++) {

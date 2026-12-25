@@ -4,7 +4,7 @@
 A home module made by tools/tu/tu_merge.py install is ONE object.  Every other image that
 links that object places ALL its members, contiguous, in order, at one displacement (link
 lists, docs/LINK_LISTS.md).  This tool writes the LL5 placement descriptors for those images
-(config/overlays/module_placements.json, docs/LL5_MODULE_PLACEMENTS.md) with:
+(config/overlays/module_placements.json, docs/MODULES.md) with:
 
   * members  [{home, row}] from the link-list entries (registry source_row == home);
   * imports  the home inventory with destination values by the link-list binding rules

@@ -55,7 +55,6 @@
 
 
 
-extern s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 extern u8 troll_form_13_reset_direction_frames[];
 extern u8 troll_form_14_reset_direction_frames[];
 extern u8 troll_ranged_form_reset_direction_frames[];

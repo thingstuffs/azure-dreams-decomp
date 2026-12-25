@@ -23,7 +23,7 @@
     {
       "row": "town/func_8087807C",
       "home": "town/func_8087807C",
-      "tu": "src/town/devkit/shop_dispatch_entry_value.c",
+      "tu": "src/town/devkit/propagate_indexed_flag_pair.c",
       "foff": "0x7F807C",
       "vma": "0x8070207C",
       "size": 148,
@@ -31,7 +31,7 @@
     },
     {
       "row": "town/func_80878110",
-      "tu": "src/town/devkit/shop_skip_accepted_entries.c",
+      "tu": "src/town/devkit/test_flag_list_terminator.c",
       "home": "town/func_80878110",
       "foff": "0x7F8110",
       "vma": "0x80702110",
@@ -58,7 +58,7 @@
     },
     {
       "row": "town/func_80878260",
-      "tu": "src/town/devkit/shop_find_first_eligible_entry.c",
+      "tu": "src/town/devkit/advance_clear_flag_row.c",
       "home": "town/func_80878260",
       "foff": "0x7F8260",
       "vma": "0x80702260",
@@ -77,7 +77,7 @@
     {
       "row": "town/func_80878314",
       "home": "town/func_80878314",
-      "tu": "src/town/devkit/state/shop_check_selected_entry_state.c",
+      "tu": "src/town/devkit/get_selected_flag_state.c",
       "foff": "0x7F8314",
       "vma": "0x80702314",
       "size": 76,
@@ -86,7 +86,7 @@
     {
       "row": "town/func_80878360",
       "home": "town/func_80878360",
-      "tu": "src/town/devkit/state/shop_update_availability_flag.c",
+      "tu": "src/town/devkit/update_combined_flag.c",
       "foff": "0x7F8360",
       "vma": "0x80702360",
       "size": 80,
@@ -131,7 +131,7 @@
     {
       "row": "town/func_80878548",
       "home": "town/func_80878548",
-      "tu": "src/town/devkit/shop_get_current_entry_value.c",
+      "tu": "src/town/devkit/get_first_script_for_mode.c",
       "foff": "0x7F8548",
       "vma": "0x80702548",
       "size": 48,
@@ -140,7 +140,7 @@
     {
       "row": "town/func_80878578",
       "home": "town/func_80878578",
-      "tu": "src/town/devkit/shop_get_indexed_value_at_f.c",
+      "tu": "src/town/devkit/get_second_script_for_mode.c",
       "foff": "0x7F8578",
       "vma": "0x80702578",
       "size": 48,
@@ -149,7 +149,7 @@
     {
       "row": "town/func_808785A8",
       "home": "town/func_808785A8",
-      "tu": "src/town/devkit/shop_get_indexed_value_at_fa.c",
+      "tu": "src/town/devkit/get_third_script_for_mode.c",
       "foff": "0x7F85A8",
       "vma": "0x807025A8",
       "size": 48,
@@ -185,7 +185,7 @@
     {
       "row": "town/func_80878640",
       "home": "town/func_80878640",
-      "tu": "src/town/shop/shop_invoke_runtime_callback.c",
+      "tu": "src/town/devkit/invoke_runtime_callback.c",
       "foff": "0x7F8640",
       "vma": "0x80702640",
       "size": 48,
@@ -193,7 +193,7 @@
     },
     {
       "row": "town/func_80878670",
-      "tu": "src/town/shop/state/shop_set_indexed_flag.c",
+      "tu": "src/town/devkit/set_indexed_flag.c",
       "home": "town/func_80878670",
       "foff": "0x7F8670",
       "vma": "0x80702670",
@@ -202,7 +202,7 @@
     },
     {
       "row": "town/func_808786C0",
-      "tu": "src/town/shop/state/shop_clear_indexed_flag.c",
+      "tu": "src/town/devkit/clear_indexed_flag.c",
       "home": "town/func_808786C0",
       "foff": "0x7F86C0",
       "vma": "0x807026C0",
@@ -211,7 +211,7 @@
     },
     {
       "row": "town/func_80878714",
-      "tu": "src/town/shop/state/shop_test_indexed_flag.c",
+      "tu": "src/town/devkit/test_indexed_flag.c",
       "home": "town/func_80878714",
       "foff": "0x7F8714",
       "vma": "0x80702714",

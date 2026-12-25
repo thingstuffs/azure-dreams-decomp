@@ -17,7 +17,7 @@ prove which function every one of its calls reaches and that the new spelling li
     in its name (tools/gate/overlay_local_gate.symbol_addr) and rebinds only placement units
     (tools/gate/linklist.binding), so a placed copy of R at another address is NOT reachable by R's name:
     such names are reported (`placed_copy`, `home_self`) and never edited here (see
-    docs/SIGNATURE_SOLVER.md, "Address names").
+    tools/typing/README.md, "Address names").
 
 Placed copies (owner ruling 11-02, same-image copy rule; docs/LINK_LISTS.md "Same-image copy links"): when R's
 symbol func_<H> names a TU whose copy at X is placed in the caller's load image, the call is `placed_copy` and

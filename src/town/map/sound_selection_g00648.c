@@ -78,9 +78,9 @@ void load_town_sound_selection(void) {
     s16 *record_values;
     s16 *current_values;
 
-    SD_Call(0x72);
+    SD_Call(AUDIO_STOP_EFFECTS);
     drain_audio_commands_and_service_channels();
-    SD_Call(0x74);
+    SD_Call(AUDIO_STOP_CD);
     drain_audio_commands_and_service_channels();
     audio_load_sound_effect_bank(2);
     load_sound_set(0);
@@ -144,7 +144,7 @@ void apply_town_sound_selection(void)
     if (selection != unset) {
         previous = town_saved_sound;
         if (previous[2] != selection) {
-            SD_Call(0x71);
+            SD_Call(AUDIO_STOP_SEQUENCE);
             drain_audio_commands_and_service_channels();
             select_sound_stream(active[2], 0);
             if (active[3] != unset) {
@@ -153,22 +153,22 @@ void apply_town_sound_selection(void)
             }
         } else if (active[3] != unset) {
             if (previous[3] != active[3]) {
-                SD_Call(0x71);
+                SD_Call(AUDIO_STOP_SEQUENCE);
                 drain_audio_commands_and_service_channels();
                 selection = (u16)active[3];
                 SD_Call(selection);
             } else if (scene_music_hold == 0) {
-                SD_Call(0x71);
+                SD_Call(AUDIO_STOP_SEQUENCE);
                 drain_audio_commands_and_service_channels();
                 selection = (u16)active[3];
                 SD_Call(selection);
             }
         } else {
-            SD_Call(0x71);
+            SD_Call(AUDIO_STOP_SEQUENCE);
             drain_audio_commands_and_service_channels();
         }
     } else {
-        SD_Call(0x71);
+        SD_Call(AUDIO_STOP_SEQUENCE);
         drain_audio_commands_and_service_channels();
         if (active[3] != selection) {
             selection = (u16)active[3];

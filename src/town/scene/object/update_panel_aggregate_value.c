@@ -8,7 +8,7 @@
 
 
 /* Waits for a delay, passes the eight-entry sum to format_decimal_field_space_padded_80058588, and handles a linked cleanup flag. */
-void update_panel_aggregate_value(TownCollectionText *text) {
+void old_snowball_update_total_text(TextGlyphBody *text) {
     s16 *value_ptr;
     s32 remaining;
     s32 total;
@@ -20,7 +20,7 @@ void update_panel_aggregate_value(TownCollectionText *text) {
     total = 0;
     remaining = 7;
     value_ptr = collection_round_item_counts_tail;
-    sequence = text->sequence;
+    sequence = text->owner;
     do {
         total += *value_ptr;
         value_ptr -= 1;

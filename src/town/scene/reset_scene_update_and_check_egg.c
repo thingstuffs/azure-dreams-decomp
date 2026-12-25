@@ -17,7 +17,7 @@ s32 reset_scene_update_and_check_egg(void) {
         return 1;
     }
 
-    if ((count_enabled_town_entries() != 0) && (get_town_state_count() >= 20)) {
+    if ((count_enabled_town_entries() != 0) && (get_deepest_floor() >= 20)) {
         return 1;
     }
 

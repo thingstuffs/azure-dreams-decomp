@@ -20,8 +20,6 @@ typedef struct RotatingCountdownSpriteBody {
     SpritePartTexture part; /* single command installed in this node's sprite */
 } RotatingCountdownSpriteBody;
 
-/* The minigame consumer keeps this legacy spelling while the dungeon body uses the full type. */
-typedef DisplaySpawnerEffectBody S_800243D8_0;
 
 typedef struct TintAnimationBody {
     /* PAD: Bytes 0x00-0x29 keep the body layout. Nothing uses them after the node is cleared. */
@@ -45,7 +43,7 @@ typedef struct TintParticleSpriteSource {
 } TintParticleSpriteSource;
 
 extern const TintParticleSpriteSource tint_particle_sprite_source;
-void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner);
+void spawn_red_player_afterimage(DisplaySpawnerEffectBody *owner);
 void create_free_slot_display_spawner(SpellEffectHeader *owner, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
 s32 draw_brightness_scaled_point_chain(PointRecord *first_point, ObjectPosition *first_position);
 void lower_timed_effect_position(PointRecord *point, ObjectPosition *position);

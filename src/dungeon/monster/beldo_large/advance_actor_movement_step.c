@@ -26,7 +26,6 @@ struct ActorRecord;
 #include "dungeon/item/state.h"
 #include "dungeon/level.h"
 
-extern s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/level/tile.h"
@@ -124,7 +123,7 @@ void advance_actor_movement_step(ActorRecord *body, ObjectPosition *position, Sp
 
                 target = &reference_tile_object;
                 direction = (actor->approach_direction +
-                             (primary_actor_record->facing >> 9)) & 7;
+                             (primary_actor_record->facing >> DIRECTION_SHIFT)) & DIRECTION_MASK;
                 target_x = target->tile_x +
                            dir_step_x[direction];
                 target_y = target->tile_y +
@@ -169,7 +168,7 @@ void advance_actor_movement_step(ActorRecord *body, ObjectPosition *position, Sp
                                   actor->facing);
             if ((found != NULL) && (found->flags1C & ACTOR_PLAYER_SIDE) &&
                 (get_actor_height_difference(found, actor) < 0x81) &&
-                (check_diagonal_side_height((actor->facing >> 9) & 0xFFFF,
+                (check_diagonal_side_height((actor->facing >> DIRECTION_SHIFT) & 0xFFFF,
                                 sprite->tile_x, sprite->tile_y,
                                 actor->ground_height - HEIGHT_STEP) != 0)) {
                 actor->movement_queue_state &= PATH_LENGTH_MASK;
@@ -184,7 +183,7 @@ void advance_actor_movement_step(ActorRecord *body, ObjectPosition *position, Sp
                                    target->tile_x, target->tile_y) != 0) {
                     if (get_actor_height_difference(primary_actor_record, actor) < 0x81) {
                         path_result = check_diagonal_side_height(
-                            (actor->facing >> 9) & 0xFFFF,
+                            (actor->facing >> DIRECTION_SHIFT) & 0xFFFF,
                             sprite->tile_x, sprite->tile_y,
                             actor->ground_height - HEIGHT_STEP);
                         if (path_result != 0) {

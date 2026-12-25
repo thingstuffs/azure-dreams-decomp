@@ -3,4 +3,4 @@
 
 #include "town/scene.h"
 /* Stores 1 in camera_preset_rescan_requested. */
-void set_d_800174dc_to_one(void) { camera_preset_rescan_requested = 1; }
+void request_camera_preset_rescan(void) { camera_preset_rescan_requested = 1; }

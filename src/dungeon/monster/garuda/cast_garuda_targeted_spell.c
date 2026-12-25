@@ -34,7 +34,7 @@ void cast_garuda_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprit
     s32 is_special;
     ActorRecord *target;
     s16 x;
-    u16 position[3];
+    SVECTOR position;
 
     phase = body->action_phase;
     is_special = 0;
@@ -113,16 +113,16 @@ void cast_garuda_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprit
                 actor->target_tile_y = abs_y;
             }
 
-            position[0] = motion->x.w.i;
-            position[1] = motion->y.w.i;
-            position[2] = motion->z.w.i;
+            position.vx = motion->x.w.i;
+            position.vy = motion->y.w.i;
+            position.vz = motion->z.w.i;
             if (create_actor_spell_effect(actor, action_data, is_special,
                               &body->action_state_flags) == 0) {
                 return;
             }
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            create_two_row_object_group(position, (*action_data - 1) % 3);
-            play_sound_if_enabled(0x703);
+            create_two_row_object_group(&position, (*action_data - 1) % 3);
+            play_sound_if_enabled(AUDIO_SPELL_CAST);
             body->action_phase++;
             return;
         }

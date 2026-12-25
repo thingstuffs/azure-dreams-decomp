@@ -40,8 +40,8 @@ void update_timed_tile_approach(ActorRecord *body, ObjectPosition *motion, Sprit
             break;
         }
         sprite->frameTable = blume_hop_direction_frames;
-        facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
-        select_sprite_entry(sprite, blume_hop_direction_frames[facing_index & 7], 0);
+        facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(sprite, blume_hop_direction_frames[facing_index & DIRECTION_MASK], 0);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         entity->flags1C &= ~ACTOR_GROUNDED;
         body->action_count = HOP_FRAMES;
@@ -83,8 +83,8 @@ void update_timed_tile_approach(ActorRecord *body, ObjectPosition *motion, Sprit
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         sprite->frameTable = blume_landing_direction_frames;
-        facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
-        select_sprite_entry(sprite, blume_landing_direction_frames[facing_index & 7], 0);
+        facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(sprite, blume_landing_direction_frames[facing_index & DIRECTION_MASK], 0);
         body->action_phase = ACTOR_HOP_RECOVER;
         break;
     default:

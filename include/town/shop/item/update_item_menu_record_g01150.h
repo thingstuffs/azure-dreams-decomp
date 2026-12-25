@@ -16,7 +16,6 @@ extern s32 item_menu_page_indicator_flash_color;
 #include "engine/menu.h"
 #include "slus/sort_rank_81540.h"
 #include "slus.h"
-void item_menu_record_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* Functions defined in this file. */
 

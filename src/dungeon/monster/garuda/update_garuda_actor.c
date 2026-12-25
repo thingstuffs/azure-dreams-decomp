@@ -88,8 +88,8 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     part_flags = sprite->flags;
     if (!(part_flags & SPRITE_OFFSCREEN)) {
         value_bits = g_game_work.view.camera_rotation.parts.viewAngle +
-            state->facing + 0x100;
-        direction = ((s32)value_bits >> 9) & 7;
+            state->facing + ANGLE_STEP / 2;
+        direction = ((s32)value_bits >> DIRECTION_SHIFT) & DIRECTION_MASK;
         mode_or_dir = direction;
         mode_or_dir = (s16)mode_or_dir;
         if (body->sprite_direction != mode_or_dir) {

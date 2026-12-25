@@ -18,7 +18,7 @@ void *tick_shop_event_state(void) {
     if (get_script_flag_mask(sn_open_sekkyo_end) == 0) {
         return home_open_sekkyo_pending_result;
     }
-    if (get_town_state_count() != 0) {
+    if (get_deepest_floor() != 0) {
         reset_dispatch_state_and_flags();
     }
     town_event_state->event_phase += 1;

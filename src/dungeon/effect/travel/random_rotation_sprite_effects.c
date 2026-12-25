@@ -13,6 +13,7 @@
 #include "dungeon/level.h"
 #include "shared/direction.h"
 #include "shared/dungeon_height_query.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 void (*const dungeon_ovl_18b8824_entry)(LaunchedEffectBody *state, ObjectPosition *motion, SpriteFrameState *part) = advance_launched_effect;
 
@@ -105,7 +106,7 @@ void *create_tilted_launched_sprite(LaunchedEffectBody *owner, ObjectPosition *s
         select_record_entry_and_value(appearance, &randomized_grayscale_effect_sprite_sources, 0);
         appearance->scale_x = ONE * 2;
         appearance->scale_y = ONE;
-        appearance->angle_z = 0xC00;
+        appearance->angle_z = 3 * ANGLE_QUARTER_TURN;
         register_node(object, project_sprite_chain);
         state = object->position;
         state->x.v = source_motion->x.v;
@@ -165,7 +166,7 @@ void *create_counted_sprite_effect(LaunchedEffectBody *owner, ObjectPosition *so
         select_record_entry_and_value(display, &counted_sprite_effect_sprite_sources, 0);
         display->scale_x = ONE * 2;
         display->scale_y = ONE;
-        display->clut = 0x7DCF;
+        display->clut = CLUT_ID(240, 503);
         display->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         display->tpage_abr |= BLEND_ADD;
         display->flags |= SPRITE_OWN_CLUT;
@@ -249,7 +250,7 @@ void advance_launched_effect(LaunchedEffectBody *body, ObjectPosition *motion, S
     ObjectPosition *source_pos;
     SpriteFrameState *origin;
     ObjectPosition destination;
-    GteOffset attachment;
+    SVECTOR attachment;
     s16 cell_result;
     u16 map_flags;
     s32 state_id;
@@ -292,7 +293,7 @@ void advance_launched_effect(LaunchedEffectBody *body, ObjectPosition *motion, S
     case LAUNCHED_SPELL_AT_CASTER:
         owner_header = NODE_HEADER(owner);
         owner_sprite = owner_header->sprite;
-        if (resolve_record_orientation_or_fallback(owner_sprite->source, owner_sprite, &attachment.orientation, 0) == 0) {
+        if (resolve_record_orientation_or_fallback(owner_sprite->source, owner_sprite, &attachment, 0) == 0) {
             if (!(owner_header->sprite->flags & SPRITE_OFFSCREEN)) {
                 break;
             }
@@ -304,9 +305,9 @@ void advance_launched_effect(LaunchedEffectBody *body, ObjectPosition *motion, S
         source_z = source_pos->z.w.i;
         motion->z.w.i = source_z;
         if (!(owner_header->sprite->flags & SPRITE_OFFSCREEN)) {
-            motion->x.w.i += attachment.orientation.vx;
-            motion->y.w.i += attachment.orientation.vy;
-            motion->z.w.i += attachment.orientation.vz;
+            motion->x.w.i += attachment.vx;
+            motion->y.w.i += attachment.vy;
+            motion->z.w.i += attachment.vz;
         } else {
             motion->z.w.i = source_z - 0x40;
         }
@@ -328,10 +329,10 @@ void advance_launched_effect(LaunchedEffectBody *body, ObjectPosition *motion, S
         }
 
         tile_coord = body->x;
-        target_pos->x.w.i = tile_coord * 64 + 0x20;
+        target_pos->x.w.i = tile_center(tile_coord);
         tile_coord = body->y;
         height_node = primary_actor_record;
-        target_pos->y.w.i = tile_coord * 64 + 0x20;
+        target_pos->y.w.i = tile_center(tile_coord);
         target_pos->z.w.i = height_node->ground_height - 0x20;
         target_pos->z.w.i = get_surface_height_at_record(target_pos);
         body->z = target_pos->z.w.i;
@@ -382,21 +383,21 @@ void advance_launched_effect(LaunchedEffectBody *body, ObjectPosition *motion, S
         axis = 1;
         delta_x = target_pos->x.w.i - motion->x.w.i;
         delta_x = abs(delta_x);
-        attachment.distance[0] = delta_x;
+        attachment.vx = delta_x;
         delta_y = target_pos->y.w.i - motion->y.w.i;
         delta_y = abs(delta_y);
-        attachment.distance[1] = delta_y;
+        attachment.vy = delta_y;
         raised_z = motion->z.w.i + 160;
         delta_z = target_pos->z.w.i - raised_z;
         delta_z = abs(delta_z);
-        attachment.distance[2] = delta_z;
+        attachment.vz = delta_z;
         body->duration = delta_x;
         do {
             s32 axis_delta;
 
-            axis_delta = (s16)attachment.distance[axis];
+            axis_delta = (&attachment.vx)[axis];
             if (body->duration < axis_delta) {
-                body->duration = attachment.distance[axis];
+                body->duration = (&attachment.vx)[axis];
             }
             axis++;
         } while (axis < 3);

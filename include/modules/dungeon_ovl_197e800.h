@@ -31,6 +31,7 @@ struct SpriteFrameState;
 /* Body of one of the nine flashes that fly to the actor: the target point, the smoothed position and one
  * countdown per phase. The flash with trail index 0 creates the tile grid. */
 typedef struct FlashTransitionBody {
+    /* PAD: Bytes 0x00-0x2F, 0x36-0x37, 0x3E-0x47, 0x4A-0x4B, 0x4E-0x4F, 0x52-0x53 keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x30];
     s16 target_x;
     s16 target_y;
@@ -49,10 +50,10 @@ typedef struct FlashTransitionBody {
     s16 trail_index;
 } FlashTransitionBody;
 typedef struct S_8195FB34_3 {
-    s32 unk_00;
-    s16 unk_04;
+    s32 part_flags_and_offset;
+    s16 tpage;
     u8 pad_06[0x46];
-    s16 unk_4C;
+    s16 timer;
 } S_8195FB34_3;
 /* Body of the seven by seven tile grid: the drawer sets the texture bytes of the one part for every tile, and
  * the update counts the height steps and then the removal delay. */
@@ -65,6 +66,8 @@ typedef struct TileGridBody {
 } TileGridBody;
 /* The settling tile creator fills this node body and installs its shaking callback. */
 typedef struct SettlingTileMeshBody {
+    /* PAD: Bytes 0x00-0x37, 0x3E-0x47, 0x4A-0x4B, 0x4E-0x5F keep the body layout.
+     * Nothing uses them after the node is cleared. Observed in a running object, made by a direct call. */
     u8 pad_00[0x38];
     s16 world_x;
     s16 world_y;
@@ -122,7 +125,7 @@ void ReadRotMatrix(struct MATRIX *);
 struct MATRIX *ScaleMatrix(void *, void *);
 void SetRotMatrix(void *);
 void SetTransMatrix(void *);
-s32 RotAverage4(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
+s32 RotAverage4(struct SVECTOR *, struct SVECTOR *, struct SVECTOR *, struct SVECTOR *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *);
 s32 RotTransPers4(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 void RotMatrix(void *, void *);
 s32 rcos(s32);

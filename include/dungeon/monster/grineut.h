@@ -45,7 +45,6 @@ struct SpriteFrameState;
 #include "engine/scene.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/motion.h"
-s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
 

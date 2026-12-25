@@ -6,7 +6,7 @@
 #include "town/devkit/old_minigame_imports.h"
 
 /* Builds line and draw-state packets for visible list items and links them by depth. */
-s32 build_visible_item_line_packets(PairedIndicators *indicators)
+s32 old_slots_draw_pay_lines(PairedIndicators *indicators)
 {
     DevkitMinigameDrawBuffer **render_context;
     void *pool_or_position;

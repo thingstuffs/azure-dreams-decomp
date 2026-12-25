@@ -15,7 +15,7 @@ void initialize_source_position_object(EmitterParticleNode *node, TimedParticleE
     s32 source_value;
 
     node->body.source_emitter = emitter;
-    func_70040A18(node, &D_8004136C);
+    func_70040A18(&node->header, project_sprite_chain_8004136C);
     display_flags = node->header.sprite;
     display_flags->tpage_abr = BLEND_ADD;
     display_flags->flags = display_flags->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
@@ -27,7 +27,7 @@ void initialize_source_position_object(EmitterParticleNode *node, TimedParticleE
     display_state->scale_x = display_state->scale_y = ONE / 2;
     node->body.color.word = emitter->color;
     source_value = emitter->color;
-    display_state->clut = 0x7DCF;
+    display_state->clut = CLUT_ID(240, 503);
     display_state->color.word = source_value;
     display_state->flags |= SPRITE_OWN_CLUT;
     func_7003A7C4(display_state, positioned_effect_source, 0);

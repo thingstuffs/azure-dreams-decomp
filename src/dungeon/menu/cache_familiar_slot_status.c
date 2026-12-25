@@ -1,12 +1,11 @@
 #include "shared/record_ptrs.h"
-#include "town/scene/score_sprite_data.h"
 #include "dungeon/menu_cache_familiar_prompt.h"
 #include "shared/actor_status_flags.h"
 
 /* Slot availability and the fainted state choose different marker graphics. */
 static SpritePartCommand *cached_familiar_slot_markers[3][3] = {
-    {0, &cached_available_slot_markers[0], &((SpritePartCommand *)score_sprite_initial_value)[0]},
-    {0, &cached_available_slot_markers[1], &((SpritePartCommand *)score_sprite_initial_value)[1]},
+    {0, &cached_available_slot_markers[0], &cached_unavailable_slot_markers[0]},
+    {0, &cached_available_slot_markers[1], &cached_unavailable_slot_markers[1]},
     {0, 0, 0},
 };
 

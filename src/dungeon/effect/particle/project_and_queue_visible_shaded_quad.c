@@ -264,7 +264,7 @@ void spawn_jittered_rising_quad(
     u16 jitter;
     u16 effect_pos;
 
-    effect = allocate_list_node(0x211, &parent->next);
+    effect = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (effect != NULL) {
         effect->update_callback = advance_rising_quad_countdown;
         jitter = rand() & 0x1F;
@@ -406,7 +406,7 @@ void pulse_timed_visual_brightness(FadingSequenceChildBody *effect, ObjectPositi
             field_value = 0x65;
             break;
         case 4: case 5: case 14: case 15:
-            field_value = 0x80;
+            field_value = COLOR_NEUTRAL_LEVEL;
             break;
         }
         visual->color.c.r = visual->color.c.g = visual->color.c.b = field_value;
@@ -434,7 +434,7 @@ void create_fading_jittered_sprite(FadingSpriteSequenceBody *sequence, ObjectPos
     ObjectNodeHeader *object;
     QuarterColorFadeBody *object_data;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != 0) {
         u16 x_2;
         u16 y_2;
@@ -475,7 +475,7 @@ void create_fading_jittered_sprite(FadingSpriteSequenceBody *sequence, ObjectPos
         render_sprite = object->sprite;
         render_sprite->scale_x = render_sprite->scale_y = ONE;
         render_sprite->color.c.r = render_sprite->color.c.g = render_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-        render_sprite->clut = 0x7DCE;
+        render_sprite->clut = CLUT_ID(224, 503);
         render_sprite->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(render_sprite, fading_sprite_entries, 0);
     }
@@ -499,7 +499,7 @@ void create_origin_following_fade_sprite(FadingSpriteSequenceBody *unused_0, Obj
     ObjectPosition *position;
     s32 initial_y = offset_yz.y;
     s32 initial_z = offset_yz.z;
-    effect = allocate_flagged_object_node(0x212);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         effect_state = NODE_BODY(effect);
         effect_state->ticks_remaining = 0x1E;
@@ -630,7 +630,7 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
                 SpriteFrameState *sprite;
                 ObjectPosition *world_pos;
 
-                effect_obj = allocate_flagged_object_node(0x212);
+                effect_obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                 if (effect_obj != 0) {
                     effect_data_m = NODE_BODY(effect_obj);
                     effect_data_m->ticks_left = 20;
@@ -694,7 +694,7 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
 
         if (effect->countdown == 4) {
             FadingSequenceChildBody *effect_data;
-            effect_obj = allocate_flagged_object_node(0x212);
+            effect_obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             effect_data = NODE_BODY(effect_obj);
             if (effect_obj != 0) {
                 SpriteFrameState *sprite;
@@ -739,7 +739,7 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
         }
         if (effect->countdown == 2) {
             FadingSequenceChildBody *effect_data;
-            effect_obj = allocate_flagged_object_node(0x212);
+            effect_obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             effect_data = NODE_BODY(effect_obj);
             if (effect_obj != 0) {
                 SpriteFrameState *sprite;
@@ -783,7 +783,7 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, ObjectPosition
             }
         }
         if (effect->countdown == 1) {
-            effect_obj = allocate_flagged_object_node(0x212);
+            effect_obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             if (effect_obj != 0) {
                 SpriteFrameState *sprite;
                 effect_data_m = NODE_BODY(effect_obj);

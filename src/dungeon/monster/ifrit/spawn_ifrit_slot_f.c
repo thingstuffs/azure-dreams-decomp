@@ -41,7 +41,7 @@ ActorRecord *spawn_ifrit_slot_f(s16 mask, s16 tile_x, s16 tile_y, s16 spawn_heig
 
     work = 0;
     saved_height = spawn_height;
-    object = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != 0) {
         work = NODE_BODY(object);
         object->update_callback = ifrit_object_callback_4;

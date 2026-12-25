@@ -5,7 +5,6 @@
 #include "engine/effect.h"
 #include "engine/effect/cd_sequence.h"
 
-extern s32 D_800814A0;
 
 /* Clear the owner's sequence word, count the sequence complete in the owner, and ask for the removal of the
  * sequence node and its 16 children. */
@@ -20,7 +19,7 @@ void mark_group_for_removal(ObjectNodeHeader *node)
     sequence->owner->finished++;
     do {
         child = sequence->children[child_index];
-        D_800814A0 |= OBJECT_REMOVE_PENDING;
+        object_removal_flags |= OBJECT_REMOVE_PENDING;
         child->flags |= NODE_REMOVE;
         child_index++;
     } while (child_index < 16);
@@ -29,5 +28,5 @@ void mark_group_for_removal(ObjectNodeHeader *node)
         u16 *flags = &NODE_HEADER(sequence)->flags;
         *flags |= NODE_REMOVE;
     }
-    D_800814A0 |= OBJECT_REMOVE_PENDING;
+    object_removal_flags |= OBJECT_REMOVE_PENDING;
 }

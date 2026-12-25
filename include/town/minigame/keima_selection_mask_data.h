@@ -9,10 +9,4 @@
  * randomize_race_track_payout_factors clears it when setting payouts. */
 extern s16 keima_selection_mask;
 
-typedef struct {
-    u16 value[6];
-} __attribute__((packed)) KeimaPairBetMasks;
-
-extern KeimaPairBetMasks race_track_pair_bet_masks;
-
 #endif

@@ -16,7 +16,7 @@ are measured against: a lane root's first commit, or the master commit a candida
    overwritten by the landing, so a check that passed on the hand edit proves nothing;
 3. cheap gates: readability debt (refusals must be exactly rows of --accept-rises), unions, prototypes, bridge rows,
    ledger integrity, row database, source layout, declaration agreement (and, report-only, the coverage of standing
-   disagreements by floor rows or --covered-disagreements rows), evidence values, retail text, public
+   disagreements by floor rows or --covered-disagreements rows), the public pages, evidence values, retail text, public
    ledgers, the landing's own debt counter and privacy scrub, new ledger files, the publish scan of changed files
    against BASE's versions, lane-local tokens in added lines, then --extra-gates (commands kept outside the tree);
 4. unit tests: the landing's default modules plus the tests of every changed tool;
@@ -51,6 +51,9 @@ LANDING_PATHS = ('src', 'include', 'config', 'ledger', 'link', 'docs', 'tools', 
 # Rewritten by the landing itself after its build (accounting) or written by the lander (the debt baseline for the
 # accepted rises): a receipt's content id leaves them out.
 LANDING_OUTPUTS_RE = re.compile(r'^(STATUS\.md|ledger/levels\.jsonl|src/[^/]+/INDEX\.md|tools/lint/debt_baseline\.json)$')
+# Longer than this the check of the pages counts as not run. It has about 5 s of work, but it reads thousands of files:
+# on a machine whose disk other jobs keep busy the same check took 104 s, and a limit of 60 s stopped it.
+DOCS_SECONDS = 600
 # The landing's default unit modules (tools/build/land_make.py) run whenever a tool changes.
 LANDING_TESTS = ('tools.tests.test_mkbuild', 'tools.tests.test_land_make', 'tools.tests.test_make_negative',
                  'tools.tests.test_compile_inputs', 'tools.build.tests.test_object_cache',
@@ -90,7 +93,8 @@ def run(argv, root, env=None, timeout=None, stdin=None):
         done = subprocess.run(argv, cwd=root, capture_output=True, text=True, env=env, timeout=timeout,
                               **({} if stdin is None else {'input': stdin}))
     except subprocess.TimeoutExpired as exc:
-        return 124, exc.stdout or '', (exc.stderr or '') + '\ntimeout after %ss' % timeout
+        said = [s.decode(errors='replace') if isinstance(s, bytes) else s or '' for s in (exc.stdout, exc.stderr)]
+        return 124, said[0], said[1] + '\ntimeout after %ss' % timeout
     return done.returncode, done.stdout, done.stderr
 
 
@@ -566,6 +570,24 @@ class Preflight:
     def step_retail_text(self):
         return self.checked('retail-text', ['tools/lint/retail_text.py', '--root', str(self.root)])
 
+    def step_docs(self):
+        """Links, paths, names and commands on the public pages. It reads src and include, so it stands after steps
+        that have read them. On a disk so slow that it needs more than DOCS_SECONDS it was not run: no pass, a SKIP."""
+        code, out, err = self.tool('tools/docs/figures.py', '--root', str(self.root), timeout=DOCS_SECONDS)
+        if code == 124:
+            raise StepSkip('NOT RUN: the figures took more than %d s' % DOCS_SECONDS)
+        if code:
+            raise StepFailure(next((l for l in out.splitlines() if l.startswith('ERROR')), last_line(err))[:300])
+        figures = last_line(out)
+        code, out, err = self.tool('tools/docs/docs_check.py', '--root', str(self.root), timeout=DOCS_SECONDS)
+        (self.tmp/'docs.log').write_text(out + ('\n--- stderr\n' + err if err else ''))
+        if code == 124:
+            raise StepSkip('NOT RUN: the check of the pages took more than %d s (a cold disk); run it again' % DOCS_SECONDS)
+        if code:
+            first = next((l.replace('\t', ' ') for l in out.splitlines() if not l.startswith('old\t')), last_line(err))
+            raise StepFailure('%s; %s (log %s)' % (first[:200], last_line(out), self.tmp/'docs.log'))
+        return '%s; %s' % (last_line(out), figures)
+
     def step_slot_names(self):
         return self.checked('slot-names', ['tools/lint/slot_names.py', '--root', str(self.root)])
 
@@ -647,7 +669,10 @@ class Preflight:
 
     def step_publish_scan(self):
         changed = {p for s, p in self.changed() if s != 'D'}
-        code, out, err = self.tool('tools/prepublish_scan.py', '--root', str(self.root), '--json')
+        # A large file is held against the other rules too, listed or not, when the change touches it; its BASE version in the same way.
+        large = [p for p in sorted(changed) if (self.root/p).is_file() and (self.root/p).stat().st_size > 1 << 20]
+        read = [x for p in large or [''] for x in ('--read-large', p)]
+        code, out, err = self.tool('tools/prepublish_scan.py', '--root', str(self.root), '--json', *read)
         head = publish_counts(scan_findings(code, out, err, 'prepublish_scan'), changed)
         # BASE's versions go to a directory outside any checkout (the scan lists a git checkout's files through
         # git, which sees nothing in an ignored build/ directory).
@@ -662,7 +687,7 @@ class Preflight:
         base = {}
         if files:
             code3, out3, err3 = self.tool('tools/prepublish_scan.py', '--root', str(base_dir), '--json',
-                                          '--allowlist', str(self.root/'tools/prepublish_allowlist.txt'))
+                                          '--allowlist', str(self.root/'tools/prepublish_allowlist.txt'), *read)
             base = publish_counts(scan_findings(code3, out3, err3, 'prepublish_scan of the base versions'), set(files))
         holder.cleanup()
         rises = publish_rises(head, base)
@@ -779,7 +804,7 @@ class Preflight:
              ('evidence-values', 'gate'), ('source-layout', 'gate'), ('debt-scan', 'gate'), ('unions', 'gate'),
              ('ledger-public', 'gate'), ('debt', 'gate'), ('publish-scan', 'gate'), ('retail-text', 'gate'),
              ('slot-names', 'gate'),
-             ('decl-agreement', 'gate'), ('decl-coverage', 'gate'), ('header-declarations', 'gate'), ('prototypes', 'gate'), ('integrity', 'gate'), ('extra-gates', 'gate'),
+             ('decl-agreement', 'gate'), ('decl-coverage', 'gate'), ('header-declarations', 'gate'), ('docs', 'gate'), ('prototypes', 'gate'), ('integrity', 'gate'), ('extra-gates', 'gate'),
              ('row-db', 'gate'), ('unit', 'tests'),
              ('census', 'build'), ('ownership', 'build'))
 

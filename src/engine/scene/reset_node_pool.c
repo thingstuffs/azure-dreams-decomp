@@ -4,12 +4,6 @@
 #include "engine/node/scene_slot.h"
 
 
-
-extern void * free_node_list_head;
-
-
-extern void * active_node_list_head;
-
 /* Initialize the node pool free list and reset the pointer tables. */
 void reset_node_pool(void)
 {
@@ -29,7 +23,7 @@ void reset_node_pool(void)
 
     free_node->header.next = 0;
     active_node_list_head = 0;
-    free_node_list_head = scene_node_pool;
+    free_node_list_head = &scene_node_pool[0].header;
 
     for (index = 0x1F; index >= 0; index--) {
         registered_draw_callbacks[index] = 0;

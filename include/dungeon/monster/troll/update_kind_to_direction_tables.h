@@ -18,5 +18,5 @@ extern u8 troll_slot_d_ranged_form_dormant_direction_frames[8];
 #include "engine/graphics/select_sprite_entry_api.h"
 
 
-void update_kind_13_to_15_direction_tables(ActorRecord *body, ObjectPosition *position, SpriteFrameState *display_arg, ActorRecord *actor);
+void update_troll_sword_direction_frames(ActorRecord *body, ObjectPosition *position, SpriteFrameState *display_arg, ActorRecord *actor);
 #endif

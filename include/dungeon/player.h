@@ -8,7 +8,7 @@
 #include "shared/dungeon_item_entries.h"
 
 
-s16 check_familiar_deployment_placement(PlayerRecord *actor, void *unused, struct SpriteFrameState *sprite, s16 *out_x, s16 *out_y, DungeonItemEntry *item);
+s16 check_familiar_deployment_placement(PlayerRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *sprite, s16 *out_x, s16 *out_y, DungeonItemEntry *item);
 s32 request_familiar_deployment_change(PlayerRecord *actor_arg, ObjectPosition *position, SpriteFrameState *display, DungeonItemEntry *item, s32 slot);
 s16 get_clamped_adjusted_value(ActorRecord *actor);
 void begin_actor_turn_toward_target(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);

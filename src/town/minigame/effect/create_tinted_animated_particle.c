@@ -31,7 +31,7 @@ void create_tinted_animated_particle(s32 color, s32 x, s32 y, s32 z)
         sprite->frame_ticks = 0;
         sprite->color.word = color;
         sprite->source = resource_word;
-        if (color == 0x808080) {
+        if (color == COLOR_NEUTRAL) {
             sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         } else if (color == 0xF0F0F0) {
             sprite->tpage_abr = BLEND_ADD_QUARTER;

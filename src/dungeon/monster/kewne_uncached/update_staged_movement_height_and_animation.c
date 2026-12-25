@@ -69,7 +69,7 @@ void update_staged_movement_height_and_animation(ActorRecord *body, ObjectPositi
         if (body->action_phase == KEWNE_ELLIPSE_ATTACK_BEGIN) {
             return;
         }
-        play_sound_if_enabled(0x808);
+        play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         body->action_phase++;
         create_parent_attached_effect(NODE_HEADER(body), &actor->facing,
                       &body->action_phase);

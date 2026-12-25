@@ -75,14 +75,14 @@ void update_caster_sprite_copy_spell(TintedSpriteCopySpell *action, ObjectPositi
             effect_part->flags = source_part->flags & (~(SPRITE_ANIM_DONE | SPRITE_ANIM_PAUSED));
             colors = source_part->frameTable;
             effect_part->frameTable = colors;
-            color_index = ((g_game_work.view.camera_rotation.parts.viewAngle + owner_work->facing) + 0x100) >> 9;
-            colors += color_index & 7;
+            color_index = ((g_game_work.view.camera_rotation.parts.viewAngle + owner_work->facing) + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+            colors += color_index & DIRECTION_MASK;
             select_sprite_entry(effect_part, *colors, 0);
             effect_part->scale_x = effect_part->scale_y = ONE;
             effect_part->color.word = 0x80FF;
             effect_work = NODE_BODY(effect);
             effect_part->tpage_abr = BLEND_ADD;
-            effect_part->clut -= 0x80;
+            effect_part->clut -= CLUT_ROWS(2);
             effect_part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             position = owner->position;
             effect_work->x.v = position->x.v + (offsets.vx << 16);

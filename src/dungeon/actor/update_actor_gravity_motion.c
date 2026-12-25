@@ -85,8 +85,8 @@ void dispatch_actor_actions_and_integrate_gravity(ActorRecord *body, ObjectPosit
         if ((update_obj->flags1C) & ACTOR_REFRESH_GROUND) {
             s32 tile_x;
             update_obj->flags1C &= ~ACTOR_REFRESH_GROUND;
-            tile_x = tile_origin(sprite->tile_x) | 0x20;
-            ground_height = sample_terrain_surface_height(tile_x, tile_origin(sprite->tile_y) | 0x20, (update_obj->ground_height) - HEIGHT_STEP);
+            tile_x = tile_origin(sprite->tile_x) | TILE_SIZE / 2;
+            ground_height = sample_terrain_surface_height(tile_x, tile_origin(sprite->tile_y) | TILE_SIZE / 2, (update_obj->ground_height) - HEIGHT_STEP);
             body->height_offset.parts.high += (update_obj->ground_height) - ground_height;
             update_obj->ground_height = ground_height;
         }

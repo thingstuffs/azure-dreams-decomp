@@ -59,9 +59,9 @@ void update_vertical_motion_and_effect(LinkedObjectPositionBody *motion, ObjectP
 
         world_x = position->x.w.i;
         if (world_x - TILE_SIZE / 2 >= 0) {
-            motion->tile_x = (world_x - TILE_SIZE / 2) >> 6;
+            motion->tile_x = (world_x - TILE_SIZE / 2) >> TILE_SHIFT;
         } else {
-            motion->tile_x = (world_x + 0x1F) >> 6;
+            motion->tile_x = (world_x + 0x1F) >> TILE_SHIFT;
         }
 
         world_z = position->y.w.i;
@@ -69,7 +69,7 @@ void update_vertical_motion_and_effect(LinkedObjectPositionBody *motion, ObjectP
         if (centered_z < 0) {
             centered_z = world_z + 0x1F;
         }
-        tile_z = centered_z >> 6;
+        tile_z = centered_z >> TILE_SHIFT;
         motion->tile_y = tile_z;
         place_item_at_valid_floor_position(motion->tile_x, tile_z,
             position->z.w.i, sprite->source, &effect_args);

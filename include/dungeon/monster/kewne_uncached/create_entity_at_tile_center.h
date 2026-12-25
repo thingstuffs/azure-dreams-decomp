@@ -60,15 +60,8 @@ extern u8 kewne_uncached_near_pulunpa_script[16];
 extern s16 script_motion_phase;
 extern s16 prev_script_motion_phase;
 extern ObjectNodeHeader *scripted_status_target;
-typedef struct {
-    u16 directions[8];
-} KewneFacingRemap;
-extern KewneFacingRemap kewne_uncached_anchor_facing_remap;
 #include "dungeon/monster/kewne_uncached.h"
 extern ActorActionHandler kewne_uncached_callbacks[];
-
-#define event_base ((u8 *)((u8 *)(&reference_tile_object)))
-#define position_base ((u8 *)((u8 *)(&view_reference_entity)))
 
 /* Updates actor events, behavior, movement, and sprite height and facing. */
 

@@ -31,7 +31,7 @@
     },
     {
       "row": "town/func_8087FC54",
-      "tu": "src/town/devkit/shop_dispatch_entry_value.c",
+      "tu": "src/town/devkit/propagate_indexed_flag_pair.c",
       "home": "town/func_8087807C",
       "foff": "0x7FFC54",
       "vma": "0x80700C54",
@@ -43,7 +43,7 @@
     },
     {
       "row": "town/func_8087FCE8",
-      "tu": "src/town/devkit/shop_skip_accepted_entries.c",
+      "tu": "src/town/devkit/test_flag_list_terminator.c",
       "home": "town/func_80878110",
       "foff": "0x7FFCE8",
       "vma": "0x80700CE8",
@@ -57,7 +57,7 @@
     {
       "row": "town/func_8087FD58",
       "home": "town/func_8087FD58",
-      "tu": "src/town/devkit/grid_run_bit_set_operation_a.c",
+      "tu": "src/town/devkit/set_flag_152_if_entry_bit_0.c",
       "foff": "0x7FFD58",
       "vma": "0x80700D58",
       "size": 76,
@@ -80,7 +80,7 @@
     {
       "row": "town/func_8087FE3C",
       "home": "town/func_80878260",
-      "tu": "src/town/devkit/shop_find_first_eligible_entry.c",
+      "tu": "src/town/devkit/advance_clear_flag_row.c",
       "foff": "0x7ffe3c",
       "vma": "0x80700e3c",
       "size": 92,
@@ -94,7 +94,7 @@
     {
       "row": "town/func_8087FE98",
       "home": "town/func_8087FE98",
-      "tu": "src/town/devkit/grid_process_six_entry_pairs_a.c",
+      "tu": "src/town/devkit/clear_six_flag_pairs.c",
       "foff": "0x7FFE98",
       "vma": "0x80700E98",
       "size": 88,
@@ -174,7 +174,7 @@
     },
     {
       "row": "town/func_80880090",
-      "tu": "src/town/shop/state/shop_set_indexed_flag.c",
+      "tu": "src/town/devkit/set_indexed_flag.c",
       "home": "town/func_80878670",
       "foff": "0x800090",
       "vma": "0x80701090",
@@ -188,7 +188,7 @@
     },
     {
       "row": "town/func_808800E0",
-      "tu": "src/town/shop/state/shop_clear_indexed_flag.c",
+      "tu": "src/town/devkit/clear_indexed_flag.c",
       "home": "town/func_808786C0",
       "foff": "0x8000E0",
       "vma": "0x807010E0",
@@ -203,7 +203,7 @@
     {
       "row": "town/func_80880134",
       "home": "town/func_80878714",
-      "tu": "src/town/shop/state/shop_test_indexed_flag.c",
+      "tu": "src/town/devkit/test_indexed_flag.c",
       "foff": "0x800134",
       "vma": "0x80701134",
       "size": 96,
@@ -230,7 +230,7 @@
       "size": 36,
       "bindings": {
         "0x80702C14": "0x80700A3C",
-        "0x807030B0": "0x807013AC"
+        "0x807030A0": "0x8070139C"
       },
       "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
     },

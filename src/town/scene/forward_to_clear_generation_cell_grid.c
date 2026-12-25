@@ -1,5 +1,5 @@
 #include "common.h"
-#include "dungeon/level/generate.h"
+#include "town/player.h"
 
-/* Calls clear_generation_cell_grid. */
-void forward_to_clear_generation_cell_grid(void) { clear_generation_cell_grid(); }
+/* Returns the deepest floor reached; the scene script that calls it tests the number. */
+s32 get_deepest_floor_for_script(void) { return get_deepest_floor(); }

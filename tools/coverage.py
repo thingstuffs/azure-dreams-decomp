@@ -98,16 +98,32 @@ def latest_regions(regions):
 
 
 def module_data_ranges(root):
-    """File-backed native allocations by container, including alignment."""
-    path = Path(root) / 'config/overlays/modules.json'
+    """File-backed native allocations by container, including alignment.
+
+    Data that the compiler emits with a routine has no row of its own: the storage of a module and of its placed
+    copies, and the switch tables and initialisers of a routine that an image links (<container>.switch_tables.jsonl)."""
+    overlays = Path(root) / 'config/overlays'
+    path = overlays / 'modules.json'
     if not path.is_file():
         return {}
-    by_container = {}
+    by_container, container_of = {}, {}
+
+    def storage(container, record):
+        by_container.setdefault(container, []).extend(
+            dict(a, kind='data') for a in record.get('allocations', [])
+            if a['section'] in {'.data', '.rodata', '.rdata', '.sdata'})
+
     for module in json.loads(path.read_text())['modules']:
-        native = by_container.setdefault(module['container'], [])
-        native.extend(module.get('owned_data', []))
-        native.extend(dict(record, kind='data') for record in module.get('allocations', [])
-                      if record['section'] in {'.data', '.rodata', '.rdata', '.sdata'})
+        container_of[module.get('key')] = module['container']
+        by_container.setdefault(module['container'], []).extend(module.get('owned_data', []))
+        storage(module['container'], module)
+    placed = overlays / 'module_placements.json'
+    if placed.is_file():
+        for placement in json.loads(placed.read_text())['placements']:
+            storage(container_of[placement['module']], placement)
+    for tables in sorted(overlays.glob('*.switch_tables.jsonl')):
+        by_container.setdefault(tables.name.split('.')[0], []).extend(
+            dict(kind='data', foff=table['foff'], size=table['size']) for table in records(tables))
     return by_container
 
 

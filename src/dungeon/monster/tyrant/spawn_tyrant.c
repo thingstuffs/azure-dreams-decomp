@@ -33,7 +33,7 @@ ActorRecord *spawn_tyrant_in_slot_a(s16 input0, s16 tile_x, s16 tile_y, s16 spaw
     record = NULL;
     saved_tile_x = tile_x;
     saved_tile_y = tile_y;
-    allocation = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    allocation = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (allocation != NULL) {
         body = NODE_BODY(allocation);
         record = body;

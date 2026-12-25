@@ -6,6 +6,7 @@
 #include "town/player/record.h"
 #include "shared/sprite_frame_state.h"
 #include "engine/texture/sprite_part_list.h"
+#include "shared/direction.h"
 
 /*
  * Computes and publishes a position offset for a matching primary key, requiring a second key
@@ -64,7 +65,7 @@ void compute_fallback_position_offset(TownPlayerRecord *player, ObjectPosition *
     attachment = find_flagged_record_by_id(
         lookup_entry_by_byte_index(sprite, player->direction_frames, 4), 0);
     if (attachment != 0) {
-        angle = ((u16)player->facing - 0xC00) & 0xFFF;
+        angle = ((u16)player->facing - 3 * ANGLE_QUARTER_TURN) & ANGLE_MASK;
         x = (attachment->offset_x * rcos(angle)) << 5;
         y = (-attachment->offset_x * rsin(angle)) << 5;
         height = attachment->offset_y;

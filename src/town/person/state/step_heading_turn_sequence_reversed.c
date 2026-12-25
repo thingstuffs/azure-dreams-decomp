@@ -1,12 +1,13 @@
 #include "common.h"
 #include "town/person/state.h"
+#include "shared/direction.h"
 
 /* Step headings 0x400, 0x800, 0xC00 and zero, counting completed cycles. */
 void step_heading_turn_sequence_reversed(TownObjectRecord *sequence)
 {
     switch ((s16)sequence->sequence_step) {
     case 0:
-        sequence->heading = 0x400;
+        sequence->heading = ANGLE_QUARTER_TURN;
         sequence->timer = 3;
         sequence->sequence_step++;
         return;
@@ -14,7 +15,7 @@ void step_heading_turn_sequence_reversed(TownObjectRecord *sequence)
         if (--sequence->timer != 0) {
             return;
         }
-        sequence->heading = 0x800;
+        sequence->heading = ANGLE_HALF_TURN;
         sequence->timer = 3;
         sequence->sequence_step++;
         return;
@@ -22,7 +23,7 @@ void step_heading_turn_sequence_reversed(TownObjectRecord *sequence)
         if (--sequence->timer != 0) {
             return;
         }
-        sequence->heading = 0xC00;
+        sequence->heading = 3 * ANGLE_QUARTER_TURN;
         sequence->timer = 3;
         sequence->sequence_step++;
         return;

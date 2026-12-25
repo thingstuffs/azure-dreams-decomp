@@ -13,7 +13,7 @@
 #include "shared/object_node_flags.h"
 
 /* Advances the object's motion sequence, switches animations, spawns effects, and handles its exit. */
-void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, SpriteFrameState *sprite) {
+void old_snowball_update_actor(TownCollectionActor *in0, ObjectPosition *motion, SpriteFrameState *sprite) {
     s16 *count_cursor;
     s16 next_state;
     s32 slot_count;
@@ -46,13 +46,13 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
     TownCollectionSequence *sequence;
     SpriteFrameState *spawned_primitive;
     s32 *input;
-    s32 *animation_or_scale;
+    void (**player_callback)();
 
     animation_descriptor = 0;
     sequence = NULL;
     floor_height = func_8025E01C(motion);
     input = (s32 *)&devkit_game_work;
-    animation_or_scale = &devkit_player_record.action_callback;
+    player_callback = &devkit_player_record.action_callback;
     if (in0->state < 0xFF) {
         sequence = in0->sequence;
         if (sequence->state == 0xFF) {
@@ -130,9 +130,9 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
         }
         break;
     case 5:
-        if (*animation_or_scale == (s32)D_802430A8) {
+        if (*player_callback == update_actor_with_interaction_state_802430A8) {
             in0->timer = 7;
-            *animation_or_scale = (s32)D_80243200;
+            *player_callback = update_actor_movement_and_interaction_80243200;
             in0->scene.active = 0;
             in0->state = 6;
         }
@@ -145,10 +145,10 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
         state6_v0 -= state6_v1;
         motion->velocity_z.v = state6_v0 >> 1;
         add_motion_deltas_to_position_80245C10(motion);
-        *animation_or_scale = (s32)D_80243200;
+        *player_callback = update_actor_movement_and_interaction_80243200;
         approach_ticks = --in0->timer;
         if (approach_ticks <= 0) {
-            *animation_or_scale = (s32)D_80243200;
+            *player_callback = update_actor_movement_and_interaction_80243200;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             in0->state = 7;
         }
@@ -167,11 +167,11 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
                     animation_descriptor = collection_actor_launch_frames;
                     sequence->speed = tmpx;
                 } else {
-                    *animation_or_scale = (s32)D_802434B0;
+                    *player_callback = update_actor_position_and_interaction_802434B0;
                     motion->velocity_z.v = 0x100000;
                 }
             } else {
-                *animation_or_scale = (s32)D_80243200;
+                *player_callback = update_actor_movement_and_interaction_80243200;
             }
             if (in0->state == 9) {
                 SD_Call_80058F88(0x700);
@@ -221,20 +221,20 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
             if (collection_round_item_counts[sequence->round_index] == 8) {
                 loop_index = 1;
                 /* BYTES: The scale waits in the local of the callback slot; the constant or a local of its own changes the code. */
-                animation_or_scale = (s32 *)ONE;
+                player_callback = (void *)ONE;
                 in0->flags |= 1;
                 do {
                     spawned_object = allocate_list_node_800374FC(0x136, &scene_object_factory_data);
                     if (spawned_object != NULL) {
                         spawned_primitive = spawned_object->sprite;
-                        register_node_8003BC18(spawned_object, score_sprite_draw_callback_address);
+                        register_node_8003BC18(spawned_object, project_sprite_chain_8003C558);
                         spawned_primitive->color.word = COLOR_NEUTRAL;
-                        spawned_primitive->scale_y = (s32)animation_or_scale;
-                        spawned_primitive->scale_x = (s32)animation_or_scale;
+                        spawned_primitive->scale_y = (s32)player_callback;
+                        spawned_primitive->scale_x = (s32)player_callback;
                         follower = NODE_BODY(spawned_object);
                         follower->remaining = 0x78;
                         follower->motion = motion;
-                        spawned_object->update_callback = copy_entry_payload_and_count_down;
+                        spawned_object->update_callback = old_snowball_update_follower;
                         select_record_entry_and_value_80034A1C(spawned_primitive, collection_follower_sprite_frames, (s16)(loop_index * 4));
                     }
                 } while (--loop_index >= 0);
@@ -305,8 +305,8 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
             loop_index -= 1;
             count_sum_or_color += slot_count;
         } while (loop_index >= 0);
-        if ((collection_round_best_score < count_sum_or_color) || (count_sum_or_color == 0x40)) {
-            collection_round_best_score = count_sum_or_color;
+        if ((old_snowball_best_score < count_sum_or_color) || (count_sum_or_color == 0x40)) {
+            old_snowball_best_score = count_sum_or_color;
             set_resident_bit_80050BFC(0x5DA);
         } else {
             clear_resident_bit_80050BD8(0x5DA);

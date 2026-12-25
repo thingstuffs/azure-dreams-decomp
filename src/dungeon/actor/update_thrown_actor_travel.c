@@ -76,8 +76,8 @@ s32 update_thrown_actor_travel(ActorRecord *body, ObjectPosition *motion, Sprite
             }
         }
         if (check_neighbor_tile_blocking(actor->movement_facing, motion, sprite) != 0 && --actor->action_param > 0) {
-            sprite->tile_x = sprite->tile_x + dir_step_x[actor->movement_facing >> 9 & 7];
-            sprite->tile_y = sprite->tile_y + dir_step_y[actor->movement_facing >> 9 & 7];
+            sprite->tile_x = sprite->tile_x + dir_step_x[actor->movement_facing >> DIRECTION_SHIFT & DIRECTION_MASK];
+            sprite->tile_y = sprite->tile_y + dir_step_y[actor->movement_facing >> DIRECTION_SHIFT & DIRECTION_MASK];
             body->action_timer = 2;
         } else {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;

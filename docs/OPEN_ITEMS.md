@@ -1,27 +1,36 @@
-# Choosing further work
+# Open work
 
-Use [generated status](../STATUS.md) for current coverage, source-quality
-residues and proof freshness. This page avoids duplicating changing counts or
-treating an old private candidate as a contribution-ready patch.
+<!-- generated:remaining-work -->
+As of landing 289, from [its account](../docs/landings/accuracy_289.md):
 
-| Area | Useful contribution | Evidence to provide |
-|---|---|---|
-| Names and summaries | Improve a weak or unknown role | Developer strings, dispatch/call relationships or supported data use; [naming rules](SYMBOLS.md) |
-| Shared types | Replace compatible local views with one supported type | Offsets, widths, signedness, ownership and all dependent users; [type workflow](TYPE_CONSOLIDATION.md) |
-| Source shape | Replace a pin, pseudo-call or awkward control flow | Source mechanism, registered recipe and scoped retail verification; [fidelity limits](FIDELITY.md) |
-| Module/placement proof | Complete a reviewed boundary or renew stale proof | Current full TU, storage ownership, genuine comparison and affected window/image checks |
-| Disc coverage | Resolve an unknown span or improve data typing | Bounded reader/load evidence and interval accounting; [byte maps](LINK_LISTS.md) |
+| What is open | Count |
+| --- | ---: |
+| Pointer casts | 427 |
+| Prototypes | 261 |
+| Record types | 134 |
+| Unions | 5 |
+| Data types | 113 |
+| Casts in macros | 16 |
+| Together | **956** |
+| Unclassed disc bytes | 186,855 |
+<!-- /generated -->
 
-Before choosing an item, check the current source and latest decision/evidence
-record. Old lists mention already retired headers, repaired SDK routines,
-superseded signatures and certificates from earlier tool fingerprints. A stale
-certificate needs a fresh proof; it is not evidence that the underlying bytes
-changed. Matching registered rows does not settle unregistered library code or
-other non-C spans.
+The [newest landing account](landings/) has a section "what stays open". Pick something small: one function, one record
+or one name. Correcting a page or a comment is welcome too and needs no disc.
 
-Report a bounded result with the affected stable IDs and physical source paths,
-what improved, what was verified, and what remains unknown. Keep a precise hold
-when the source or ownership evidence is incomplete. [The documentation index](README.md)
-has lookup and verification examples. The
-[decision record](evidence/r97_decisions.md) retains closed investigations and
-rulings as history rather than an active queue of private work directories.
+| Kind | How to find examples | What to bring |
+| --- | --- | --- |
+| Pointer casts | `rg --max-filesize 4M -n '\((s8\|u8\|s16\|u16\|s32\|u32\|void) \*\)' src/town/shop` | The type of the value that is cast, shown by all its users |
+| Prototypes | `rg --max-filesize 4M -n 'Unprototyped:' src include` lists accepted exceptions; an open one has no such mark | What the routine reads and what its callers pass ([typing tools](../tools/typing/README.md)) |
+| Record types | `rg --max-filesize 4M -n 'S_[0-9A-F]{8}' include` and the files in `include/records/` | Offsets, widths, signs and the proof that it is the same object ([shared types](TYPE_CONSOLIDATION.md)) |
+| Unknown fields | `rg --max-filesize 4M -n 'unk_[0-9A-F]+' include/shared` | Every place that reads or writes the field |
+| Unions | `ledger/unions.jsonl`, status `unproven` | Proof that both members describe one object ([union policy](union_policy.md)) |
+| Names | `python3 tools/evidence.py show town/func_8032F844` prints what is known about a row | A string, a table, the callers or the use of the data ([choosing a name](EVIDENCE.md#choosing-a-name)) |
+| Unclassed bytes | [The disc census](evidence/physical_coverage.md) | The code that reads them, with start and length |
+
+A search finds places to look at. Not every hit is open: some casts are needed, and a `BYTES:` comment beside a line
+says that plainer C was tried and gives other bytes.
+
+Before you start, look for earlier attempts in the [decision record](history/decisions.md) and in
+[evidence/](evidence/). Old lists can name work that is finished. When you stop without a result, say what you tried;
+that helps the next person. [One change from start to finish](WORKED_EXAMPLE.md) shows the way from edit to proof.

@@ -3,6 +3,7 @@
 #include "town/player.h"
 #include "town/player/object.h"
 #include "town/player/record.h"
+#include "shared/direction.h"
 
 /* Move the object toward its target and advance the state when the timer expires. */
 void move_player_toward_target(TownPlayerRecord *player, ObjectPosition *motion) {
@@ -19,7 +20,7 @@ void move_player_toward_target(TownPlayerRecord *player, ObjectPosition *motion)
 /* Approach the target position and finish the motion when the countdown expires. */
 void approach_player_target_position(TownPlayerRecord *player, ObjectPosition *motion)
 {
-    player->facing += 0x200;
+    player->facing += ANGLE_STEP;
     motion->velocity_x.v =
         (player_target_position[0] - motion->x.v) / 2;
     motion->velocity_y.v =

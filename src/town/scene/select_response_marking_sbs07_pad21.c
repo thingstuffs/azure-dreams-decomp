@@ -19,7 +19,7 @@ const u8 *select_response_marking_sbs07_pad21(TownObjectSet *request_id, s32 unu
          (resolve_entry_flag(request_state, request_id, request_value) == 0)) ||
         (get_script_flag_mask(F_sbs07_pad21) == 0)) {
         set_script_flag_bit(F_sbs07_pad21);
-        return D_80019ACC;
+        return sbs07_pad21_first_time_response;
     }
     return library_shared_response;
 }

@@ -45,7 +45,7 @@ void refresh_item_list_snapshots(void) {
     s32 object_type;
     u32 table_base;
 
-    if (town_item_list != 0) {
+    if (GAME_STATE->item_list[0] != 0) {
         object_type = ITEM_KIND_FAMILIAR;
 
         table_base = 0x800102F0;

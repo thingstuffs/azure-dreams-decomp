@@ -2,7 +2,7 @@
 
 [Source guide](../README.md) · [Dungeon folders](../dungeon.md) · [Town folders](../town.md)
 
-These pages explain the C at source baseline `f4f4ed991`. They describe the
+These pages explain the rules in the C. They describe the
 implemented rules, including original bugs. Verification means static reading
 of the linked functions; it does not mean emulator testing or recovered design
 intent. Short names follow the shared headers. Unknown fields keep their code

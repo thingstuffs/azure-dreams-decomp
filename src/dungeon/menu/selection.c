@@ -201,14 +201,14 @@ void copy_display_defaults_to_menu_parts(void *unused, MenuPartsDrawRoot *owner,
     s32 *aux_first_word;
 
     patch_data->words[0] = patch_defaults->words[0];
-    aux_first_word = &aux_defaults->unk0;
+    aux_first_word = &aux_defaults->rotation_xy;
     patch_data->words[1] = patch_defaults->words[1];
     patch_data->words[2] = patch_defaults->words[2];
     patch_data->words[3] = patch_defaults->words[3];
 
-    aux_data->words.unk0 = *aux_first_word;
-    aux_data->words.unk4 = aux_defaults->unk4;
-    aux_data->words.unk8 = aux_defaults->unk8;
+    aux_data->words.rotation_xy = *aux_first_word;
+    aux_data->words.rotation_z_offset_x = aux_defaults->rotation_z_offset_x;
+    aux_data->words.offset_yz = aux_defaults->offset_yz;
 
     owner->block = patch_data;
     owner->vector = aux_data;
@@ -268,9 +268,9 @@ s32 allocate_menu_part_handle(TextEditorChild *child)
 
     if ((child->parts = func_80048EE4(&child->part_pool, 4)) != 0) {
         initial_pos = &display_vector_defaults;
-        child->part_vector.words.unk0 = initial_pos->unk0;
-        child->part_vector.words.unk4 = initial_pos->unk4;
-        child->part_vector.words.unk8 = initial_pos->unk8;
+        child->part_vector.words.rotation_xy = initial_pos->rotation_xy;
+        child->part_vector.words.rotation_z_offset_x = initial_pos->rotation_z_offset_x;
+        child->part_vector.words.offset_yz = initial_pos->offset_yz;
         set_menu_part_vectors(child->parts, &child->part_vector, 4);
         success = 1;
     }
@@ -324,7 +324,7 @@ void remove_selection_child_object(ObjectNodeHeader *object)
         release_menu_part_handle(cleanup->parts);
         flag_object_for_removal(cleanup->part_pool);
         object->flags |= NODE_REMOVE;
-        D_800814A0 |= OBJECT_REMOVE_PENDING;
+        object_removal_flags |= OBJECT_REMOVE_PENDING;
     }
 }
 

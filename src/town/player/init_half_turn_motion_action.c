@@ -7,6 +7,7 @@
 #include "town.h"
 #include "town/player/motion.h"
 #include "town/player/state.h"
+#include "shared/direction.h"
 
 
 
@@ -14,5 +15,5 @@ void init_half_turn_motion_action(TownPlayerRecord *player, struct ObjectPositio
     dispatch_selected_entry_if_nonzero(player->direction_frame_sets[5], player, sprite);
     object_index_slots[player->slot].motion_id = 0;
     player->sub_callback = forward_player_motion_state;
-    player->facing = 0x800;
+    player->facing = ANGLE_HALF_TURN;
 }

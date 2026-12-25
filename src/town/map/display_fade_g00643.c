@@ -1,5 +1,6 @@
 /* Display fade. */
 #include "shared/object_node.h"
+#include "engine/menu.h"
 #include "town/map/display_fade_g00643.h"
 #include "shared/object_flags.h"
 #include "town/map.h"
@@ -88,22 +89,21 @@ void decay_timed_display_object(TimedDisplayDecayBody *body)
 /* Builds two display entries and initializes a display object. */
 void create_two_text_display_entries(const char *text, s32 position_offset)
 {
-    TownBannerPositions layout;
+    TownBannerPositions layout = { { 233, 184 }, { 160, 48 } };
     ObjectNodeHeader *display_obj;
     TimedDisplayDecayBody *display_data;
 
-    layout = text_banner_entry_positions;
     noop_display_setup_hook();
     layout.text.x += (position_offset << 16) >> 14;
     create_positioned_callback_object(&layout.text, fade_timed_color_object,
                   decode_fullwidth_text(banner_decoded_glyph_buffer, text, 0));
     create_positioned_callback_object(&layout.sprite, fade_timed_color_object, banner_sprite_commands);
 
-    display_obj = allocate_flagged_object_node(1);
+    display_obj = allocate_flagged_object_node(NODE_PLAIN_SPRITE);
     if (display_obj != 0) {
         display_obj->update_callback = decay_timed_display_object;
         display_data = NODE_BODY(display_obj);
-        register_node(display_obj, display_registration_tag);
+        register_node(display_obj, build_menu_line_tile_packets);
         display_data->panel.x = 0x64;
         display_data->panel.y = 0x34;
         display_data->panel.width = 0x7C;

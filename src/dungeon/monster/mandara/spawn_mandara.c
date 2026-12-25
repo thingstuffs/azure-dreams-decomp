@@ -29,8 +29,6 @@ ActorRecord *spawn_mandara_in_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y, s1
 {
     ActorRecord *work;
     ObjectNodeHeader *obj;
-    s32 call_id;
-    ObjectNodeHeader **list_head;
     SpriteFrameState *part_b;
     s16 saved_spawn_flags;
     s32 kind;
@@ -44,9 +42,7 @@ ActorRecord *spawn_mandara_in_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y, s1
     ActorRecord *pin_actor;
 
     work = 0;
-    call_id = 0x112;
-    list_head = &scene_object_list_anchor.next;
-    obj = allocate_list_node(call_id, list_head);
+    obj = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     saved_spawn_flags = spawn_flags;
     if (obj != 0) {
         work = NODE_BODY(obj);

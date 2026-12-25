@@ -8,7 +8,7 @@
 
 
 /* Create an object, copy its two records, and initialize rendering state. */
-void create_bouncing_score_sprite(BouncingScoreBody *source_data, ObjectPosition *source_motion)
+void old_wheel_create_bouncing_pickup(BouncingScoreBody *source_data, ObjectPosition *source_motion)
 {
     ObjectNodeHeader *object;
     ObjectNodeHeader *allocated;
@@ -22,9 +22,9 @@ void create_bouncing_score_sprite(BouncingScoreBody *source_data, ObjectPosition
     if (object != 0) {
         payload = NODE_BODY(object);
         *payload = *source_data;
-        object->update_callback = animate_bouncing_score_object;
+        object->update_callback = old_wheel_update_bouncing_pickup;
         *object->position = *source_motion;
-        register_node_8003BC18(object, score_sprite_draw_callback_address);
+        register_node_8003BC18(object, project_sprite_chain_8003C558);
         part = object->sprite;
         part->scale_x = part->scale_y = ONE;
         part->source = score_object_images[source_data->kind];

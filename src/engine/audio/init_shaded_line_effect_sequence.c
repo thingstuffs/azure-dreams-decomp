@@ -30,7 +30,7 @@ void init_shaded_line_effect_sequence(ObjectNodeHeader *node, Controller *owner)
     body->frame = sixteen_sprite_sequence_source;
 
     do {
-        slot = allocate_list_node(0x212, &node->next);
+        slot = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &node->next);
         if (slot != 0) {
             init_shaded_line_effect(slot, slot_index);
             body->children[slot_index] = slot;

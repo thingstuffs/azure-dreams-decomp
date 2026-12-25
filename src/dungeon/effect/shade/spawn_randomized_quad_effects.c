@@ -63,9 +63,9 @@ void spawn_randomized_quad_effects(void) {
             quad_data->vertices[0].z = vertices[quad_index].z;
             quad_data->vertices[1].xy = right->xy;
             quad_data->vertices[1].z = right->z;
-            quad_data->vertices[2].xy = D_80026648[quad_index].xy;
+            quad_data->vertices[2].xy = (particle_quad_vertices + 16)[quad_index].xy;
             quad_data->vertices[2].z = below->z;
-            quad_data->vertices[3].xy = D_80026648[row_start + next_column].xy;
+            quad_data->vertices[3].xy = (particle_quad_vertices + 16)[row_start + next_column].xy;
             quad_data->vertices[3].z = diagonal->z;
 
             if ((quad_index % 32) < 0x10) {

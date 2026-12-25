@@ -7,7 +7,7 @@
 /* Initialize 14 entries from the value table and set each linked field to 0x800. */
 void initialize_linked_value_records(void) {
     s32 i = 0;
-    s32 rotation_y = 0x800;
+    s32 rotation_y = ANGLE_HALF_TURN;
     ItemMenuPart **slots = catalog_display_node_slots;
 
     slots += 14;

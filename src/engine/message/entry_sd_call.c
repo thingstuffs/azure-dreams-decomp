@@ -18,7 +18,7 @@ s32 play_message_confirmation_sound(s32 mode)
         return result;
     }
 
-    SD_Call(0x74);
+    SD_Call(AUDIO_STOP_CD);
     result = 1;
     return result;
 }

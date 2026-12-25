@@ -1,25 +1,15 @@
+#include "town/devkit/runtime_callback_owner_data.h"
 #include "common.h"
 #include "town/devkit.h"
-
-typedef struct {
-    u32 value __attribute__((packed));
-} UnalignedWord;
-
-typedef struct {
-    s32 kind;
-    s32 mode;
-} OverlayWork;
-
-extern UnalignedWord D_A0700140;
-extern OverlayWork D_000012F0;
+#include "town/devkit/mode.h"
 
 /* Set the overlay work kind from the callback result using a copy of the stored word. */
 void set_overlay_kind_from_callback(void)
 {
-    UnalignedWord callback_input;
+    DevkitLookupKey key;
     OverlayWork *overlay_work;
 
-    callback_input = D_A0700140;
-    overlay_work = (OverlayWork *)&devkit_state_block_pointer->flag_bits[(u32)&D_000012F0];
-    overlay_work->kind = devkit_kind_callback_owner[0]->lookup(&callback_input);
+    key = devkit_kind_lookup_key;
+    overlay_work = (OverlayWork *)&devkit_state_block_pointer->flag_bits[(u32)&devkit_state_overlay_work];
+    overlay_work->kind = devkit_kind_callback_owner[0]->lookup(&key);
 }

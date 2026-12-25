@@ -4,7 +4,6 @@
 #include "shared/object_node.h"
 #include "town/person.h"
 
-extern s32 D_800814A0;
 /* Fades the sprite, optionally enlarges it, and marks it for removal when the red channel reaches zero. */
 void fade_and_scale_sprite(EffectScaleState *actor, struct ObjectPosition *position, SpriteFrameState *sprite) {
     u16 depth;
@@ -18,6 +17,6 @@ void fade_and_scale_sprite(EffectScaleState *actor, struct ObjectPosition *posit
     if (sprite->color.c.r == 0) {
         flags = &NODE_HEADER(actor)->flags;
         *flags |= NODE_REMOVE;
-        D_800814A0 |= OBJECT_REMOVE_PENDING;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

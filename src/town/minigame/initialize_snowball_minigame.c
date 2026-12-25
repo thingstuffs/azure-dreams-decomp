@@ -20,9 +20,9 @@
 s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3)
 {
     void **image_base;
-    TownTextSpriteInit tile;
-    SceneTileObject draw;
-    SceneTileObject *draw_ptr;
+    TextGlyphBody tile;
+    MenuLineBody draw;
+    MenuLineBody *draw_ptr;
     TownCollectionSequence *root_part;
     ObjectNodeHeader *object;
     TownCollectionActor *object_part;
@@ -79,8 +79,8 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
     draw.panel.blend_mode = 2;
     draw.panel.color = 0x404040;
     draw.state = 0;
-    draw.delay = 0x10;
-    draw.linked = root_part;
+    draw.timer = 0x10;
+    draw.owner = root_part;
     draw.panel.flags |= 3;
     create_menu_line_object(fade_delayed_scene_tile_on_completion, draw_ptr);
 
@@ -91,8 +91,8 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
     draw.panel.blend_mode = 2;
     draw.panel.color = 0;
     draw.state = 0;
-    draw.delay = 0x10;
-    draw.linked = root_part;
+    draw.timer = 0x10;
+    draw.owner = root_part;
     draw.panel.flags |= 0xFFFD;
     create_menu_line_object(fade_scene_tile_across_terminal_phase, draw_ptr);
 
@@ -100,9 +100,9 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
     draw.panel.width = 1;
     draw.panel.height = 0x1E;
     draw.panel.blend_mode = 0;
-    draw.panel.color = 0x808080;
+    draw.panel.color = COLOR_NEUTRAL;
     draw.state = 0;
-    draw.linked = root_part;
+    draw.owner = root_part;
     for (index = 8; index >= 0; index--) {
         draw.panel.x = 0x60 + index * 0x10;
         create_menu_line_object(show_delayed_scene_tile_until_complete, &draw);
@@ -114,14 +114,14 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
     draw.panel.height = 1;
     create_menu_line_object(show_delayed_scene_tile_until_complete, &draw);
 
-    tile.color = 0x808080;
+    tile.color = COLOR_NEUTRAL;
     tile.x = 0x34;
     tile.y = 0xB6;
     tile.blend_mode = 3;
     tile.flags = 2;
-    tile.clut = 0x7C80;
+    tile.clut = CLUT_ID(0, 498);
     tile.state = 0;
-    tile.delay = 0x10;
+    tile.timer = 0x10;
     tile.owner = root_part;
     tile.text = snowball_scoreboard_row_label_pointer[0];
     create_text_sprite_object(retire_delayed_scene_text_on_completion, &tile);
@@ -137,7 +137,7 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
 
     tile.x = 0xF4;
     tile.y = 0xB6;
-    tile.text = snowball_total_score_text;
+    tile.text = (u8 *)snowball_total_score_text;
     create_text_sprite_object(tick_summed_scene_value_text, &tile);
 
     tile.x = 0x7E;

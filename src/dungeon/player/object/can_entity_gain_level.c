@@ -35,6 +35,8 @@
 #include "shared/action_log_codes.h"
 #include "shared/dungeon_floor.h"
 #include "dungeon/monster/tyrant/actions.h"
+#include "dungeon/level/movement_limits.h"
+#include "shared/audio_commands.h"
 /* Checks whether an entity can level up with its current experience. */
 s16 can_entity_gain_level(struct ActorRecord *entity) {
     s16 can_level_up = 0;
@@ -647,7 +649,7 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
         g_dungeon_status.activity_counts.parts.pending_action_count++;
     }
     create_actor_value_popup(POPUP_FLASHING | 3, body, POPUP_LABEL_LEVEL_DOWN, 1);
-    play_sound_if_enabled(0x615);
+    play_sound_if_enabled(AUDIO_HARM);
 
     message_start = get_unused_text_buffer();
     message_end = expand_text_control_codes(dungeon_level_down_banner_message, message_start);
@@ -688,8 +690,8 @@ void clear_counted_action(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3
 
 /* Store tile coordinates as centered positions in 64-unit tiles. */
 void set_record_integer_tile_center(ObjectPosition *position, s32 tile_x, s32 tile_y) {
-    position->x.w.i = ((tile_x << 0x10) >> 0xA) + 0x20;
-    position->y.w.i = ((tile_y << 0x10) >> 0xA) + 0x20;
+    position->x.w.i = ((tile_x << 0x10) >> 0xA) + TILE_SIZE / 2;
+    position->y.w.i = ((tile_y << 0x10) >> 0xA) + TILE_SIZE / 2;
 }
 
 

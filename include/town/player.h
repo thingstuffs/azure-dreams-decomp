@@ -18,7 +18,7 @@ struct TownObjectRecord;
 void invoke_callback_280_c_1(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
 
 /* get_linked_record_field.c */
-s32 get_town_state_count(void);
+s32 get_deepest_floor(void);
 
 
 void tick_player_countdown(struct TownPlayerRecord *player, struct ObjectPosition *position);
@@ -72,8 +72,9 @@ void sync_collision_motion_xyz(ObjectPosition *position);
 s32 select_entry_by_input_direction(struct MovingCollider *collider);
 s32 select_adjacent_source_entry(struct TownPlayerRecord *destination, struct MovingCollider *candidates);
 void store_input_angle(struct TownPlayerRecord *player);
-void tick_countdown_and_initialize_target(struct TownPlayerRecord *player, ObjectPosition *value);
 #include "shared/sprite_frame_state.h"
+void initialize_target_and_handler_table(struct TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *unused_sprite);
+void tick_countdown_and_initialize_target(struct TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite);
 void update_airborne_object_with_land_timer(struct TownPlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_ground_timed_action(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
@@ -150,7 +151,7 @@ void update_ground_countdown_unless_busy(struct TownPlayerRecord *player, Object
 
 extern struct RECT player_overlay_draw_rect;
 /* The collider face tested for each eighth of the facing angle; the diagonals hold -1. */
-extern s32 D_800D0484[8];
+extern s32 facing_collider_faces[8]; /* the collider face in front of the player for each eighth of a turn, -1 on a diagonal */
 extern s32 D_80110EC0;
 
 extern u8 player_block_value_script[];
@@ -163,9 +164,9 @@ void rebuild_menu_node_list(TownPlayerRecord *owner, ObjectPosition *position, s
 void spawn_directional_effects(ObjectPosition *origin, s32 effect_count);
 
 /* evaluate_primary_probe_samples at 0x80095BF0, 0x80095C20, 0x80095C50. */
-s16 call_callee_8008_c_570_global_800_d_0414_parameter(struct IntVector3 *, s32);
-s16 call_callee_8008_c_610_global_800_d_0418_parameter(struct IntVector3 *, s32);
-s16 call_callee_8008_c_6_b_8_global_800_d_041_c_parameter(struct IntVector3 *, s32);
+s16 evaluate_probe_adjustment_samples(struct IntVector3 *, s32);
+s16 evaluate_secondary_probe_samples(struct IntVector3 *, s32);
+s16 evaluate_position_entry_samples(struct IntVector3 *, s32);
 
 void update_actor_movement_actions(struct TownPlayerRecord *action, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void set_flagged_entry_values(SpritePartCommand **recordLists, SpritePartCallback callback);

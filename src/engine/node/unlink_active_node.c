@@ -3,7 +3,6 @@
 
 
 
-extern ObjectNodeHeader *active_node_list_head;
 
 /* Unlinks a node from its doubly-linked list, clears flag 0x4000, and resets its links. */
 void unlink_active_node(ObjectNodeHeader *node) {

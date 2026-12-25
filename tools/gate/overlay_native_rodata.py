@@ -146,20 +146,18 @@ def validate_layout(m):
         elif kind in ('typed_string', 'message_bytes', 'rectangle_records',
                       'grid_offsets', 'u16_parameter_record5'):
             literal_bytes(d)
-            if not d.get('symbol'):
+            if not d.get('symbol') and not unnamed(d):
                 raise ValueError('typed native object lacks its symbol')
             if requires_consumers(d):
-                consumers = d.get('consumers')
-                if (not isinstance(consumers, list) or not consumers
-                        or any(not isinstance(c, str) or c not in owners for c in consumers)
-                        or len(set(consumers)) != len(consumers)):
-                    raise ValueError('typed native object requires complete-member consumers')
+                check_consumers(d, owners)
         elif kind == IMPORTED_TEXT:
             pass  # The record and its complete digest window are checked below.
         elif kind == 'direction_offsets':
             direction_bytes(d)
-            if not d.get('symbol'):
+            if not d.get('symbol') and not unnamed(d):
                 raise ValueError('direction table lacks its native symbol')
+            if unnamed(d):
+                check_consumers(d, owners)
         elif kind == 'alignment':
             alignment = d.get('alignment')
             if (alignment not in (8, 16) or d['size'] != (-vma % alignment)
@@ -255,8 +253,73 @@ def rectangle_bytes(d):
     return b''.join(struct.pack('<4H', *r) for r in records)
 
 
+def unnamed(d):
+    """Initialisers of locals: the compiler emits their values under a label of its own, so the record
+    has no symbol. It names the routines that read them instead, and both objects must show it."""
+    return d['kind'] in ('rectangle_records', 'direction_offsets') and 'symbol' not in d
+
+
+def check_consumers(d, owners):
+    consumers = d.get('consumers')
+    if (not isinstance(consumers, list) or not consumers
+            or any(not isinstance(c, str) or c not in owners for c in consumers)
+            or len(set(consumers)) != len(consumers)):
+        raise ValueError('typed native object requires complete-member consumers')
+
+
+def assembly_name(d, labels, start):
+    """The one label at the start of the object: its symbol, or the compiler's own for unnamed values."""
+    inside = [n for n, loc in labels.items() if start <= loc[0] < start + d['size']]
+    if unnamed(d):
+        if len(inside) != 1 or not re.fullmatch(r'\$LC\d+', inside[0]) or labels[inside[0]][0] != start:
+            raise ValueError('unnamed native values lack a compiler label of their own')
+        return inside[0]
+    if labels.get(d['symbol']) != (start, None):
+        raise ValueError('native direction symbol differs' if d['kind'] == 'direction_offsets'
+                         else 'typed native assembly symbol/bounds differ')
+    if d['kind'] != 'direction_offsets' and any(start < loc[0] < start + d['size'] for loc in labels.values()):
+        raise ValueError('typed native assembly symbol/bounds differ')
+    return d['symbol']
+
+
+def check_object_name(d, view, sec, start):
+    if unnamed(d):
+        if any(s[0] == sec and start <= s[1] < start + d['size'] and not re.fullmatch(r'\$LC\d+', n)
+               for n, s in view.obj.symbols.items()):
+            raise ValueError('unnamed native values carry a symbol')
+        return
+    sym = view.obj.symbols.get(d['symbol'])
+    if d['kind'] == 'direction_offsets':
+        if sym is None or sym[0] != sec or sym[1] != start:
+            raise ValueError('native direction symbol differs')
+    elif (sym is None or sym[0] != sec or sym[1] != start
+            or any(s[0] == sec and start < s[1] < start + d['size']
+                   for s in view.obj.symbols.values())):
+        raise ValueError('typed native object symbol/bounds differ')
+
+
+def check_consumer_relocations(d, view, start):
+    extent = 10 if d['kind'] == 'u16_parameter_record5' else d['size']
+    for consumer in d['consumers']:
+        fsec, begin, end = view.funcs[consumer]
+        refs = {kind for (s, off), (kind, target) in view.rel.items()
+                if s == fsec and begin <= off < end
+                and target[0:2] == ('sec', '.rodata')
+                and start <= target[2] < start + extent}
+        if not {'HI16', 'LO16'} <= refs:
+            raise ValueError('typed native consumer relocation evidence missing')
+
+
+def check_assembly_consumers(d, name, bodies):
+    for consumer in d['consumers']:
+        body = '\n'.join(bodies.get(consumer, []))
+        if not all(re.search(r'%' + part + r'\(' + re.escape(name)
+                             + r'(?:\+\d+)?\)', body) for part in ('hi', 'lo')):
+            raise ValueError('typed native consumer does not address its object')
+
+
 def requires_consumers(d):
-    return (d['kind'] in ('grid_offsets', 'u16_parameter_record5')
+    return (unnamed(d) or d['kind'] in ('grid_offsets', 'u16_parameter_record5')
             or d['kind'] == 'rectangle_records' and d['size'] in (8, 16))
 
 
@@ -398,15 +461,9 @@ def validate_switch_assembly(m, assembly):
         elif d['kind'] in ('typed_string', 'message_bytes', 'rectangle_records',
                            'grid_offsets', 'u16_parameter_record5'):
             packed = literal_bytes(d)
-            if (labels.get(d['symbol']) != (start, None)
-                    or any(start < loc[0] < start + d['size'] for loc in labels.values())):
-                raise ValueError('typed native assembly symbol/bounds differ')
+            name = assembly_name(d, labels, start)
             if requires_consumers(d):
-                for consumer in d['consumers']:
-                    body = '\n'.join(bodies.get(consumer, []))
-                    if not all(re.search(r'%' + part + r'\(' + re.escape(d['symbol'])
-                                         + r'(?:\+\d+)?\)', body) for part in ('hi', 'lo')):
-                        raise ValueError('typed native consumer does not address its object')
+                check_assembly_consumers(d, name, bodies)
             if d['kind'] in ('rectangle_records', 'grid_offsets', 'u16_parameter_record5'):
                 extent = 10 if d['kind'] == 'u16_parameter_record5' else len(packed)
                 expected_halves.update({start + i: (struct.unpack_from('<H', packed, i)[0], None)
@@ -426,8 +483,9 @@ def validate_switch_assembly(m, assembly):
             check_text_digest(d, payload)
         elif d['kind'] == 'direction_offsets':
             packed = direction_bytes(d)
-            if labels.get(d['symbol']) != (start, None):
-                raise ValueError('native direction symbol differs')
+            name = assembly_name(d, labels, start)
+            if unnamed(d):
+                check_assembly_consumers(d, name, bodies)
             expected_halves.update({start + i: (struct.unpack_from('<H', packed, i)[0], None)
                                    for i in range(0, len(packed), 2)})
         elif d['kind'] == 'switch_table':
@@ -495,23 +553,11 @@ def validate_relocations(m, view):
                 expected[start + i * 4] = ('32', ('fn', target, 0))
         elif d['kind'] in ('typed_string', 'message_bytes', 'rectangle_records',
                            'grid_offsets', 'u16_parameter_record5'):
-            sym = view.obj.symbols.get(d['symbol'])
-            if (sym is None or sym[0] != sec or sym[1] != start
-                    or any(s[0] == sec and start < s[1] < start + d['size']
-                           for s in view.obj.symbols.values())):
-                raise ValueError('typed native object symbol/bounds differ')
+            check_object_name(d, view, sec, start)
             if data[start:start + d['size']] != literal_bytes(d):
                 raise ValueError('typed native object bytes differ')
             if requires_consumers(d):
-                extent = 10 if d['kind'] == 'u16_parameter_record5' else d['size']
-                for consumer in d['consumers']:
-                    fsec, begin, end = view.funcs[consumer]
-                    refs = {kind for (s, off), (kind, target) in view.rel.items()
-                            if s == fsec and begin <= off < end
-                            and target[0:2] == ('sec', '.rodata')
-                            and start <= target[2] < start + extent}
-                    if not {'HI16', 'LO16'} <= refs:
-                        raise ValueError('typed native consumer relocation evidence missing')
+                check_consumer_relocations(d, view, start)
         elif d['kind'] == IMPORTED_TEXT:
             end = start + d['size']
             sym = view.obj.symbols.get(d['symbol'])
@@ -525,11 +571,11 @@ def validate_relocations(m, view):
             if not {'HI16', 'LO16'} <= refs:
                 raise ValueError('native text consumer relocation evidence missing')
         elif d['kind'] == 'direction_offsets':
-            sym = view.obj.symbols.get(d['symbol'])
-            if sym is None or sym[0] != sec or sym[1] != start:
-                raise ValueError('native direction symbol differs')
+            check_object_name(d, view, sec, start)
             if data[start:start + d['size']] != direction_bytes(d):
                 raise ValueError('native direction bytes differ')
+            if unnamed(d):
+                check_consumer_relocations(d, view, start)
         elif d['kind'] == 'alignment':
             if any(data[start:start + d['size']]):
                 raise ValueError('native alignment is not zero')

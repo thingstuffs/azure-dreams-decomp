@@ -300,7 +300,7 @@ void style_familiar_behavior_row(ItemMenuPart *part, ItemMenuPart *label, s32 in
     dim = -128 - fade * 2;
     position = part->position;
     position->color.c.r = position->color.c.g = position->color.c.b = dim;
-    convert_hsv_to_rgb(128, (s16)(base_saturation - saturation_loss / 8), (s16)(255 - fade * 4), &label->position->color.c.r);
+    convert_hsv_to_rgb(128, (s16)(base_saturation - saturation_loss / 8), (s16)(255 - fade * 4), &label->position->color);
 }
 
 void update_familiar_behavior_motion(CachedFamiliarBehaviorPanel *panel)
@@ -395,14 +395,14 @@ void initialize_familiar_behavior_display(CachedFamiliarBehaviorPanel *panel,
     display->words[0] = display_block_defaults.words[0];
     display->words[1] = display_block_defaults.words[1];
     display->words[2] = display_block_defaults.words[2];
-    first_position_word = display_vector_defaults.unk0;
+    first_position_word = display_vector_defaults.rotation_xy;
     display->words[3] = display_block_defaults.words[3];
-    position->words.unk0 = first_position_word;
-    position->words.unk4 = vector_defaults->unk4;
-    position->words.unk8 = vector_defaults->unk8;
+    position->words.rotation_xy = first_position_word;
+    position->words.rotation_z_offset_x = vector_defaults->rotation_z_offset_x;
+    position->words.offset_yz = vector_defaults->offset_yz;
     links->display = &display->display;
     links->position = position;
-    links->unk_00 = 0;
+    links->draw_commands = 0;
     links->display->x = 72;
     links->display->y = -32;
     links->display->depth = 512;

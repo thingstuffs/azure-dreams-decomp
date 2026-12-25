@@ -44,7 +44,8 @@ typedef struct ScreenTransitionEffectBody {
 
 void pass_quarter_damage_to_target(ActorRecord *body, ActorRecord *target);
 void create_wrapped_texture_scroll(s16 scroll_step);
-void draw_sprite_or_fill_rect(s32 *line_start, s32 *line_end, GpuRectBuffer *rect, s16 fill, void *content_id);
+struct FivePointEffectBody;
+void draw_sprite_or_fill_rect(s32 *line_start, s32 *line_end, GpuRectBuffer *rect, s16 fill, struct FivePointEffectBody *effect);
 s32 get_masked_record_flags(ActorRecord *actor, s32 mask, s32 mode);
 void pack_and_submit_cell_height_levels(void);
 void update_packed_map_levels(void);
@@ -117,8 +118,8 @@ typedef struct {
 
 void *create_linked_effect_segments(ObjectPosition *position);
 void *create_pulsing_tile_sprite(u16 tile_x, u16 tile_y, s16 coord_z, s32 user_data);
-struct PulsingColorFade;
-void update_pulsing_color_fade(struct PulsingColorFade *effect, void *unused_position, struct SpriteFrameState *sprite);
+struct CentralChildEffectState;
+void update_pulsing_color_fade(struct CentralChildEffectState *effect, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 void draw_transformed_sprite_parts(struct StripScreenPoint *position, void *context, u32 *ordering_table, s16 draw_mode);
 
 extern u8 screen_ellipse_effect_sprite_commands[9];

@@ -54,7 +54,7 @@ void create_offset_paletted_sprite(ProjectileBurstImpactBody *unused_context, Ob
     OffsetPalettedSpriteBody *body;
     ObjectPosition *position;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         body = NODE_BODY(object);
         body->remaining = 1;
@@ -77,7 +77,7 @@ void create_offset_paletted_sprite(ProjectileBurstImpactBody *unused_context, Ob
         asset = object->sprite;
         asset->scale_x = asset->scale_y = 0x400;
         asset->color.c.r = asset->color.c.g = asset->color.c.b = COLOR_NEUTRAL_LEVEL;
-        asset->clut = 0x7DCF;
+        asset->clut = CLUT_ID(240, 503);
         asset->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(asset, effect_sprite_sources, setup_mode);
     }
@@ -327,7 +327,7 @@ void create_cycling_offset_particle(ObjectNodeHeader *source, s16 offset_x, s16 
     ObjectNodeHeader *effect;
     ObjectPosition *position;
 
-    effect = allocate_flagged_object_node(0x212);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         state = NODE_BODY(effect);
         state->frames_left = effect_value;
@@ -368,7 +368,6 @@ void grow_timed_sprite_effect(TimedSpriteImpactBody *body, ObjectPosition *unuse
     }
 }
 
-extern s32 D_800814A0[3];
 
 /* spell.phase of the spell with the burst. */
 enum TexturedBurstSpellPhase {
@@ -407,7 +406,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
     case TEXTURED_BURST_BEGIN:
         sprite->color.word = COLOR_NEUTRAL;
         sprite->scale_x = sprite->scale_y = 0x400;
-        sprite->clut = 0x7DCF;
+        sprite->clut = CLUT_ID(240, 503);
         sprite->flags |= SPRITE_OWN_CLUT;
         effect->animation_tick = 0;
         select_record_entry_and_value(sprite, effect_sprite_sources, 2);
@@ -506,13 +505,13 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
                 motion->z.w.i = effect->target_height;
                 source->target->flags1C |= ACTOR_NO_STATUS_TINT;
                 target_graphics = NODE_HEADER(source->target)->sprite;
-                target_graphics->color.c.r = 0x80;
-                target_graphics->color.c.g = 0x80;
-                target_graphics->color.c.b = 0x80;
+                target_graphics->color.c.r = COLOR_NEUTRAL_LEVEL;
+                target_graphics->color.c.g = COLOR_NEUTRAL_LEVEL;
+                target_graphics->color.c.b = COLOR_NEUTRAL_LEVEL;
                 initialize_timed_motion_step(4, 8);
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
 
-                impact = allocate_flagged_object_node(0x212);
+                impact = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                 if (impact != 0) {
                     SpriteFrameState *impact_sprite;
 
@@ -577,16 +576,14 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
     case TEXTURED_BURST_GROW:
     {
         SpriteFrameState *particle_sprite;
-        s32 particle_kind;
 
         for (particle_index = 0; particle_index < 2; particle_index++) {
             create_cycling_offset_particle(NODE_HEADER(effect), (rand() & 0x3F) - 0x20, (rand() & 0x3F) - 0x20,
                 -(effect->impact_step * 2) + 0x10, 0x1E);
         }
 
-        particle_kind = 0x212;
         particle_index = effect->impact_step & 3;
-        impact = allocate_flagged_object_node(particle_kind);
+        impact = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (impact != 0) {
             MotionState *particle = NODE_BODY(impact);
 
@@ -655,9 +652,9 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
             effect->spell.phase++;
             source->target->flags1C ^= ACTOR_NO_STATUS_TINT;
             target_graphics = NODE_HEADER(source->target)->sprite;
-            target_graphics->color.c.r = 0x80;
-            target_graphics->color.c.g = 0x80;
-            target_graphics->color.c.b = 0x80;
+            target_graphics->color.c.r = COLOR_NEUTRAL_LEVEL;
+            target_graphics->color.c.g = COLOR_NEUTRAL_LEVEL;
+            target_graphics->color.c.b = COLOR_NEUTRAL_LEVEL;
             apply_attack_power_and_element_effects(source->target, 0x10, effect->spell.variant, 2,
                 effect->direction_index << 9, source, 2);
         }
@@ -682,7 +679,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
             if (textured_effect_update_flag == 0) {
                 g_dungeon_status.active_actor = 0;
                 NODE_HEADER(effect)->flags |= NODE_REMOVE;
-                D_800814A0[0] |= OBJECT_REMOVE_PENDING;
+                object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             } else {
                 textured_effect_update_flag = 0;
             }

@@ -10,15 +10,6 @@
       "evidence": "docs/evidence/town_shop_floating_number_widget_g00612.imports.json",
       "declaration": "include/town/shop/floating_number_widget_g00612.h"
     },
-    "D_8004CAA0": {
-      "symbol": "D_8004CAA0",
-      "kind": "runtime_data",
-      "vma": 2147797664,
-      "view_bytes": 4,
-      "owner": "resident_runtime:slus",
-      "evidence": "docs/evidence/town_shop_floating_number_widget_g00612.imports.json",
-      "declaration": "include/town/shop/floating_number_widget_g00612.h"
-    },
     "D_80078D6C": {
       "symbol": "D_80078D6C",
       "kind": "runtime_data",

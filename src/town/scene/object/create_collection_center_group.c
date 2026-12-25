@@ -9,13 +9,11 @@
 #include "town/devkit/old_minigame_imports.h"
 
 
-
-
-/* Creates and initializes a group of town objects and loads their graphics. */
-void create_collection_center_group(void)
+/* Starts the older casino wheel: loads its pictures, creates the wheel, its controller and the choice panels. */
+void old_wheel_initialize(void)
 {
-    RECT upload_rect;
-    BettingGame *game;
+    BettingGame *game = 0;
+    RECT upload_rect = { 112, 449, 48, 1 };
     ObjectNodeHeader *object;
     LitMeshSprite *render_part;
     ObjectPosition *object_state;
@@ -23,13 +21,11 @@ void create_collection_center_group(void)
     s32 child_index;
     s32 unit_scale;
 
-    game = 0;
-    upload_rect = collection_center_upload_rectangles[0];
     object = allocate_flagged_object_node_800373DC(2);
     interaction_script = devkit_score_empty_interaction_script;
     if (object != 0) {
         game = NODE_BODY(object);
-        object->update_callback = update_betting_game;
+        object->update_callback = old_wheel_update_controller;
     }
 
     object = allocate_flagged_object_node_800373DC(0x136);
@@ -43,7 +39,7 @@ void create_collection_center_group(void)
         void *setup_table;
         s32 color;
 
-        register_node_8003BC18(object, town_hud_object_template);
+        register_node_8003BC18(object, draw_linked_lit_meshes_8003D588);
         color = COLOR_NEUTRAL;
         center = NODE_BODY(object);
         setup_target = center->motion_work;
@@ -51,7 +47,7 @@ void create_collection_center_group(void)
         setup_table = collection_center_collision_bounds;
         object_state = object->position;
         render_part = (LitMeshSprite *)object->sprite;
-        object->update_callback = animate_collection_center_sprite;
+        object->update_callback = old_wheel_update_spin;
         center->work = game;
         render_part->scale[0] = ONE;
         render_part->scale[1] = ONE;
@@ -88,11 +84,11 @@ void create_collection_center_group(void)
 
             panel = NODE_BODY(object);
             setup_target = panel->motion_work;
-            register_node_8003BC18(object, town_hud_object_template);
+            register_node_8003BC18(object, draw_linked_lit_meshes_8003D588);
             object_state = object->position;
             render_part = (LitMeshSprite *)object->sprite;
             setup_table = betting_panel_trigger_bounds;
-            object->update_callback = update_item_panel_selection;
+            object->update_callback = old_wheel_update_choice_panel;
             panel->game = game;
             panel->index = child_index;
             render_part->clut = 0;

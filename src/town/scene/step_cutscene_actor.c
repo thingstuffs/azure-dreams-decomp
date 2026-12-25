@@ -12,8 +12,8 @@
 #include "town/devkit/old_minigame_imports.h"
 
 
-/* Per-frame step for the town cutscene actor: dispatch its state and drive its motion, colour fade and timers. */
-void step_cutscene_actor(SnowballTargetBody *obj, ObjectPosition *motion, SpriteFrameState *part) {
+/* A target of the older snowball game: moves, fades and counts down by its state. */
+void old_snowball_update_target(SnowballTargetBody *obj, ObjectPosition *motion, SpriteFrameState *part) {
     WordBlock12 scratch;
     s32 flag;
     u16 count;

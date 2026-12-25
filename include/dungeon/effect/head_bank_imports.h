@@ -10,9 +10,13 @@
  */
 #include "common.h"
 
+struct ObjectNodeHeader;
+struct ObjectPosition;
+struct SpriteFrameState;
 void func_7003A7C4(void *, void *, s32);
 void *func_7003CF18(s32);
-void func_70040A18(void *, void *);
+void func_70040A18(struct ObjectNodeHeader *node, s32 (*draw_callback)()); /* register_node of that build */
+s32 project_sprite_chain_8004136C(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 s32 func_7006DC5C(s32);
 s32 func_7006DD28(s32);
 s32 func_700750E0(void);

@@ -36,7 +36,7 @@ s32 queue_gouraud_triangle(s32 vertex_color0, s32 vertex_color1, s32 vertex_colo
     screen_xy2 = &scratch->screen[2].word;
     depth_cue_out = &scratch->depth_cue;
     packet->tpage = texture_page;
-    packet->clut = 0x7DCF;
+    packet->clut = CLUT_ID(240, 503);
     texture_u = 0xC0;
     packet->u0 = texture_u;
     packet->v0 = 0x7F;

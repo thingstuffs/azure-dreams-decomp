@@ -49,7 +49,7 @@ void create_tinted_sprite_effect_at(AngularOffsetEffectBody *unused, ObjectPosit
         effect_state->green = sprite->color.c.g;
         effect_state->blue = sprite->color.c.b;
         select_record_entry_and_value(sprite, &shared_sprite_entries, rand() & 1);
-        sprite->clut = 0x7DCF;
+        sprite->clut = CLUT_ID(240, 503);
         sprite->flags |= SPRITE_OWN_CLUT;
     }
 }
@@ -126,7 +126,7 @@ void create_orbiting_tinted_sprite(ActorRecord *unused_body, ObjectPosition *ori
         effect_state->blue = sprite->color.c.b;
 
         select_record_entry_and_value(sprite, directional_sprite_entries, rand() & 1);
-        sprite->clut = 0x7DCF;
+        sprite->clut = CLUT_ID(240, 503);
         sprite->flags |= SPRITE_OWN_CLUT;
     }
 }

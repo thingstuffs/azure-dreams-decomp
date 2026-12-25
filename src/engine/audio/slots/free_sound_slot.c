@@ -1,6 +1,6 @@
 #include "common.h"
 #include "engine/audio/slots.h"
-#include "engine/audio/sample_slot.h"
+#include "engine/audio/bank_table.h"
 
 /* Releases an occupied slot's data and marks the slot free. */
 void free_sound_slot(s16 slot_index) {

@@ -585,9 +585,9 @@ void update_rising_capture_effect(RisingCaptureSpell *effect, void *motion_arg, 
         }
         angle = sprite->angle_z + 400;
         sprite->angle_z = angle;
-        if (angle >= 0x1001) {
+        if (angle > ANGLE_FULL_TURN) {
             sprite->angle_z =
-                (angle - 4096);
+                (angle - ANGLE_FULL_TURN);
         }
         elapsed_frames = effect->travel_steps - effect->steps_left + 1;
         sprite->color.c.r = ((elapsed_frames * elapsed_frames * 108) /
@@ -651,9 +651,9 @@ void update_rising_capture_effect(RisingCaptureSpell *effect, void *motion_arg, 
         u32 spawn_frame;
         angle = sprite->angle_z + 400;
         sprite->angle_z = angle;
-        if (angle >= 0x1001) {
+        if (angle > ANGLE_FULL_TURN) {
             sprite->angle_z =
-                (angle - 4096);
+                (angle - ANGLE_FULL_TURN);
         }
         effect->phase_ticks++;
         frame = effect->phase_ticks;
@@ -718,9 +718,9 @@ void update_rising_capture_effect(RisingCaptureSpell *effect, void *motion_arg, 
         effect->phase_ticks++;
         angle = sprite->angle_z + 400;
         sprite->angle_z = angle;
-        if (angle >= 0x1001) {
+        if (angle > ANGLE_FULL_TURN) {
             sprite->angle_z =
-                (angle - 4096);
+                (angle - ANGLE_FULL_TURN);
         }
         if (effect->phase_ticks < 42) {
             motion = binding;

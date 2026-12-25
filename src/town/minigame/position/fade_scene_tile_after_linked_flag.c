@@ -6,10 +6,10 @@
 #include "town/minigame.h"
 
 /* Waits for the linked object flag, then fades the stored value and marks completion. */
-void fade_scene_tile_after_linked_flag(SceneTileObject *effect) {
+void fade_scene_tile_after_linked_flag(MenuLineBody *effect) {
     TakoMinigameState *linked_object;
 
-    linked_object = effect->linked;
+    linked_object = effect->owner;
 
     switch (effect->state) {
     case 0:

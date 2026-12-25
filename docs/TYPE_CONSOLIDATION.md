@@ -4,7 +4,7 @@ Use one shared definition when evidence identifies the same object across
 functions or binaries. Partial views are useful while layout remains unknown;
 they should not become competing declarations once the common type is known.
 Shared game types live under `include/shared/`; unresolved generated layouts
-remain under `include/records/`. See the [struct census](STRUCT_CENSUS.md).
+remain under `include/records/`.
 
 ## Evidence before replacement
 
@@ -19,12 +19,22 @@ Examples of shared definitions include `GameWork` in
 headers. Read their comments for supported offsets and unresolved fields.
 Use snake_case for new global/function names and PascalCase for types; preserve
 proven developer spellings. Do not copy old camelCase examples as a new naming
-rule. See [SYMBOLS.md](SYMBOLS.md).
+rule. See [choosing a name](EVIDENCE.md#choosing-a-name).
 
 Resolve overlapping views to a field type when evidence permits. Keep an honest
 union, padding or `unk_XX` when it does not. Distinguish the object's real extent
 from linker padding and from a larger address range through which a caller
 forms a temporary view.
+
+Two tables help to find candidates. `tools/struct_census.py` writes `ledger/struct_census.json` and
+`ledger/struct_census_structs.json`: the local views, each with the global, the parameter or the expression it
+was read through. `ledger/records.json` lists the generated shared records. Their counts describe the tree they
+were made from, and the most common view is not thereby the right one.
+
+Matching offsets and widths support one shared layout only when the views also reach the same object. Look at
+overlaps, unions and the real storage where widths differ or one side is a pointer. Sign and qualifier
+differences can change the code. Types of unknown width, members whose address is taken, function pointers and
+`sizeof` need particular care.
 
 ## Verification scope
 
@@ -32,7 +42,7 @@ Type changes can affect loads, stores, aggregate copies, alias assumptions,
 register allocation and address formation. Verify every affected row, including
 unchanged users of an edited header, then run the corresponding retail windows
 or executable image. A shared TU must retain all its siblings; a shared home
-can have multiple placements. Renew certificates binding changed declarations.
+can have multiple placements.
 
 Do not force a cast-free spelling when it changes the required bytes. Explain
 the remaining view and the measured difference. Do not infer a larger object or
@@ -40,6 +50,7 @@ a false prototype solely to make a compiler emit a desired instruction.
 
 ## Family consolidation tools
 
+The [tools of this step](../tools/consolidate/README.md) work on one family at a time.
 Generated layouts (`S_<addr>...`, counted by `tools/lint/debt_check.py` as `generated_layouts`) are
 consolidated one family at a time: the views a census identifies as one real object are respelled through
 the shared type, their typedefs are deleted, and the casts the new types make redundant are folded.
@@ -57,7 +68,7 @@ the shared type, their typedefs are deleted, and the casts the new types make re
    accepted views, folds redundant casts and retypes single-type locals.  It snapshots every touched file,
    measures Clang pointer-conversion warnings per physical TU before and after (any rise restores the
    whole batch) and restores any C file whose per-function debt rises.  `"hold"` prefixes are never
-   edited (other lanes' areas).
+   edited (files that someone else is changing).
 4. **Prove.** `layout_swap.py prove` refreshes `ledger/layout_inline.jsonl`, runs
    `tools/build/affected.py prove` over every edited file (rows, modules and placement copies), reverts
    the files whose own recipes are not PASS, and repeats.  Commit, then `make -j8`.
@@ -125,7 +136,7 @@ the layout but cannot recover the original declaration.
 The [pilot design](evidence/type_consolidation_pilot_design.md) and
 [pilot report](evidence/type_consolidation_pilot_report.md) preserve the original
 method and measured outcomes. Later rulings appear in the
-[decision record](evidence/r97_decisions.md). These documents include older
+[decision record](DECISIONS.md). These documents include older
 names, round identifiers and counts; use the current headers, alias table and
 generated status for today's state.
 

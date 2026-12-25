@@ -54,8 +54,8 @@ void fade_tinted_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPositio
     }
 }
 
-/* Creates a display effect in a free slot and expires the owner when its timer ends. */
-void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner) {
+/* Draws the player into a free texture slot and leaves it as a red copy that fades; removes the owner when its timer ends. */
+void spawn_red_player_afterimage(DisplaySpawnerEffectBody *owner) {
     s16 center[2];
     RectTable rect_table = high_particle_texture_rects;
     s16 slot;
@@ -129,7 +129,7 @@ void create_free_slot_display_spawner(SpellEffectHeader *owner, ObjectPosition *
         state = NODE_BODY(object);
         state->timer = 0xB;
         state->source_owner = owner;
-        object->update_callback = &spawn_free_slot_display_effect;
+        object->update_callback = &spawn_red_player_afterimage;
         register_node(object, project_sprite_chain);
         part = object->sprite;
         part->tpage_abr = BLEND_ADD;
@@ -328,7 +328,7 @@ void *create_packed_sprite_effect(SpellEffectHeader *source, ObjectPosition *unu
         render_state = object->sprite;
         render_state->scale_x = render_x;
         render_state->scale_y = render_y;
-        render_state->color.c.g = render_state->color.c.b = 0x80;
+        render_state->color.c.g = render_state->color.c.b = COLOR_NEUTRAL_LEVEL;
         render_state->color.c.r = render_mode;
         state->part = *packed_data;
         render_state->source = &state->part;
@@ -392,7 +392,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
     effect_context = effect_data;
     switch (state) {
     case TINT_PARTICLES_BEGIN:
-        initial_color = 0x00808080;
+        initial_color = COLOR_NEUTRAL;
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = 0;
         reference_tile_object.depth_bias = 6;
         effect->display_a = create_packed_sprite_effect(&effect->spell, position, effect_context, tint_particle_display_a_source,
@@ -467,7 +467,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
                 particle_index = 0;
                 spawn_data = advance_timed_effect_animation;
                 world_offset = &view_reference_entity;
-                sprite_rgb = 0x80;
+                sprite_rgb = COLOR_NEUTRAL_LEVEL;
                 do {
                     particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                     if (particle != 0) {
@@ -544,7 +544,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
                     particle_index = 0;
                     spawn_data = advance_timed_effect_animation;
                     world_offset = &view_reference_entity;
-                    sprite_rgb = 0x80;
+                    sprite_rgb = COLOR_NEUTRAL_LEVEL;
                     do
                     {
                         particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
@@ -656,9 +656,9 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
         sprite = particle->sprite;
         sprite->scale_y = 0x80;
         sprite->scale_x = 0x80;
-        sprite->color.c.b = 0x80;
-        sprite->color.c.g = 0x80;
-        sprite->color.c.r = 0x80;
+        sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
+        sprite->color.c.g = COLOR_NEUTRAL_LEVEL;
+        sprite->color.c.r = COLOR_NEUTRAL_LEVEL;
         countdown->part = tint_particle_sprite_source.part;
         sprite->source = &countdown->part;
         return;
@@ -747,7 +747,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
             target_actor = primary_actor_record->target;
             if (target_actor != 0) {
                 bits = 0xEFFFFFFF;
-                particle_value = 0x00808080;
+                particle_value = COLOR_NEUTRAL;
                 component = target_actor->flags1C;
                 model_color = NODE_HEADER(target_actor)->sprite;
                 component &= bits;

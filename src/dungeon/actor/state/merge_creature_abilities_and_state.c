@@ -23,8 +23,6 @@
 #include "dungeon/item.h"
 struct Entity;
 
-
-void copy_entity_record();
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 #include "shared/dungeon_floor.h"

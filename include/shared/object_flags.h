@@ -1,13 +1,13 @@
 #ifndef SHARED_OBJECT_FLAGS_H
 #define SHARED_OBJECT_FLAGS_H
 
+#include "common.h"
+
 /* The object flag block is one object used from every image.  Its `flags` word gets the 0x8000 bit
  * (OBJECT_REMOVE_PENDING) when an object is marked finished; an object's own header word gets the same
  * mark when a countdown or a motion ends.  update_active_nodes tests the bit before it removes the
  * marked nodes.
- * Units of the engine, card, town and dungeon code reach the first word as the separate scalar
- * `D_800814A0` (`int` or `s32`; a few as a small local record or array); the other units use this
- * aggregate.
+ * Some routines reach the first word as the scalar object_removal_flags instead.
  * The word at +0x08 is primary_actor_record, declared as its own object; the bytes are only reserved here. */
 typedef struct ObjectFlagBlock {
     /* 0x00 */ unsigned int flags; /* global object flags; 0x8000 records that an object was marked complete */
@@ -19,6 +19,10 @@ typedef struct ObjectFlagBlock {
 } ObjectFlagBlock;
 
 extern ObjectFlagBlock object_flag_block;
+
+/* object_flag_block.flags as a variable of its own. Its users come out with the marks in another order when they
+ * store the member. */
+extern s32 object_removal_flags;
 
 
 /* Source/target identifiers passed to copy_flag_state_to_target. */

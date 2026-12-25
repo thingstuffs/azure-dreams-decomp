@@ -16,6 +16,7 @@
 #include "shared/slus_callbacks.h"
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/actor/ability_eligibility.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 /* Projectile movement and impact sequencing with projected textured sprite animation. */
 
 /* The module's entry pointer, the first word of its read-only data. The state table of the switch below
@@ -66,7 +67,7 @@ void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *m
 
     if (effect->spell.phase >= TIMED_PROJECTILE_START && effect->spell.phase <= TIMED_PROJECTILE_HIT) {
         for (index_or_x = 9; index_or_x >= 0; index_or_x--) {
-            child = allocate_list_node(0x312, &scene_object_list_anchor.next);
+            child = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (child != 0) {
                 sprite = child->sprite;
                 child->update_callback = update_timed_sprite_effect;
@@ -136,8 +137,8 @@ void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *m
         caster->target = target;
         if (target == 0) {
             for (distance = 0; distance < get_spell_range(7); distance++) {
-                index_or_x = (caster_sprite->tile_x + step_x * distance) * 64 + TILE_SIZE / 2;
-                offset_y = (caster_sprite->tile_y + step_y * distance) * 64 + TILE_SIZE / 2;
+                index_or_x = (caster_sprite->tile_x + step_x * distance) * TILE_SIZE + TILE_SIZE / 2;
+                offset_y = (caster_sprite->tile_y + step_y * distance) * TILE_SIZE + TILE_SIZE / 2;
                 if (check_enabled_neighbor_height((u16)index_or_x, (u16)offset_y, sample_terrain_surface_height((u16)index_or_x, (u16)offset_y, caster_obj->position->z.w.i - 128),
                     caster->facing, (s32)caster->target) != 0) {
                     break;
@@ -155,9 +156,9 @@ void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *m
             caster->target_tile_y = sprite->tile_y;
         }
         facing_or_tile = caster->target_tile_x;
-        target_pos.x.w.i = (facing_or_tile << 6) + 32;
+        target_pos.x.w.i = tile_center(facing_or_tile);
         facing_or_tile = caster->target_tile_y;
-        target_pos.y.w.i = (facing_or_tile << 6) + 32;
+        target_pos.y.w.i = tile_center(facing_or_tile);
         target_pos.z.w.i = sample_terrain_surface_height(target_pos.x.w.i, target_pos.y.w.i,
                                            caster_obj->position->z.w.i - 48);
         if (target_pos.z.w.i >= 512) {
@@ -200,7 +201,7 @@ void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *m
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
-        if (motion->x.w.i / 64 == caster->target_tile_x && motion->y.w.i / 64 == caster->target_tile_y) {
+        if (motion->x.w.i / TILE_SIZE == caster->target_tile_x && motion->y.w.i / TILE_SIZE == caster->target_tile_y) {
             effect->travel_ticks = 0;
         }
         if (effect->travel_ticks > 0) {
@@ -280,7 +281,7 @@ next_record:
         s32 tex_v;
         poly = render_state->draw_buffer->packetCursor;
         render_state->draw_buffer->packetCursor = poly + 1;
-        *(u32 *)&poly->r0 = 0x00808080;
+        *(u32 *)&poly->r0 = COLOR_NEUTRAL;
         SetPolyFT4(poly);
         SetSemiTrans(poly, 1);
         poly->tpage = GetTPage(0, 1, 0x2C0, 0x100);
@@ -340,9 +341,9 @@ void update_timed_sprite_effect(ProjectileParticle *effect, ObjectPosition *moti
     owner = effect->parent;
     owner->child_flags |= 0x8000;
     rounded_x = motion->x.w.i;
-    if ((rounded_x / 64) == effect->target_tile_x) {
+    if ((rounded_x / TILE_SIZE) == effect->target_tile_x) {
         rounded_y = motion->y.w.i;
-        if ((rounded_y / 64) == effect->target_tile_y) {
+        if ((rounded_y / TILE_SIZE) == effect->target_tile_y) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         }
     }

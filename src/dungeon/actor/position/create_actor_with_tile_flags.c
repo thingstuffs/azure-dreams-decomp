@@ -38,7 +38,7 @@ ActorRecord *create_actor_with_tile_flags(s16 variant, s16 tile_x, s16 tile_y, s
     u8 sprite_tile_x;
     u8 sprite_tile_y;
 
-    object = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != NULL) {
         entity = NODE_BODY(object);
         entity->species = MONSTER_WALL_OF_ICE;
@@ -54,7 +54,7 @@ ActorRecord *create_actor_with_tile_flags(s16 variant, s16 tile_x, s16 tile_y, s
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->tile_x = saved_tile_x;
         sprite->tile_y = saved_tile_y;
-        sprite->clut = 0x7E40;
+        sprite->clut = CLUT_ID(0, 505);
         sprite->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(sprite, &wall_of_ice_sprite_sources, 0);
         object->update_callback = &update_actor_motion_and_brightness;

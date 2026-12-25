@@ -100,7 +100,7 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         body->action_timer = 4;
         motion->velocity_x.v = direction_x << 18;
         motion->velocity_y.v = direction_y << 18;
-        play_sound_if_enabled(0x809);
+        play_sound_if_enabled(AUDIO_MONSTER_STRIKE_3);
         body->action_phase++;
         return;
 

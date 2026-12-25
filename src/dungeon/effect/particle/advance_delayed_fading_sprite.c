@@ -51,7 +51,7 @@ void run_delayed_sprite_projectile(TimedSpellBody *self, ObjectPosition *motion)
         particles_left = 16;
         particle_texture = &secondary_sprite;
         while (particles_left >= 0) {
-            particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
+            particle = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (particle != 0) {
                 particle_data = NODE_BODY(particle);
                 child_data = particle->sprite;
@@ -107,9 +107,9 @@ void run_delayed_sprite_projectile(TimedSpellBody *self, ObjectPosition *motion)
         motion->y.w.i = owner_object->position->y.w.i + origin_offset.vy;
         motion->z.w.i = owner_object->position->z.w.i + origin_offset.vz;
         self->ticks_left = 8;
-        motion->velocity_x.w.i = (owner->target_tile_x * 64) - ((u16)motion->x.w.i - TILE_SIZE / 2);
+        motion->velocity_x.w.i = (owner->target_tile_x * TILE_SIZE) - ((u16)motion->x.w.i - TILE_SIZE / 2);
         motion->velocity_x.v /= self->ticks_left;
-        motion->velocity_y.w.i = (owner->target_tile_y * 64) - ((u16)motion->y.w.i - TILE_SIZE / 2);
+        motion->velocity_y.w.i = (owner->target_tile_y * TILE_SIZE) - ((u16)motion->y.w.i - TILE_SIZE / 2);
         motion->velocity_y.v /= self->ticks_left;
         motion->velocity_z.w.i = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
             owner_object->position->z.w.i - 48) -
@@ -145,7 +145,7 @@ void run_delayed_sprite_projectile(TimedSpellBody *self, ObjectPosition *motion)
     case 3:
         timer = self->ticks_left;
         if (timer % 3 == 0) {
-            particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
+            particle = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (particle != 0) {
                 particle->update_callback = brighten_accelerate_and_fade_effect;
                 register_node(particle, project_sprite_chain);
@@ -304,7 +304,7 @@ void brighten_accelerate_and_fade_effect(DelayParticle *effect, ObjectPosition *
             particle_data = advance_delayed_fading_sprite;
             effect->phase++;
             do {
-                particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
+                particle = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
                 if (particle != NULL) {
                     particle->update_callback = particle_data;
                     particle_sprite = particle->sprite;

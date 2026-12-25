@@ -6,7 +6,6 @@
 #include "sdk/libc.h"
 #include "sdk/libgte.h"
 #include "slus.h"
-#include "dungeon/effect/motion.h"
 #include "dungeon/effect/shade.h"
 
 
@@ -16,7 +15,6 @@
 void *create_random_rotation_effect(ColorCyclingBurstEffect *source, ObjectPosition *origin, s16 direction)
 {
     s16 variant;
-    s32 object_type;
     s16 offset_angle;
     ObjectNodeHeader *effect;
     SpriteFrameState *sprite;
@@ -24,12 +22,10 @@ void *create_random_rotation_effect(ColorCyclingBurstEffect *source, ObjectPosit
     VerticalDriftBody *effect_state;
     ObjectPosition *position;
 
-    object_type = NODE_WITH_SPRITE | NODE_EVICTABLE;
     offset_angle = direction;
-    effect = allocate_flagged_object_node(object_type);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
-        /* In this overlay the callback address resolves to update_vertical_drift_effect. */
-        effect->update_callback = update_orbit_projectile_trail;
+        effect->update_callback = update_vertical_drift_effect;
         effect_state = NODE_BODY(effect);
         effect_state->owner = source->owner;
         effect_state->age = 0;
@@ -45,16 +41,16 @@ void *create_random_rotation_effect(ColorCyclingBurstEffect *source, ObjectPosit
 
         switch (variant) {
         case 0:
-            sprite->clut = 0x7DCF;
+            sprite->clut = CLUT_ID(240, 503);
             break;
         case 1:
-            sprite->clut = 0x7E00;
+            sprite->clut = CLUT_ID(0, 504);
             break;
         case 2:
-            sprite->clut = 0x7E01;
+            sprite->clut = CLUT_ID(16, 504);
             break;
         case 3:
-            sprite->clut = 0x7E02;
+            sprite->clut = CLUT_ID(32, 504);
             break;
         }
         select_record_entry_and_value(sprite, shared_sprite_entries, 0);

@@ -6,14 +6,14 @@
 #include "town/minigame.h"
 
 /* Advances a text entry's delay, processes its string, and propagates the linked object's flag. */
-void tick_summed_scene_value_text(TownCollectionText *text) {
+void tick_summed_scene_value_text(TextGlyphBody *text) {
     s32 value_index;
     s32 value_sum;
     TownCollectionSequence *linked_object;
 
     value_sum = 0;
     value_index = 7;
-    linked_object = text->sequence;
+    linked_object = text->owner;
     do {
         value_sum += snowball_round_scores[value_index];
         value_index -= 1;

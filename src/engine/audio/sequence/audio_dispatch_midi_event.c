@@ -40,10 +40,10 @@ void audio_dispatch_midi_event(SequenceTrack *track_arg, s32 status, s32 first_d
                     for (track_index = 0; track_index < audio_sequence_track_count; track_index++) {
                         audio_sequence_tracks[track_index].loop_position = audio_sequence_tracks[track_index].position;
                         audio_sequence_tracks[track_index].loop_count = 0x14;
-                        audio_sequence_tracks[track_index].unk_14 = audio_sequence_tracks[track_index].delay_ticks;
-                        audio_sequence_tracks[track_index].unk_44 = audio_sequence_tracks[track_index].delay_remainder;
-                        audio_sequence_tracks[track_index].unk_30 = audio_sequence_tracks[track_index].track_finished;
-                        audio_sequence_tracks[track_index].unk_4B = audio_sequence_tracks[track_index].running_status;
+                        audio_sequence_tracks[track_index].loop_delay_ticks = audio_sequence_tracks[track_index].delay_ticks;
+                        audio_sequence_tracks[track_index].loop_delay_remainder = audio_sequence_tracks[track_index].delay_remainder;
+                        audio_sequence_tracks[track_index].loop_track_finished = audio_sequence_tracks[track_index].track_finished;
+                        audio_sequence_tracks[track_index].loop_running_status = audio_sequence_tracks[track_index].running_status;
                     }
                 }
                 else {
@@ -59,10 +59,10 @@ void audio_dispatch_midi_event(SequenceTrack *track_arg, s32 status, s32 first_d
                     if (audio_sequence_multitrack_mode != 0) {
                         for (track_index = 0; track_index < audio_sequence_track_count; track_index++) {
                             audio_sequence_tracks[track_index].position = audio_sequence_tracks[track_index].loop_position;
-                            audio_sequence_tracks[track_index].delay_ticks = audio_sequence_tracks[track_index].unk_14;
-                            audio_sequence_tracks[track_index].delay_remainder = audio_sequence_tracks[track_index].unk_44;
-                            audio_sequence_tracks[track_index].track_finished = audio_sequence_tracks[track_index].unk_30;
-                            audio_sequence_tracks[track_index].running_status = audio_sequence_tracks[track_index].unk_4B;
+                            audio_sequence_tracks[track_index].delay_ticks = audio_sequence_tracks[track_index].loop_delay_ticks;
+                            audio_sequence_tracks[track_index].delay_remainder = audio_sequence_tracks[track_index].loop_delay_remainder;
+                            audio_sequence_tracks[track_index].track_finished = audio_sequence_tracks[track_index].loop_track_finished;
+                            audio_sequence_tracks[track_index].running_status = audio_sequence_tracks[track_index].loop_running_status;
                         }
                     }
                     else {

@@ -9,7 +9,6 @@
 
 /* Resource flag and load helpers. */
 
-extern int D_800814A0;
 
 /* Marks the node that holds this body for removal; a null body is ignored. */
 void mark_object_removal_for_inner_release(void *body)
@@ -18,7 +17,7 @@ void mark_object_removal_for_inner_release(void *body)
     if (body != 0) {
         flags = &NODE_HEADER(body)->flags;
         *flags |= NODE_REMOVE;
-        D_800814A0 |= OBJECT_REMOVE_PENDING;
+        object_removal_flags |= OBJECT_REMOVE_PENDING;
     }
 }
 
@@ -38,7 +37,6 @@ void load_scene_texture_resource(void)
     file_load_com(scene_texture_data_resource);
 }
 
-extern int D_800814A0;
 
 /* Marks the node that holds this body for removal; a null body is ignored. */
 void flag_object_for_removal(void *body)
@@ -47,6 +45,6 @@ void flag_object_for_removal(void *body)
     if (body != 0) {
         flags = &NODE_HEADER(body)->flags;
         *flags |= NODE_REMOVE;
-        D_800814A0 |= OBJECT_REMOVE_PENDING;
+        object_removal_flags |= OBJECT_REMOVE_PENDING;
     }
 }

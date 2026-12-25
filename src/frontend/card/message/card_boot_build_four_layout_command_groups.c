@@ -73,7 +73,7 @@ loop:
         size_ptr += sizeof(ColorCommand);
         command->flags = command_id;
         command++;
-        memcpy(command, D_80410000 - 0x7394, 0x18);
+        memcpy(command, card_dev_dialog_quad_template, sizeof(card_dev_dialog_quad_template));
         quad = (ShadedQuadCommand *)(size_ptr - 0xB);
         quad->command.color = 0x30BFC0;
         quad->colors.vertex1_color = 0x30BFC0;

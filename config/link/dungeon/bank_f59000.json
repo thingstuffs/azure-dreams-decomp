@@ -33,7 +33,8 @@
         "0x800D491C": "0x800D491C",
         "0x80171DA0": "0x8016BDFC",
         "0x80171F64": "0x8016BFC0",
-        "0x80172628": "0x8016C1F8"
+        "0x80172628": "0x8016C1F8",
+        "0x8014D810": "0x8016B63C"
       },
       "evidence": "; LL3a preserves prior rule-3 binding; LL3a preserves prior rule-3 binding"
     },

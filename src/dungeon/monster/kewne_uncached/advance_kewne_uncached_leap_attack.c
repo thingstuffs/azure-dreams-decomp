@@ -13,6 +13,7 @@
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "shared/audio_commands.h"
 
 
 /* Updates action movement and directional animation through three states. */
@@ -41,7 +42,7 @@ void advance_kewne_uncached_leap_attack(ActorRecord *body, ObjectPosition *motio
         }
         SELECT_VIEW_FRAMES(sprite, kewne_uncached_leap_attack_direction_frames, actor->facing);
         body->action_timer = 0;
-        play_sound_if_enabled(0x808);
+        play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         body->action_phase++;
         return;
 

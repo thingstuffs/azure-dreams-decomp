@@ -4,7 +4,6 @@
 #include "shared/object_node.h"
 
 
-extern ObjectNodeHeader *active_node_list_head;
 
 /* Adds velocity to all three position coordinates for active nodes with flag 0x8. */
 void integrate_active_node_vectors(void) {

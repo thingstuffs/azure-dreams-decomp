@@ -6,7 +6,7 @@
 #include "slus/data.h"
 
 /* Builds the shared read request for the metadata of a sprite resource. */
-s32 *build_sprite_metadata_read_descriptor(s16 record_id, void *destination) {
+CdReadCommand *build_sprite_metadata_read_descriptor(s16 record_id, struct SpriteBundle *destination) {
     s32 count;
     s32 offset;
 
@@ -21,6 +21,6 @@ s32 *build_sprite_metadata_read_descriptor(s16 record_id, void *destination) {
         }
         count = 0x1A;
     }
-    pack_tagged_resource_descriptor(count, destination, sprite_metadata_read_descriptor, offset);
-    return sprite_metadata_read_descriptor;
+    pack_tagged_resource_descriptor(count, destination, &sprite_metadata_read_descriptor, offset);
+    return &sprite_metadata_read_descriptor;
 }

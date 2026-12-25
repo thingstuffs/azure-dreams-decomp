@@ -1,14 +1,15 @@
 #include "common.h"
 #include "frontend/libcard/menu_callbacks.h"
 #include "frontend/libcard.h"
-
-typedef card_boot_menu_table CallbackTable;
+#include "frontend/libcard/resource.h"
 
 // Copy the callback table locally and invoke the callback selected by the object.
 void card_boot_dispatch_selected_menu_action(CardSlotMenuState *menu)
 {
-    CallbackTable callbacks;
+    card_boot_menu_action_fn callbacks[4] = {
+        card_boot_begin_selected_slot_load, card_boot_select_copy_source_slot,
+        card_boot_confirm_selected_slot_deletion, card_boot_begin_selected_slot_load
+    };
 
-    callbacks = card_boot_menu_actions;
-    callbacks.cb[menu->selected_command](menu);
+    callbacks[menu->selected_command](menu);
 }

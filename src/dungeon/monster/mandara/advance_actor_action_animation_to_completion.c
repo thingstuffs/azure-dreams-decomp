@@ -39,7 +39,7 @@ void advance_actor_action_animation_to_completion(ActorRecord *body, ObjectPosit
         if (((animation->frame_index == 3) &&
              (animation->flags & SPRITE_ANIM_STEPPED)) ||
             (animation->flags & SPRITE_OFFSCREEN)) {
-            play_sound_if_enabled(0x804);
+            play_sound_if_enabled(AUDIO_MONSTER_STRIKE_2);
             resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
             body->action_phase = ACTOR_LONG_ATTACK_FINISH;
         }

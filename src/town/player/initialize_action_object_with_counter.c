@@ -10,7 +10,7 @@
 
 /* Plays sound 0x511, selects pick_up_direction_frames, and installs update_actor_with_interaction_state with count six. */
 void initialize_action_object_with_counter(TownPlayerRecord *player, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
-    SD_Call(0x511);
+    SD_Call(AUDIO_PICK_UP);
     dispatch_selected_entry_if_nonzero(pick_up_direction_frames, player, sprite);
     player->action_callback = update_actor_with_interaction_state;
     player->timer = 6;

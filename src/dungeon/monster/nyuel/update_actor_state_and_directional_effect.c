@@ -38,8 +38,8 @@ void update_actor_state_and_directional_effect(ActorRecord *body, ObjectPosition
         initial_effects = nyuel_frame_set_1;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         sprite->frameTable = initial_effects;
-        direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-        select_sprite_entry(sprite, initial_effects[direction & 7], 0);
+        direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(sprite, initial_effects[direction & DIRECTION_MASK], 0);
         body->action_phase++;
         return;
     }
@@ -92,8 +92,8 @@ void update_actor_state_and_directional_effect(ActorRecord *body, ObjectPosition
 
         effect_table = nyuel_frame_set_2;
         sprite->frameTable = effect_table;
-        direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-        select_sprite_entry(sprite, effect_table[direction & 7], 0);
+        direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(sprite, effect_table[direction & DIRECTION_MASK], 0);
         actor->flags1C &= ~ACTOR_ASLEEP;
         body->action_callback.handler = update_nyuel_behavior;
         break;

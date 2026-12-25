@@ -28,7 +28,7 @@ ObjectNodeHeader *create_item_object_at(DungeonItemEntry *config, ObjectPosition
     ObjectPosition *coords;
     ObjectNodeHeader *object;
 
-    object = allocate_list_node(0x136, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &scene_object_list_anchor.next);
     if (object == 0) {
         return 0;
     }

@@ -4,10 +4,9 @@
 #include "shared/object_flags.h"
 #include "engine/runtime.h"
 
-/* D_800814A0 is a global flags word shared by several functions.
+/* object_removal_flags is a global flags word shared by several functions.
  * It is declared as a plain int so that the address is computed twice, once to load and once to store, as in
  * the original. */
-extern int D_800814A0;
 
 /* Releases the menu's entry objects and asks for its removal, if there is a menu. */
 void destroy_animated_selection_menu(ObjectNodeHeader *entity)
@@ -25,6 +24,6 @@ void destroy_animated_selection_menu(ObjectNodeHeader *entity)
             entry++;
         }
         entity->flags |= NODE_REMOVE;
-        D_800814A0 |= OBJECT_REMOVE_PENDING;
+        object_removal_flags |= OBJECT_REMOVE_PENDING;
     }
 }

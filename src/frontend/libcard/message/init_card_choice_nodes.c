@@ -23,7 +23,7 @@ void init_card_choice_nodes(CardChoiceOwner *choice, s32 count)
         choice->nodes[i].vector = &choice->vector;
         choice->blocks[i].words[3] = word3;
     }
-    choice->vector.unk0 = display_vector_defaults.unk0;
-    choice->vector.unk4 = display_vector_defaults.unk4;
-    choice->vector.unk8 = display_vector_defaults.unk8;
+    choice->vector.rotation_xy = display_vector_defaults.rotation_xy;
+    choice->vector.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
+    choice->vector.offset_yz = display_vector_defaults.offset_yz;
 }

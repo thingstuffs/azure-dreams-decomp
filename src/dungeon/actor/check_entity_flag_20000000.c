@@ -6,7 +6,7 @@
 
 
 /* Returns 1 when the creature, or for a party member either familiar, is proof against poison. */
-s32 check_entity_flag_20000000(ActorRecord *entity) {
+s32 is_actor_poison_proof(ActorRecord *entity) {
     s32 slot_index;
     u32 state_mask;
     ActorRecord *candidate;

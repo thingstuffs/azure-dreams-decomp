@@ -52,7 +52,7 @@ void update_settings_color_cycle(ColorEffect *effect)
     case 3:
         effect->color += 0x101010;
         if (effect->color == 0xC0C0C0) {
-            effect->color = 0x808080;
+            effect->color = COLOR_NEUTRAL;
             effect->timer = 90;
             effect->state = 0;
             effect->flags &= 0xFFFE;

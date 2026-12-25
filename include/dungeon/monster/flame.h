@@ -1,7 +1,10 @@
 #ifndef DUNGEON_RESOURCE06_SLOT0_H
 #define DUNGEON_RESOURCE06_SLOT0_H
 
+#include "engine/graphics/sprite_packet.h"
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "engine/node.h"
+#include "engine/graphics.h"
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "shared/dungeon_effect_status.h"
 #include "dungeon/monster/action_entries.h"
@@ -52,63 +55,6 @@ struct SpriteFrameState;
 struct SpriteFrameState;
 struct ObjectPosition;
 
-
-
-
-
-
-
-
-
-
-
-
-
-typedef struct R06_80174334_S_80174334_5 {
-    u32 unk_00;
-    /* UNION: project_and_queue_textured_quad reserves a packet at packetCursor, copies the first color word
-     * and sets its command byte. */
-    union { struct { u32 v; } at00; struct { u8 pad[0x3]; u8 v; } at03; } unk_04;   
-    /* UNION: project_and_queue_textured_quad reserves the packet at packetCursor. RotAverage4 fills xy0.word
-     * and the bounds test reads both halves of that word. */
-    union {
-        s32 word;
-        struct { s16 x; s16 y; } parts;
-    } xy0;
-    u16 unk_0C;
-    u16 unk_0E;
-    u32 unk_10;
-    /* UNION: project_and_queue_textured_quad reserves the packet at packetCursor. RotAverage4 fills xy1.word
-     * and the bounds test reads both halves of that word. */
-    ScratchPair xy1;
-    /* UNION: project_and_queue_textured_quad writes the +0x18 UV pair on the packet reserved at packetCursor
-     * and decrements U by byte for reversed edges. */
-    union { u16 u16; u8 u8; } unk_18;   
-    u16 unk_1A;
-    u32 unk_1C;
-    /* UNION: project_and_queue_textured_quad reserves the packet at packetCursor. RotAverage4 fills xy2.word
-     * and the bounds test reads both halves of that word. */
-    ScratchPair xy2;
-    /* UNION: project_and_queue_textured_quad writes the +0x24 UV pair on the packet reserved at packetCursor
-     * and decrements V by byte for reversed edges. */
-    union { struct { u16 v; } at00; struct { u8 pad[0x1]; u8 v; } at01; } unk_24;   
-    u8 pad_26[0x2];
-    u32 unk_28;
-    /* UNION: project_and_queue_textured_quad reserves the packet at packetCursor. RotAverage4 fills xy3.word
-     * and the bounds test reads both halves of that word. */
-    union {
-        s32 word;
-        struct { s16 x; s16 y; } parts;
-    } xy3;
-    /* UNION: project_and_queue_textured_quad writes the +0x30 UV pair on the packet reserved at packetCursor
-     * and decrements U and V by byte for reversed edges. */
-    union {
-        struct { u16 v; } at00;
-        struct { u8 v; } at00u;
-        struct { u8 pad[0x1]; u8 v; } at01;
-    } unk_30;   
-} R06_80174334_S_80174334_5;
-
 /* One ring segment owns its tint, fade timer and the four corners copied to the strips. */
 typedef struct FlameRingSegment {
     u8 pad_00[4];
@@ -126,12 +72,10 @@ typedef struct FlameRingSegment {
     s16 vertices[4][3];
 } FlameRingSegment;
 
-
 extern s32 Control_CD(s32 event_code, void *event_data, void *payload);
 struct ActorRecord;
 #include "dungeon/actor/lifecycle.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-s16 check_directional_move_and_terrain(s16 move_flags, struct SpriteFrameState *sprite, struct ActorRecord *body, u16 height_offset);
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
 struct ObjectNodeHeader;
@@ -139,9 +83,6 @@ struct ObjectNodeHeader;
 #include "engine/cd.h"
 #include "dungeon/level/unlink_entity_node_api.h"
 
-
-void project_sprite_commands(void *context, struct ObjectPosition *position, struct SpriteFrameState *sprite, s16 depth_bias);
-void unlink_node(ObjectNodeHeader *);
 #include "dungeon/item.h"
 #include "dungeon/actor/state/create_status_linked_render_effect_api.h"
 #include "dungeon/data.h"

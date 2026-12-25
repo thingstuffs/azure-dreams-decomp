@@ -10,11 +10,11 @@ s32 process_circular_segments(ObjectPhaseBody *shape, ObjectPosition *unused_pos
     s32 scaled_coord;
     s32 end_x;
     s32 raw_y_2;
-    POLY_GT4 *call_previous;
+    ShadedTexturedQuad *call_previous;
     s32 scaled_coord_2;
     s32 end_x_2;
-    POLY_GT4 *last_result = 0;
-    POLY_GT4 *cursor;
+    ShadedTexturedQuad *last_result = 0;
+    ShadedTexturedQuad *cursor;
     s16 angle;
     s16 next_angle;
     s16 angle_step;
@@ -137,7 +137,7 @@ s32 process_circular_segments(ObjectPhaseBody *shape, ObjectPosition *unused_pos
 }
 
 /* Projects depth strips and queues visible textured quad pairs with distance shading. */
-POLY_GT4 *project_depth_strips_and_quads(ObjectPhaseBody *origin, SpriteFrameState *unused_sprite, DepthStripScratch *scratch, POLY_GT4 *packet_buffer, s16 texture_arg) {
+ShadedTexturedQuad *project_depth_strips_and_quads(ObjectPhaseBody *origin, SpriteFrameState *unused_sprite, DepthStripScratch *scratch, ShadedTexturedQuad *packet_buffer, s16 texture_arg) {
     u32 cached_v;
     s32 shade_uv;
     s32 info_byte;
@@ -181,37 +181,36 @@ POLY_GT4 *project_depth_strips_and_quads(ObjectPhaseBody *origin, SpriteFrameSta
                 &scratch->depth_step, &scratch->projection_C0,
                 &scratch->projection_94) > 0) {
             corner0_visible = 0;
-            if (scratch->screen[0].vx >= -0x20 && scratch->screen[0].vx <= 0x160) {
-                screen_y = scratch->screen[0].vy + 0x20;
+            if (scratch->screen[0].parts.x >= -0x20 && scratch->screen[0].parts.x <= 0x160) {
+                screen_y = scratch->screen[0].parts.y + 0x20;
                 corner0_visible = screen_y < 0x121;
             }
             corner1_visible = 0;
-            if (scratch->screen[1].vx >= -0x20 && scratch->screen[1].vx <= 0x160) {
-                screen_y = scratch->screen[1].vy + 0x20;
+            if (scratch->screen[1].parts.x >= -0x20 && scratch->screen[1].parts.x <= 0x160) {
+                screen_y = scratch->screen[1].parts.y + 0x20;
                 corner1_visible = screen_y < 0x121;
             }
             corner2_visible = 0;
             first_two_visible = corner0_visible | corner1_visible;
-            if (scratch->screen[2].vx >= -0x20 && scratch->screen[2].vx <= 0x160) {
-                screen_y = scratch->screen[2].vy + 0x20;
+            if (scratch->screen[2].parts.x >= -0x20 && scratch->screen[2].parts.x <= 0x160) {
+                screen_y = scratch->screen[2].parts.y + 0x20;
                 corner2_visible = screen_y < 0x121;
             }
             corner3_visible = 0;
             first_three_visible = first_two_visible | corner2_visible;
-            if (scratch->screen[3].vx >= -0x20 && scratch->screen[3].vx <= 0x160) {
-                screen_y = scratch->screen[3].vy + 0x20;
+            if (scratch->screen[3].parts.x >= -0x20 && scratch->screen[3].parts.x <= 0x160) {
+                screen_y = scratch->screen[3].parts.y + 0x20;
                 corner3_visible = screen_y < 0x121;
             }
             if ((first_three_visible | corner3_visible) != 0) {
-                /* BYTES: Storing the point by member changes the compiled unit. */
-                *(s32 *)&packet_buffer[0].x0 = *(s32 *)&scratch->screen[0];
-                *(s32 *)&packet_buffer[0].x2 = *(s32 *)&scratch->screen[2];
-                *(s32 *)&packet_buffer[1].x1 = *(s32 *)&scratch->screen[1];
-                *(s32 *)&packet_buffer[1].x3 = *(s32 *)&scratch->screen[3];
-                packet_buffer[0].x1 = packet_buffer[1].x0 = (scratch->screen[0].vx + scratch->screen[1].vx) >> 1;
-                packet_buffer[0].x3 = packet_buffer[1].x2 = (scratch->screen[2].vx + scratch->screen[3].vx) >> 1;
-                packet_buffer[0].y1 = packet_buffer[1].y0 = (scratch->screen[0].vy + scratch->screen[1].vy) >> 1;
-                packet_buffer[0].y3 = packet_buffer[1].y2 = (scratch->screen[2].vy + scratch->screen[3].vy) >> 1;
+                packet_buffer[0].xy0.word = scratch->screen[0].word;
+                packet_buffer[0].xy2.word = scratch->screen[2].word;
+                packet_buffer[1].xy1.word = scratch->screen[1].word;
+                packet_buffer[1].xy3.word = scratch->screen[3].word;
+                packet_buffer[0].xy1.parts.x = packet_buffer[1].xy0.parts.x = (scratch->screen[0].parts.x + scratch->screen[1].parts.x) >> 1;
+                packet_buffer[0].xy3.parts.x = packet_buffer[1].xy2.parts.x = (scratch->screen[2].parts.x + scratch->screen[3].parts.x) >> 1;
+                packet_buffer[0].xy1.parts.y = packet_buffer[1].xy0.parts.y = (scratch->screen[0].parts.y + scratch->screen[1].parts.y) >> 1;
+                packet_buffer[0].xy3.parts.y = packet_buffer[1].xy2.parts.y = (scratch->screen[2].parts.y + scratch->screen[3].parts.y) >> 1;
                 scratch->depth_step = scratch->vertices[0].vz % 0xE00;
                 scratch->depth_step /= 0x100;
                 screen_y = shade_offset;
@@ -231,39 +230,39 @@ POLY_GT4 *project_depth_strips_and_quads(ObjectPhaseBody *origin, SpriteFrameSta
                 coord_bits = clamp_vertex - 0x10;
                 clamp_vertex = coord_bits;
                 coord_bits <<= 0x10;
-                packet_buffer[0].b0 = shade_uv;
-                packet_buffer[0].b1 = shade_uv;
-                packet_buffer[1].b1 = shade_uv;
-                packet_buffer[1].b0 = shade_uv;
-                packet_buffer[0].g0 = shade_uv;
-                packet_buffer[0].g1 = shade_uv;
-                packet_buffer[1].g1 = shade_uv;
-                packet_buffer[1].g0 = shade_uv;
-                packet_buffer[0].r0 = shade_uv;
-                packet_buffer[0].r1 = shade_uv;
-                packet_buffer[1].r1 = shade_uv;
-                packet_buffer[1].r0 = shade_uv;
+                packet_buffer[0].color0.c.b = shade_uv;
+                packet_buffer[0].color1.c.b = shade_uv;
+                packet_buffer[1].color1.c.b = shade_uv;
+                packet_buffer[1].color0.c.b = shade_uv;
+                packet_buffer[0].color0.c.g = shade_uv;
+                packet_buffer[0].color1.c.g = shade_uv;
+                packet_buffer[1].color1.c.g = shade_uv;
+                packet_buffer[1].color0.c.g = shade_uv;
+                packet_buffer[0].color0.c.r = shade_uv;
+                packet_buffer[0].color1.c.r = shade_uv;
+                packet_buffer[1].color1.c.r = shade_uv;
+                packet_buffer[1].color0.c.r = shade_uv;
                 shade_uv = coord_bits >> 0x10;
                 if (shade_uv >= 0x81) {
                     clamp_vertex = 0x80;
                 } else if (shade_uv < 0) {
                     clamp_vertex = 0;
                 }
-                packet_buffer[0].b2 = clamp_vertex;
-                packet_buffer[0].b3 = clamp_vertex;
-                packet_buffer[1].b3 = clamp_vertex;
-                packet_buffer[1].b2 = clamp_vertex;
-                packet_buffer[0].g2 = clamp_vertex;
-                packet_buffer[0].g3 = clamp_vertex;
-                packet_buffer[1].g3 = clamp_vertex;
-                packet_buffer[1].g2 = clamp_vertex;
-                packet_buffer[0].r2 = clamp_vertex;
-                packet_buffer[0].r3 = clamp_vertex;
-                packet_buffer[1].r3 = clamp_vertex;
-                packet_buffer[1].r2 = clamp_vertex;
+                packet_buffer[0].color2.c.b = clamp_vertex;
+                packet_buffer[0].color3.c.b = clamp_vertex;
+                packet_buffer[1].color3.c.b = clamp_vertex;
+                packet_buffer[1].color2.c.b = clamp_vertex;
+                packet_buffer[0].color2.c.g = clamp_vertex;
+                packet_buffer[0].color3.c.g = clamp_vertex;
+                packet_buffer[1].color3.c.g = clamp_vertex;
+                packet_buffer[1].color2.c.g = clamp_vertex;
+                packet_buffer[0].color2.c.r = clamp_vertex;
+                packet_buffer[0].color3.c.r = clamp_vertex;
+                packet_buffer[1].color3.c.r = clamp_vertex;
+                packet_buffer[1].color2.c.r = clamp_vertex;
                 texture_entry = scratch->parts + (((strip_index & 1) << 1) + (texture_index << 2));
                 for (quad_index = 0; quad_index < 2; quad_index++) {
-                    POLY_GT4 *quad = packet_buffer;
+                    ShadedTexturedQuad *quad = packet_buffer;
                     SetPolyGT4(packet_buffer);
                     info_byte = texture_entry->data.texture.u0;
                     scratch->texture_u = info_byte;
@@ -289,23 +288,20 @@ POLY_GT4 *project_depth_strips_and_quads(ObjectPhaseBody *origin, SpriteFrameSta
                     shade_uv += vertex_value;
                     coord_bits <<= 0x10;
                     shade_uv |= coord_bits;
-                    /* BYTES: Storing the texture words by member changes the compiled unit. */
-                    *(s32 *)&quad->u0 = shade_uv;
+                    quad->uv0.w = shade_uv;
                     coord_bits = scratch->texture_v;
                     shade_uv = scratch->right;
                     vertex_value = (s16)texture_entry->tpage;
                     coord_bits += shade_uv;
                     vertex_value <<= 0x10;
                     coord_bits |= vertex_value;
-                    /* BYTES: Storing the texture words by member changes the compiled unit. */
-                    *(s32 *)&quad->u1 = coord_bits;
-                    /* BYTES: Storing the texture words by member changes the compiled unit. */
-                    *(s16 *)&quad->u2 = scratch->bottom + scratch->texture_u;
-                    *(s16 *)&quad->u3 = scratch->bottom + scratch->right;
-                    quad->u1--;
-                    quad->u3--;
-                    quad->v2--;
-                    quad->v3--;
+                    quad->uv1.w = coord_bits;
+                    quad->uv2.h.uv = scratch->bottom + scratch->texture_u;
+                    quad->uv3.h.uv = scratch->bottom + scratch->right;
+                    quad->uv1.b.texel_u--;
+                    quad->uv3.b.texel_u--;
+                    quad->uv2.b.texel_v--;
+                    quad->uv3.b.texel_v--;
                     shade_uv = (u32)(texture_entry - scratch->parts) / 12;
                     texture_entry += 1;
                     AddPrim(scratch->order_tags + shade_uv,

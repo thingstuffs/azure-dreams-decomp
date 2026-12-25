@@ -157,7 +157,7 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *positi
                 choose_monster_move(actor, position, sprite, creature);
                 return;
             }
-            if (check_global_or_linked_flag_20000(target) != 0) {
+            if (is_actor_abduct_proof(target) != 0) {
                 choose_monster_move(actor, position, sprite, creature);
                 return;
             }

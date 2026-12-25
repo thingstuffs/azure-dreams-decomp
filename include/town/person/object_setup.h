@@ -9,7 +9,6 @@ struct SpriteFrameState;
 
 s16 get_cached_or_coordinate_transform_value(TownObjectRecord *object, ObjectPosition *position);
 void apply_object_setup_update(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
-struct EntityRec;
 void advance_object_position(TownObjectRecord *object, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 struct TownObjectRecord;

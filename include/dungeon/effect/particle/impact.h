@@ -95,6 +95,8 @@ typedef struct ImpactParticleWork {
 
 /* Countdown and scale target written by create_scaling_impact_sprite. */
 typedef struct ScalingImpactBody {
+    /* PAD: Bytes 0x00-0x1F, 0x24-0x27 keep the body layout.
+     * Nothing uses them after the node is cleared. Observed from creation to removal, made by a direct call. */
     u8 pad_00[0x20];
     ObjectNodeHeader *scale_target;
     u8 pad_24[4];

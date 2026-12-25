@@ -26,15 +26,6 @@ typedef struct ScreenRect {
     s32 size;
 } ScreenRect;
 
-typedef Rect16 Box;
-
-typedef struct {
-    u8 bytes[32];
-} Copy32;
-
-extern const Box strip_texture_rect;
-extern const Box strip_small_texture_rect;
-extern const SignedPair16 strip_direction_steps[8];
 #include "dungeon/item/message/buffer.h"
 #include "dungeon/item.h"
 #include "dungeon/effect/screen.h"

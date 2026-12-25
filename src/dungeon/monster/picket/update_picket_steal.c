@@ -69,7 +69,7 @@ void update_picket_steal(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         motion->velocity_x.v = (x_step << 19) + (x_step << 18);
         motion->velocity_y.v = (y_step << 19) + (y_step << 18);
         body->action_timer = 4;
-        play_sound_if_enabled(0x80E);
+        play_sound_if_enabled(AUDIO_MONSTER_LUNGE);
         body->action_phase++;
     /* fallthrough */
     case PICKET_STEAL_DASH:
@@ -101,24 +101,24 @@ void update_picket_steal(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             body->action_phase = PICKET_STEAL_APPEAR;
             return;
         }
-        actor->facing &= 0xFFF;
+        actor->facing &= ANGLE_MASK;
         body->action_phase++;
         return;
 
     case PICKET_STEAL_TURN:
         {
             u16 angle = actor->facing;
-            if ((actor->facing == 0x400) ||
+            if ((actor->facing == ANGLE_QUARTER_TURN) ||
                 (sprite->flags & SPRITE_OFFSCREEN)) {
                 select_sprite_entry(sprite, 0x37, 0);
                 body->action_phase++;
                 return;
             }
-            if (angle >= 0x401 && angle <= 0xC00) {
+            if (angle > ANGLE_QUARTER_TURN && angle <= 3 * ANGLE_QUARTER_TURN) {
                 actor->facing = angle - 0x80;
                 return;
             }
-            actor->facing = (angle + 0x80) & 0xFFF;
+            actor->facing = (angle + 0x80) & ANGLE_MASK;
             return;
         }
 

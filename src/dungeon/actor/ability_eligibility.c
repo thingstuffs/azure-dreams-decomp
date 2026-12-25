@@ -17,6 +17,8 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/player/familiar_record.h"
 #include "shared/item_ids.h"
+#include "shared/direction.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 /* Copy the indexed entry data into the entity and clear its final byte. */
 void copy_species_name_to_actor(ActorRecord *actor) {
@@ -216,7 +218,7 @@ s32 choose_usable_ability_or_attack(ActorRecord *actor, ActorRecord *target, u16
     angle = get_rounded_facing_and_rounding_flag(actor_entity->tile_x, actor_entity->tile_y, target_entity->tile_x, target_entity->tile_y, &tile_flags);
     *out_angle = angle;
     if (prefer_ability == 0 && distance == 1) {
-        if (check_diagonal_side_height(angle >> 9, actor_entity->tile_x, actor_entity->tile_y,
+        if (check_diagonal_side_height(angle >> DIRECTION_SHIFT, actor_entity->tile_x, actor_entity->tile_y,
                 actor->ground_height - HEIGHT_STEP) != 0) {
             return 8;
         }
@@ -440,8 +442,8 @@ ActorRecord *find_eligible_nearby_entry(s32 x, s32 y, ActorRecord *end, ActorRec
     return NULL;
 }
 
-/* Return whether either object has the high state bit set and state code 5 through 7. */
-s16 check_active_object_state_567(void) {
+/* Returns 1 when either familiar has a pending combined action. */
+s16 has_familiar_with_combined_action(void) {
     s32 index;
     s32 result;
     u16 state;
@@ -648,9 +650,9 @@ s16 check_layer_offset_height(u16 x, u16 y, s16 height, s16 direction_bits) {
     s32 cell_y;
     s32 layer;
 
-    cell_x = x >> 6;
-    cell_y = y >> 6;
-    layer = (direction_bits >> 9) & 7;
+    cell_x = x >> TILE_SHIFT;
+    cell_y = y >> TILE_SHIFT;
+    layer = (direction_bits >> DIRECTION_SHIFT) & DIRECTION_MASK;
     if (get_offset_map_cell_value_and_flags(cell_x, cell_y, layer, &floor_height) == 0) {
         return 0;
     }
@@ -672,8 +674,8 @@ s16 check_left_tile_and_center_height(u16 x, u16 y, s16 z)
     u16 grid_x;
     u16 grid_y;
 
-    grid_x = x >> 6;
-    grid_y = y >> 6;
+    grid_x = x >> TILE_SHIFT;
+    grid_y = y >> TILE_SHIFT;
     if (get_offset_map_cell_value_and_flags(grid_x - 1, grid_y, 0, &height) == 0) {
         return 0;
     }
@@ -702,10 +704,10 @@ s16 check_enabled_neighbor_height(s32 world_x, s32 world_y, s16 world_z, u32 dir
     u16 neighbor_x;
     u16 neighbor_y;
 
-    tile_x = (u32)(world_x & 0xFFFF) >> 6;
-    tile_y = (u32)(world_y & 0xFFFF) >> 6;
-    shifted_sector = direction >> 9;
-    sector_arg = shifted_sector & 7;
+    tile_x = (u32)(world_x & 0xFFFF) >> TILE_SHIFT;
+    tile_y = (u32)(world_y & 0xFFFF) >> TILE_SHIFT;
+    shifted_sector = direction >> DIRECTION_SHIFT;
+    sector_arg = shifted_sector & DIRECTION_MASK;
 
     if (disabled != 0) {
         return 0;
@@ -749,15 +751,15 @@ s16 check_adjacent_tile_height_clearance(u16 x, u16 y, s32 z, ActorRecord *targe
 
     source_z = z;
     if (target == 0) {
-        cell = x >> 6;
+        cell = x >> TILE_SHIFT;
         probe_x = cell - 1;
-        cell_y = y >> 6;
+        cell_y = y >> TILE_SHIFT;
         start_x = cell;
         start_y = cell_y;
         if (get_offset_map_cell_value_and_flags(probe_x, cell_y, 0, &probe_result) != 0) {
-            center_x = (start_x << 6) + 0x20;
+            center_x = tile_center(start_x);
             probe_x = center_x & 0xFFE0;
-            coord_work = (start_y << 6) + 0x20;
+            coord_work = tile_center(start_y);
             probe_y = coord_work & 0xFFE0;
             center_y = coord_work;
             center_result = sample_terrain_surface_height(probe_x, probe_y, z - 0x20);

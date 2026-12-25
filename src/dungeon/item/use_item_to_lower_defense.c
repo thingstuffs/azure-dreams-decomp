@@ -18,6 +18,7 @@
 #include "dungeon/player/state.h"
 #include "engine/entity.h"
 #include "dungeon/system.h"
+#include "shared/audio_commands.h"
 
 /* Applies a stat-reducing item to a target and handles item consumption. */
 s32 use_item_to_lower_defense(ActorRecord *target, DungeonItemEntry *item, s16 use_type) {
@@ -36,7 +37,7 @@ s32 use_item_to_lower_defense(ActorRecord *target, DungeonItemEntry *item, s16 u
     }
 
     if (target->current_defense >= 2) {
-        play_sound_if_enabled(0x615);
+        play_sound_if_enabled(AUDIO_HARM);
         target->current_defense--;
         apply_entity_effects(target);
         if (target->flags14 & ACTOR_PARTY_MEMBER) {

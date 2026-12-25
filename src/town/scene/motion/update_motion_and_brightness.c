@@ -8,7 +8,7 @@
 #include "shared/object_node_flags.h"
 
 /* Updates motion and brightness, processes the visual, and marks flagged objects. */
-void update_motion_and_brightness(void *object, ObjectPosition *motion, SpriteFrameState *visual) {
+void old_tako_update_tinted_particle(void *object, ObjectPosition *motion, SpriteFrameState *visual) {
     s32 velocity;
     u8 brightness;
     __typeof__(motion->z.v) hoisted_1;

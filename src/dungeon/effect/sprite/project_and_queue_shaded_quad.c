@@ -168,7 +168,7 @@ void create_randomized_radial_effect(ResolvedItemProjectile *projectile, ObjectP
     SpriteFrameState *sprite;
     ObjectPosition *position;
 
-    effect = allocate_flagged_object_node(0x212);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         state = NODE_BODY(effect);
         state->remaining = 10;
@@ -270,7 +270,7 @@ void create_positioned_render_effect(ResolvedItemProjectile *projectile, ObjectP
     PositionedRenderEffectBody *effect_state;
     ObjectPosition *effect_position;
 
-    effect = allocate_flagged_object_node(0x12);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE);
     effect_state = NODE_BODY(effect);
     if (effect != NULL) {
         effect_state->ticks_left = 0x3C;
@@ -341,7 +341,7 @@ void create_random_offset_effect(ResolvedItemProjectile *projectile, ObjectPosit
     FadingSpriteEffectBody *effect_data;
     s32 random_value;
 
-    effect = allocate_flagged_object_node(0x212);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != 0) {
         effect_data = NODE_BODY(effect);
         effect_data->ticks_left = 0xE;
@@ -365,7 +365,7 @@ void create_random_offset_effect(ResolvedItemProjectile *projectile, ObjectPosit
         render_style = effect->sprite;
         render_style->scale_x = render_style->scale_y = 0xC00;
         render_style->color.c.r = render_style->color.c.g = render_style->color.c.b = COLOR_NEUTRAL_LEVEL;
-        render_style->clut = 0x7DCF;
+        render_style->clut = CLUT_ID(240, 503);
         render_style->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(render_style, effect_sprite_sources, 0);
     }
@@ -418,13 +418,13 @@ void update_effect_cycle_and_bursts(ResolvedItemProjectile *effect, ObjectPositi
             effect->color_cycle = color_cycle + 2;
         }
         if (effect->color_cycle & 1) {
-            sprite->color.c.r = 0x80;
+            sprite->color.c.r = COLOR_NEUTRAL_LEVEL;
         }
         if (effect->color_cycle & 2) {
-            sprite->color.c.g = 0x80;
+            sprite->color.c.g = COLOR_NEUTRAL_LEVEL;
         }
         if (effect->color_cycle & 4) {
-            sprite->color.c.b = 0x80;
+            sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         }
     }
     if (effect->phase == 0) {

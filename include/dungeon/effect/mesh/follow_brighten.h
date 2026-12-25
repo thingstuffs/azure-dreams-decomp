@@ -54,10 +54,8 @@ typedef struct RadialTargetSpellBody {
 #include "sdk/abs.h"
 #include "sdk/libgpu.h"
 #include "dungeon/system.h"
-extern s32 D_800814A0;
 #include "engine/node/registration.h"
 #include "dungeon/effect/sprite/shared_entries.h"
-extern unsigned char resident_globals_page[];
 #include "sdk/libgte.h"
 #include "shared/scratchpad.h"
 extern u8 shaded_line_color_scale_table[];

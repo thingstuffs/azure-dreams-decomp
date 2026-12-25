@@ -18,6 +18,7 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/map_cell_flags.h"
+#include "shared/audio_commands.h"
 
 /* Advance an entity through directional motion, fading, and removal. */
 void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
@@ -49,7 +50,7 @@ void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, Spri
         motion->velocity_x.v = direction_x << 0x10;
         motion->velocity_y.v = direction_y << 0x10;
         motion->velocity_z.v = -0xC0000;
-        play_sound_if_enabled(0x805);
+        play_sound_if_enabled(AUDIO_DEFEAT);
         body->action_phase++;
     }
     /* fallthrough */

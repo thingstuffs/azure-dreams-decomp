@@ -6,12 +6,18 @@
 #define ANGLE_STEP 0x200 /* from one direction to the next */
 #define ANGLE_QUARTER_TURN 0x400
 #define ANGLE_HALF_TURN 0x800
+#define ANGLE_MASK (ANGLE_FULL_TURN - 1) /* keeps an angle within one turn */
+#define DIRECTION_SHIFT 9 /* a heading shifted right by it is a direction, a direction shifted left is its heading: ANGLE_STEP is 1 << DIRECTION_SHIFT */
+#define DIRECTION_MASK 7 /* keeps a direction within the eight */
 
 /* Which of the eight directions a heading has. */
-#define FACING_DIRECTION(facing) (((facing) >> 9) & 7)
+#define FACING_DIRECTION(facing) (((facing) >> DIRECTION_SHIFT) & DIRECTION_MASK)
+
+/* The direction nearest to an angle. */
+#define NEAREST_DIRECTION(angle) ((((angle) + ANGLE_STEP / 2) >> DIRECTION_SHIFT) & DIRECTION_MASK)
 
 /* Which of the eight directions the camera sees for something that faces `facing`; needs shared/game_work.h. */
-#define VIEW_DIRECTION(facing) (((g_game_work.view.camera_rotation.parts.viewAngle + (facing) + 0x100) >> 9) & 7)
+#define VIEW_DIRECTION(facing) NEAREST_DIRECTION(g_game_work.view.camera_rotation.parts.viewAngle + (facing))
 
 /* Gives a sprite its table of frames for the eight directions and shows the one that the camera sees for something that faces `facing`.
  * sprite and frames are read twice: names and members only. Use it as a statement of its own inside braces. */

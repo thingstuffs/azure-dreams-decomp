@@ -9,9 +9,9 @@
 #include "shared/object_node.h"
 
 /* Build projected primitives and draw modes for linked records and add them to the ordering table. */
-s32 draw_projected_linked_records(TownCollectionLine *first_record) {
+s32 old_snowball_draw_gradient_lines(TownCollectionLine *first_record) {
     s32 ot_slot;
-    TownGradientLinePacket *primitive;
+    GradientLinePacket *primitive;
     s32 *draw_mode;
     s32 primitive_cursor;
     s32 mode_cursor;
@@ -40,7 +40,7 @@ s32 draw_projected_linked_records(TownCollectionLine *first_record) {
     for (;;) {
         func_8006BFA0(record->points, screen_coords, depths, transform_scratch, transform_scratch, 2);
         primitive_cursor = 0;
-        primitive = (TownGradientLinePacket *)(unsigned long)(*render_root)->packet_cursor;
+        primitive = (GradientLinePacket *)(unsigned long)(*render_root)->packet_cursor;
         primitive_base = *render_root;
         if (primitive != 0) {
             primitive_end = (unsigned long)(primitive + 1);
@@ -61,12 +61,12 @@ s32 draw_projected_linked_records(TownCollectionLine *first_record) {
         /* BUG: The cursor is null once the packet pool is full; see GpuContext. */
         func_8006F49C(draw_mode, 0, 0, func_8006D9DC(0, 0, 0, 0) & 0xFFFF, 0);
         /* BUG: The cursor is null once the packet pool is full; see GpuContext. */
-        primitive->first_color = record->colors[0].word;
-        primitive->second_color = record->colors[1].word;
+        primitive->color0.word = record->colors[0].word;
+        primitive->color1.word = record->colors[1].word;
         func_8006DD4C(primitive);
         func_8006DBBC(primitive, 1);
-        primitive->first_xy = screen_coords[0];
-        primitive->second_xy = screen_coords[1];
+        primitive->xy0 = screen_coords[0];
+        primitive->xy1 = screen_coords[1];
         depth0_shifted = (u16)depths[0] << 0x10;
         depth1_raw = depths[1];
         depth0 = (s32)depth0_shifted >> 0x10;

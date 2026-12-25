@@ -57,9 +57,9 @@ void initialize_effect_with_random_angle(TownObjectRecord *effect, ObjectPositio
             mesh->scale[0] = ONE;
             mesh->scale[1] = ONE;
             mesh->scale[2] = 0xAAA;
-            mesh->color.c.r = g_game_work.view.tint.parts.tint_r;
-            mesh->color.c.g = g_game_work.view.tint.parts.tint_g;
-            particle_blue = g_game_work.view.tint.parts.tint_b;
+            mesh->color.c.r = g_game_work.view.tint.parts.r;
+            mesh->color.c.g = g_game_work.view.tint.parts.g;
+            particle_blue = g_game_work.view.tint.parts.b;
             mesh->mesh_index = child_index + 0x1A;
             mesh->color.c.b = particle_blue;
             child_pos = child_obj->position;
@@ -134,9 +134,9 @@ void initialize_effect_with_random_angle(TownObjectRecord *effect, ObjectPositio
         mesh->scale[1] = ONE;
         mesh->scale[2] = ONE;
         mesh->rotation[2] = effect->unk_66;
-        mesh->color.c.r = g_game_work.view.tint.parts.tint_r;
-        mesh->color.c.g = g_game_work.view.tint.parts.tint_g;
-        mesh->color.c.b = g_game_work.view.tint.parts.tint_b;
+        mesh->color.c.r = g_game_work.view.tint.parts.r;
+        mesh->color.c.g = g_game_work.view.tint.parts.g;
+        mesh->color.c.b = g_game_work.view.tint.parts.b;
         child_pos = child_obj->position;
         mesh->mesh_index = 0x19;
         child_pos->x.v = origin->x.v;

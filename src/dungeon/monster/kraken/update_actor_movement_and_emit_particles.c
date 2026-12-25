@@ -71,7 +71,7 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
                 particle_sprite->flags = component_work;
                 clut = sprite->clut;
                 particle_sprite->tpage_abr = BLEND_ADD;
-                particle_sprite->clut = clut - 0x80;
+                particle_sprite->clut = clut - CLUT_ROWS(2);
                 select_sprite_entry(particle_sprite, 0x2D, 0);
                 particle_sprite->color.word = COLOR_NEUTRAL;
             }
@@ -137,7 +137,7 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
         if (actor->action_timer != 0) {
             speed_work = sprite->tile_x;
             component_work = motion->x.w.i;
-            speed_work <<= 6;
+            speed_work <<= TILE_SHIFT;
             component_work -= TILE_SIZE / 2;
             speed_work -= component_work;
             speed_work <<= 15;
@@ -146,7 +146,7 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
 
             speed_work = sprite->tile_y;
             component_work = motion->y.w.i;
-            speed_work <<= 6;
+            speed_work <<= TILE_SHIFT;
             component_work -= TILE_SIZE / 2;
             speed_work -= component_work;
             speed_work <<= 15;

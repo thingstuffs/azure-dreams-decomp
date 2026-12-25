@@ -6,7 +6,7 @@
 #include "shared/object_node_flags.h"
 
 /* Advance the three motion components and set completion flags when the countdown expires. */
-void advance_three_component_motion(ScatteredSeedEffectBody *effect, ObjectPosition *motion) {
+void old_tako_advance_particle_until_timeout(ScatteredSeedEffectBody *effect, ObjectPosition *motion) {
     u16 ticks_left;
 
     motion->x.v += motion->velocity_x.v;

@@ -27,7 +27,7 @@ s32 begin_familiar_summoning(PlayerRecord *player, ObjectPosition *unused_positi
     ActorRecord *child;
 
     status = 0;
-    child = player->unk_124;
+    child = player->carried_or_pushed_object;
     player->actor.action_id = PLAYER_STATE_SUMMON_FAMILIAR;
     player->actor.action_phase = 0;
     player->actor.action_callback.handler = 0;

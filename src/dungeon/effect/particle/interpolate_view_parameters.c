@@ -90,7 +90,7 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
     moving_particle_effect_updated = 1;
     source = effect->source;
     if (effect->phase == 0) {
-        particle = allocate_flagged_object_node(0x212);
+        particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         particle_state = NODE_BODY(particle);
         if (particle != NULL) {
             particle_state->life = 0x1A;
@@ -108,7 +108,7 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
             sprite->scale_x = ONE;
             sprite->scale_y = ONE;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-            sprite->clut = 0x7DCF;
+            sprite->clut = CLUT_ID(240, 503);
             sprite->flags |= SPRITE_OWN_CLUT;
             select_record_entry_and_value(sprite, effect_sprite_sources, 0);
         }
@@ -134,7 +134,7 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
     if (effect->phase == 1) {
         effect->ticks++;
         if ((effect->ticks & 3) == 1) {
-            particle = allocate_flagged_object_node(0x212);
+            particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             particle_state = NODE_BODY(particle);
             if (particle != NULL) {
                 particle_state->life = 0x1A;
@@ -155,13 +155,13 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
                 sprite->scale_x = ONE;
                 sprite->scale_y = ONE;
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-                sprite->clut = 0x7DCF;
+                sprite->clut = CLUT_ID(240, 503);
                 sprite->flags |= SPRITE_OWN_CLUT;
                 select_record_entry_and_value(sprite, effect_sprite_sources, 0);
             }
         }
         if ((effect->ticks & 3) == 2) {
-            particle = allocate_flagged_object_node(0x212);
+            particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             expanding_state = NODE_BODY(particle);
             if (particle != NULL) {
                 expanding_state->life = 0x14;
@@ -180,7 +180,7 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
                 sprite->scale_y = ONE / 2;
                 expanding_state->z = rand() - 0x20000;
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-                sprite->clut = 0x7DC0;
+                sprite->clut = CLUT_ID(0, 503);
                 sprite->flags |= SPRITE_OWN_CLUT;
                 select_record_entry_and_value(sprite, directional_sprite_entries, 0);
             }
@@ -290,7 +290,7 @@ void update_attached_effect_motion(AttachedProjectileSpellBody *body, ObjectPosi
     case ATTACHED_MOTION_LAUNCH:
         {
 
-            effect_node = allocate_flagged_object_node(0x12);
+            effect_node = allocate_flagged_object_node(NODE_WITH_SPRITE);
 
             if (effect_node != 0) {
                 SpriteFrameState *effect_part;

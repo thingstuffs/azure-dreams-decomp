@@ -1,4 +1,5 @@
 #include "shared/sprite_part_command.h"
+#include "dungeon/item/position.h"
 #include "shared/gpu_packets.h"
 #include "dungeon/globals.h"
 #include "engine/scene.h"
@@ -115,7 +116,6 @@ extern SpritePartCommand positioned_motion_sprite_data[];
 extern s16 curved_trail_sample_count;
 /* The first sample saves only the integer halves of the three coordinates. */
 extern FixedPosition3D curved_trail_position;
-s32 calculate_planar_heading(s16 start_x, s16 start_y, s16 end_x, s16 end_y);
 extern u8 linked_homing_part_animated_flags[];
 extern u8 homing_effect_frame_particle_counts[];
 #include "dungeon/player/actor_sprite_sources.h"

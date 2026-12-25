@@ -24,9 +24,9 @@ void load_catalog_adjacent_detail_texture(CatalogDisplay *display) {
             return;
         }
     } else {
-        pack_tagged_resource_descriptor(8, catalog_texture_buffer, catalog_texture_request,
+        pack_tagged_resource_descriptor(8, catalog_texture_buffer, &catalog_texture_request,
                       catalog_texture_resources[display->selected_entry][1]);
-        Control_CD(CdlReadN, catalog_texture_request, 0);
+        Control_CD(CdlReadN, &catalog_texture_request, 0);
         display->texture_load_done = 0;
         Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &display->texture_load_done);
         display->texture_load_phase++;

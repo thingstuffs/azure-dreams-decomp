@@ -6,7 +6,7 @@
 #include "shared/object_node.h"
 
 /* Advances object state, updates coordinates and size, or sets status flags. */
-void update_object_state_and_size(SceneTileObject *tile) {
+void update_object_state_and_size(MenuLineBody *tile) {
     s32 state;
     s32 size;
     u16 state_bits;
@@ -24,7 +24,7 @@ void update_object_state_and_size(SceneTileObject *tile) {
         s32 coord;
         s32 offset;
 
-        coords_ref = tile->linked;
+        coords_ref = tile->owner;
         tile->panel.x = ((*coords_ref)->x.w.i / 32) + 0x94;
         tile->panel.y = ((*coords_ref)->y.w.i / 32) + 0x75;
         coord = (*coords_ref)->z.w.i;

@@ -45,7 +45,7 @@ ActorRecord *spawn_mode_dependent_112_object(s16 flags, s16 tile_x, s16 tile_y, 
     s32 kind;
     s8 saved_tile_x; s8 saved_tile_y;
     saved_tile_x = tile_x; saved_tile_y = tile_y;
-    object = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object) {
         actor = NODE_BODY(object);
         actor->species = MONSTER_VOLCANO;
@@ -496,8 +496,8 @@ void update_actor_targeting_and_movement(ActorRecord *body, ObjectPosition *posi
                 s32 direction_offset;
                 s32 target_x;
                 s32 target_y;
-                direction += player_angle >> 9;
-                direction_offset = direction & 7;
+                direction += player_angle >> DIRECTION_SHIFT;
+                direction_offset = direction & DIRECTION_MASK;
                 target_x = reference_tile_object.tile_x + (u16)dir_step_x[direction_offset];
                 target_y = reference_tile_object.tile_y + (u16)dir_step_y[direction_offset];
                 if ((tile->tile_x == (u16) target_x) && (tile->tile_y == (u16) target_y)) {
@@ -530,7 +530,7 @@ void update_actor_targeting_and_movement(ActorRecord *body, ObjectPosition *posi
                 if (target_record != 0) {
                     if (target_record->flags1C & ACTOR_PLAYER_SIDE) {
                         if (get_actor_height_difference(target_record, actor) < 0x81) {
-                            if (check_diagonal_side_height((actor->facing >> 9) & 0xFFFF, tile->tile_x,
+                            if (check_diagonal_side_height((actor->facing >> DIRECTION_SHIFT) & 0xFFFF, tile->tile_x,
                                 tile->tile_y, actor->ground_height - HEIGHT_STEP) != 0) {
                                 actor->movement_queue_state &= PATH_LENGTH_MASK;
                                 return;
@@ -548,7 +548,7 @@ void update_actor_targeting_and_movement(ActorRecord *body, ObjectPosition *posi
                     reference_tile_object.tile_x, reference_tile_object.tile_y, angle_flags);
                 if (test_neighbor_position_relation(tile->tile_x, tile->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y) != 0) {
                     if (get_actor_height_difference(primary_actor_record, actor) < 0x81) {
-                        if (check_diagonal_side_height((actor->facing >> 9) & 0xFFFF, tile->tile_x,
+                        if (check_diagonal_side_height((actor->facing >> DIRECTION_SHIFT) & 0xFFFF, tile->tile_x,
                             tile->tile_y, actor->ground_height - HEIGHT_STEP) != 0) {
                             actor->movement_queue_state &= PATH_LENGTH_MASK;
                             return;
@@ -850,7 +850,7 @@ s32 try_begin_action_on_tile_ahead(ActorRecord *body, ObjectPosition *source_pos
     x = base_x;
     y = base_y;
     direction = FACING_DIRECTION(actor->facing);
-    if (check_layer_offset_height(tile_origin(x), tile_origin(y), actor->ground_height, direction << 9) != 0) {
+    if (check_layer_offset_height(tile_origin(x), tile_origin(y), actor->ground_height, direction << DIRECTION_SHIFT) != 0) {
 return_tail:
         return result;
     }
@@ -1052,7 +1052,7 @@ void resolve_actor_attack_damage(ActorRecord *body, ObjectPosition *position, Sp
     case ACTOR_QUICK_ATTACK_STRIKE:
         if ((sprite->frame_index == 7) &&
             (sprite->flags & SPRITE_ANIM_STEPPED)) {
-            play_sound_if_enabled(0x808);
+            play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         }
         if (((sprite->frame_index == 9) &&
              (sprite->flags & SPRITE_ANIM_STEPPED)) ||
@@ -1619,7 +1619,7 @@ void advance_actor_state_with_child(ActorRecord *actor, ObjectPosition *context,
         creature_height = creature->ground_height;
         object_flag_block.flags = global_flags | OBJECT_REMOVE_PENDING;
 
-        offset_index = (direction_bits >> 1) & 7;
+        offset_index = (direction_bits >> 1) & DIRECTION_MASK;
         x_offsets = dir_step_x;
         x_offset = x_offsets + offset_index;
         world_x = tile_origin(sprite->tile_x + *x_offset);
@@ -1786,7 +1786,7 @@ void create_four_gray_sprite_effects(ActorRecord *actor, ObjectPosition *source_
     resolve_record_orientation_or_fallback(origin->source, origin, &offset, 0);
     effect_data = update_gray_sprite_burst_effect;
     for (effect_index = 0; effect_index < 4; effect_index++) {
-        effect = allocate_flagged_object_node(0x212);
+        effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (effect != 0) {
             render_config = &secondary_sprite;
             render_data = effect->sprite;
@@ -1839,7 +1839,7 @@ ObjectNodeHeader *create_gray_sprite_ahead(ActorRecord *actor, ObjectPosition *i
     GrowingGraySpriteBody *effect_state;
     ObjectNodeHeader *effect;
 
-    effect = allocate_flagged_object_node(0x212);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         s32 world_y;
         s32 direction_offset;
@@ -1852,7 +1852,7 @@ ObjectNodeHeader *create_gray_sprite_ahead(ActorRecord *actor, ObjectPosition *i
         effect_state->direction = FACING_DIRECTION(actor->facing);
         sprite = effect->sprite;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-        sprite->clut = 0x7E40;
+        sprite->clut = CLUT_ID(0, 505);
         sprite->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(sprite, &wall_of_ice_sprite_sources, 0);
         advance_sprite_animation_and_textures(sprite);
@@ -1864,8 +1864,8 @@ ObjectNodeHeader *create_gray_sprite_ahead(ActorRecord *actor, ObjectPosition *i
         direction_offset = effect_state->direction;
         world_x = ((source_sprite->tile_x + (u16)dir_step_x[direction_offset]) << 0x10) >> 0xA;
         world_y = ((source_sprite->tile_y + (u16)dir_step_y[direction_offset]) << 0x10) >> 0xA;
-        position->x.w.i = world_x + 0x20;
-        position->y.w.i = world_y + 0x20;
+        position->x.w.i = world_x + TILE_SIZE / 2;
+        position->y.w.i = world_y + TILE_SIZE / 2;
         height_limit = sample_terrain_surface_height(world_x, world_y, actor->ground_height - HEIGHT_STEP) << 0x10;
         if (height_limit < position->z.v) {
             position->z.v = height_limit;

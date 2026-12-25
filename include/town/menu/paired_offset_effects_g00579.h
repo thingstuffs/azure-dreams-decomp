@@ -9,27 +9,11 @@ struct ObjectPosition;
 struct TownObjectRecord;
 struct SpriteFrameState;
 
-
-
-/* Pair of source offsets used for both spawned positions. */
-typedef struct PairedEffectOffsets {
-    u8 pad_00[0x4];
-    s32 first_component;
-    u8 pad_08[0x8];
-    s32 second_component;
-} PairedEffectOffsets;
-
-/* The ramp passes its own body again for the offsets used by both spawns. */
-typedef struct PairedEffectState {
-    u8 pad_00[0xC];
-    PairedEffectOffsets *offsets;
-} PairedEffectState;
-
 #include "town/menu/object/create_positioned_sprite_object_g01142.h"
 #include "shared/entity.h"
 
-extern PairedEffectOffsets paired_effect_spawn_offsets;
+extern struct CollisionBounds raised_effect_object_bounds;
 
-void create_paired_offset_effects(struct TownObjectRecord *owner, PairedEffectState *spawn_state, IntVector3 *origin, struct SpriteFrameState *sprite);
+void create_paired_offset_effects(struct TownObjectRecord *owner, struct TownObjectRecord *effect, IntVector3 *origin, struct SpriteFrameState *sprite);
 
 #endif

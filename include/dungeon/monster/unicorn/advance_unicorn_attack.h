@@ -18,7 +18,6 @@
 
 
 
-void select_sprite_entry(void *object_data, s16 table_index, s16 entry_index);
 
 #include "dungeon/monster/unicorn.h"
 extern u8 unicorn_attack_launch_direction_frames[];

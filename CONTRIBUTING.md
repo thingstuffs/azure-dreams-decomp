@@ -5,10 +5,23 @@ types and ownership with evidence: a byte match establishes output identity,
 not the meaning of a proposed name. Keep changes small enough to review as one
 function, feature or coherent rename/type change.
 
-The [remaining-work measure](README.md#remaining-work) lists what is still
-open: pointer casts, prototypes, record types, unions, data types and
-unclassed disc bytes. [Open work](docs/OPEN_ITEMS.md) explains how to choose a
-task.
+New here? Read in this order:
+
+1. [README](README.md): what the project is.
+2. [Build](docs/BUILD.md): from a clean machine to a build that matches your disc.
+3. [Layout](docs/LAYOUT.md): where things are.
+4. [One change from start to finish](docs/WORKED_EXAMPLE.md).
+5. [Glossary](docs/GLOSSARY.md): look words up when you meet them.
+
+[Open work](docs/OPEN_ITEMS.md) says what is left and how to find a task.
+
+## What works without the disc
+
+| Without a disc | Needs your disc and the tools |
+| --- | --- |
+| Reading the source, finding files, searching evidence | Compiling and comparing |
+| Correcting pages, checking links | `make`, `make check` |
+| Reporting a mistake in a name, comment or page | Proving a changed name, type or statement |
 
 ## Inputs and rights
 
@@ -24,13 +37,12 @@ explains the rights boundary. Original contributions use the project
 
 ## Find the source and record the evidence
 
-Run from the repository root; these lookups need no disc:
+Run from the repository root. These commands need no disc:
 
 ```sh
 python3 tools/source_layout.py path town/func_8008D54C
 python3 tools/source_layout.py ids src/town/scene/copy_words_backward_from_offset.c
-python3 tools/source_layout.py --root . check
-python3 tools/row_db.py check
+python3 tools/evidence.py show town/func_8032F844
 ```
 
 Use the resolver's current result for the row you are editing. A physical
@@ -60,8 +72,8 @@ nice -n 10 python3 tools/verify.py town/func_8008D54C \
 
 Replace the ID and path for your change. `--gate` requests the additional
 window check when required; the verifier can report registered scorer/gate
-equivalence instead. This diagnostic is useful for iteration, but it does not
-replace integration proof or renew a module certificate.
+equivalence instead. This is quick feedback while you work; the proof is the
+build below.
 
 A declaration, shared header or TU edit needs checks of every consuming TU and
 placement. For a rename/type/header rewrite, the complete-TU identity helper
@@ -80,8 +92,18 @@ nice -n 10 python3 tools/typing/tu_identity.py compare \
 
 The helper discovers the affected physical TUs and checks raw object,
 canonical assembly and canonical object identity. Inspect failures and the
-reported closure; do not present a snapshot made after an edit as a before
-proof. [Rename proof](docs/RENAME_PROOF.md) covers aliases and relocations.
+reported closure; a snapshot made after the edit proves nothing.
+
+**A change of names only** needs the same proof. A name can change the register
+choice of an old compiler, and a moved line changes `__LINE__`. Equal instructions are
+not enough either, because the target of a call is stored beside them. The helper
+compares both. Renaming a field in a shared header reaches every file that
+includes it, also those you did not edit.
+
+Function and global names also go into `config/names.tsv` with their evidence. The
+row ID and the address symbol stay. Whether the new name is *right* is a separate
+question that no comparison of bytes answers: see
+[choosing a name](docs/EVIDENCE.md#choosing-a-name).
 
 For complete integration proof in a provisioned checkout:
 
@@ -91,13 +113,20 @@ make -j4
 make check
 ```
 
-The current image proof must bind the changed sources, headers, recipes and
-tools. Old passing receipts do not prove new inputs. Complete images,
-diagnostic recipe/placement layouts and switch-table contents are compared
-with your disc; imported gaps are accounted separately. Native TUs record
-whether genuine ASPSX comparison ran. Historical module-certificate renewal
-and the all-window loop are retired from this workflow. See
-[what the build check proves](docs/BUILD.md#what-the-check-proves).
+`make check` compares every image with your disc. Run it on the tree you hand in; an
+older result does not count. See
+[what the build check proves](docs/BUILD.md#what-the-check-proves). If you have
+Sony's assembler, `make genuine-check` also compares the objects with it.
+
+Then run the cheap checks, where `BASE` is the commit you started from:
+
+```sh
+python3 tools/preflight.py --base BASE
+```
+
+It stops at the first failure and says what to do. [PREFLIGHT.md](docs/PREFLIGHT.md)
+lists the steps. When you changed a tool, `tools/tests/run_all.sh` runs all tool
+tests.
 
 Run tests for tools or behavior you changed and include the commands, exit
 statuses and compact results with the pull request. Explain any retained
@@ -114,7 +143,7 @@ proof that a rewrite is safe.
 | Locals and parameters | `snake_case` | `slot_index` |
 | Constants and macros | `UPPER_SNAKE_CASE` | `ITEM_KIND_HERB` |
 | Unknown fields | Offset-based `unk_XX` with explicit padding | `unk_1C` |
-| Unrecovered functions/data | Keep the address identifier | `func_8008D54C`, `D_80283000` |
+| Unrecovered functions/data | Keep the address identifier | `func_80F90A60`, `D_800814A0` |
 
 Use a verb for a function where it describes the operation; preserve an
 original developer spelling proven by the disc. Names need to be unique within
@@ -145,8 +174,14 @@ Keep a byte-sensitive exception documented when moving it changes output.
 
 Matching copies share one home implementation through placements (decision 75).
 Do not duplicate C to make a second image work. See
-[decisions 61, 73, 74 and 75](docs/evidence/r97_decisions.md) and
-[symbol conventions](docs/SYMBOLS.md).
+[decisions 61, 73, 74 and 75](docs/DECISIONS.md).
+
+### Marks in comments
+
+Some comments begin with a fixed word that tools read: `BYTES:` (odd C that the bytes
+need), `PAD:`, `UNION:`, `BUG:` (a mistake of the original game) and
+`Unprototyped:`. The [glossary](docs/GLOSSARY.md#marks-in-comments) explains them.
+Add one only with its reason, and only after plainer C has failed.
 
 ### Names, constants and generated records
 
@@ -189,14 +224,17 @@ separately and explain that it changes the game's bytes.
 
 ## Before submitting
 
-Check source/layout consistency and the links in the public documentation:
+The preflight covers a source change. For a change of pages only, these are enough and
+need no disc:
 
 ```sh
-python3 tools/row_db.py check
 python3 tools/source_layout.py --root . check
-python3 tools/docs/check_links.py README.md CONTRIBUTING.md docs/BUILD.md docs/LAYOUT.md docs/README.md docs/guide
+python3 tools/docs/check_links.py
 python3 tools/prepublish_scan.py
 ```
+
+`python3 tools/row_db.py check` checks the tables of rows. It reads your extracted
+disc and reports problems when there is none.
 
 The pre-publish scan already lists some oversized ledger and index files and
 two placeholder test addresses on a clean checkout; a change should add no new

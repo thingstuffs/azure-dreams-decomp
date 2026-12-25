@@ -2,7 +2,7 @@
 #include "town/scene/state_data.h"
 #include "town/scene.h"
 
-/* Check whether the selected record byte at offset 0x16 is at least two. */
+/* Whether the ordered dish earns one of the two last remarks. */
 s32 is_selected_row_byte_at_least_2(void) {
-    return scene_rows[selected_scene_row_index].lookup_index >= 2;
+    return restaurant_dishes[selected_dish_index].remark_index >= 2;
 }

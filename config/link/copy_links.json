@@ -221,6 +221,18 @@
    "func_80171F64": "func_801728D4",
    "func_80172628": "func_801729EC"
   },
+  "dungeon/func_80AC854C": {
+   "func_80174574": {
+    "copy": "func_801743E8",
+    "source": "src/dungeon/monster/kewne/update_kewne_parent_motion.c"
+   }
+  },
+  "dungeon/func_80AC88DC": {
+   "func_80174574": {
+    "copy": "func_801743E8",
+    "source": "src/dungeon/monster/kewne/update_kewne_parent_motion.c"
+   }
+  },
   "dungeon/func_80ACD3AC": {
    "func_80171728": {
     "copy": "func_8016B728",
@@ -576,6 +588,7 @@
    }
   },
   "dungeon/func_80DBA620": {
+   "func_8014D810": "func_801725C8",
    "func_80171DA0": "func_80172D74",
    "func_80171F64": "func_80172F38",
    "func_80172628": "func_80173050"
@@ -828,7 +841,11 @@
     "copy": "func_80170E68",
     "source": "src/dungeon/monster/blume/dispatch_blume_actions.c"
    },
-   "func_80171F64": "func_80171F94"
+   "func_80171F64": "func_80171F94",
+   "func_80174574": {
+    "copy": "func_80173CEC",
+    "source": "src/dungeon/monster/kewne/update_kewne_parent_motion.c"
+   }
   },
   "dungeon/func_80F63070": {
    "func_80171E20": {
@@ -1024,6 +1041,12 @@
   },
   "dungeon/func_810ADDF4": {
    "func_80171DA0": "func_80171EBC"
+  },
+  "dungeon/func_810AFA04": {
+   "func_80174574": {
+    "copy": "func_80173A20",
+    "source": "src/dungeon/monster/kewne/update_kewne_parent_motion.c"
+   }
   },
   "dungeon/func_81251D14": {
    "func_80172628": "func_80172330"
@@ -2362,6 +2385,12 @@
   "town/func_8065BF68": {
    "func_80019C68": "func_800174E0"
   },
+  "town/func_8065BFB4": {
+   "func_80018ABC": "func_80016CB4"
+  },
+  "town/func_8065C000": {
+   "func_80018ABC": "func_80016CB4"
+  },
   "town/func_8065CB30": {
    "func_80019ADC": "func_80017354"
   },
@@ -2616,6 +2645,11 @@
    "func_8001ACE8": "func_80018594"
   },
   "town/func_806D462C": {
+   "func_80019BC0": {
+    "copy": "func_80017724",
+    "source": "src/town/scene/flags/set_current_entry_script_flag.c",
+    "foff": "0x655724"
+   },
    "func_80019D44": "func_800178A8",
    "func_80019DFC": "func_80017960",
    "func_8001ACE8": "func_80018594",
@@ -2726,6 +2760,13 @@
   "town/func_806D85A0": {
    "func_8001B038": "func_8001876C",
    "func_8001D280": "func_80017024"
+  },
+  "town/func_806DB114": {
+   "func_8001B0C8": {
+    "copy": "func_8001744C",
+    "source": "src/town/player/get_linked_record_field.c",
+    "foff": "0x65C44C"
+   }
   },
   "town/func_806F1A08": {
    "func_8001AD60": "func_800177BC"
@@ -2951,66 +2992,73 @@
     "foff": "0x799934"
    }
   },
+  "town/func_8081E9A4": {
+   "func_8052B1EC": {
+    "copy": "func_8002222C",
+    "foff": "0x79FA2C",
+    "source": "src/town/scene/fall_to_height_capped_at_zero.c"
+   }
+  },
   "town/func_80874C08": {
    "func_80702670": {
     "copy": "func_80701808",
-    "source": "src/town/shop/state/shop_set_indexed_flag.c"
+    "source": "src/town/devkit/set_indexed_flag.c"
    },
    "func_807026C0": {
     "copy": "func_80701858",
-    "source": "src/town/shop/state/shop_clear_indexed_flag.c"
+    "source": "src/town/devkit/clear_indexed_flag.c"
    },
    "func_80702714": {
     "copy": "func_807018AC",
-    "source": "src/town/shop/state/shop_test_indexed_flag.c"
+    "source": "src/town/devkit/test_indexed_flag.c"
    }
   },
   "town/func_80874C9C": {
    "func_80702714": {
     "copy": "func_807018AC",
-    "source": "src/town/shop/state/shop_test_indexed_flag.c"
+    "source": "src/town/devkit/test_indexed_flag.c"
    }
   },
   "town/func_80874D24": {
    "func_807026C0": {
     "copy": "func_80701858",
-    "source": "src/town/shop/state/shop_clear_indexed_flag.c"
+    "source": "src/town/devkit/clear_indexed_flag.c"
    }
   },
   "town/func_80874D54": {
    "func_80702670": {
     "copy": "func_80701808",
-    "source": "src/town/shop/state/shop_set_indexed_flag.c"
+    "source": "src/town/devkit/set_indexed_flag.c"
    }
   },
   "town/func_80874E18": {
    "func_80702714": {
     "copy": "func_807018AC",
-    "source": "src/town/shop/state/shop_test_indexed_flag.c"
+    "source": "src/town/devkit/test_indexed_flag.c"
    }
   },
   "town/func_80875404": {
    "func_80702714": {
     "copy": "func_807018AC",
-    "source": "src/town/shop/state/shop_test_indexed_flag.c"
+    "source": "src/town/devkit/test_indexed_flag.c"
    }
   },
   "town/func_8087568C": {
    "func_80702714": {
     "copy": "func_807018AC",
-    "source": "src/town/shop/state/shop_test_indexed_flag.c"
+    "source": "src/town/devkit/test_indexed_flag.c"
    }
   },
   "town/func_8087FD58": {
    "func_80702670": {
     "copy": "func_80701090",
-    "source": "src/town/shop/state/shop_set_indexed_flag.c"
+    "source": "src/town/devkit/set_indexed_flag.c"
    }
   },
   "town/func_8087FE98": {
    "func_807026C0": {
     "copy": "func_807010E0",
-    "source": "src/town/shop/state/shop_clear_indexed_flag.c"
+    "source": "src/town/devkit/clear_indexed_flag.c"
    }
   },
   "town/func_8087FEF0": {
@@ -3020,17 +3068,17 @@
    },
    "func_8070207C": {
     "copy": "func_80700C54",
-    "source": "src/town/devkit/shop_dispatch_entry_value.c"
+    "source": "src/town/devkit/propagate_indexed_flag_pair.c"
    },
    "func_80702260": {
     "copy": "func_80700E3C",
-    "source": "src/town/devkit/shop_find_first_eligible_entry.c"
+    "source": "src/town/devkit/advance_clear_flag_row.c"
    }
   },
   "town/func_8087FF98": {
    "func_8070207C": {
     "copy": "func_80700C54",
-    "source": "src/town/devkit/shop_dispatch_entry_value.c"
+    "source": "src/town/devkit/propagate_indexed_flag_pair.c"
    }
   },
   "town/func_80880298": {
@@ -3042,18 +3090,18 @@
   "town/func_8088116C": {
    "func_80702670": {
     "copy": "func_80700CD0",
-    "source": "src/town/shop/state/shop_set_indexed_flag.c"
+    "source": "src/town/devkit/set_indexed_flag.c"
    }
   },
   "town/func_808811B4": {
    "func_80702110": "func_807008FC",
    "func_80702670": {
     "copy": "func_80700CD0",
-    "source": "src/town/shop/state/shop_set_indexed_flag.c"
+    "source": "src/town/devkit/set_indexed_flag.c"
    },
    "func_807026C0": {
     "copy": "func_80700D20",
-    "source": "src/town/shop/state/shop_clear_indexed_flag.c"
+    "source": "src/town/devkit/clear_indexed_flag.c"
    },
    "func_80702714": "func_80700D74"
   },
@@ -3061,24 +3109,24 @@
    "func_80702110": "func_807008FC",
    "func_80702670": {
     "copy": "func_80700CD0",
-    "source": "src/town/shop/state/shop_set_indexed_flag.c"
+    "source": "src/town/devkit/set_indexed_flag.c"
    },
    "func_807026C0": {
     "copy": "func_80700D20",
-    "source": "src/town/shop/state/shop_clear_indexed_flag.c"
+    "source": "src/town/devkit/clear_indexed_flag.c"
    },
    "func_80702714": "func_80700D74"
   },
   "town/func_8088134C": {
    "func_80702714": {
     "copy": "func_80700D74",
-    "source": "src/town/shop/state/shop_test_indexed_flag.c"
+    "source": "src/town/devkit/test_indexed_flag.c"
    }
   },
   "town/func_808813CC": {
    "func_807026C0": {
     "copy": "func_80700D20",
-    "source": "src/town/shop/state/shop_clear_indexed_flag.c"
+    "source": "src/town/devkit/clear_indexed_flag.c"
    }
   },
   "town/func_80881424": {
@@ -3100,29 +3148,29 @@
   "town/func_80883198": {
    "func_80702670": {
     "copy": "func_80700BD8",
-    "source": "src/town/shop/state/shop_set_indexed_flag.c"
+    "source": "src/town/devkit/set_indexed_flag.c"
    }
   },
   "town/func_808831E0": {
    "func_80702110": {
     "copy": "func_80700928",
-    "source": "src/town/devkit/shop_skip_accepted_entries.c"
+    "source": "src/town/devkit/test_flag_list_terminator.c"
    },
    "func_80702260": {
     "copy": "func_80700A78",
-    "source": "src/town/devkit/shop_find_first_eligible_entry.c"
+    "source": "src/town/devkit/advance_clear_flag_row.c"
    },
    "func_80702670": {
     "copy": "func_80700BD8",
-    "source": "src/town/shop/state/shop_set_indexed_flag.c"
+    "source": "src/town/devkit/set_indexed_flag.c"
    },
    "func_807026C0": {
     "copy": "func_80700C28",
-    "source": "src/town/shop/state/shop_clear_indexed_flag.c"
+    "source": "src/town/devkit/clear_indexed_flag.c"
    },
    "func_80702714": {
     "copy": "func_80700C7C",
-    "source": "src/town/shop/state/shop_test_indexed_flag.c"
+    "source": "src/town/devkit/test_indexed_flag.c"
    }
   },
   "town/func_808B2B98": {
@@ -3132,7 +3180,7 @@
    },
    "func_80702714": {
     "copy": "func_80700DC0",
-    "source": "src/town/shop/state/shop_test_indexed_flag.c"
+    "source": "src/town/devkit/test_indexed_flag.c"
    }
   },
   "town/func_808B2CB0": {
@@ -3148,11 +3196,11 @@
    },
    "func_80700D54": {
     "copy": "func_807002D4",
-    "source": "src/town/scene/set_devkit_flag_by_index.c"
+    "source": "src/town/devkit/set_devkit_flag_for_index.c"
    },
    "func_80701404": {
     "copy": "func_8070090C",
-    "source": "src/town/devkit/call_devkit_callback_at_first_failure.c"
+    "source": "src/town/devkit/call_page_1_callback_at_first_clear_flag.c"
    }
   },
   "town/func_808B2FE4": {
@@ -3162,11 +3210,11 @@
    },
    "func_80700D54": {
     "copy": "func_807002D4",
-    "source": "src/town/scene/set_devkit_flag_by_index.c"
+    "source": "src/town/devkit/set_devkit_flag_for_index.c"
    },
    "func_80701404": {
     "copy": "func_8070090C",
-    "source": "src/town/devkit/call_devkit_callback_at_first_failure.c"
+    "source": "src/town/devkit/call_page_1_callback_at_first_clear_flag.c"
    }
   },
   "town/func_808B3074": {
@@ -3176,11 +3224,11 @@
    },
    "func_80700D54": {
     "copy": "func_807002D4",
-    "source": "src/town/scene/set_devkit_flag_by_index.c"
+    "source": "src/town/devkit/set_devkit_flag_for_index.c"
    },
    "func_80701404": {
     "copy": "func_8070090C",
-    "source": "src/town/devkit/call_devkit_callback_at_first_failure.c"
+    "source": "src/town/devkit/call_page_1_callback_at_first_clear_flag.c"
    }
   },
   "town/func_808B3220": {
@@ -3190,11 +3238,11 @@
    },
    "func_80700D54": {
     "copy": "func_807002D4",
-    "source": "src/town/scene/set_devkit_flag_by_index.c"
+    "source": "src/town/devkit/set_devkit_flag_for_index.c"
    },
    "func_8070168C": {
     "copy": "func_80700B7C",
-    "source": "src/town/scene/call_indexed_callback_failed_test.c"
+    "source": "src/town/devkit/call_page_2_callback_at_first_clear_flag.c"
    }
   },
   "town/func_808B32AC": {
@@ -3204,35 +3252,35 @@
    },
    "func_80700D54": {
     "copy": "func_807002D4",
-    "source": "src/town/scene/set_devkit_flag_by_index.c"
+    "source": "src/town/devkit/set_devkit_flag_for_index.c"
    },
    "func_8070168C": {
     "copy": "func_80700B7C",
-    "source": "src/town/scene/call_indexed_callback_failed_test.c"
+    "source": "src/town/devkit/call_page_2_callback_at_first_clear_flag.c"
    }
   },
   "town/func_808B8108": {
    "func_8070207C": {
     "copy": "func_800035D4",
-    "source": "src/town/devkit/shop_dispatch_entry_value.c"
+    "source": "src/town/devkit/propagate_indexed_flag_pair.c"
    },
    "func_80702260": {
     "copy": "func_800037B8",
-    "source": "src/town/devkit/shop_find_first_eligible_entry.c"
+    "source": "src/town/devkit/advance_clear_flag_row.c"
    },
    "func_80702314": {
     "copy": "func_8000386C",
-    "source": "src/town/devkit/state/shop_check_selected_entry_state.c"
+    "source": "src/town/devkit/get_selected_flag_state.c"
    },
    "func_80702360": {
     "copy": "func_800038B8",
-    "source": "src/town/devkit/state/shop_update_availability_flag.c"
+    "source": "src/town/devkit/update_combined_flag.c"
    }
   },
   "town/func_808B8360": {
    "func_80702670": {
     "copy": "func_80003BCC",
-    "source": "src/town/shop/state/shop_set_indexed_flag.c"
+    "source": "src/town/devkit/set_indexed_flag.c"
    }
   },
   "town/func_808B85F0": {
@@ -3244,12 +3292,12 @@
   "town/func_808B9394": {
    "func_80700D58": {
     "copy": "func_A0700348",
-    "source": "src/town/devkit/grid_run_bit_set_operation_a.c"
+    "source": "src/town/devkit/set_flag_152_if_entry_bit_0.c"
    },
    "func_80702110": "func_A07002D8",
    "func_80702260": {
     "copy": "func_A070042C",
-    "source": "src/town/devkit/shop_find_first_eligible_entry.c"
+    "source": "src/town/devkit/advance_clear_flag_row.c"
    },
    "func_80702670": "func_A07006AC",
    "func_807026C0": "func_A07006FC",
@@ -3258,25 +3306,25 @@
   "town/func_808B94E0": {
    "func_80003544": {
     "copy": "func_A07001B4",
-    "source": "src/town/scene/print_scene_sequence_number_sno.c"
+    "source": "src/town/devkit/print_scene_sequence_number_sno.c"
    },
    "func_80700E98": {
     "copy": "func_A0700488",
-    "source": "src/town/devkit/grid_process_six_entry_pairs_a.c"
+    "source": "src/town/devkit/clear_six_flag_pairs.c"
    },
    "func_8070207C": {
     "copy": "func_A0700244",
-    "source": "src/town/devkit/shop_dispatch_entry_value.c"
+    "source": "src/town/devkit/propagate_indexed_flag_pair.c"
    },
    "func_80702260": {
     "copy": "func_A070042C",
-    "source": "src/town/devkit/shop_find_first_eligible_entry.c"
+    "source": "src/town/devkit/advance_clear_flag_row.c"
    }
   },
   "town/func_808B95A4": {
    "func_8070207C": {
     "copy": "func_A0700244",
-    "source": "src/town/devkit/shop_dispatch_entry_value.c"
+    "source": "src/town/devkit/propagate_indexed_flag_pair.c"
    }
   },
   "town/func_808B98D0": {
@@ -3288,15 +3336,15 @@
   "town/func_808BB364": {
    "func_80003544": {
     "copy": "func_800006C4",
-    "source": "src/town/scene/print_scene_sequence_number_sno.c"
+    "source": "src/town/devkit/print_scene_sequence_number_sno.c"
    },
    "func_8070096C": {
     "copy": "func_80000858",
-    "source": "src/town/devkit/trigger_selected_entry_operation.c"
+    "source": "src/town/devkit/set_flag_278_if_entry_bit_0.c"
    },
    "func_8070207C": {
     "copy": "func_80000754",
-    "source": "src/town/devkit/shop_dispatch_entry_value.c"
+    "source": "src/town/devkit/propagate_indexed_flag_pair.c"
    }
   },
   "town/func_808BB5EC": {

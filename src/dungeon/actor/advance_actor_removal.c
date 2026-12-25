@@ -110,7 +110,7 @@ s32 advance_actor_removal(ActorRecord *body, ObjectPosition *position, SpriteFra
             break;
         }
         if (visual->clut == 0) {
-            visual->clut = 0xFF80;
+            visual->clut = -CLUT_ROWS(2);
         }
         visual->tpage_abr = BLEND_ADD;
         visual->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;

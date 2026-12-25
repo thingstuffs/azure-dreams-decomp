@@ -2,7 +2,7 @@
 """An isolated SLUS link gate: prove slus TU texts AT A GIVEN RECIPE by building the whole executable in a
 private copy of build_slus/ and comparing it with retail (config/slus_006.14.sha1 + baserom/).
 
-Why this exists (fidelity step 4, docs/TOOLCHAIN_FIDELITY_PLAN.md).  tools/verify.py scores a slus row by
+Why this exists (docs/FIDELITY.md).  tools/verify.py scores a slus row by
 object identity (or masked disassembly) against the cached PINNED object (ledger/cache/slus_dis, built from
 raw/ at the registered recipe).  A pinned page-constant text assembles `lui $2,0x8008` as a literal
 immediate, while its natural spelling carries `lui $2,%hi(D_80082E60)` + an R_MIPS_HI16 relocation: the

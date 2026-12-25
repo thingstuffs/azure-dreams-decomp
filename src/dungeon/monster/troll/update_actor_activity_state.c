@@ -437,8 +437,8 @@ void update_directional_action_display(ActorRecord *body, ObjectPosition *positi
             return;
         }
         display->frameTable = troll_stored_path_frames;
-        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-        select_sprite_entry(display, troll_stored_path_frames[direction_index & 7], 0);
+        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(display, troll_stored_path_frames[direction_index & DIRECTION_MASK], 0);
         return;
     case TROLL_SWORD_FIRST:
         if (display->frameTable != troll_kind14_direction_frames ||
@@ -446,8 +446,8 @@ void update_directional_action_display(ActorRecord *body, ObjectPosition *positi
             return;
         }
         display->frameTable = troll_frame_set;
-        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-        select_sprite_entry(display, troll_frame_set[direction_index & 7], 0);
+        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(display, troll_frame_set[direction_index & DIRECTION_MASK], 0);
         return;
     case TROLL_SWORD_SECOND:
         if (display->frameTable != troll_kind15_direction_frames ||
@@ -455,8 +455,8 @@ void update_directional_action_display(ActorRecord *body, ObjectPosition *positi
             return;
         }
         display->frameTable = troll_frame_set_4;
-        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-        select_sprite_entry(display, troll_frame_set_4[direction_index & 7], 0);
+        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(display, troll_frame_set_4[direction_index & DIRECTION_MASK], 0);
         return;
     default:
         return;

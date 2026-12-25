@@ -22,7 +22,6 @@ typedef struct ItemMenuSceneState {
 
 /* The delay callback and the cursor transition use the same display payload.
  * Its complete access view and callback declarations live in the shop header. */
-typedef struct ItemMenuTransition ItemMenuDelayState;
 
 /* Signed flag word at +0x1C of the shop record. */
 
@@ -103,7 +102,7 @@ typedef struct ItemMenuStateNode {
 /* Link block the item-menu object's node addresses as its sprite part (node->sprite); it points at
  * the object's display block and display position (initialize_item_menu_linked_blocks). */
 typedef struct ItemMenuDisplayLinks {
-    int unk_00;
+    int draw_commands;
     ItemMenuDisplayBlock *display;
     ItemMenuDisplayPosition *position;
 } ItemMenuDisplayLinks;

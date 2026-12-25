@@ -23,7 +23,7 @@ void request_scene_dispatch_state(s32 requested_state)
     runtime_dispatch_state.next_entry = requested_state;
     if (current_state != state_entry->mode) {
         if ((requested_state & 0xFFFF) == 5) {
-            SD_Call(0x72);
+            SD_Call(AUDIO_STOP_EFFECTS);
         }
         scene_music_hold = 0;
     }

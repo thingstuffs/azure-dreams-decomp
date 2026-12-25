@@ -28,13 +28,13 @@ extern u8 gym_test_format_argument[];
 extern CdReadCommand town_init_runtime_resource_key_a;
 extern CdReadCommand town_init_runtime_resource_key_b;
 extern u8 gym_test_string_format[];
-/* Body of the counter node allocated by create_resource_pair_object. */
+/* Body of the counter node allocated by old_gym_initialize. */
 typedef struct GymTimerBody {
     u8 pad_00[2];
     u16 counter;
 } GymTimerBody;
 
-void increment_counter_and_load_resource(GymTimerBody *body);
+void old_gym_count_up(GymTimerBody *body);
 extern u8 gym_timer_format[];
 
 #endif

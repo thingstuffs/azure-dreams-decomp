@@ -5,12 +5,12 @@
 #include "town/minigame/gym.h"
 
 /* Wait for the linked object to clear, then reduce the level and set completion flags. */
-void fade_scene_tile_when_linked_state_clears(SceneTileObject *tile) {
+void fade_scene_tile_when_linked_state_clears(MenuLineBody *tile) {
     GymState *controller;
     s32 state;
     u16 prev_state;
 
-    controller = tile->linked;
+    controller = tile->owner;
     state = tile->state;
     prev_state = tile->state;
 

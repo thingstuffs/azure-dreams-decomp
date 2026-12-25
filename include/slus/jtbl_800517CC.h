@@ -3,7 +3,6 @@
 
 #include "common.h"
 #include "shared/sprite_frame_state.h"
-extern int D_800814A0;
 
 struct Controller;
 typedef struct SineMotionBody {

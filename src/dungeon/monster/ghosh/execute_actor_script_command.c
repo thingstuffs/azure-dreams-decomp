@@ -75,7 +75,7 @@ s32 execute_actor_script_command(ActorRecord *actor, ObjectPosition *position, S
 
     case 0xF0:
         if (actor->action_phase == 0) {
-            actor->facing = get_direction_toward_target_position(position) << 9;
+            actor->facing = get_direction_toward_target_position(position) << DIRECTION_SHIFT;
             if (sprite->frameTable != ghosh_frame_set_9) {
                 sprite->frameTable = ghosh_frame_set_9;
                 direction_index = VIEW_DIRECTION(actor->facing);

@@ -21,9 +21,6 @@ typedef struct {
 
 typedef Rect16 Rect __attribute__((aligned(1)));
 
-extern Rect rotating_rect_effect_clip_rect;
-extern Rect reverse_rotating_sprite_clip_rect;
-
 /* A particle's 12-byte sprite command template, copied unaligned; the copy's two size bytes are rewritten. */
 typedef struct PackedResource { u8 reserved_00[8], width, height, reserved_0A[2]; } __attribute__((packed)) PackedResource;
 

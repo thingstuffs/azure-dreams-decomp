@@ -93,8 +93,9 @@ _sig('puts', 's32', 'const char *')
 _sig('FlushCache', 'void', 'void')
 _sig('InitHeap', 'void', 'void *, u32')
 # an automated lane: kernel/BIOS entry points and the remaining library calls the game makes (documented Psy-Q
-# ABI in the game's scalar aliases; `long` -> s32, record pointers opaque).  B0/A0 table stubs and syscalls
-# are listed in docs/SIGNATURE_SOLVER.md (library prototypes).
+# ABI in the game's scalar aliases; `long` -> s32, record pointers opaque).  They are stubs:
+# table B0: OpenEvent 08, CloseEvent 09, TestEvent 0B, EnableEvent 0C, DisableEvent 0D, erase 45, Krom2RawAdd 51;
+# table A0: rindex 1D; syscall 1 and 2: EnterCriticalSection, ExitCriticalSection.
 _sig('OpenEvent', 's32', 'u32, s32, s32, s32 (*)()')
 _sig('CloseEvent TestEvent DisableEvent', 's32', 's32')
 _sig('EnableEvent', 's32', 'u32')

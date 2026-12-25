@@ -2,4 +2,5 @@
 #include "common.h"
 #include "town.h"
 
-void set_scene_entry_flag_s(void) { D_8001766C = 1; }
+/* A choice handler asks find_first_eligible_entry to go through the choices again. */
+void set_scene_entry_flag_s(void) { pop_house_rescan_requested = 1; }

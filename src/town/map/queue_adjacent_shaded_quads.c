@@ -8,20 +8,20 @@
 #include "town/map/effect.h"
 
 /* Queue two adjoining shaded quads whose vertices fall within the screen margin. */
-void queue_adjacent_shaded_quads(TownRingProjection *strip)
+void queue_adjacent_shaded_quads(SpriteLinkedScratch *strip)
 {
     POLY_G4 *poly;
     DR_MODE *tpage;
     GameWork *render_state_ptr = &g_game_work;
 
-    if ((((u16)(strip->inner_xy + 0x20U) < 0x181) &&
-         ((u16)((strip->inner_xy >> 16) + 0x20) < 0x121)) |
-        (((u16)(strip->middle_xy + 0x20U) < 0x181) &&
-         ((u16)((strip->middle_xy >> 16) + 0x20) < 0x121)) |
-        (((u16)(strip->previous_inner_xy + 0x20U) < 0x181) &&
-         ((u16)((strip->previous_inner_xy >> 16) + 0x20) < 0x121)) |
-        (((u16)(strip->previous_middle_xy + 0x20U) < 0x181) &&
-         ((u16)((strip->previous_middle_xy >> 16) + 0x20) < 0x121))) {
+    if ((((u16)(strip->screen[0].point.x + 0x20) < 0x181) &&
+         ((u16)(strip->screen[0].point.y + 0x20) < 0x121)) |
+        (((u16)(strip->screen[1].point.x + 0x20) < 0x181) &&
+         ((u16)(strip->screen[1].point.y + 0x20) < 0x121)) |
+        (((u16)(strip->screen[2].point.x + 0x20) < 0x181) &&
+         ((u16)(strip->screen[2].point.y + 0x20) < 0x121)) |
+        (((u16)(strip->screen[3].point.x + 0x20) < 0x181) &&
+         ((u16)(strip->screen[3].point.y + 0x20) < 0x121))) {
         GpuContext *poly_state;
         GpuContext *tpage_state;
 
@@ -32,40 +32,40 @@ void queue_adjacent_shaded_quads(TownRingProjection *strip)
         /* BYTES: red, green, blue and the byte after them are stored as one word; storing the members does not match. */
         *(u32 *)&poly->red0 = 0x383838;
         /* BYTES: red, green, blue and the byte after them are stored as one word; storing the members does not match. */
-        *(u32 *)&poly->red1 = strip->color.word;
+        *(u32 *)&poly->red1 = strip->ring_color.word;
         /* BYTES: red, green, blue and the byte after them are stored as one word; storing the members does not match. */
         *(u32 *)&poly->red2 = 0x383838;
         /* BYTES: red, green, blue and the byte after them are stored as one word; storing the members does not match. */
-        *(u32 *)&poly->red3 = strip->previous_color.word;
+        *(u32 *)&poly->red3 = strip->previous_ring_color.word;
         SetPolyG4(poly);
         SetSemiTrans(poly, 1);
 
-        addPrim(&strip->ordering_table[strip->depth_index], poly);
+        addPrim(&strip->ordering_table[strip->ordering_depth], poly);
 
-        poly->x0 = strip->inner_xy;
-        poly->y0 = strip->inner_xy >> 16;
-        poly->x1 = strip->middle_xy;
-        poly->y1 = strip->middle_xy >> 16;
-        poly->x2 = strip->previous_inner_xy;
-        poly->y2 = strip->previous_inner_xy >> 16;
-        poly->x3 = strip->previous_middle_xy;
-        poly->y3 = strip->previous_middle_xy >> 16;
+        poly->x0 = strip->screen[0].point.x;
+        poly->y0 = strip->screen[0].point.y;
+        poly->x1 = strip->screen[1].point.x;
+        poly->y1 = strip->screen[1].point.y;
+        poly->x2 = strip->screen[2].point.x;
+        poly->y2 = strip->screen[2].point.y;
+        poly->x3 = strip->screen[3].point.x;
+        poly->y3 = strip->screen[3].point.y;
 
         tpage_state = render_state_ptr->draw_buffer;
         tpage = tpage_state->packetCursor;
         tpage_state->packetCursor = tpage + 1;
         SetDrawMode(tpage, 1, 0, GetTPage(0, 1, 0x140, 0), 0);
-        AddPrim(strip->ordering_table + strip->depth_index, tpage);
+        AddPrim(strip->ordering_table + strip->ordering_depth, tpage);
     }
 
-    if ((((u16)(strip->middle_xy + 0x20U) < 0x181) &&
-         ((u16)((strip->middle_xy >> 16) + 0x20) < 0x121)) |
-        (((u16)(strip->outer_xy + 0x20U) < 0x181) &&
-         ((u16)((strip->outer_xy >> 16) + 0x20) < 0x121)) |
-        (((u16)(strip->previous_middle_xy + 0x20U) < 0x181) &&
-         ((u16)((strip->previous_middle_xy >> 16) + 0x20) < 0x121)) |
-        (((u16)(strip->previous_outer_xy + 0x20U) < 0x181) &&
-         ((u16)((strip->previous_outer_xy >> 16) + 0x20) < 0x121))) {
+    if ((((u16)(strip->screen[1].point.x + 0x20) < 0x181) &&
+         ((u16)(strip->screen[1].point.y + 0x20) < 0x121)) |
+        (((u16)(strip->outer.point.x + 0x20) < 0x181) &&
+         ((u16)(strip->outer.point.y + 0x20) < 0x121)) |
+        (((u16)(strip->screen[3].point.x + 0x20) < 0x181) &&
+         ((u16)(strip->screen[3].point.y + 0x20) < 0x121)) |
+        (((u16)(strip->previous_outer.point.x + 0x20) < 0x181) &&
+         ((u16)(strip->previous_outer.point.y + 0x20) < 0x121))) {
         GpuContext *poly_state;
         GpuContext *tpage_state;
 
@@ -74,31 +74,31 @@ void queue_adjacent_shaded_quads(TownRingProjection *strip)
         poly_state->packetCursor = poly + 1;
 
         /* BYTES: red, green, blue and the byte after them are stored as one word; storing the members does not match. */
-        *(u32 *)&poly->red0 = strip->color.word;
+        *(u32 *)&poly->red0 = strip->ring_color.word;
         /* BYTES: red, green, blue and the byte after them are stored as one word; storing the members does not match. */
         *(u32 *)&poly->red1 = 0;
         /* BYTES: red, green, blue and the byte after them are stored as one word; storing the members does not match. */
-        *(u32 *)&poly->red2 = strip->previous_color.word;
+        *(u32 *)&poly->red2 = strip->previous_ring_color.word;
         /* BYTES: red, green, blue and the byte after them are stored as one word; storing the members does not match. */
         *(u32 *)&poly->red3 = 0;
         SetPolyG4(poly);
         SetSemiTrans(poly, 1);
 
-        addPrim(&strip->ordering_table[strip->depth_index], poly);
+        addPrim(&strip->ordering_table[strip->ordering_depth], poly);
 
-        poly->x0 = strip->middle_xy;
-        poly->y0 = strip->middle_xy >> 16;
-        poly->x1 = strip->outer_xy;
-        poly->y1 = strip->outer_xy >> 16;
-        poly->x2 = strip->previous_middle_xy;
-        poly->y2 = strip->previous_middle_xy >> 16;
-        poly->x3 = strip->previous_outer_xy;
-        poly->y3 = strip->previous_outer_xy >> 16;
+        poly->x0 = strip->screen[1].point.x;
+        poly->y0 = strip->screen[1].point.y;
+        poly->x1 = strip->outer.point.x;
+        poly->y1 = strip->outer.point.y;
+        poly->x2 = strip->screen[3].point.x;
+        poly->y2 = strip->screen[3].point.y;
+        poly->x3 = strip->previous_outer.point.x;
+        poly->y3 = strip->previous_outer.point.y;
 
         tpage_state = render_state_ptr->draw_buffer;
         tpage = tpage_state->packetCursor;
         tpage_state->packetCursor = tpage + 1;
         SetDrawMode(tpage, 1, 0, GetTPage(0, 1, 0x140, 0), 0);
-        AddPrim(strip->ordering_table + strip->depth_index, tpage);
+        AddPrim(strip->ordering_table + strip->ordering_depth, tpage);
     }
 }

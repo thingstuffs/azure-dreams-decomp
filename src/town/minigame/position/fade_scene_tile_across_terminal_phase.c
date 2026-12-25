@@ -8,14 +8,14 @@
 
 
 /* Fades an effect in and out around an object event, then marks completion. */
-void fade_scene_tile_across_terminal_phase(SceneTileObject *effect) {
+void fade_scene_tile_across_terminal_phase(MenuLineBody *effect) {
     s16 state;
     s32 color;
     s32 faded_color;
     TownCollectionSequence *object;
 
     state = effect->state;
-    object = effect->linked;
+    object = effect->owner;
 
     switch (state) {
     case 0:

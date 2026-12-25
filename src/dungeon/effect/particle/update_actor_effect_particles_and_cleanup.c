@@ -187,7 +187,7 @@ void fade_and_rotate_timed_effect(TimedEffectBody *body, ObjectPosition *unused_
     next_angle = old_angle + 0x300;
     sprite->angle_z = next_angle;
 
-    if (next_angle >= 0x1001) {
+    if (next_angle > ANGLE_FULL_TURN) {
         sprite->angle_z = old_angle - 0xD00;
     }
 

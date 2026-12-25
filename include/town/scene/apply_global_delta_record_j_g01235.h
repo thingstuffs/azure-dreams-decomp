@@ -1,16 +1,6 @@
 #ifndef TOWN_SCENE_APPLY_GLOBAL_DELTA_RECORD_J_G01235_H
 #define TOWN_SCENE_APPLY_GLOBAL_DELTA_RECORD_J_G01235_H
-/* Apply global delta record j. Shared declarations. */
 
-#include "common.h"
-#include "shared/town_delta_words.h"
-#include "m2c_compat.h"
-
-#include "town/scene/apply_global_delta_record_b_g01233.h"
-
-extern M2C_UNK scene_delta_k_input;
-
-/* Functions defined in this file. */
 void apply_global_delta_record_j(void);
 void apply_global_delta_record_k(void);
 void apply_global_delta_record_l(void);

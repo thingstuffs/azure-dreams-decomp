@@ -40,7 +40,7 @@ void advance_monster_long_attack(ActorRecord *body, ObjectPosition *position, Sp
         if (((sprite->frame_index == 6) &&
              (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
-            play_sound_if_enabled(0x808);
+            play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             body->action_phase = ACTOR_LONG_ATTACK_FINISH;
         }

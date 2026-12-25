@@ -15,8 +15,8 @@
 #include "shared/object_node_flags.h"
 
 /* Per-frame step for the falling town object: integrate its motion and bounce it when it reaches the ground. */
-void step_falling_town_object(SlotPayoutBody *obj, ObjectPosition *motion, SpriteFrameState *part) {
-    WordBlock12 values = falling_object_kind_values;
+void old_slots_update_payout_object(SlotPayoutBody *obj, ObjectPosition *motion, SpriteFrameState *part) {
+    s32 values[3] = { 1, 10, 100 };
     s32 object_value;
 
     motion->x.v += motion->velocity_x.v;
@@ -79,7 +79,7 @@ void step_falling_town_object(SlotPayoutBody *obj, ObjectPosition *motion, Sprit
             }
         }
         if (offset_boxes_overlap_80240810(falling_object_bounds, motion, devkit_view_reference_bounds, &town_motion_state) != 0) {
-            scene_value_total += values.words[obj->place] * 1000;
+            scene_value_total += values[obj->place] * 1000;
             /* BYTES: stored through a plain pointer; through the member the compiler moves the store ahead of the scene total. */
             {
                 s16 *state_word = &obj->state;
@@ -93,7 +93,7 @@ void step_falling_town_object(SlotPayoutBody *obj, ObjectPosition *motion, Sprit
             obj->state++;
         }
         if (offset_boxes_overlap_80240810(falling_object_bounds, motion, devkit_view_reference_bounds, &town_motion_state) != 0) {
-            scene_value_total += values.words[obj->place] * 1000;
+            scene_value_total += values[obj->place] * 1000;
             /* BYTES: stored through a plain pointer; through the member the compiler moves the store ahead of the scene total. */
             {
                 s16 *state_word = &obj->state;
@@ -103,7 +103,7 @@ void step_falling_town_object(SlotPayoutBody *obj, ObjectPosition *motion, Sprit
         return;
     case 4:
         if (offset_boxes_overlap_80240810(falling_object_bounds, motion, devkit_view_reference_bounds, &town_motion_state) != 0) {
-            scene_value_total += values.words[obj->place] * 1000;
+            scene_value_total += values[obj->place] * 1000;
             /* BYTES: stored through a plain pointer; through the member the compiler moves the store ahead of the scene total. */
             {
                 s16 *state_word = &obj->state;

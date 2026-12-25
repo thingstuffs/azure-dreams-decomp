@@ -20,7 +20,7 @@ s32 select_entry_by_input_direction(MovingCollider *collider)
     angle = input_angle_with_offset(g_game_work.buttons, g_game_work.view.camera_rotation.parts.viewAngle);
     if (angle != -1) {
         direction_index = 0;
-        direction = ((angle + 0x100) / 0x200) & 7;
+        direction = ((angle + ANGLE_STEP / 2) / ANGLE_STEP) & DIRECTION_MASK;
         special_type = 1;
         do {
             if (direction == entry_direction_octants[direction_index]) {
@@ -55,7 +55,7 @@ s32 get_status_active_entry_matching_direction(MovingCollider *entries)
     angle = input_angle_with_offset(g_game_work.buttons, g_game_work.view.camera_rotation.parts.viewAngle);
     if (angle != -1) {
         entry_index = 0;
-        direction = ((angle + 0x100) / 0x200) & 7;
+        direction = ((angle + ANGLE_STEP / 2) / ANGLE_STEP) & DIRECTION_MASK;
         blocked_state = 1;
         do {
             if (direction == entry_direction_octants[entry_index]) {

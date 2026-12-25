@@ -23,13 +23,13 @@
 /* Updates the selection menu, quantity, payment, and closing state. */
 void update_race_track_selection_menu(KeimaSelectionMenu *menu)
 {
-    TownTextSpriteInit text_record;
-    SceneTileObject panel_record;
+    TextGlyphBody text_record;
+    MenuLineBody panel_record;
     KeimaOptionLabels options = race_track_pair_bet_option_labels;
-    KeimaPairBetMasks option_ids = race_track_pair_bet_masks;
-    KeimaFactorTable factor_pairs = race_track_pair_bet_factor_indices;
+    u16 option_ids[6] = { 3, 5, 9, 6, 10, 12 };
+    KeimaFactorPair factor_pairs[6] = { { 0, 1 }, { 0, 2 }, { 0, 3 }, { 1, 2 }, { 1, 3 }, { 2, 3 } };
     s32 option_index;
-    TownTextSpriteInit *label;
+    TextGlyphBody *label;
     GameWork *input;
 
     input = &g_game_work;
@@ -51,7 +51,7 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
         panel_record.panel.flags = 1;
         panel_record.panel.color = 0x606060;
         panel_record.state = 0;
-        panel_record.linked = menu;
+        panel_record.owner = menu;
         func_8002025C(fade_linked_object_color, &panel_record);
 
         panel_record.panel.x = 0xCA;
@@ -62,15 +62,15 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
         panel_record.panel.flags = 1;
         panel_record.panel.color = 0xB0B0B0;
         panel_record.state = 0;
-        panel_record.linked = menu;
+        panel_record.owner = menu;
         func_8002025C(update_tile_row_position, &panel_record);
 
         text_record.x = 0xCC;
         text_record.y = 0x14;
-        text_record.clut = 0x7C80;
+        text_record.clut = CLUT_ID(0, 498);
         text_record.blend_mode = 3;
         text_record.flags = 0;
-        text_record.color = 0x808080;
+        text_record.color = COLOR_NEUTRAL;
         text_record.text = race_track_ticket_label;
         text_record.state = 0;
         text_record.owner = menu;
@@ -109,7 +109,7 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
             SD_Call(AUDIO_MENU_CONFIRM);
             menu->quantity = 1;
             GAME_STATE->town_money -= 100;
-            keima_selection_mask = option_ids.value[menu->selection];
+            keima_selection_mask = option_ids[menu->selection];
             set_resident_bit(0x592);
             keima_panel_object = create_floating_number_widget(0, -0x48, -0x28);
             menu->timer = -1;
@@ -160,9 +160,9 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
         }
         if (input->pressed_buttons & PAD_CROSS) {
             SD_Call(AUDIO_MENU_CONFIRM);
-            keima_payout_remaining = menu->quantity * keima_payout_factors[factor_pairs.pair[menu->selection].first]
-                * keima_payout_factors[factor_pairs.pair[menu->selection].second] * 100;
-            keima_selection_mask = option_ids.value[menu->selection];
+            keima_payout_remaining = menu->quantity * keima_payout_factors[factor_pairs[menu->selection].first]
+                * keima_payout_factors[factor_pairs[menu->selection].second] * 100;
+            keima_selection_mask = option_ids[menu->selection];
             set_resident_bit(0x592);
             set_advance_inner_value_callback(keima_panel_object);
             menu->state = 0x100;

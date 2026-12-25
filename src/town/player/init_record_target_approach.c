@@ -8,6 +8,7 @@
 #include "town.h"
 #include "town/player.h"
 #include "town/player/action_initializers.h"
+#include "shared/direction.h"
 
 
 /*
@@ -20,7 +21,7 @@ s32 init_record_target_approach(TownPlayerRecord *player, ObjectPosition *positi
     clear_object_velocity((position));
     dispatch_selected_entry_if_nonzero(walk_direction_frames, player, sprite);
     player->sub_callback = step_x_toward_fixed_target;
-    result = 0x400;
+    result = ANGLE_QUARTER_TURN;
     player->facing = result;
     return result;
 }

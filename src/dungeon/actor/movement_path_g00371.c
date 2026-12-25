@@ -420,7 +420,7 @@ void advance_actor_traversable_heading(ActorRecord *body, ObjectPosition *unused
             if (actor_flags & ACTOR_PLAYER_SIDE) {
                 if (actor_flags & ACTOR_PLAYER_AWARE) {
 
-                    target_direction = (actor->approach_direction + (primary_actor_record->facing >> 9)) & 7;
+                    target_direction = (actor->approach_direction + (primary_actor_record->facing >> DIRECTION_SHIFT)) & DIRECTION_MASK;
                     target_x = reference_tile_object_initial.tile_x + (u16)dir_step_x[target_direction];
                     target_y = reference_tile_object_initial.tile_y + (u16)dir_step_y[target_direction];
                     if ((sprite->tile_x != (target_x & 0xFFFF))

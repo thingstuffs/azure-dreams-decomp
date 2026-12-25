@@ -27,7 +27,7 @@ void set_camera_targets(s16 *target_position, Vec3s *target_rotation, u16 transi
         }
         target_rotation->x = target_angle;
         angle_bits = state->camera_rotation.parts.camera_rotation_x;
-        if (angle_bits & 0x800) {
+        if (angle_bits & ANGLE_HALF_TURN) {
             current_angle = angle_bits | 0xF800;
         }
         else {
@@ -44,7 +44,7 @@ void set_camera_targets(s16 *target_position, Vec3s *target_rotation, u16 transi
         }
         angle_bits = target_rotation->x;
         if (!within_half_turn) {
-            target_rotation->x = (current_angle & 0xF000) | (angle_bits & 0xFFF);
+            target_rotation->x = (current_angle & 0xF000) | (angle_bits & ANGLE_MASK);
         }
         angle_bits = target_rotation->y;
         if (angle_bits & 0x800) {
@@ -55,7 +55,7 @@ void set_camera_targets(s16 *target_position, Vec3s *target_rotation, u16 transi
         }
         target_rotation->y = target_angle;
         angle_bits = state->camera_rotation.parts.camera_rotation_y;
-        if (angle_bits & 0x800) {
+        if (angle_bits & ANGLE_HALF_TURN) {
             current_angle = angle_bits | 0xF800;
         }
         else {
@@ -72,7 +72,7 @@ void set_camera_targets(s16 *target_position, Vec3s *target_rotation, u16 transi
         }
         angle_bits = target_rotation->y;
         if (!within_half_turn) {
-            target_rotation->y = (current_angle & 0xF000) | (angle_bits & 0xFFF);
+            target_rotation->y = (current_angle & 0xF000) | (angle_bits & ANGLE_MASK);
         }
         angle_bits = target_rotation->z;
         if (angle_bits & 0x800) {
@@ -83,7 +83,7 @@ void set_camera_targets(s16 *target_position, Vec3s *target_rotation, u16 transi
         }
         target_rotation->z = target_angle;
         angle_bits = state->camera_rotation.parts.viewAngle;
-        if (angle_bits & 0x800) {
+        if (angle_bits & ANGLE_HALF_TURN) {
             current_angle = angle_bits | 0xF800;
         }
         else {
@@ -100,7 +100,7 @@ void set_camera_targets(s16 *target_position, Vec3s *target_rotation, u16 transi
         }
         angle_bits = target_rotation->z;
         if (!within_half_turn) {
-            target_rotation->z = (current_angle & 0xF000) | (angle_bits & 0xFFF);
+            target_rotation->z = (current_angle & 0xF000) | (angle_bits & ANGLE_MASK);
         }
         initialize_three_component_interpolation(&state->slot[2].work, &target_rotation->x, transition_param, &state->camera_rotation.parts.camera_rotation_x);
     }

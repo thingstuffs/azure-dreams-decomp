@@ -169,7 +169,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
     case 12:
         if (--actor->action_timer <= 0) {
             actor->action_timer = 6;
-            if (scripted_actor->facing < 0x800) {
+            if (scripted_actor->facing < ANGLE_HALF_TURN) {
                 scripted_actor->facing += ANGLE_STEP;
             } else {
                 actor->action_timer = 0;
@@ -183,7 +183,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
             scripted_actor->facing = 0;
         }
         if (actor->action_timer == 0x1D) {
-            scripted_actor->facing = 0x200;
+            scripted_actor->facing = ANGLE_STEP;
         }
         if (actor->action_timer == 0x12) {
             scripted_actor->facing = 0;

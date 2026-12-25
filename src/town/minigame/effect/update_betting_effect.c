@@ -137,7 +137,7 @@ void update_betting_effect(TownEffect *effect)
             primitive->facing = 0;
             apply_global_scene_value(standing_direction_frames);
             primitive->action_callback = invoke_object_state_callback;
-            primitive->sub_callback = (void (*)())draw_translucent_gradient_line_list;
+            primitive->sub_callback = fall_to_height_capped_at_zero;
         }
         child->phase = 1;
         child->phase_value = 16;
@@ -205,7 +205,7 @@ void update_betting_effect(TownEffect *effect)
         s32 current_y;
         s32 target_y;
         timer_ptr = &effect->timer;
-        primitive->facing = (primitive->facing + 0x200) & 0xFFF;
+        primitive->facing = (primitive->facing + ANGLE_STEP) & ANGLE_MASK;
         if (--*timer_ptr <= 0) {
             *timer_ptr = 10;
             motion = &view_reference_entity;
@@ -222,7 +222,7 @@ void update_betting_effect(TownEffect *effect)
 
     case 11:
     {
-        primitive->facing = (primitive->facing + 0x200) & 0xFFF;
+        primitive->facing = (primitive->facing + ANGLE_STEP) & ANGLE_MASK;
         effect->timer--;
         if (effect->timer <= 0) {
             view_reference_entity.x.v = 0x03600000;
@@ -239,7 +239,7 @@ void update_betting_effect(TownEffect *effect)
         ObjectPosition *motion;
         s32 angle;
         motion = &view_reference_entity;
-        angle = ((u16)primitive->facing + 0x200) & 0xFFF;
+        angle = ((u16)primitive->facing + ANGLE_STEP) & ANGLE_MASK;
         primitive->facing = angle;
         if (motion->z.v < (s32)0xFF000000 || angle != 0) {
             break;

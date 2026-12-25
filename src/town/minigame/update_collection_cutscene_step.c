@@ -21,12 +21,13 @@
 #include "town/player.h"
 #include "town/player/state.h"
 #include "slus/utility_hooks.h"
+#include "shared/direction.h"
 
 
 /* The stage at +0x36 selects camera setup, animation and final camera clamping. */
 void update_collection_cutscene_step(TownCollectionSequence *scene)
 {
-    TownTextSpriteInit draw;
+    TextGlyphBody draw;
     SVECTOR pos[2];
     SpriteColor color[2];
     TownPlayerRecord *global = &scene_object_payload_alias;
@@ -48,7 +49,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         u16 t6;
         s32 facing;
 
-        SD_Call(0xB1);
+        SD_Call(AUDIO_FADE_SEQUENCE_FAST);
         motion = &view_reference_entity;
         scene->saved_x = motion->x.w.i;
         t6 = motion->y.w.i;
@@ -60,7 +61,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         scene_object_payload_alias.action_callback = invoke_object_state_callback;
         global->sub_callback = fall_to_ground_height;
         facing = global->facing;
-        global->facing = (facing + 0x1000) & 0xFE00;
+        global->facing = (facing + ANGLE_FULL_TURN) & 0xFE00;
     }
                         /* fall through */
 
@@ -70,7 +71,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         s32 d2;
         ObjectPosition *motion;
 
-        global->facing = (global->facing + 0x200) & 0xFFF;
+        global->facing = (global->facing + ANGLE_STEP) & ANGLE_MASK;
         scene->timer_or_angle--;
         if (scene->timer_or_angle > 0) {
             break;
@@ -97,8 +98,8 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
 
         rmw = (u16)global->facing;
         h2 = motion->x.w.i;
-        rmw += 0x200;
-        global->facing = rmw & 0xFFF;
+        rmw += ANGLE_STEP;
+        global->facing = rmw & ANGLE_MASK;
         if (h2 < 0x420) {
             motion->x.w.i = 0x420;
         }
@@ -122,12 +123,12 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         if (m1 > 0x04700000) {
             work->y.v = m1 + ((0x04700000 - m1) >> 1);
         }
-        global->facing = (global->facing + 0x200) & 0xFFF;
+        global->facing = (global->facing + ANGLE_STEP) & ANGLE_MASK;
         i = query_lowered_transform_position(work);
         if (work->z.w.i < i) {
             break;
         }
-        if (global->facing != 0x800) {
+        if (global->facing != ANGLE_HALF_TURN) {
             break;
         }
         tw_sd_sq_ld_call(0x24, 0x200);
@@ -147,9 +148,9 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         ObjectPosition *motion;
 
         if (global->facing >= 0xA00) {
-            global->facing -= 0x200;
+            global->facing -= ANGLE_STEP;
         } else if (global->facing < 0x601) {
-            global->facing += 0x200;
+            global->facing += ANGLE_STEP;
         }
         return_zero_variadic(collection_cutscene_angle_format, global->facing);
         if (service_script_controller() != 0) {
@@ -158,7 +159,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         if (part->state != 8) {
             break;
         }
-        global->facing = 0x800;
+        global->facing = ANGLE_HALF_TURN;
         stop_scene_player_and_defer_action_setup();
         apply_global_scene_value(movement_interaction_direction_frames);
         motion = &view_reference_entity;
@@ -243,7 +244,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
             scene->flags = selected_flags;
         }
         scene->timer_or_angle =
-            (scene->timer_or_angle + scene->angle_step + 0x1000) & 0xFFF;
+            (scene->timer_or_angle + scene->angle_step + ANGLE_FULL_TURN) & ANGLE_MASK;
         create_rotating_layered_line_cage(scene);
         if (part->state != 0xA) {
             break;
@@ -253,15 +254,15 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         draw.x = scene->round_index * 0x10 + 0x64;
         draw.y = 0xB6;
         draw.blend_mode = 3;
-        draw.color = 0x808080;
-        draw.clut = 0x7C80;
+        draw.color = COLOR_NEUTRAL;
+        draw.clut = CLUT_ID(0, 498);
         /* NOTE: draw is not initialised here, so this clears bit 0 of whatever stale stack word retail leaves in
          * flags; the other bits keep that stale value too. */
         draw.flags &= 0xFFFE;
-        draw.text = &snowball_round_score_text[scene->round_index];
-        draw.value_source = &snowball_round_scores[scene->round_index];
+        draw.text = (u8 *)&snowball_round_score_text[scene->round_index];
+        draw.value = &snowball_round_scores[scene->round_index];
         draw.state = 0;
-        draw.delay = 0;
+        draw.timer = 0;
         draw.owner = scene;
         create_text_sprite_object(tick_scene_value_text, &draw);
         scene->state = 8;
@@ -317,7 +318,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         initialize_town_context_action();
         scene->round_index++;
         if (scene->round_index == 8) {
-            SD_Call(0xB1);
+            SD_Call(AUDIO_FADE_SEQUENCE_FAST);
             scene->timer_or_angle = 0x78;
             scene->state = 0xFF;
         } else {

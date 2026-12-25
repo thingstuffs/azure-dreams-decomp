@@ -44,7 +44,7 @@ void equip_item_and_update_status(ActorRecord *actor, DungeonItemEntry *item) {
     if (current_item != NULL) {
         value = current_item->flags;
         if (value & ITEM_CURSED) {
-            play_sound_if_enabled(0x70A);
+            play_sound_if_enabled(AUDIO_CURSE);
             result_value = get_unused_text_buffer();
             text_end = append_item_name_with_value(current_item, write_text_byte_and_advance(8, result_value));
             clear_byte_and_advance(expand_text_control_codes(weapon_cursed_remove_blocked_suffix_text, text_end));
@@ -146,7 +146,7 @@ void change_equipped_item_and_notify(ActorRecord *actor, DungeonItemEntry *reque
     if (equipped_item != 0) {
         item_flags = equipped_item->flags;
         if (item_flags & ITEM_CURSED) {
-            play_sound_if_enabled(0x70A);
+            play_sound_if_enabled(AUDIO_CURSE);
             state = get_unused_text_buffer();
             text_end = write_text_byte_and_advance(8, state);
             text_end = append_item_name_with_value(equipped_item, text_end);
@@ -175,7 +175,7 @@ void change_equipped_item_and_notify(ActorRecord *actor, DungeonItemEntry *reque
 
         if (item->flags & ITEM_CURSED) {
             actor->flags1C |= ACTOR_CURSED;
-            play_sound_if_enabled(0x70A);
+            play_sound_if_enabled(AUDIO_CURSE);
             state = get_unused_text_buffer();
             text_end = append_item_name_with_value(item, state);
             text_end = expand_text_control_codes(shield_cursed_equip_suffix_text, text_end);

@@ -17,7 +17,7 @@ void clear_player_linked_action_flags(void) {
 
     root = dungeon_actor_ring_anchor;
     if (root->flags1C & ACTOR_CARRYING) {
-        linkedObject = ((PlayerRecord *)root)->unk_124;
+        linkedObject = ((PlayerRecord *)root)->carried_or_pushed_object;
         if (linkedObject != 0) {
             linkedObject->flags1C &= ~ACTOR_LIFTED;
         }

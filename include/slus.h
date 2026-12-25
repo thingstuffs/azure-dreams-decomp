@@ -40,7 +40,8 @@ void swap_int_values(int *left, int *right);
 #include "shared/slus_cd_callback.h"
 int identity_int(int value);
 void wait_512_vertical_syncs(void);
-void pack_tagged_resource_descriptor(int sector_count, void *destination, int *descriptor, int start_sector);
+struct CdReadCommand;
+void pack_tagged_resource_descriptor(int sector_count, void *destination, struct CdReadCommand *descriptor, int start_sector);
 void push_node_onto_free_list(struct ObjectNodeHeader *node);
 void flag_all_active_nodes(void);
 int count_null_terminated_pointers(void **entries);
@@ -62,7 +63,7 @@ void *read_display_spacing_word(int index);
 s32 read_display_spacing_byte(s32 index);
 s32 count_nonzero_word_prefix(u16 **entries, s32 limit);
 void append_linked_chain(struct ItemMenuPart *tail, struct ItemMenuPart *node);
-int is_type_twenty(int type);
+int is_lifted_familiar_index(int type);
 s32 get_enabled_record_flag_priority(struct ActorRecord *actor);
 void get_item_name(struct DungeonItemEntry *item);
 int read_item_category_flag_ten(struct DungeonItemEntry *item);

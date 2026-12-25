@@ -3,6 +3,7 @@
 #include "town/person.h"
 #include "shared/town_object.h"
 #include "engine/window.h"
+#include "shared/direction.h"
 
 /* Chooses a random movement direction and advances the entity state. */
 void choose_random_movement_direction(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite) {
@@ -19,7 +20,7 @@ void choose_random_movement_direction(TownObjectRecord *entity, ObjectPosition *
         if (direction == 0) {
             if (motion->x.w.i <
                 entity->origin_x + entity->roam_range_x) {
-                entity->heading = 0x400;
+                entity->heading = ANGLE_QUARTER_TURN;
                 break;
             }
         } else if (direction == 1) {
@@ -31,13 +32,13 @@ void choose_random_movement_direction(TownObjectRecord *entity, ObjectPosition *
         } else if (direction == 2) {
             if (entity->origin_x - entity->roam_range_x <
                 motion->x.w.i) {
-                entity->heading = 0xC00;
+                entity->heading = 3 * ANGLE_QUARTER_TURN;
                 break;
             }
         } else {
             if (entity->origin_y - entity->roam_range_y <
                 motion->y.w.i) {
-                entity->heading = 0x800;
+                entity->heading = ANGLE_HALF_TURN;
                 break;
             }
         }

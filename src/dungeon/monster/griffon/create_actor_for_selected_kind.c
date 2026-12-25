@@ -38,7 +38,7 @@ ActorRecord *create_actor_for_selected_kind(s16 spawn_flags, s16 tile_x, s16 til
     work = 0;
     saved_tile_x = tile_x;
     saved_tile_y = tile_y;
-    obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    obj = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (obj != 0) {
         work = NODE_BODY(obj);
         obj->update_callback = update_monster_motion_and_facing;

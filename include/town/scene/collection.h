@@ -2,9 +2,11 @@
 #define TOWN_SCENE_COLLECTION_H
 
 #include "shared/sprite_frame_state.h"
+#include "engine/text/glyph_body.h"
 #include "common.h"
 #include "shared/entity.h"
 #include "town/scene/collision.h"
+#include "town/player/record.h"
 #include "sdk/libgpu_types.h"
 #include "sdk/libgte_matrix.h"
 
@@ -19,24 +21,15 @@ typedef struct CollectionScoreFollower {
     ObjectPosition *motion;
 } CollectionScoreFollower;
 
-void copy_entry_payload_and_count_down(CollectionScoreFollower *follower, ObjectPosition *position,
+void old_snowball_update_follower(CollectionScoreFollower *follower, ObjectPosition *position,
                                        struct SpriteFrameState *sprite);
 
 /* Collection-round setup initializes the three velocity words. The betting scene
  * integrates them into the 16.16 positions before running its bounce callback. */
 extern ObjectPosition town_motion_state;
-/* Shared animation work at 0x801328E8. Both round controllers install the
- * first two addresses, rotate the angle and submit this record to func_80244660.
- * The actor also changes the first address as its animation advances. */
-typedef struct TownRoundAnimation {
-    s32 action_callback; /* address word also compared as an integer by the actor */
-    void (*sub_callback)();
-    u8 pad_08[8];
-    s16 angle;
-    u8 pad_12[2];
-} TownRoundAnimation;
-
-extern TownRoundAnimation devkit_player_record;
+/* The player record of the older build (0x801328E8), scene_object_payload_alias in the released one. Both round
+ * controllers install its two callbacks, turn its facing and set it up again when the round ends. */
+extern TownPlayerRecord devkit_player_record;
 /* The reference tile object of the older build (0x80095AA0), third argument of its scene action record setup. */
 extern struct SpriteFrameState devkit_reference_tile_object;
 
@@ -75,10 +68,9 @@ typedef struct TownCollectionLine {
 } TownCollectionLine;
 
 typedef void (*TownCollectionLineUpdate)(TownCollectionLine *);
-void raise_object_flag_when_linked_state_7(TownCollectionLine *line);
-void raise_object_flag_when_zero(TownCollectionLine *line);
-void set_bit_preceding_flags_global(TownCollectionLine *line);
-s32 draw_projected_linked_records(TownCollectionLine *line);
+void old_snowball_retire_last_line(TownCollectionLine *line);
+void old_snowball_retire_transient_line(TownCollectionLine *line);
+s32 old_snowball_draw_gradient_lines(TownCollectionLine *line);
 
 enum { TOWN_COLLECTION_FINISHED = 1 };
 
@@ -86,6 +78,8 @@ enum { TOWN_COLLECTION_FINISHED = 1 };
  * switches on +0x68, decrements +0x6C, and sets/clears flag bit 0 at +0xA8 on
  * contact. This callback layout is distinct from the stat-bearing ActorRecord. */
 typedef struct TownCollectionActor {
+    /* PAD: Bytes 0x18-0x67, 0x6A-0x6B, 0x6E-0xA7 keep the body layout.
+     * Nothing uses them after the node is cleared. Observed from creation to removal. */
     /* 0x00 */ SceneCollider scene;
     /* 0x18 */ u8 pad_18[0x50];
     /* 0x68 */ s16 state;
@@ -96,35 +90,19 @@ typedef struct TownCollectionActor {
     /* 0xAC */ TownCollectionSequence *sequence;
 } TownCollectionActor;
 
-struct SceneTileObject;
+struct MenuLineBody;
 
-typedef void (*TownCollectionPanelUpdate)(struct SceneTileObject *);
-void create_payload_object(TownCollectionPanelUpdate callback, const struct SceneTileObject *payload);
+typedef void (*TownCollectionPanelUpdate)(struct MenuLineBody *);
+void old_snowball_create_panel_tile(TownCollectionPanelUpdate callback, const struct MenuLineBody *payload);
 
-void run_collection_round_sequence(TownCollectionSequence *sequence);
+void old_snowball_update_controller(TownCollectionSequence *sequence);
 
-/* Forty-eight bytes copied from the collection setup into each text node. */
-typedef struct TownCollectionText {
-    s16 state;
-    s16 timer;
-    char *text;
-    s16 *value;
-    TownCollectionSequence *sequence;
-    s32 color;
-    s16 x;
-    s16 y;
-    s16 style;
-    s16 clut;
-    u16 flags;
-    u8 pad_1E[0x12];
-} TownCollectionText;
-
-typedef void (*TownCollectionTextUpdate)(TownCollectionText *);
-void create_record_with_three_data_blocks(TownCollectionTextUpdate callback, const TownCollectionText *data_blocks);
+typedef void (*TownCollectionTextUpdate)(TextGlyphBody *);
+void old_minigame_create_text(TownCollectionTextUpdate callback, const TextGlyphBody *data_blocks);
 struct SnowballTargetBody;
-void step_cutscene_actor(struct SnowballTargetBody *obj, ObjectPosition *motion, struct SpriteFrameState *part);
-void create_eight_objects_from_kind_table(TownCollectionSequence *owner);
-void create_object_from_pairs_and_words(TownCollectionLineUpdate callback, const SVECTOR *points,
+void old_snowball_update_target(struct SnowballTargetBody *obj, ObjectPosition *motion, struct SpriteFrameState *part);
+void old_snowball_create_targets(TownCollectionSequence *owner);
+void old_snowball_create_line(TownCollectionLineUpdate callback, const SVECTOR *points,
                                         const SpriteColor *colors, TownCollectionSequence *owner);
 
 extern char collection_round_score_texts[][2];
@@ -143,10 +121,10 @@ extern s16 slot_machine_payout_digits[];
 extern RECT collection_center_vram_rect_template;
 
 struct BettingScoreSprite;
-void animate_betting_game_sprite(struct BettingScoreSprite *, ObjectPosition *);
+void old_wheel_update_hovering_sprite(struct BettingScoreSprite *, ObjectPosition *);
 struct SlotPayoutBody;
 struct ObjectPosition;
-void step_falling_town_object(struct SlotPayoutBody *obj, struct ObjectPosition *motion, struct SpriteFrameState *part);
+void old_slots_update_payout_object(struct SlotPayoutBody *obj, struct ObjectPosition *motion, struct SpriteFrameState *part);
 struct MinigameImageAnimationObject;
 
 #endif

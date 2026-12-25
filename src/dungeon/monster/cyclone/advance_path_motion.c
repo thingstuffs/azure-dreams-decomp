@@ -1,4 +1,5 @@
 #include "shared/entity.h"
+#include "shared/dungeon_height_query.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
@@ -10,7 +11,6 @@
 
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
-s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 #include "dungeon/item/position.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"

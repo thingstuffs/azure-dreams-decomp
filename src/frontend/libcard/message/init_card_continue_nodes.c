@@ -19,7 +19,7 @@ void init_card_continue_nodes(CardCommandPanelBody *panel, s32 count)
         panel->nodes[i].vector = &panel->node_vector;
         panel->blocks[i].words[3] = word3;
     }
-    panel->node_vector.unk0 = display_vector_defaults.unk0;
-    panel->node_vector.unk4 = display_vector_defaults.unk4;
-    panel->node_vector.unk8 = display_vector_defaults.unk8;
+    panel->node_vector.rotation_xy = display_vector_defaults.rotation_xy;
+    panel->node_vector.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
+    panel->node_vector.offset_yz = display_vector_defaults.offset_yz;
 }

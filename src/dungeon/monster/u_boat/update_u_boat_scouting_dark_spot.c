@@ -2,6 +2,7 @@
 #include "shared/object_flags.h"
 #include "dungeon/monster/u_boat.h"
 #include "shared/object_node.h"
+#include "shared/direction.h"
 
 /* Turns the dark spot and keeps it below U-Boat while it scouts. The spot fades out where the trip ends, and fades
  * in and out once more where the actor comes up. */
@@ -34,8 +35,8 @@ void update_u_boat_scouting_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition 
     angle = sprite->angle_z + 400;
     sprite->angle_z = angle;
     sprite->depth_bias = header_value;
-    if (angle >= 4097) {
-        sprite->angle_z = angle - 4096;
+    if (angle > ANGLE_FULL_TURN) {
+        sprite->angle_z = angle - ANGLE_FULL_TURN;
     }
 
     switch (effect->phase) {

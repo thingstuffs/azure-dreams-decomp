@@ -47,8 +47,8 @@ void wait_for_hovering_monster_mp_and_restart_bob(ActorRecord *action, ObjectPos
         counter_state = &g_dungeon_status;
         counter_state->activity_counts.parts.pending_action_count--;
         sprite->frameTable = kid_alt_spawn_direction_frames;
-        direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
-        select_sprite_entry(sprite, kid_alt_spawn_direction_frames[direction & 7], 0);
+        direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(sprite, kid_alt_spawn_direction_frames[direction & DIRECTION_MASK], 0);
         action->action_phase++;
         return;
     }
@@ -58,8 +58,8 @@ void wait_for_hovering_monster_mp_and_restart_bob(ActorRecord *action, ObjectPos
             DungeonGlobalStatus *counter_state;
 
             sprite->frameTable = kid_frame_set_3;
-            direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
-            select_sprite_entry(sprite, kid_frame_set_3[direction & 7], 0);
+            direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+            select_sprite_entry(sprite, kid_frame_set_3[direction & DIRECTION_MASK], 0);
             entity->flags1C |= ACTOR_HOVERING;
             counter_state = &g_dungeon_status;
             counter_state->activity_counts.parts.pending_action_count++;
@@ -115,8 +115,8 @@ void wait_for_hovering_monster_mp_and_restart_bob(ActorRecord *action, ObjectPos
         }
 
         sprite->frameTable = kid_frame_set_3;
-        direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
-        select_sprite_entry(sprite, kid_frame_set_3[direction & 7], 0);
+        direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(sprite, kid_frame_set_3[direction & DIRECTION_MASK], 0);
         entity->flags1C |= ACTOR_HOVERING;
         dungeon_state->activity_counts.parts.pending_action_count++;
 

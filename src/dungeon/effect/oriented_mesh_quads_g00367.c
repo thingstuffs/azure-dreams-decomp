@@ -89,10 +89,10 @@ void draw_mesh_quads_with_orientation_mode(void *unused, ObjectPosition *endpoin
 
 
     scratch->translate_z = 0;
-    scratch->unk_08C = 0;
-    scratch->unk_084 = 0;
-    scratch->unk_07C = 0;
-    scratch->unk_074 = 0;
+    scratch->vertices[3].vz = 0;
+    scratch->vertices[2].vz = 0;
+    scratch->vertices[1].vz = 0;
+    scratch->vertices[0].vz = 0;
     scratch->ordering_table = &global_base->orderTag[GPU_ORDER_DEPTH_BASE];
     packet_next = global_base->packetCursor;
     sprite->flags |= SPRITE_OFFSCREEN;
@@ -184,40 +184,40 @@ void draw_mesh_quads_with_orientation_mode(void *unused, ObjectPosition *endpoin
                     x_adjust = scratch->sprite_offset_x;
                     width = (u16) scratch->texture_width;
                     x_edge = -part_x - x_adjust;
-                    scratch->unk_070 = scratch->unk_080 = x_edge;
+                    scratch->vertices[0].vx = scratch->vertices[2].vx = x_edge;
                     x_edge -= width;
-                    scratch->unk_078 = scratch->unk_088 = x_edge;
+                    scratch->vertices[1].vx = scratch->vertices[3].vx = x_edge;
                 } else {
                     part_x = part->offset_x;
                     x_adjust = scratch->sprite_offset_x;
                     width = (u16) scratch->texture_width;
                     x_edge = part_x - x_adjust;
-                    scratch->unk_070 = scratch->unk_080 = x_edge;
+                    scratch->vertices[0].vx = scratch->vertices[2].vx = x_edge;
                     x_edge += width;
-                    scratch->unk_078 = scratch->unk_088 = x_edge;
+                    scratch->vertices[1].vx = scratch->vertices[3].vx = x_edge;
                 }
                 if ((part->flags ^ scratch->sprite_flags) & 2) {
                     part_y = part->offset_y;
                     y_adjust = scratch->sprite_offset_y;
                     height = (u16) scratch->texture_height;
                     y_edge = -part_y - y_adjust;
-                    scratch->unk_07A = y_edge;
-                    scratch->unk_072 = y_edge;
+                    scratch->vertices[1].vy = y_edge;
+                    scratch->vertices[0].vy = y_edge;
                     y_edge -= height;
-                    scratch->unk_08A = y_edge;
-                    scratch->unk_082 = y_edge;
+                    scratch->vertices[3].vy = y_edge;
+                    scratch->vertices[2].vy = y_edge;
                 } else {
                     part_y = part->offset_y;
                     y_adjust = scratch->sprite_offset_y;
                     height = (u16) scratch->texture_height;
                     y_edge = part_y - y_adjust;
-                    scratch->unk_07A = y_edge;
-                    scratch->unk_072 = y_edge;
+                    scratch->vertices[1].vy = y_edge;
+                    scratch->vertices[0].vy = y_edge;
                     y_edge += height;
-                    scratch->unk_08A = y_edge;
-                    scratch->unk_082 = y_edge;
+                    scratch->vertices[3].vy = y_edge;
+                    scratch->vertices[2].vy = y_edge;
                 }
-                RotTransPers4(&scratch->unk_070, &scratch->unk_078, &scratch->unk_080, &scratch->unk_088,
+                RotTransPers4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
                               &packet_next->x0, &packet_next->x1, &packet_next->x2,
                               &packet_next->x3, &scratch->depth_cue, &scratch->gte_flag);
                 if (draw_mode != 0) {

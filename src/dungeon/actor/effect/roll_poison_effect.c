@@ -13,7 +13,7 @@ s32 roll_poison_effect(ActorRecord *actor, s16 limit, s16 byte_input) {
     s32 dividend;
     s32 dispatch_v1;
 
-    if (check_entity_flag_20000000(actor) != 0) {
+    if (is_actor_poison_proof(actor) != 0) {
         result = 0;
         return result;
     }

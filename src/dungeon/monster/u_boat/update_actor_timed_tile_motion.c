@@ -57,7 +57,7 @@ void update_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *motion, S
             s32 tile_delta;
             s32 axis_pos;
 
-            tile_delta = sprite->tile_x << 6;
+            tile_delta = sprite->tile_x << TILE_SHIFT;
             axis_pos = motion->x.w.i;
             axis_pos -= TILE_SIZE / 2;
             tile_delta -= axis_pos;

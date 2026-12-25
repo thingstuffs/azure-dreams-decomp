@@ -17,8 +17,8 @@ void randomize_person_color(TownObjectRecord *object, struct MovingCollider *col
     object->timer--;
     if ((object->timer < 0) || (object->state_callback != previous_state)) {
         select_object_value_by_height_band(object, collider, position, sprite);
-        sprite->color.c.r = 0x80;
-        sprite->color.c.g = 0x80;
-        sprite->color.c.b = 0x80;
+        sprite->color.c.r = COLOR_NEUTRAL_LEVEL;
+        sprite->color.c.g = COLOR_NEUTRAL_LEVEL;
+        sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
     }
 }

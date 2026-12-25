@@ -98,7 +98,7 @@ publication, LRU access and deletion. Publication copies into a temporary
 directory before atomically installing one variant under the lock. Pruning
 accounts and removes individual variants, cleans empty outer directories and
 also understands flat entries passed to the prune CLI. The `v4` namespace has
-its own locks and byte counter: an older lane's flat-cache pruner cannot reset
+its own locks and byte counter: an older checkout's flat-cache pruner cannot reset
 its accounting. The cap applies to the schema's store; a legacy store can
 coexist during migration and can be pruned separately. Point the prune CLI at
 `$AZURE_OBJECT_CACHE_DIR/v4` to prune the new store. Cap enforcement keeps the

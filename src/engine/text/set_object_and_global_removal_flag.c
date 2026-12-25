@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/object_flags.h"
 #include "shared/object_node_flags.h"
 #include "engine/node/scene_slot.h"
 #include "engine/text.h"
@@ -7,9 +8,9 @@
 void set_object_and_global_removal_flag(struct ObjectNodeHeader *node)
 {
     if (node != 0) {
-        int *const object_flag_block = &D_800814A0;
-        int global_flags = *object_flag_block;
+        int *const removal_flags = &object_removal_flags;
+        int global_flags = *removal_flags;
         node->flags |= NODE_REMOVE;
-        *object_flag_block = global_flags | NODE_REMOVE;
+        *removal_flags = global_flags | NODE_REMOVE;
     }
 }

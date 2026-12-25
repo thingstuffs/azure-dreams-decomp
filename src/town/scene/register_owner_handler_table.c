@@ -3,8 +3,7 @@
 #include "town/scene.h"
 #include "frontend/card/server_imports.h"
 
-extern u8 D_80408D28[];
-/* Bind all 21 entries of the information panel to its display template. */
+/* Links the 21 parts of the information panel in their drawing order. */
 MenuDisplayNode *register_owner_handler_table(CardDevMenuEntry **entries) {
-    return build_reverse_indexed_chain_80047358(entries, D_80408D28, 0x15);
+    return build_reverse_indexed_chain_80047358(entries, card_info_panel_draw_order, sizeof(card_info_panel_draw_order));
 }

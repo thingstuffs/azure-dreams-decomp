@@ -18,7 +18,7 @@ void advance_timed_blink_effect(SecondaryEncounterObjectBody *state_data, Object
         frame = ++state_data->frame;
         if (!(frame & 3)) {
             initialize_timed_motion_step(6, 0xC);
-            play_sound_if_enabled(0x818);
+            play_sound_if_enabled(AUDIO_VIEW_SHAKE);
         }
         if (!(state_data->frame & 7)) {
             bright_shade = 0xFF;
@@ -26,7 +26,7 @@ void advance_timed_blink_effect(SecondaryEncounterObjectBody *state_data, Object
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b =
                     bright_shade;
             } else {
-                dim_shade = 0x80;
+                dim_shade = COLOR_NEUTRAL_LEVEL;
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = dim_shade;
             }
         }
@@ -41,7 +41,7 @@ void advance_timed_blink_effect(SecondaryEncounterObjectBody *state_data, Object
     case 2:
         state_data->frame++;
         if (!(state_data->frame & 3)) {
-            play_sound_if_enabled(0x818);
+            play_sound_if_enabled(AUDIO_VIEW_SHAKE);
         }
         if (!(state_data->frame & 7)) {
             bright_shade = 0xFF;
@@ -49,7 +49,7 @@ void advance_timed_blink_effect(SecondaryEncounterObjectBody *state_data, Object
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b =
                     bright_shade;
             } else {
-                dim_shade = 0x80;
+                dim_shade = COLOR_NEUTRAL_LEVEL;
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = dim_shade;
             }
         }

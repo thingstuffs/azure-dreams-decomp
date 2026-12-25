@@ -3,6 +3,9 @@
 
 #include "shared/vector.h"
 
-extern SignedPair16 scene_position_delta_pair;
+/* Steps in x and y to the right and to the left: (28, -60), (-28, -60), (58, -12), (-58, -12). */
+extern SignedPair16 home_step_deltas[4];
+/* The short steps that belong to them: (10, -30) and (-10, -30), twice. */
+extern SignedPair16 home_short_step_deltas[4];
 
 #endif

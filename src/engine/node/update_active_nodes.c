@@ -9,7 +9,6 @@
 #include "engine/scene.h"
 #include "slus/node_update_data.h"
 
-extern s32 D_800814A0;
 
 #include "town/map.h"
 
@@ -23,11 +22,11 @@ void update_active_nodes(void)
         copy_and_scale_screen_outline_points();
     }
     run_active_node_callbacks();
-    if (D_800814A0 & OBJECT_REMOVE_PENDING) {
+    if (object_removal_flags & OBJECT_REMOVE_PENDING) {
         remove_marked_active_nodes();
     }
     mode = node_update_mode;
-    D_800814A0 = 0;
+    object_removal_flags = 0;
     if (mode == 0) {
         integrate_active_node_vectors();
         run_view_callbacks();

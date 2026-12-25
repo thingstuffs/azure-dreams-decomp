@@ -4,7 +4,7 @@
 #include "shared/sprite_frame_state.h"
 
 /* Copies the selected source position and updates the output flag and color. */
-void copy_scene_position_and_display_flags(IndicatorChild *control, ObjectPosition *position, SpriteFrameState *sprite) {
+void old_slots_update_pay_line_end(IndicatorChild *control, ObjectPosition *position, SpriteFrameState *sprite) {
     PairedIndicators *source = control->source;
 
     if (source->flags & 1) {

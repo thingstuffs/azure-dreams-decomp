@@ -6,6 +6,7 @@
 #include "engine/node.h"
 #include "town/map/state.h"
 #include "town/map/effect.h"
+#include "shared/direction.h"
 
 /* Mark inactive objects or advance their wrapped 12-bit state value. */
 void spin_object_until_flag_clears(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite)
@@ -19,5 +20,5 @@ void spin_object_until_flag_clears(TownObjectRecord *object, ObjectPosition *unu
 
     sprite->angle_z += object->parent->work_97;
     t = sprite->angle_z;
-    sprite->angle_z = t & 0xFFF;
+    sprite->angle_z = t & ANGLE_MASK;
 }

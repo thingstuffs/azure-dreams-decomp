@@ -1,6 +1,7 @@
 #include "common.h"
 #include "town/player.h"
 #include "town/scene/collision.h"
+#include "shared/direction.h"
 
 
 /*
@@ -14,7 +15,7 @@ s32 select_adjacent_source_entry(TownPlayerRecord *destination, MovingCollider *
     s32 mode;
     SceneCollider *entry;
 
-    face = D_800D0484[((destination->facing + 0x100) / 512) & 7];
+    face = facing_collider_faces[((destination->facing + ANGLE_STEP / 2) / ANGLE_STEP) & DIRECTION_MASK];
     if (face != -1) {
         if (candidates->pending_flags[0] != 0) {
             candidates->head.selected = candidates->slots[0];

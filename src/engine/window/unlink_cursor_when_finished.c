@@ -26,7 +26,7 @@ s32 unlink_cursor_when_finished(WindowRenderPrefix *render) {
     }
 
     overlay->finished[index] = 1;
-    clear_word(&render->model->unk_00);
+    clear_word(&render->model->in_use);
     unlink_owner_list_node(&state->owner_link);
     node = NODE_HEADER(render);
     unlink_node(node);

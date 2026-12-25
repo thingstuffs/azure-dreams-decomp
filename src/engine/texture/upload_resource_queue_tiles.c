@@ -10,7 +10,7 @@ static SpriteBundle *runtime_texture_resource_handle = 0;
 /* Loads paired resource buffers from CD, uploads their image tiles, and returns the texture-handle slot. */
 SpriteBundle **load_and_publish_texture_resource_pair(int resource_id)
 {
-    queue_entity_resource_descriptor_pair(&resource_queue_input_buffer, &resource_queue_image_buffer, resource_id);
+    queue_entity_resource_descriptor_pair(&resource_queue_input_buffer, resource_queue_image_buffer, resource_id);
     drain_cd_command_queue();
     runtime_texture_resource_handle = func_80047AB0(&resource_queue_input_buffer, 0xB, 0x7900, 0xD, &resource_queue_image_buffer);
     return &runtime_texture_resource_handle;
@@ -19,7 +19,7 @@ SpriteBundle **load_and_publish_texture_resource_pair(int resource_id)
 /* Queues the resource's two reads into the fixed buffers and returns the texture-handle slot. */
 SpriteBundle **queue_cd_resource(s32 id)
 {
-    queue_entity_resource_descriptor_pair(&resource_queue_input_buffer, &resource_queue_image_buffer, id);
+    queue_entity_resource_descriptor_pair(&resource_queue_input_buffer, resource_queue_image_buffer, id);
     return &runtime_texture_resource_handle;
 }
 

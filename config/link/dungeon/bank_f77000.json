@@ -43,7 +43,8 @@
         "0x80175404": "0x80150AD4",
         "0x80171DA0": "0x8014DDFC",
         "0x80171F64": "0x8014DFC0",
-        "0x80172628": "0x8014E1F8"
+        "0x80172628": "0x8014E1F8",
+        "0x8014D810": "0x8014D63C"
       },
       "evidence": "placement: re-homed from relinked copy dungeon/func_80F044E8 onto dungeon/func_80DBA620; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },

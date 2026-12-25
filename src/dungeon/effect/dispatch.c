@@ -68,6 +68,12 @@ struct ObjectPosition;
 
    /* The mesh renderer gets its draw buffer from g_game_work. */
 
+/* A draw mode and the place of the next triangle behind it. */
+typedef struct DrawModeAndTriangle {
+    DR_MODE mode;
+    ProjectedShadedTriangle triangle;
+} DrawModeAndTriangle;
+
 /* Transform mesh triangles, shade visible vertices, and append draw packets to the ordering table. */
 void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite, s32 depth_offset)
 {
@@ -81,6 +87,7 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
     PackedQuadVertex *vertices;
     TeleportMeshFace *face;
     ProjectedShadedTriangle *prim;
+    DrawModeAndTriangle *step;
     s32 result;
     s32 shade_arg;
     GameWork *global_base;
@@ -108,7 +115,7 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
 
     result = RotTransPers(&scratch->origin, &scratch->origin_screen,
                            &PACKED_SHADED_QUAD_SCRATCH->depth_cue, &PACKED_SHADED_QUAD_SCRATCH->gte_flag);
-    scratch->unk_CC = result - depth_bias;
+    scratch->origin_depth = result - depth_bias;
     ReadRotMatrix(&saved_matrix);
     RotMatrix((SVECTOR *)&sprite->angle_x, &scratch->local_matrix);
     ScaleMatrix(&scratch->local_matrix, &scratch->scale);
@@ -128,16 +135,16 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
         scratch->vertices[1].z = vertices[face->v1].z;
         scratch->vertices[2].z = vertices[face->v2].z;
 
-        scratch->unk_C0 = RotTransPers(&scratch->vertices[0].xy, &prim->xy0.word, perspective_out, flags_out);
-        scratch->unk_C4 = RotTransPers(&scratch->vertices[1].xy, &prim->xy1.word, perspective_out, flags_out);
-        scratch->unk_C8 = RotTransPers(&scratch->vertices[2].xy, &prim->xy2.word, perspective_out, flags_out);
-        scratch->unk_114 = NormalClip(prim->xy0.word, prim->xy1.word, prim->xy2.word);
+        scratch->vertex0_depth = RotTransPers(&scratch->vertices[0].xy, &prim->xy0.word, perspective_out, flags_out);
+        scratch->vertex1_depth = RotTransPers(&scratch->vertices[1].xy, &prim->xy1.word, perspective_out, flags_out);
+        scratch->vertex2_depth = RotTransPers(&scratch->vertices[2].xy, &prim->xy2.word, perspective_out, flags_out);
+        scratch->normal_clip = NormalClip(prim->xy0.word, prim->xy1.word, prim->xy2.word);
 
-        if (scratch->unk_114 > 0) {
-            scratch->unk_C0 -= depth_bias;
-            scratch->unk_C4 -= depth_bias;
-            scratch->unk_C8 -= depth_bias;
-            if ((u32)scratch->unk_C0 < 0x1E0) {
+        if (scratch->normal_clip > 0) {
+            scratch->vertex0_depth -= depth_bias;
+            scratch->vertex1_depth -= depth_bias;
+            scratch->vertex2_depth -= depth_bias;
+            if ((u32)scratch->vertex0_depth < 0x1E0) {
                 s32 second_delta;
                 s32 third_delta;
                 s32 shade;
@@ -145,7 +152,7 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
                 shade = 0x100;
                 shade_base = body->shade_offset;
                 shade -= shade_base;
-                shade -= (scratch->unk_CC - scratch->unk_C0) << 5;
+                shade -= (scratch->origin_depth - scratch->vertex0_depth) << 5;
                 if (shade < 0x20) {
                     shade = 0x20;
                 } else if (shade >= 0x100) {
@@ -153,12 +160,12 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
                 }
                 shade_arg = shade << 16;
                 shade_arg >>= 16;
-                convert_hsv_to_rgb(body->hue, shade_arg, 0xFF, &prim->color0.c.r);
+                convert_hsv_to_rgb(body->hue, shade_arg, 0xFF, &prim->color0);
 
                 shade_base = 0x100;
                 shade_arg = body->shade_offset;
-                second_delta = scratch->unk_CC;
-                shade = scratch->unk_C4;
+                second_delta = scratch->origin_depth;
+                shade = scratch->vertex1_depth;
                 shade_base -= shade_arg;
                 second_delta -= shade;
                 second_delta <<= 5;
@@ -169,12 +176,12 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
                     shade = 0xFF;
                 }
                 shade_arg = (s16)shade;
-                convert_hsv_to_rgb(body->hue, shade_arg, 0xFF, &prim->color1.c.r);
+                convert_hsv_to_rgb(body->hue, shade_arg, 0xFF, &prim->color1);
 
                 shade_base = 0x100;
                 shade_arg = body->shade_offset;
-                third_delta = scratch->unk_CC;
-                shade = scratch->unk_C8;
+                third_delta = scratch->origin_depth;
+                shade = scratch->vertex2_depth;
                 shade_base -= shade_arg;
                 third_delta -= shade;
                 third_delta <<= 5;
@@ -185,16 +192,17 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
                     shade = 0xFF;
                 }
                 shade_arg = (s16)shade;
-                convert_hsv_to_rgb(body->hue, shade_arg, 0xFF, &prim->color2.c.r);
+                convert_hsv_to_rgb(body->hue, shade_arg, 0xFF, &prim->color2);
 
                 SetPolyG3(prim);
                 prim->color0.c.code |= 2;
-                AddPrim(scratch->ordering_table + scratch->unk_C0, prim);
+                AddPrim(scratch->ordering_table + scratch->vertex0_depth, prim);
                 prim++;
                 sprite->flags &= ~SPRITE_OFFSCREEN;
-                SetDrawMode((DR_MODE *)prim, 0, 0, 0, 0);
-                AddPrim(scratch->ordering_table + scratch->unk_C0, prim);
-                prim = (ProjectedShadedTriangle *)((DR_MODE *)prim + 1);
+                step = (DrawModeAndTriangle *)prim;
+                SetDrawMode(&step->mode, 0, 0, 0, 0);
+                AddPrim(scratch->ordering_table + scratch->vertex0_depth, &step->mode);
+                prim = &step->triangle;
             }
         }
 
@@ -257,9 +265,9 @@ void *spawn_randomized_particle_burst(s16 x, s16 y, s16 z, s32 sprite_data, u16 
     remaining = (rand() & 0xF) | 0x10;
     if (remaining >= 0) {
         do {
-            alloc_flags = 0x12;
+            alloc_flags = NODE_WITH_SPRITE;
             if (particle_index != 0) {
-                alloc_flags = 0x212;
+                alloc_flags = NODE_WITH_SPRITE | NODE_EVICTABLE;
             }
             particle = allocate_flagged_object_node(alloc_flags);
             if (particle != 0) {
@@ -323,7 +331,7 @@ void advance_effect_motion_and_fade(VerticalParticleBurstBody *effect_data, Obje
 
 /* Spawn twelve effects at the given position, optionally playing a sound. */
 void spawn_vertical_particle_burst(s16 x, s16 y, s16 z, s32 sprite_id, s16 play_sound) {
-    s32 object_type;
+    s32 alloc_flags;
     s32 effect_index;
     s32 effect_offset;
     s32 size;
@@ -342,12 +350,12 @@ void spawn_vertical_particle_burst(s16 x, s16 y, s16 z, s32 sprite_id, s16 play_
     counter = &g_dungeon_status;
     effect_offset = -0x60000;
     while (effect_index >= 0) {
-        object_type = 0x12;
+        alloc_flags = NODE_WITH_SPRITE;
         if (effect_index != 0) {
-            object_type = 0x212;
-            effect = allocate_flagged_object_node(object_type);
+            alloc_flags = NODE_WITH_SPRITE | NODE_EVICTABLE;
+            effect = allocate_flagged_object_node(alloc_flags);
         } else {
-            effect = allocate_flagged_object_node(object_type);
+            effect = allocate_flagged_object_node(alloc_flags);
         }
         if (effect != 0) {
             s32 color;
@@ -468,7 +476,7 @@ void dispatch_action_callback_by_opcode(FloorCollapseWork *w) {
             w->message_delay--;
             return;
         }
-        play_sound_if_enabled(0x818);
+        play_sound_if_enabled(AUDIO_VIEW_SHAKE);
         initialize_timed_motion_step(0x20, 8);
         w->message_step++;
         sys = GAME_STATE;
@@ -1087,7 +1095,7 @@ void draw_sprite_parts_as_quad_grid(ActorRecord *actor, ObjectPosition *position
 
 
 /* Creates a dungeon effect with a central object and up to eleven surrounding children. */
-ObjectNodeHeader *create_central_and_child_effects(s16 tile_x, s16 tile_y, s16 z, s16 height, s16 speed) {
+ObjectNodeHeader *create_central_and_child_effects(s16 tile_x, s16 tile_y, s16 z, s16 channels, s16 tile_flag_mode) {
     void *image_data;
     s32 color;
     ObjectNodeHeader *parent;
@@ -1100,7 +1108,7 @@ ObjectNodeHeader *create_central_and_child_effects(s16 tile_x, s16 tile_y, s16 z
     s32 remaining;
     s32 angle;
 
-    parent = allocate_list_node(0x12, &scene_object_list_anchor.next);
+    parent = allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
     if (parent != NULL) {
         s16 frame;
         parent->update_callback = update_timed_tile_effect;
@@ -1110,9 +1118,9 @@ ObjectNodeHeader *create_central_and_child_effects(s16 tile_x, s16 tile_y, s16 z
         remaining = 0xB;
         shade = -0xAA7;
         center = parent->position;
-        center->x.w.i = ((tile_x << 0x10) >> 0xA) + 0x20;
+        center->x.w.i = tile_center(tile_x);
         angle = 0xEA7;
-        center->y.w.i = ((tile_y << 0x10) >> 0xA) + 0x20;
+        center->y.w.i = tile_center(tile_y);
         center->z.w.i = z;
         render = parent->sprite;
         render->source = central_effect_image;
@@ -1123,13 +1131,13 @@ ObjectNodeHeader *create_central_and_child_effects(s16 tile_x, s16 tile_y, s16 z
         render->offset_x = -0x1;
         render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         frame = 0x37;
-        state->mode = tile_x;
-        state->value = tile_y;
-        state->height = height;
-        state->limit = 0x14;
-        state->speed = speed;
+        state->tile_x = tile_x;
+        state->tile_y = tile_y;
+        state->channels = channels;
+        state->ticks_left = 0x14;
+        state->tile_flag_mode = tile_flag_mode;
         for (; remaining > 0; remaining--) {
-            child = allocate_list_node(0x12, &parent->next);
+            child = allocate_list_node(NODE_WITH_SPRITE, &parent->next);
             if (child != NULL) {
                 child->update_callback = update_pulsing_color_fade;
                 register_node(child, draw_linked_sprite_parts_as_quads);
@@ -1141,16 +1149,16 @@ ObjectNodeHeader *create_central_and_child_effects(s16 tile_x, s16 tile_y, s16 z
                 render->angle_x = 0xFC00;
                 render->angle_y = shade;
                 render->scale_x = 0x410;
-                if (state->height < 0) {
+                if (state->channels < 0) {
                     render->tpage_abr = BLEND_SUBTRACT;
                 }
                 state = NODE_BODY(child);
-                state->height = height;
+                state->channels = channels;
                 image_data = &state->part;
                 render->source = image_data;
                 copy_words_forward(image_data, central_effect_child_image_template, 3);
                 state->part.v0 = frame & 0xBF;
-                state->frame = frame;
+                state->phase = frame;
                 state->parent = parent;
             }
             shade += 0x155;

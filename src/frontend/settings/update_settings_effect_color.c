@@ -34,8 +34,8 @@ void update_settings_effect_color(ColorEffect *effect)
     }
     if (brighten != 0) {
         effect->color += 0x101010;
-        if (effect->color > 0x808080) {
-            effect->color = 0x808080;
+        if (effect->color > COLOR_NEUTRAL) {
+            effect->color = COLOR_NEUTRAL;
         }
     } else {
         effect->color -= 0x101010;

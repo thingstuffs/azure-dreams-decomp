@@ -21,7 +21,7 @@ void create_short_lived_child_particle(ObjectNodeHeader *parent, s16 effect_para
     ColoredLinearParticleBody *effect_state;
     ObjectNodeHeader *effect;
 
-    effect = allocate_list_node(0x211, &parent->next);
+    effect = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (effect != NULL) {
         effect->update_callback = tick_colored_linear_effect;
         effect->position->x.w.i = parent->position->x.w.i + offset_x;

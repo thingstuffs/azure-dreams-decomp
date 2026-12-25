@@ -3,13 +3,15 @@
 A translation unit (TU) is one compiler input. Its home supplies the canonical
 source; a placement reuses its object in another load image with evidenced
 address bindings. Stable row IDs remain distinct even when they resolve to the
-same physical source. See [SOURCE_LAYOUT.md](SOURCE_LAYOUT.md).
+same physical source. See [how to find a file](LAYOUT.md#find-the-file-of-a-row).
 
 `config/link/<container>/<image>.json` is the compilation catalogue.
 `link/<container>/` is the complete public byte-map catalogue, including views
 that overlap. Sum only the nonoverlapping physical roots listed in
 `link/physical_roots.json`; summing every load view would count bytes repeatedly.
-The [link catalogue overview](../link/README.md) explains its directory layout.
+Large maps are split into numbered parts, and each row cites a rule of
+`config/census/rules.json`. The [link folder](../link/README.md) holds them. `link/leftovers/` lists the
+[leftovers of development](../link/leftovers/README.md) on the disc.
 
 ## Source placement and rebinding
 
@@ -17,7 +19,7 @@ A code entry records the row, TU, home, file offset, VMA, size and optional
 bindings. The registry derives `source_row`; do not add it by hand. A fileless
 placement must not retain a duplicate source file. The home source and recipe,
 load evidence, relocation targets and complete destination window are all
-part of verification. [Complete module placements](LL5_MODULE_PLACEMENTS.md)
+part of verification. [Complete module placements](MODULES.md#complete-modules-at-a-second-place)
 extend this model to supported whole TUs; cross-container homes remain outside
 that backend's supported scope.
 
@@ -194,7 +196,7 @@ These words do not acquire synthetic function identities.
 
 [Leftover reviews](../link/leftovers/README.md) distinguish slice identity from
 unreachability and shared compiled ownership. Detailed layout/publication
-rulings remain in [the decision record](evidence/r97_decisions.md).
+rulings remain in [the decision record](DECISIONS.md).
 
 ### Disc-backed text objects
 

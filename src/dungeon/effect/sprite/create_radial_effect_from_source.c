@@ -1,4 +1,5 @@
 #include "dungeon/effect/spell_effect.h"
+#include "dungeon/effect.h"
 #include "dungeon/data.h"
 #include "shared/object_node_flags.h"
 #include "engine/graphics/sprite_scratch.h"
@@ -28,39 +29,40 @@
 #include "slus/animation_tick_data.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
-#include "dungeon/effect/mesh/linked_mesh_processor.h"
 #include "shared/game_work.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgpu_types.h"
 #include "sdk/libgpu_packets.h"
 #include "shared/gpu_packets.h"
+#include "town/line_packets.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/sprite_source.h"
 #include "sdk/libgte_matrix.h"
 #include "shared/object_links.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
+/* Body of the ball that flies from the caster to its target and bursts into a ring there. */
 struct RadialSequenceBody {
+    /* PAD: Bytes 0x13, 0x1A-0x1D, 0x22-0x27, 0x30-0x57 keep the body layout. Nothing uses them after the node is cleared. */
     SpellEffectHeader spell;
-    u16 unk_0C;
-    u16 unk_0E;
-    s16 unk_10;
-    u8 unk_12;
+    u16 target_x;
+    u16 target_y;
+    s16 target_z;       /* height the ball rises or sinks to */
+    u8 draw_flags;      /* bit 2: the sprite node is registered for drawing */
     u8 pad_13[0x1];
-    u16 unk_14;
-    s16 unk_16;
-    s16 unk_18;
-    u8 pad_1A[0x2];
-    u16 pad_1C;
+    u16 tiles_left;     /* new tiles the ball may still enter */
+    s16 direction;
+    s16 age;            /* turns the bobbing of the flight */
+    u8 pad_1A[0x4];
     s8 tile_x;
     s8 tile_y;
     s8 last_tile_x;
     s8 last_tile_y;
     u8 pad_22[0x6];
-    ObjectNodeHeader *unk_28;
+    ObjectNodeHeader *ring;
     Fixed1616 height;
     u8 pad_30[0x28];
-    s16 unk_58;
+    s16 near_cue_played; /* the sound of the last four tiles has started */
 };
 
 
@@ -113,8 +115,8 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
         radial_glow_quad_count = 0;
         radial_effect_colors.word = 0;
         owner_flags = owner->facing;
-        D_80026474.word = 0;
-        effect->unk_16 = FACING_DIRECTION(owner_flags);
+        radial_effect_secondary_color.word = 0;
+        effect->direction = FACING_DIRECTION(owner_flags);
         effect->spell.phase++;
 
     /* fallthrough */
@@ -140,12 +142,12 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
         if ((*effect->spell.context & 0x80) == 0) {
             break;
         }
-        if ((effect->unk_12 & 4) == 0) {
+        if ((effect->draw_flags & 4) == 0) {
             register_node(NODE_HEADER(effect), project_sprite_chain);
             sprite->tpage_abr = BLEND_ADD;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-            effect->unk_12 |= 4;
+            effect->draw_flags |= 4;
         }
 
         if (owner->target != 0) {
@@ -161,21 +163,21 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
             SpriteFrameState *owner_sprite;
 
             target_position = NODE_HEADER(owner->target)->position;
-            effect->unk_0C = target_position->x.w.i;
-            effect->unk_0E = target_position->y.w.i;
+            effect->target_x = target_position->x.w.i;
+            effect->target_y = target_position->y.w.i;
 
             height_offsets = entity_height_offsets;
             target_actor = owner->target;
             target_kind = target_actor->species;
-            effect->unk_10 =
+            effect->target_z =
                 target_position->z.w.i - height_offsets[target_kind];
-            x_step_direction = effect->unk_16;
+            x_step_direction = effect->direction;
             owner_sprite = NODE_HEADER(owner)->sprite;
             tile_x = owner_sprite->tile_x +
                     dir_step_x[x_step_direction];
             effect->tile_x = tile_x;
             effect->last_tile_x = tile_x;
-            direction_3 = effect->unk_16;
+            direction_3 = effect->direction;
             tile_y = owner_sprite->tile_y +
                     dir_step_y[direction_3];
             effect->tile_y = tile_y;
@@ -190,17 +192,17 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
                 tile_distance = owner_tile - state;
             }
             tile_distance = abs(tile_distance);
-            effect->unk_14 = tile_distance + 1;
+            effect->tiles_left = tile_distance + 1;
         } else {
-            effect->unk_14 = 8;
-            effect->unk_0C = motion->x.w.i;
-            effect->unk_0E = motion->y.w.i;
-            effect->unk_10 = owner->ground_height - 80;
+            effect->tiles_left = 8;
+            effect->target_x = motion->x.w.i;
+            effect->target_y = motion->y.w.i;
+            effect->target_z = owner->ground_height - 80;
         }
-        direction_2 = effect->unk_16;
+        direction_2 = effect->direction;
         motion->velocity_x.w.i =
             dir_step_x[direction_2] * 8;
-        y_direction = effect->unk_16;
+        y_direction = effect->direction;
         motion->velocity_y.w.i =
             dir_step_y[y_direction] * 8;
         effect->spell.phase++;
@@ -222,26 +224,26 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
             motion->velocity_y.v = y_velocity;
         }
         height_2 = effect->height.v;
-        height_2 += ((effect->unk_10 << 16) - height_2) >> 4;
+        height_2 += ((effect->target_z << 16) - height_2) >> 4;
         effect->height.v = height_2;
         height_2 = motion->z.v;
-        height_2 += ((effect->unk_10 << 16) - height_2) >> 4;
+        height_2 += ((effect->target_z << 16) - height_2) >> 4;
         motion->z.v = height_2;
-        bob_offset = rsin(effect->unk_18 << 7);
+        bob_offset = rsin(effect->age << 7);
         motion->z.v += bob_offset << 6;
         create_mesh_fade_effect(motion, sprite);
         tile_coord_2 = motion->x.w.i;
         if (tile_coord_2 < 0) {
-            tile_coord_2 += 63;
+            tile_coord_2 += TILE_SIZE - 1;
         }
-        effect->tile_x = tile_coord_2 >> 6;
+        effect->tile_x = tile_coord_2 >> TILE_SHIFT;
         tile_coord_2 = motion->y.w.i;
-        effect->tile_y = (tile_coord_2 / 64);
+        effect->tile_y = (tile_coord_2 / TILE_SIZE);
         if (effect->last_tile_x == effect->tile_x && effect->last_tile_y == effect->tile_y) {
             break;
         }
         if (owner->target != 0) {
-            if (effect->unk_58 == 0) {
+            if (effect->near_cue_played == 0) {
                 s32 target_distance = get_byte_coordinate_chebyshev_distance(
                     (u8)effect->tile_x,
                     (u8)effect->tile_y,
@@ -249,7 +251,7 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
                     (u8)owner->target_tile_y);
                 target_distance = (s16)target_distance;
                 if (target_distance < 5) {
-                    effect->unk_58 = 1;
+                    effect->near_cue_played = 1;
                     play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 }
             }
@@ -266,7 +268,7 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
                 motion->x.w.i = tile_center(target_tile_x);
                 target_tile_y = owner->target_tile_y;
                 motion->y.w.i = tile_center(target_tile_y);
-                motion->z.w.i = effect->unk_10;
+                motion->z.w.i = effect->target_z;
                 create_mesh_fade_effect(snapped_motion, sprite);
                 target_actor = owner->target;
                 target_height = target_actor->ground_height; effect->spell.phase++;
@@ -277,7 +279,7 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
 
         x_2 = effect->tile_x;
         y_2 = effect->tile_y;
-        timer = --effect->unk_14;
+        timer = --effect->tiles_left;
         effect->last_tile_x = x_2;
         effect->last_tile_y = y_2;
         if (timer != 0) {
@@ -294,9 +296,9 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
     case BLOCKABLE_SPELL_IMPACT:
         ratan2(motion->velocity_x.w.i, motion->velocity_y.w.i);
         target_object = owner->target;
-        effect->unk_28 = create_object_ring_effect(
+        effect->ring = create_object_ring_effect(
             effect, motion, target_object->ground_height, target_object);
-        if (effect->unk_28 == 0) {
+        if (effect->ring == 0) {
             break;
         }
         effect->spell.phase++;
@@ -306,7 +308,7 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
         sprite->color.c.r -= sprite->color.c.r >> 2;
         sprite->color.c.g -= sprite->color.c.g >> 2;
         sprite->color.c.b -= sprite->color.c.b >> 2;
-        if ((effect->unk_28->flags & NODE_REMOVE) == 0) {
+        if ((effect->ring->flags & NODE_REMOVE) == 0) {
             break;
         }
         if (owner->target != 0) {
@@ -324,7 +326,7 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
 
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
-        target_height = effect->unk_10 << 16;
+        target_height = effect->target_z << 16;
         height = motion->z.v;
         height += (target_height - height) >> 4;
         motion->z.v = height;
@@ -346,11 +348,11 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
         NODE_MARK_REMOVE(effect);
 
     }
-    radial_sequence_frame_activity_count = 0; effect->unk_18++;
+    radial_sequence_frame_activity_count = 0; effect->age++;
 }
 
 /* Advances the effect through color buildup, flicker, and fade, then restores the object color. */
-void create_radial_effect_from_source(RadialColorEffectBody *effect, ObjectPosition *pos)
+void update_radial_color_effect(RadialColorEffectBody *effect, ObjectPosition *pos)
 {
     ActorRecord *object;
     SpriteFrameState *color;
@@ -400,8 +402,8 @@ void create_radial_effect_from_source(RadialColorEffectBody *effect, ObjectPosit
         primary_rgb = &radial_effect_colors;
         primary_rgb->c.g = effect->timer * 4;
         primary_rgb->c.b = effect->timer * 14;
-        D_80026474.c.r = effect->timer * 10;
-        secondary_rgb = &D_80026474;
+        radial_effect_secondary_color.c.r = effect->timer * 10;
+        secondary_rgb = &radial_effect_secondary_color;
         secondary_rgb->c.g = effect->timer * 11;
         secondary_rgb->c.b = effect->timer * 14;
 
@@ -419,8 +421,8 @@ void create_radial_effect_from_source(RadialColorEffectBody *effect, ObjectPosit
     {
         SpriteColor *random_rgb;
 
-        D_80026474.c.r = (rand() % 0x3F) - 0x80;
-        random_rgb = &D_80026474;
+        radial_effect_secondary_color.c.r = (rand() % 0x3F) - 0x80;
+        random_rgb = &radial_effect_secondary_color;
         random_rgb->c.g = (rand() % 0x3F) - 0x80;
         effect->timer -= last_frame_ticks;
         if (effect->timer <= 0) {
@@ -436,13 +438,13 @@ void create_radial_effect_from_source(RadialColorEffectBody *effect, ObjectPosit
         primary_rgb_2 = &radial_effect_colors;
         primary_rgb_2->c.g += -primary_rgb_2->c.g / effect->timer;
         primary_rgb_2->c.b += -primary_rgb_2->c.b / effect->timer;
-        D_80026474.c.r += -D_80026474.c.r / effect->timer;
-        secondary_rgb_2 = &D_80026474;
+        radial_effect_secondary_color.c.r += -radial_effect_secondary_color.c.r / effect->timer;
+        secondary_rgb_2 = &radial_effect_secondary_color;
         secondary_rgb_2->c.g += -secondary_rgb_2->c.g / effect->timer;
         secondary_rgb_2->c.b += -secondary_rgb_2->c.b / effect->timer;
 
         color = NODE_HEADER(effect->target)->sprite;
-        neutral_level = 0x80;
+        neutral_level = COLOR_NEUTRAL_LEVEL;
         color->color.c.r += (neutral_level - color->color.c.r) / effect->timer;
         color->color.c.g += (neutral_level - color->color.c.g) / effect->timer;
         color->color.c.b += (neutral_level - color->color.c.b) / effect->timer;
@@ -479,7 +481,7 @@ void *create_object_ring_effect(RadialSequenceBody *controller, ObjectPosition *
     object = allocate_list_node(NODE_SPRITE, &NODE_HEADER(controller)->next);
     if (object != 0) {
         counter = radial_ring_active_effect_count[0];
-        object->update_callback = create_radial_effect_from_source;
+        object->update_callback = update_radial_color_effect;
         radial_ring_active_effect_count[0] = counter + 1;
         register_node(object, queue_glow_grid_quads);
 
@@ -533,7 +535,7 @@ ObjectNodeHeader *create_mesh_fade_effect(ObjectPosition *position, SpriteFrameS
     object = allocate_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         object->update_callback = update_mesh_fade_color;
-        register_node(object, linked_mesh_processor_address);
+        register_node(object, draw_linked_segment_aligned_quads);
         transition = object->position;
         transition->x.w.i = position->x.w.i;
         transition->y.w.i = position->y.w.i;
@@ -631,12 +633,12 @@ s32 queue_glow_grid_quads(void)
                         /* BYTES: colour and command byte are stored as one word; separate members are stored byte by byte. */
                         *(u32 *)&quad->red0 = *(u32 *)&quad->red1 = radial_effect_colors.word;
                         /* BYTES: colour and command byte are stored as one word; separate members are stored byte by byte. */
-                        *(u32 *)&quad->red2 = *(u32 *)&quad->red3 = D_80026474.word;
+                        *(u32 *)&quad->red2 = *(u32 *)&quad->red3 = radial_effect_secondary_color.word;
                     } else {
                         /* BYTES: colour and command byte are stored as one word; separate members are stored byte by byte. */
                         *(u32 *)&quad->red2 = *(u32 *)&quad->red3 = radial_effect_colors.word;
                         /* BYTES: colour and command byte are stored as one word; separate members are stored byte by byte. */
-                        *(u32 *)&quad->red0 = *(u32 *)&quad->red1 = D_80026474.word;
+                        *(u32 *)&quad->red0 = *(u32 *)&quad->red1 = radial_effect_secondary_color.word;
                     }
 
                     SetPolyG4(quad);
@@ -728,13 +730,6 @@ void update_offset_particle_emitter(GradientLineParticleBody *effect, ObjectPosi
     visual->color.c.b = 0xE0;
 }
 extern s32 RotTransPers(void *, void *, void *, void *);
-typedef struct GradientLinePacket {
-    GpuLinkTag tag;
-    SpriteColor color0;
-    s32 xy0;
-    SpriteColor color1;
-    s32 xy1;
-} GradientLinePacket;
 
 /*
  * Walks the linked nodes and interpolates one line endpoint according to the signed blend, saving
@@ -1178,10 +1173,10 @@ void create_quad_fragment_effects(void) {
 
             if ((quad_index % 32) < 0x10) {
                 quad->colors[0].word = radial_effect_colors.word;
-                quad->colors[1].word = D_80026474.word;
+                quad->colors[1].word = radial_effect_secondary_color.word;
             } else {
                 quad->colors[1].word = radial_effect_colors.word;
-                quad->colors[0].word = D_80026474.word;
+                quad->colors[0].word = radial_effect_secondary_color.word;
             }
         }
     }

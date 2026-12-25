@@ -45,7 +45,7 @@ void create_anchored_directional_object(ActorRecord *unused_actor, ObjectPositio
         object_data->scale_x = object_data->scale_y = ONE;
         object_data->color.c.r = object_data->color.c.g = object_data->color.c.b = COLOR_NEUTRAL_LEVEL;
         object_data->tpage_abr = BLEND_ADD;
-        object_data->clut = 0xFF80;
+        object_data->clut = -CLUT_ROWS(2);
         object_data->depth_bias = -6;
         object_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         register_node(object, project_sprite_chain);

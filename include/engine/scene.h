@@ -102,7 +102,7 @@ void flag_nodes_with_callback_for_removal(void (*update_callback)());
 void play_scene_movie(void);
 
 /* queue_entity_resource_descriptor_pair.c */
-void queue_entity_resource_descriptor_pair(void *metadata, void *image, u16 resource_id);
+void queue_entity_resource_descriptor_pair(struct SpriteBundle *metadata, u8 *image, u16 resource_id);
 
 /* queue_mode_selected_resource_table.c */
 void queue_mode_selected_resource_table(void);

@@ -113,10 +113,10 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
     held_buttons = controls->buttons;
     if (held_buttons & PAD_LEFT) {
         heading_or_speed = (u16)actor->facing + 0x20;
-        actor->facing = heading_or_speed & 0xFFF;
+        actor->facing = heading_or_speed & ANGLE_MASK;
     } else if (held_buttons & PAD_RIGHT) {
-        heading_or_speed = (u16)actor->facing + (0x1000 - 0x20);
-        actor->facing = heading_or_speed & 0xFFF;
+        heading_or_speed = (u16)actor->facing + (ANGLE_FULL_TURN - 0x20);
+        actor->facing = heading_or_speed & ANGLE_MASK;
     }
     motion->velocity_x.v =
         rsin(actor->facing) * (actor->speed >> 0xC);
@@ -127,11 +127,11 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
     angle_delta = angle_value - angle_base;
     for (;;) {
         if (angle_delta >= 0x801) {
-            angle_delta -= 0x1000;
+            angle_delta -= ANGLE_FULL_TURN;
             continue;
         }
-        if (angle_delta < -0x800) {
-            angle_delta += 0x1000;
+        if (angle_delta < -ANGLE_HALF_TURN) {
+            angle_delta += ANGLE_FULL_TURN;
             continue;
         }
         break;
@@ -150,7 +150,7 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
         } else if (angle_delta > 0) {
             view_angle = controls->view.camera_rotation.parts.viewAngle + 0x10;
         } else {
-            view_angle = actor->facing + 0x800;
+            view_angle = actor->facing + ANGLE_HALF_TURN;
         }
     } else {
         view_error = abs(angle_delta);
@@ -158,12 +158,12 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
             motion_adjustment = angle_delta >> 3;
             view_angle = controls->view.camera_rotation.parts.viewAngle + motion_adjustment;
         } else {
-            view_angle = actor->facing + 0x800;
+            view_angle = actor->facing + ANGLE_HALF_TURN;
         }
     }
     controls->view.camera_rotation.parts.viewAngle = view_angle;
     view_mask = (u16)controls->view.camera_rotation.parts.viewAngle;
-    controls->view.camera_rotation.parts.viewAngle = (view_mask + ANGLE_FULL_TURN) & 0xFFF;
+    controls->view.camera_rotation.parts.viewAngle = (view_mask + ANGLE_FULL_TURN) & ANGLE_MASK;
     turn_size = abs(angle_delta);
     if (turn_size >= 0xA0) {
         if (ground_height <= (motion->z.w.i + 2)) {
@@ -196,16 +196,16 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
     motion->velocity_z.v += 0x20000;
     switch (actor->state) {
     case 0:
-        actor->facing = 0xC00;
+        actor->facing = 3 * ANGLE_QUARTER_TURN;
         motion->z.v = 0;
         progress->checkpoint_index = 0;
         progress->lap_count = 0;
-        controls->view.camera_rotation.parts.viewAngle = 0xC00;
+        controls->view.camera_rotation.parts.viewAngle = 3 * ANGLE_QUARTER_TURN;
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         break;
     case 1:
         controls->view.camera_rotation.parts.viewAngle = ((0x20 - course->timer) << 5) + 0xC00;
-        actor->facing = 0xC00;
+        actor->facing = 3 * ANGLE_QUARTER_TURN;
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         break;
     case 2:
@@ -248,8 +248,8 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
     angle_base = actor->facing - 0x1500;
     angle_value = controls->view.camera_rotation.parts.viewAngle;
     sprite_angle = angle_value - angle_base;
-    angle_delta = (sprite_angle & 0xFFF) >> 9;
-    actor->facing = (actor->facing + 0x2000) & 0xFFF;
+    angle_delta = (sprite_angle & ANGLE_MASK) >> DIRECTION_SHIFT;
+    actor->facing = (actor->facing + 0x2000) & ANGLE_MASK;
     if (actor->facing_sector != angle_delta) {
         if (sprite->frameTable != 0) {
             texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(sprite, actor->direction_frames[angle_delta], sprite->frame_index, 0);

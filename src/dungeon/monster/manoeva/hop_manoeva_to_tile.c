@@ -50,7 +50,7 @@ void hop_manoeva_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         body->height_offset.value -= body->action_work.height;
         move_ticks = body->action_count;
         if (move_ticks != 0) {
-            tile_delta = sprite->tile_x << 6;
+            tile_delta = sprite->tile_x << TILE_SHIFT;
             axis_pos = motion->x.w.i;
             axis_pos -= TILE_SIZE / 2;
             tile_delta -= axis_pos;

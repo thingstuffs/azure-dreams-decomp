@@ -58,7 +58,7 @@ void create_timed_collision_effect(ActorRecord *unused_actor, ObjectPosition *or
         sprite->scale_x = 0xC00;
         sprite->scale_y = 0xC00;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-        sprite->clut = 0x7DCF;
+        sprite->clut = CLUT_ID(240, 503);
         sprite->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(sprite, effect_sprite_sources, 0);
     }

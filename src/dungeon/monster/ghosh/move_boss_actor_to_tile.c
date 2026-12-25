@@ -50,7 +50,7 @@ void move_boss_actor_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFr
             x_step = sprite->tile_x;
 
             x_offset = motion->x.w.i;
-            x_step <<= 6;
+            x_step <<= TILE_SHIFT;
             x_offset -= TILE_SIZE / 2;
 
             x_step = ((x_step - x_offset) << 0x10) / frames_left;

@@ -32,7 +32,6 @@ void init_sixteen_tick_record_action(struct TownPlayerRecord *player, struct Obj
 void start_record_action_countdown(struct TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 void init_motion_action_callback(void *record, struct ObjectPosition *position, void *sprite);
 
-struct EntityRec;
 
 void init_tick_countdown_record(struct TownPlayerRecord *player, struct ObjectPosition *setup_value, struct SpriteFrameState *sprite);
 

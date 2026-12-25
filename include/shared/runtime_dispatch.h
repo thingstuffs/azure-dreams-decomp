@@ -24,7 +24,7 @@ typedef struct SlotTransitionState {
     /* 0x0F */ unsigned char flags0F;
     /* 0x10 */ short spawn_x;
     /* 0x12 */ short spawn_y;
-    /* 0x14 */ short unk_14;
+    /* 0x14 */ short spawn_z; /* given beside spawn_x and spawn_y, 0 or -0x100; no routine that reads it was found */
     /* 0x16 */ unsigned short flags16;
     /* 0x18 */ unsigned char previous_entry;
     /* 0x19 */ unsigned char pad_19[3];

@@ -9,13 +9,13 @@ void init_card_choice_templates(CardChoiceDisplayNode *node, MenuDisplayBlock *b
     s32 *vector_head;
 
     block->words[0] = block_template->words[0];
-    vector_head = &vector_template->unk0;
+    vector_head = &vector_template->rotation_xy;
     block->words[1] = block_template->words[1];
     block->words[2] = block_template->words[2];
     block->words[3] = block_template->words[3];
-    vector->unk0 = *vector_head;
-    vector->unk4 = vector_template->unk4;
-    vector->unk8 = vector_template->unk8;
+    vector->rotation_xy = *vector_head;
+    vector->rotation_z_offset_x = vector_template->rotation_z_offset_x;
+    vector->offset_yz = vector_template->offset_yz;
     node->block = block;
     node->vector = vector;
     node->draw_commands = 0;

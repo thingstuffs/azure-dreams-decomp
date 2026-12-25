@@ -14,7 +14,7 @@ void *select_response_with_count_override(struct TownObjectSet *set, s32 check_v
     }
     result = apply_entry_position(&fur_shop_count_override_response_entries, &scene_override_context, set, selector);
     if (resolve_entry_flag(&fur_shop_count_override_response_entries, set, selector) != 0) {
-        result = select_response_by_town_state_count(set, check_value, selector);
+        result = select_response_by_deepest_floor(set, check_value, selector);
     }
     return result;
 }

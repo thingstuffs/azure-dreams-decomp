@@ -54,7 +54,7 @@ void *create_actor_status_panel(ActorRecord *actor)
     s32 width;
 
     /* BYTES: The fields are addressed from the node, not from the body; through a body pointer the addresses move. */
-    node = (ActorStatusPanelNode *)allocate_list_node(0x12, &scene_object_list_anchor.next);
+    node = (ActorStatusPanelNode *)allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
     if (node != NULL) {
         sprite = node->header.sprite;
         position = node->header.position;
@@ -287,7 +287,7 @@ void update_fading_effect_scale(FloatingNumberWidget *widget, ObjectPosition *un
         }
         if (widget->fade_steps != 0) {
             sprite->scale_y += (ONE - sprite->scale_y) / widget->fade_steps;
-            shade = sprite->color.c.b + (0x80 - sprite->color.c.b) / widget->fade_steps;
+            shade = sprite->color.c.b + (COLOR_NEUTRAL_LEVEL - sprite->color.c.b) / widget->fade_steps;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = shade;
             if (--widget->fade_steps == 0) {
                 sprite->scale_y = ONE;
@@ -353,7 +353,7 @@ void build_floating_number_widget(s16 icon, s32 x, s32 y, s32 style, s16 compact
     u32 box_color;
 
     /* BYTES: The fields are addressed from the node, not from the body; through a body pointer the addresses move. */
-    node = (FloatingNumberWidgetNode *)allocate_list_node(0x12, &scene_object_list_anchor.next);
+    node = (FloatingNumberWidgetNode *)allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
     if (node != NULL) {
         sprite = node->header.sprite;
         position = node->header.position;
@@ -389,7 +389,7 @@ void build_floating_number_widget(s16 icon, s32 x, s32 y, s32 style, s16 compact
                 icons = count;
                 record = hud_icon_record_lists[icon];
                 record = copy_record_list(node->body.slots[0], &record->part);
-                node->body.tints[0] = 0x808080;
+                node->body.tints[0] = COLOR_NEUTRAL;
             } else {
                 icons = 0;
             }
@@ -409,7 +409,7 @@ void build_floating_number_widget(s16 icon, s32 x, s32 y, s32 style, s16 compact
             set_record_flags_and_negate_x(&record->part, compact != 0 ? 4 : 8);
             or_record_list_halfword_flags(&record->part, 0x20);
             or_flags_into_record_list(&record->part, 2);
-            *tint = 0x808080;
+            *tint = COLOR_NEUTRAL;
             tint++;
             record += 8;
             widget->slots[count++] = record;
@@ -485,7 +485,7 @@ void build_owned_floating_number_widget(struct DungeonItemEntry *item, s32 x, s3
     s32 offset;
 
     /* BYTES: The fields are addressed from the node, not from the body; through a body pointer the addresses move. */
-    node = (FloatingNumberWidgetNode *)allocate_list_node(0x12, &scene_object_list_anchor.next);
+    node = (FloatingNumberWidgetNode *)allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
     if (node != NULL) {
         sprite = node->header.sprite;
         position = node->header.position;
@@ -516,7 +516,7 @@ void build_owned_floating_number_widget(struct DungeonItemEntry *item, s32 x, s3
             record = copy_record_list(record, source);
             or_record_list_halfword_flags(&icon->part, 0x20);
             or_flags_into_record_list(&icon->part, 2);
-            node->body.tints[0] = 0x808080;
+            node->body.tints[0] = COLOR_NEUTRAL;
             name = get_unused_text_buffer();
             *append_item_name_with_value(item, name) = 0;
             shadow = decode_fullwidth_text(&record->part, name, 0);
@@ -531,7 +531,7 @@ void build_owned_floating_number_widget(struct DungeonItemEntry *item, s32 x, s3
             set_record_flags_and_negate_x(&record->part, compact != 0 ? 4 : 8);
             or_record_list_halfword_flags(&record->part, 0x20);
             or_flags_into_record_list(&record->part, 2);
-            *tint = 0x808080;
+            *tint = COLOR_NEUTRAL;
             tint++;
             strlen(name);
             record = allocate_text_record_buffer();
@@ -651,7 +651,7 @@ void create_map_position_object(s32 world_x, s32 world_y) {
     ObjectPosition *position;
     LitMeshSprite *mesh;
 
-    node = allocate_flagged_object_node(0x12);
+    node = allocate_flagged_object_node(NODE_WITH_SPRITE);
     if (node != NULL) {
         node->update_callback = advance_timed_panel_motion;
         register_node(node, draw_linked_lit_meshes);
@@ -675,7 +675,6 @@ void create_map_position_object(s32 world_x, s32 world_y) {
     }
 }
 
-extern struct { s32 unk0; s32 pad[2]; } D_800814A0;
 
 /* Advances the accumulator and decrements the counter, setting flags on underflow. */
 void update_sprite_chain_countdown(SpriteChainEffectBody *counter, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -684,7 +683,7 @@ void update_sprite_chain_countdown(SpriteChainEffectBody *counter, ObjectPositio
     counter->ticks_left--;
     if (counter->ticks_left < 0) {
         NODE_HEADER(counter)->flags |= NODE_REMOVE;
-        D_800814A0.unk0 |= OBJECT_REMOVE_PENDING;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
 
@@ -695,7 +694,7 @@ void create_sprite_chain_effect(ObjectPosition *origin)
     SpriteChainEffectBody *counter;
     SpriteFrameState *part;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != 0) {
         object->update_callback = update_sprite_chain_countdown;
         register_node(object, project_sprite_chain);

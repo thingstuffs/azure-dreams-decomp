@@ -7,6 +7,7 @@
 #include "dungeon/item.h"
 #include "dungeon/item/position.h"
 #include "sdk/libc.h"
+#include "shared/direction.h"
 
 
 
@@ -22,7 +23,7 @@ ActorRecord *scan_actor_along_heading(ActorRecord *actor, s32 start_x, s32 start
     s32 i;
 
     found = 0;
-    dir = heading = (heading >> 9) & 7;
+    dir = heading = FACING_DIRECTION(heading);
     height = 0x20;
     x = dir_step_x[dir] + start_x;
     y = dir_step_y[dir] + start_y;
@@ -42,7 +43,7 @@ ActorRecord *scan_actor_along_heading(ActorRecord *actor, s32 start_x, s32 start
             return 0;
         }
         if (check_layer_offset_height(tile_origin((s16)x), tile_origin((s16)y), actor->ground_height - height,
-            heading << 9) != 0) {
+            heading << DIRECTION_SHIFT) != 0) {
             actor->target_tile_x = -x;
             actor->target_tile_y = -y;
             return 0;

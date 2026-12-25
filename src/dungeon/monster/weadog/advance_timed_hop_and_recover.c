@@ -57,7 +57,7 @@ void advance_timed_hop_and_recover(ActorRecord *body, ObjectPosition *motion, Sp
         if (move_ticks != 0) {
             target_x = sprite->tile_x;
             pos_x = motion->x.w.i;
-            target_x <<= 6;
+            target_x <<= TILE_SHIFT;
             pos_x -= TILE_SIZE / 2;
             motion->velocity_x.v = ((target_x - pos_x) << 16) / move_ticks;
 

@@ -3,6 +3,7 @@
 
 #include "dungeon/level.h"
 #include "shared/dir_step.h"
+#include "shared/direction.h"
 
 
 /* Find a record in the given direction and clear bit 0x80 if bit 0x40 is unset. */
@@ -13,7 +14,7 @@ s32 find_directional_entry_and_clear_flag(s32 origin_x, s32 origin_y, u32 direct
     DungeonItemEntry *record;
     u8 flags;
 
-    offset_index = (direction >> 9) & 7;
+    offset_index = (direction >> DIRECTION_SHIFT) & DIRECTION_MASK;
     record_index = find_entry_at_tile_coordinates(
         dir_step_x[offset_index] + origin_x,
         dir_step_y[offset_index] + origin_y, search_param);

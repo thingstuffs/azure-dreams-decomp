@@ -2,13 +2,14 @@
 #include "town/scene/flagged_entry_followup_g00725.h"
 #include "town/scene.h"
 #include "shared/town_dispatch_data.h"
+#include "town/shop/state.h"
 
 /* Process the flagged entries in mode 0 (append them to the object list). */
 void process_flagged_entries_mode_append(TownFlaggedSceneEntryTable *entries) {
-    lookup_entry_with_default_fallback(entries, 0);
+    apply_shop_transaction(entries->entries, 0);
 }
 
 /* Process the flagged entries that follow the four-byte header, in mode 1. */
 void process_flagged_entries_after_header(DungeonItemEntry *entries) {
-    lookup_entry_with_default_fallback(entries + 1, 1);
+    apply_shop_transaction(entries + 1, 1);
 }

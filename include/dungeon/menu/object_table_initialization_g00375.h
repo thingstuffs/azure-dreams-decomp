@@ -35,10 +35,10 @@ typedef struct DungeonMenuSetupBody {
     s32 *cycle_index_ptr;
     MenuTableSetup tables;
     void (*final_callback)(void *); /* called by update_dungeon_menu_object after the slot callbacks when set */
-    s32 unk_50;
-    s32 unk_54;
-    s32 unk_58;
-    s32 unk_5C;
+    s32 display_flags;
+    s32 target_display_flags;
+    s32 moving;
+    s32 switched_off;
 } DungeonMenuSetupBody;
 
 
@@ -47,7 +47,6 @@ extern MenuDisplayBlock dungeon_menu_element_blocks[9];
 extern StorageVector dungeon_menu_element_vectors[9];
 void invalidate_hud_cache(ObjectNodeHeader *node);
 MenuDisplayNode *run_object_setup_and_finalize(MenuTableSetup *setup, s32 context);
-extern int dungeon_menu_tag(void *forwarded_ptr, int unused_arg, void *second_ptr);
 
 
 /* Functions defined in this file. */

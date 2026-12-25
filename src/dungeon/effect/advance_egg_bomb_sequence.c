@@ -49,7 +49,7 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
     state_base = &g_game_work;
     switch (egg_bomb->phase) {
     case 0:
-        if (find_valid_nearby_position(0, (u16) position->x.w.i >> 6, (u16) position->y.w.i >> 6, &spawn_x, &spawn_y) == 0) {
+        if (find_valid_nearby_position(0, (u16) position->x.w.i >> TILE_SHIFT, (u16) position->y.w.i >> TILE_SHIFT, &spawn_x, &spawn_y) == 0) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             display_formatted_context_message(egg_bomb_no_room_message);
             (NODE_HEADER(egg_bomb)->flags) = NODE_HEADER(egg_bomb)->flags | NODE_REMOVE;

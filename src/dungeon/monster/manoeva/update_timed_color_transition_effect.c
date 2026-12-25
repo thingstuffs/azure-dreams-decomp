@@ -1,4 +1,5 @@
 #include "shared/object_node.h"
+#include "dungeon/effect.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/slus_callbacks.h"
@@ -18,9 +19,9 @@ void update_timed_color_transition_effect(TimedColorTransitionState *state, s32 
     switch (state->phase) {
     case 0:
         sprite->color.c.code++;
-        sprite->color.c.r += (0x80 - sprite->color.c.r) / sprite->color.c.code;
-        sprite->color.c.g += (0x80 - sprite->color.c.g) / sprite->color.c.code;
-        sprite->color.c.b += (0x80 - sprite->color.c.b) / sprite->color.c.code;
+        sprite->color.c.r += (COLOR_NEUTRAL_LEVEL - sprite->color.c.r) / sprite->color.c.code;
+        sprite->color.c.g += (COLOR_NEUTRAL_LEVEL - sprite->color.c.g) / sprite->color.c.code;
+        sprite->color.c.b += (COLOR_NEUTRAL_LEVEL - sprite->color.c.b) / sprite->color.c.code;
         if (sprite->color.c.code < 8) {
             break;
         }
@@ -35,7 +36,7 @@ void update_timed_color_transition_effect(TimedColorTransitionState *state, s32 
         }
         effect = NODE_HEADER(state);
         unlink_node(effect);
-        sprite->clut += 0x80;
+        sprite->clut += CLUT_ROWS(2);
         sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         register_node(effect, project_sprite_chain);
         state->phase++;
@@ -47,9 +48,9 @@ void update_timed_color_transition_effect(TimedColorTransitionState *state, s32 
         }
         effect = NODE_HEADER(state);
         unlink_node(effect);
-        sprite->clut -= 0x80;
+        sprite->clut -= CLUT_ROWS(2);
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        register_node(effect, actor_fade_draw_address);
+        register_node(effect, process_linked_states_mode_zero);
         sprite->color.c.code = 0;
         state->phase++;
         break;

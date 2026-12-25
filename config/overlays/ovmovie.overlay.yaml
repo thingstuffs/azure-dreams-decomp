@@ -1,13 +1,11 @@
-# DRAFT — not wired into build (Task T7 overlay inventory).
-# Do NOT add to configure.py / build.ninja. Starting point for Phase-B splitting.
+# The movie player of OVMOVIE.BIN. The build links ovmovie/ovmovie_bin with this file as its first step.
 #
-# MDEC movie-player overlay, carved from OVMOVIE.BIN.
-# PROVEN load map: vram = file_offset + 0x80040000  (file 0x0 -> vram 0x80040000).
-#   objdump at file 0xAC -> vram 0x800400AC is a clean prologue (addiu sp,sp,-40) that reads
-#   resident globals at 0x80082e60 / 0x80080a88 (so 0x80080000+ stays resident during playback).
-#   File 0x0..0xAC is the leading MDEC debug-string blob. Dominant internal jal target 0x80040000.
-# Code window ~file 0x0..0x20000 (vram 0x80040000..0x80060000); rest of the 3 MiB file is MDEC
-# frame/scratch buffers (mostly empty). Upper bound APPROXIMATE — refine after T8.
+# Load address: load_movie_overlay_once reads the file with one CdlReadN. The descriptor at 0x80080C50 is
+# 0x42976800, 0x118: 133 sectors (0x42800 bytes) from sector 0x118 to 0x80176800. The 35 internal calls go to
+# 0x8017xxxx, and config/overlays/ovmovie.rowbase.jsonl holds the same base (file offset + 0x80176800).
+# The 0x80040000 below is only a label: the rows of this file are named after file offset + 0x80040000.
+# File 0x0..0xAC holds the strings of the movie library; the first routine starts at 0xAC.
+# The window 0x0..0x20000 is wider than the code.
 name: ovmovie
 sha1: 4f6f2cb2b4a74a601137b7dc0ed5168493b2c7bb
 options:

@@ -111,4 +111,50 @@ class ObjectTests(unittest.TestCase):
         with self.assertRaises(ValueError):N.verify_proof(changed,proof,self.raw,self.raw,self.view,self.view,self.asm,trim,artifacts)
         other=copy.deepcopy(self.view);data=bytearray(other.obj.sections['.rodata']);data[4]^=1;other.obj.sections['.rodata']=bytes(data)
         with self.assertRaises(ValueError):N.make_proof(self.m,self.raw,self.raw,self.view,other,self.asm,trim,artifacts)
+
+@unittest.skipUnless(shutil.which('mipsel-linux-gnu-as'),'MIPS assembler required')
+class UnnamedValueTests(unittest.TestCase):
+    """A rectangle and eight direction pairs that are the initialisers of two routines' locals."""
+    PAIRS=[[32,0],[32,32],[0,32],[-32,32],[-32,0],[-32,65504],[0,65504],[32,65504]]
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.path=Path(self.tmp.name)
+        self.rect=dict(section='.rodata',foff=0x108,vma=0x80024008,size=8,kind='rectangle_records',rectangles=[[832,256,96,84]],consumers=['first','second'])
+        self.steps=dict(section='.rodata',foff=0x110,vma=0x80024010,size=32,kind='direction_offsets',pairs=self.PAIRS,consumers=['second'])
+        self.m=dict(key='unnamed_test',membership_evidence='pending.json',
+                    members=[dict(function='first',foff=0x100,vma=0x80024000,size=64,body_offset=48),dict(function='second',foff=0x140,vma=0x80024040,size=24)],
+                    owned_data=[dict(section='.rodata',foff=0x100,vma=0x80024000,size=8,kind='typed_function_pointer_table',symbol='entry',targets=['first','second']),self.rect,self.steps])
+        halves=lambda rows:''.join('.half %d\n'%v for r in rows for v in r)
+        code=lambda name,*labels:'.text\n.globl %s\n.ent %s\n%s:\n'%(name,name,name)+''.join('lui $2,%%hi(%s)\naddiu $2,$2,%%lo(%s)\n'%(l,l) for l in labels)+'j $31\nnop\n.end %s\n.size %s,.-%s\n'%(name,name,name)
+        self.asm='.rdata\n.align 2\n.globl entry\nentry:\n.word first\n.word second\n.align 2\n$LC0:\n'+halves(self.rect['rectangles'])+code('first','$LC0')+'.rdata\n.align 2\n$LC1:\n'+halves(self.PAIRS)+code('second','$LC0','$LC1')
+        self.view=self.built(self.asm)
+    def built(self,asm):
+        out=[]
+        for part in asm.split('.text\n'):out.append(part if not out else '.section .text.%s,"ax",@progbits\n.set noreorder\n'%part.split()[1]+part)
+        (self.path/'in.s').write_text(''.join(out))
+        subprocess.run(['mipsel-linux-gnu-as','-EL','-march=r3000','-G0','-o',str(self.path/'in.o'),str(self.path/'in.s')],check=True)
+        return A.View(A.read_elf((self.path/'in.o').read_bytes()))
+    def test_accepted(self):
+        N.validate_layout(self.m);N.validate_switch_assembly(self.m,self.asm);N.validate_relocations(self.m,self.view)
+    def test_the_readers_must_be_named(self):
+        for d in (self.rect,self.steps):
+            good=d['consumers']
+            for bad in (None,[],['other'],['second','second'],'second'):
+                d['consumers']=bad
+                with self.subTest(kind=d['kind'],bad=bad),self.assertRaisesRegex(ValueError,'complete-member consumers'):N.validate_layout(self.m)
+            d['consumers']=good
+    def test_a_named_reader_that_does_not_read(self):
+        self.steps['consumers']=['first']
+        with self.assertRaisesRegex(ValueError,'does not address'):N.validate_switch_assembly(self.m,self.asm)
+        with self.assertRaisesRegex(ValueError,'relocation evidence missing'):N.validate_relocations(self.m,self.view)
+    def test_other_values(self):
+        self.steps['pairs']=[[31,0],*self.PAIRS[1:]]
+        with self.assertRaisesRegex(ValueError,'coverage differs'):N.validate_switch_assembly(self.m,self.asm)
+        with self.assertRaisesRegex(ValueError,'direction bytes differ'):N.validate_relocations(self.m,self.view)
+    def test_a_symbol_on_unnamed_values(self):
+        asm=self.asm.replace('$LC1:','.globl steps\nsteps:\n$LC1:')
+        with self.assertRaisesRegex(ValueError,'label of their own'):N.validate_switch_assembly(self.m,asm)
+        with self.assertRaisesRegex(ValueError,'carry a symbol'):N.validate_relocations(self.m,self.built(asm))
+    def test_other_kinds_still_need_a_name(self):
+        self.m['owned_data'][1]=dict(self.rect,kind='message_bytes',encoding='shift_jis',bytes=list(b'ABCDEFG'));self.m['owned_data'][1].pop('rectangles')
+        with self.assertRaisesRegex(ValueError,'lacks its symbol'):N.validate_layout(self.m)
 if __name__=='__main__':unittest.main()

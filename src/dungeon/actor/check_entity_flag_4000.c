@@ -9,7 +9,7 @@
 
 
 /* Returns 1 when the attack of the creature may not be lowered, for a party member by the ability of either familiar. */
-s32 check_entity_flag_4000(ActorRecord *entity) {
+s32 is_actor_attack_loss_proof(ActorRecord *entity) {
     s32 slot_index;
     ActorRecord *linked_entity;
 

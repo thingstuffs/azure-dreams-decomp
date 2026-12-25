@@ -16,7 +16,7 @@ void create_owner_color_sprite(struct ColorEffectSource *source, unsigned int co
 struct FadingMotionParticleBody;
 void advance_damped_effect_motion(struct FadingMotionParticleBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
-void *create_fading_particle_ring(void *owner_body, void *origin_or_owner, int unused, int object_value);
+void *create_fading_particle_ring(void *owner_body, ObjectPosition *origin, s32 unused, s32 object_value);
 
 /* Callback entry points. */
 struct RotatingFadeQuadBody;
@@ -31,6 +31,7 @@ short check_forward_collision_and_height(ObjectPosition *position, ActorRecord *
 
 /* Direction and owner link for the U-Boat's tracked sprite. */
 typedef struct OwnerFacingEffectBody {
+    /* PAD: Bytes 0x00-0x29, 0x2C-0x93, 0x98-0xAB keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x2A];
     s16 facing;
     u8 pad_2C[0x68];
@@ -49,8 +50,10 @@ void spawn_randomized_directional_effect(ObjectNodeHeader *parent, short angle, 
 /* Body of the spinning glow create_attached_effect puts on a guarded actor: update_attached_effect follows the
  * actor's position and removes the glow when the actor's damage guard ends. */
 typedef struct AttachedEffectBody {
+    /* PAD: Bytes 0x00-0x59, 0x5E-0x75, 0x82-0x87 keep the body layout.
+     * Nothing uses them after the node is cleared. Observed in a running object. */
     u8 pad_00[0x5A];
-    u16 unk_5A; /* update_attached_effect raises the red, green and blue channel on bits 1, 2 and 4; the one creator stores 0x78 */
+    u16 color_mask; /* update_attached_effect raises the red, green and blue channel on bits 1, 2 and 4; the one creator stores 0x78 */
     s16 unk_5C;
     u8 pad_5E[0x18];
     SpritePartTexture part; /* the sprite's one part command (the sprite source points here) */
@@ -177,11 +180,6 @@ void update_vertical_drift_effect(VerticalDriftBody *body, ObjectPosition *motio
 
 struct ObjectNodeHeader *create_random_variant_effect(DirectedMovementSpell *owner, ObjectPosition *origin);
 struct ObjectNodeHeader *create_scaled_rotation_effect(DirectedMovementSpell *owner, ObjectPosition *origin);
-
-typedef struct DirectedMovementWork {
-    ObjectPosition local;
-    s16 diffs[3];
-} DirectedMovementWork;
 
 struct GradientLineParticleBody;
 void emit_particle_then_wait_for_path_release(struct GradientLineParticleBody *effect, ObjectPosition *transform, SpriteFrameState *visual);

@@ -1,9 +1,37 @@
-# Native C lint
+# Checks of the source and the tables
+
+Each check is one program in this folder. The [preflight](../../docs/PREFLIGHT.md) runs the ones that a change must
+pass. The sections below explain the larger ones:
+
+| You want to | Section |
+|---|---|
+| Compile the C with a modern compiler and see new warnings | [Native C lint](#native-c-lint) |
+| Know why a cast, `goto` or union is refused | [Readability debt](#readability-debt-ratchet), [union ledger](#union-ledger-integrity) |
+| Keep the tables right after a rename | [Ledger refresh](#ledger-refresh-after-renames) |
+| Compare declarations | [Declaration agreement](#declaration-agreement), [prototypes](#prototype-consistency) |
+| Check callbacks | [Callbacks](#callback-and-cross-unit-soundness) |
+
+These have no section; their `--help` or first lines say more:
+
+| Program | What it checks or does |
+|---|---|
+| `closure_detect.py`, `closure_asm.py`, `closure_v6.py`, `closure_bootstrap.py` | Parts of the [ownership check](../../docs/CLOSURE.md) |
+| `comment_words.py` | Words in comments that only make sense beside a listing or a tool |
+| `evidence_values.py` | Evidence text that quotes values from the disc |
+| `clone_sources.py`, `clone_maps.py` | Several copies of one function that are kept as one source, and their symbol tables |
+| `placed_copies.py` | That one function placed at several addresses has one name |
+| `name_scope_check.py` | The `scope` column of `config/names.tsv` |
+| `label_renames.py`, `ledger_rekey.py`, `exact_moves.py` | Table rows that follow a renamed member, symbol or file |
+| `proto_check.py` | Prototypes that disagree with their definition |
+| `row_layout_state.py` | What the row layout was made from |
+| `selected_unions.py` | A union of record pointers that a member of the same record selects |
+
+## Native C lint
 
 Requires Python 3.10+, modern GCC with **both** 32-bit and 64-bit development
 headers (`gcc-multilib` on Debian/Ubuntu), and a private port clone. `--port`
-points to the clone's directory containing `tools/build.py` and `include/`
-(usually its `port/` subdirectory). The tool reads that clone without changing it.
+points to the directory of the clone that holds its build program and its
+`include/` (usually `port/`). The tool reads that clone without changing it.
 No disc, port executable, generated adapters or MIPS build is needed.
 
 From the game repository:
@@ -245,7 +273,7 @@ gone, or stands on another object or member, refuses the row.
   local master are the lane's own commits, so pass the master commit as `--public-ref`.
   A BASE that `git diff` cannot read fails the check instead of comparing nothing.
 
-- **developer symbols** (docs/SYMBOLS.md: keep an original developer identifier): a BASE
+- **developer symbols** (docs/EVIDENCE.md: keep an original developer identifier): a BASE
   `config/names.tsv` function row whose name is a developer identifier (the name, `FNO_<name>`
   or `S_<name>` is #defined in `include/script_symbols.h`, a `..._script_flag_<x>` setter's
   flag `F<x>` is, the name is a Psy-Q function `include/sdk` declares, or the evidence cites a
@@ -742,7 +770,7 @@ and preprocessor include filenames.
 
 `python3 tools/lint/slot_names.py` compares the slot that each call of `register_object_slot_with_tables` registers
 with the number in the name of the routine, in the name of its file and in the comment above it, and exits 1 on a
-difference. Digits in a name are decimal: a file `init_actor_slot_30.c` that registers slot 0x30 (48) is refused.
+difference. Digits in a name are decimal: a file init_actor_slot_30.c that registers slot 0x30 (48) is refused.
 The preflight runs it as `slot-names`; `test_slot_names.py` has passing and failing cases.
 
 ## Bare blocks

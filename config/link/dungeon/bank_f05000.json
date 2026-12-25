@@ -111,7 +111,8 @@
         "0x80175404": "0x8016EF00",
         "0x80171DA0": "0x8016CC44",
         "0x80171F64": "0x8016CE08",
-        "0x80172628": "0x8016CF20"
+        "0x80172628": "0x8016CF20",
+        "0x8014D810": "0x8016C490"
       },
       "evidence": "placement: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH"
     },
@@ -293,7 +294,8 @@
       "vma": "0x8016DFB4",
       "size": 912,
       "bindings": {
-        "0x8016D2C0": "0x8016D2C0"
+        "0x8016D2C0": "0x8016D2C0",
+        "0x80174574": "0x8016E650"
       }
     },
     {
@@ -304,7 +306,8 @@
       "vma": "0x8016E344",
       "size": 780,
       "bindings": {
-        "0x8016D2C0": "0x8016D2C0"
+        "0x8016D2C0": "0x8016D2C0",
+        "0x80174574": "0x8016E650"
       }
     },
     {

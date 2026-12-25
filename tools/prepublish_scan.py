@@ -7,7 +7,9 @@
     python3 tools/prepublish_scan.py --no-allowlist        # show everything
     python3 tools/prepublish_scan.py --list-allowed        # also print the findings the allowlist hid
     python3 tools/prepublish_scan.py --max-bytes N         # content-scan limit and size-finding threshold (default 1048576)
-    python3 tools/prepublish_scan.py --deep                # also read files above --max-bytes (slow, reads the whole tree)
+    python3 tools/prepublish_scan.py --deep                # also read files above --max-bytes that the allowlist does not name
+    python3 tools/prepublish_scan.py --read-large PATH     # of the files above --max-bytes read exactly PATH, listed or not (may be repeated; '' for
+                                                           # none): preflight names those that a change touches
     python3 tools/prepublish_scan.py --json                # machine-readable findings
 
 Rules (the id is what the allowlist and the output use):
@@ -27,7 +29,8 @@ Rules (the id is what the allowlist and the output use):
                  (`.file`, `.set`, `.comm`, plain instruction text) has neither shape and passes.
   retail-hex     a run of >= 12 consecutive 8-hex-digit words, or >= 96 contiguous hex digits, in a text file:
                  the shape of a dumped code/data region (SHA-256 hashes are 64 digits and do not trip it)
-  size           a file larger than --max-bytes (reported by size alone, the content is not read unless --deep)
+  size           a file larger than --max-bytes, reported by size alone.  One that the allowlist lets be large is read and
+                 held against every other rule; one it does not name is a finding already and is read only with --deep
   secret-file    file names like .env, id_rsa, *.pem, *.key, *.p12
   provenance     rule R12, text under src/, include/ and docs/ only: lane/run ids (r<3 digits>[w]_<word>, a bare
                  r<3 digits>, run<digits>), batch labels (AC<3 digits>), BRIEF<n>, the phrases "prior lane", "micro-lane",
@@ -162,8 +165,8 @@ def provenance_hits(root, rel, text):
             yield masked.count("\n", 0, m.start()) + 1, m.group(0)
 
 
-def scan_file(root, rel, max_bytes, deep=False):
-    """yield (rule, line, text) for one file."""
+def scan_file(root, rel, max_bytes, deep=False, read_large=lambda text: False):
+    """yield (rule, line, text) for one file.  read_large(text of the size finding): is the large file read all the same?"""
     full = os.path.join(root, rel)
     if SECRET_NAME.search(rel):
         yield "secret-file", 0, rel
@@ -177,9 +180,10 @@ def scan_file(root, rel, max_bytes, deep=False):
     if ext in BLOB_EXT:
         yield "retail-blob", 0, f"binary/object file type ({size} bytes)"
     if size > max_bytes:
-        yield "size", 0, f"{size} bytes"
-        if not deep:
-            return                               # do not read big files: this keeps the scan IO-light
+        text = f"{size} bytes"
+        yield "size", 0, text
+        if not deep and not read_large(text):
+            return                               # refused by its size already: not read
     if ext in SKIP_CONTENT_EXT or ext in BLOB_EXT:
         return
     try:
@@ -223,6 +227,7 @@ def main(argv=None):
     ap.add_argument("--list-allowed", action="store_true")
     ap.add_argument("--max-bytes", type=int, default=1 << 20)
     ap.add_argument("--deep", action="store_true")
+    ap.add_argument("--read-large", action="append", metavar="PATH")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
     root = os.path.abspath(a.root)
@@ -235,7 +240,8 @@ def main(argv=None):
     files = tracked_files(root)
     for rel in files:
         seen = set()
-        for rule, line, text in scan_file(root, rel, a.max_bytes, a.deep):
+        for rule, line, text in scan_file(root, rel, a.max_bytes, a.deep, lambda t: (
+                allowed(ents, "size", rel, t) if a.read_large is None else rel in a.read_large)):
             key = (rule, text)
             if key in seen:
                 continue

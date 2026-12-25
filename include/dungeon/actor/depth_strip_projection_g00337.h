@@ -10,7 +10,7 @@ struct ObjectPosition;
 #include "dungeon/actor/phase_body.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/sprite_part_command.h"
-#include "shared/vector.h"
+#include "dungeon/effect/projected_quad_scratch.h"
 #include "sdk/libgte_matrix.h"
 #include "sdk/libgpu_types.h"
 #include "sdk/libgpu_packets.h"
@@ -32,7 +32,7 @@ typedef struct DepthStripScratch {
     u8 pad_98[0x28];
     s32 projection_C0;
     u8 pad_C4[0x2C];
-    ScreenPoint16 screen[4];
+    PackedScreenPoint screen[4];
     u8 pad_100[0x18];
     SpritePartCommand *parts;
 } DepthStripScratch;
@@ -44,6 +44,6 @@ void SetPolyGT4(void *);
 /* Functions defined in this file. */
 s32 process_circular_segments(ObjectPhaseBody *shape, struct ObjectPosition *unused_position, SpriteFrameState *sprite);
 /* packet_buffer holds the two quads of each visible strip; returns the next free packet, or null when none was drawn. */
-POLY_GT4 *project_depth_strips_and_quads(ObjectPhaseBody *origin, SpriteFrameState *unused_sprite, DepthStripScratch *scratch, POLY_GT4 *packet_buffer, s16 texture_arg);
+ShadedTexturedQuad *project_depth_strips_and_quads(ObjectPhaseBody *origin, SpriteFrameState *unused_sprite, DepthStripScratch *scratch, ShadedTexturedQuad *packet_buffer, s16 texture_arg);
 
 #endif

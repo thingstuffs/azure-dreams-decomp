@@ -21,7 +21,7 @@
 
 /* Moves to a directional target, emits spiraling particles, and attempts a timed target effect before
    cleanup. */
-void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition *motion, SpriteFrameState *effect_sprite)
+void update_spiraling_paralysis_spell(TimedSpellBody *effect_arg, ObjectPosition *motion, SpriteFrameState *effect_sprite)
 {
     ActorRecord *actor;
     ObjectNodeHeader *actor_base;
@@ -66,7 +66,7 @@ void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition 
         particles_left = 5;
         sprite_set = directional_effect_entries;
         while (particles_left >= 0) {
-            entity = allocate_list_node(0x312, &scene_object_list_anchor.next);
+            entity = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (entity != 0) {
                 s32 particle_z;
 
@@ -132,14 +132,14 @@ void update_directional_actor_effect(TimedSpellBody *effect_arg, ObjectPosition 
 
         delta_x = actor->target_tile_x;
         origin_x = (u16)motion->x.w.i;
-        delta_x <<= 6;
+        delta_x <<= TILE_SHIFT;
         origin_x -= TILE_SIZE / 2;
         delta_x -= origin_x;
         motion->velocity_x.w.i = delta_x;
         motion->velocity_x.v /= effect_arg->ticks_left;
         delta_y = actor->target_tile_y;
         origin_y = (u16)motion->y.w.i - TILE_SIZE / 2;
-        delta_y <<= 6;
+        delta_y <<= TILE_SHIFT;
         delta_y -= origin_y;
         motion->velocity_y.w.i = delta_y;
         motion->velocity_y.v /= effect_arg->ticks_left;

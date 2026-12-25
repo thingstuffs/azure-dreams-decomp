@@ -26,20 +26,8 @@ extern EncounterScriptStep *encounter_script_cursor;
 extern ObjectNodeHeader *beldo_actor_nodes;
 extern ObjectNodeHeader *beldo_script_node;
 
-/* The encounter starts the indexed script at +0xAB and sets
- * +0xAF. The transition routine clears that flag and sets its adjacent state bytes. */
-typedef struct BeldoScriptControl {
-    u8 pad_00[0xAB];
-    s8 script_index;
-    u8 pad_AC[2];
-    u8 action_delay;
-    u8 script_active;
-    u8 transition_phase;
-} BeldoScriptControl;
-
 /* Direction steps copied by the encounter script and its particle effect. */
 typedef PackedDirectionOffsets Table32;
-extern PackedDirectionOffsets beldo_script_velocity_steps;
 extern s16 beldo_large_direction_offsets[16];
 extern EncounterScriptStep *multi_form_action_scripts[];
 extern SpritePartCommand beldo_action_offset_sprite_source[];

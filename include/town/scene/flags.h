@@ -25,8 +25,8 @@ void set_script_flag_tt_pad82(s32 unused_0, s32 unused_1, s32 unused_2, s32 unus
 
 /* Callback entry points. */
 void reset_catalog_lookup_count(void);
-struct SceneTileObject;
-void fade_panel_after_linked_flag(struct SceneTileObject *panel);
+struct MenuLineBody;
+void old_snowball_fade_tile_on_completion(struct MenuLineBody *panel);
 
 
 /* Functions and data declared for other files. */
@@ -60,8 +60,8 @@ void stop_at_max_y(MovingCollider *collider, ObjectPosition *position, s32 value
 void stop_at_max_z(MovingCollider *collider, ObjectPosition *position, s32 height);
 s32 update_scene_action_flags(struct TownObjectSet *row, s32 entry_index);
 
-struct SpawnDisplayObject;
-void decrement_timer_and_set_completion_flag(struct SpawnDisplayObject *object);
+struct TextGlyphBody;
+void decrement_timer_and_set_completion_flag(struct TextGlyphBody *object);
 
 
 void clear_indexed_entry_flag(void);

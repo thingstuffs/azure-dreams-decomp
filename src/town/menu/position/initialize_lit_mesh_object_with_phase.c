@@ -1,4 +1,5 @@
 #include "shared/sprite_frame_state.h"
+#include "slus.h"
 #include "common.h"
 #include "shared/vector.h"
 #include "engine/node.h"
@@ -13,7 +14,7 @@ void initialize_lit_mesh_object_with_phase(DoorDisplayBody *door, ObjectPosition
     mesh_sprite->frame_entry = 0;
     mesh_sprite->frame_index = 0;
     mesh_sprite->frame_ticks = 0;
-    register_node(NODE_HEADER(door), lit_mesh_renderer_address);
+    register_node(NODE_HEADER(door), draw_linked_lit_meshes);
     position->x.v = door->origin->x.v;
     position->y.v = door->origin->y.v;
     position->z.v = door->origin->z.v;

@@ -156,7 +156,7 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
                 return;
             }
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            play_sound_if_enabled(0x703);
+            play_sound_if_enabled(AUDIO_SPELL_CAST);
             create_two_effect_groups(motion, sprite, actor, 10);
             body->height_offset.value = 0;
             body->action_timer = 2;
@@ -288,7 +288,7 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
 
             tile_coord = sprite->tile_x;
             current_coord = motion->x.w.i;
-            tile_coord = tile_coord << 6;
+            tile_coord = tile_coord << TILE_SHIFT;
             current_coord -= TILE_SIZE / 2;
             motion->velocity_x.v =
                 (tile_coord - current_coord) << 14;
@@ -299,7 +299,7 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
 
             tile_coord = sprite->tile_y;
             current_coord = motion->y.w.i;
-            tile_coord <<= 6;
+            tile_coord <<= TILE_SHIFT;
             target_coord = tile_coord;
             current_coord -= TILE_SIZE / 2;
             motion->velocity_y.v =

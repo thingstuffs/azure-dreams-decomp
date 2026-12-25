@@ -6,13 +6,13 @@
 #include "town/devkit/old_minigame_imports.h"
 #include "shared/object_node_flags.h"
 /* Submit the linked value and retire the text node when the sequence finishes. */
-void tick_timed_object_and_mark_complete(TownCollectionText *text)
+void old_snowball_update_round_text(TextGlyphBody *text)
 {
     s16 selector;
     s16 value;
     TownCollectionSequence *sequence;
 
-    sequence = text->sequence;
+    sequence = text->owner;
     format_decimal_field_space_padded_80058588(*text->value, strlen_80071424(text->text), text->text);
     selector = text->state;
     switch (selector) {

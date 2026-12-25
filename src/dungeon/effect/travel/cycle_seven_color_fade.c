@@ -75,7 +75,7 @@ ObjectNodeHeader *create_colored_offset_sprite(ReachableTileTravelBody *owner, O
         object_data->state = 0;
         render_state = object->sprite;
         render_state->color.word = render_param;
-        render_state->clut = 0x7DCF;
+        render_state->clut = CLUT_ID(240, 503);
         render_state->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render_state->tpage_abr |= BLEND_ADD;
         render_state->flags |= SPRITE_OWN_CLUT;
@@ -209,7 +209,7 @@ s32 draw_indexed_shaded_quad(s16 texture_index, SpriteFrameState *sprite)
     transform_flags = &scratch->gte_flag;
 
     packet->tpage = texture_id;
-    packet->clut = 0x7DCF;
+    packet->clut = CLUT_ID(240, 503);
     packet->u0 = texture_u;
     packet->v0 = 0x40;
     packet->u1 = texture_u | 7;
@@ -566,7 +566,7 @@ ObjectNodeHeader *spawn_owner_random_variant_effect(ReachableTileTravelBody *own
         part->target = owner->target;
         render = obj->sprite;
         render->color.c.r = render->color.c.g = render->color.c.b = COLOR_NEUTRAL_LEVEL;
-        render->clut = 0x7E00;
+        render->clut = CLUT_ID(0, 504);
         render->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(render, model, 0);
         render->angle_z = rand() % 4096;
@@ -616,7 +616,7 @@ s32 spawn_owned_random_spin_effect(ReachableTileTravelBody *owner, ObjectPositio
         sub->duration = owner->travel_ticks;
         render = obj->sprite;
         render->color.c.r = render->color.c.g = render->color.c.b = COLOR_NEUTRAL_LEVEL;
-        render->clut = 0x7E00;
+        render->clut = CLUT_ID(0, 504);
         render->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(render, seven_color_sprite_data, 0);
         random = rand();
@@ -683,7 +683,7 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *body, Objec
     case SEVEN_COLOR_AT_CASTER:
         source_header = NODE_HEADER(owner);
         source_data = source_header->sprite;
-        if (resolve_record_orientation_or_fallback(source_data->source, source_data, &frame.offset.orientation, 0) != 0) {
+        if (resolve_record_orientation_or_fallback(source_data->source, source_data, &frame.offset, 0) != 0) {
             source_position = source_header->position;
             motion->x.w.i = source_position->x.w.i;
             motion->y.w.i = source_position->y.w.i;
@@ -699,9 +699,9 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *body, Objec
         source_z = source_position->z.w.i;
         motion->z.w.i = source_z;
         if (!(source_header->sprite->flags & SPRITE_OFFSCREEN)) {
-            motion->x.w.i += frame.offset.distance[0];
-            motion->y.w.i += frame.offset.distance[1];
-            motion->z.w.i += frame.offset.distance[2];
+            motion->x.w.i += frame.offset.vx;
+            motion->y.w.i += frame.offset.vy;
+            motion->z.w.i += frame.offset.vz;
             if (!(*body->spell.context & 0x80)) {
                 break;
             }
@@ -717,13 +717,13 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *body, Objec
             body->target = target;
             destination = NODE_HEADER(owner->target)->position;
             target_dx = abs(destination->x.w.i - motion->x.w.i);
-            frame.offset.distance[0] = target_dx;
-            frame.offset.distance[1] = abs(destination->y.w.i - motion->y.w.i);
-            frame.offset.distance[2] = abs(owner->target->ground_height - motion->z.w.i);
+            frame.offset.vx = target_dx;
+            frame.offset.vy = abs(destination->y.w.i - motion->y.w.i);
+            frame.offset.vz = abs(owner->target->ground_height - motion->z.w.i);
             body->travel_ticks = target_dx;
             for (index = 1; index < 3; index++) {
-                if ((s16)frame.offset.distance[index] > body->travel_ticks) {
-                    body->travel_ticks = frame.offset.distance[index];
+                if ((&frame.offset.vx)[index] > body->travel_ticks) {
+                    body->travel_ticks = (&frame.offset.vx)[index];
                 }
             }
             body->travel_ticks >>= 4;
@@ -746,7 +746,7 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *body, Objec
                 grid_x = tile_x;
                 grid_y = tile_y;
                 if (check_layer_offset_height(tile_origin(grid_x), tile_origin(grid_y), owner->ground_height,
-                    body->direction << 9) != 0) {
+                    body->direction << DIRECTION_SHIFT) != 0) {
                     break;
                 }
                 binding = &dir_step_x[body->direction];
@@ -769,13 +769,13 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *body, Objec
             world_y = ((saved_y << 16) >> 10) + ((dir_step_y[body->direction] + 1) << 5);
             destination->y.w.i = world_y;
             destination->z.w.i = motion->z.w.i + 0x20;
-            frame.offset.distance[0] = abs(destination->x.w.i - motion->x.w.i);
-            frame.offset.distance[1] = abs(destination->y.w.i - motion->y.w.i);
-            frame.offset.distance[2] = abs(destination->z.w.i - motion->z.w.i);
-            body->travel_ticks = frame.offset.distance[0];
+            frame.offset.vx = abs(destination->x.w.i - motion->x.w.i);
+            frame.offset.vy = abs(destination->y.w.i - motion->y.w.i);
+            frame.offset.vz = abs(destination->z.w.i - motion->z.w.i);
+            body->travel_ticks = frame.offset.vx;
             for (index = 1; index < 3; index++) {
-                if ((s16)frame.offset.distance[index] > body->travel_ticks) {
-                    body->travel_ticks = frame.offset.distance[index];
+                if ((&frame.offset.vx)[index] > body->travel_ticks) {
+                    body->travel_ticks = (&frame.offset.vx)[index];
                 }
             }
             body->travel_ticks >>= 4;

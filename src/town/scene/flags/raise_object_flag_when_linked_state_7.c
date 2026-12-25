@@ -5,7 +5,7 @@
 #include "town/data.h"
 #include "shared/object_node_flags.h"
 
-void raise_object_flag_when_linked_state_7(TownCollectionLine *line) {
+void old_snowball_retire_last_line(TownCollectionLine *line) {
     if (line->sequence->state == 7) {
         u16 *flags = &NODE_HEADER(line)->flags;
         *flags |= NODE_REMOVE;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "engine/graphics.h"
 #include "engine/menu.h"
 #include "shared/object_node.h"
 #include "shared/town_state.h"
@@ -21,7 +22,7 @@ s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
     MoleColumnTexts secondary_values;
     MoleGameController *parent_state;
     ObjectNodeHeader *object;
-    TownTextSpriteInit *element;
+    TextGlyphBody *element;
     void *update_callback;
     void *render_data;
     s32 column;
@@ -56,12 +57,12 @@ s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
         element = NODE_BODY(object);
         if (object != NULL) {
             object->update_callback = update_callback;
-            register_node(object, text_sprite_builder_address);
+            register_node(object, build_text_glyph_sprites);
             element->y = 0xB4;
             element->blend_mode = 3;
-            element->clut = 0x7C80;
+            element->clut = CLUT_ID(0, 498);
             element->x = 0x20 + column * 0x58;
-            element->color = 0x808080;
+            element->color = COLOR_NEUTRAL;
             element->text = primary_values.texts[column];
             element->owner = parent_state;
         }
@@ -75,22 +76,22 @@ s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
         element = NODE_BODY(object);
         if (object != NULL) {
             object->update_callback = update_callback;
-            register_node(object, text_sprite_builder_address);
+            register_node(object, build_text_glyph_sprites);
             element->y = 0xC4;
             element->blend_mode = 3;
-            element->clut = 0x7C80;
+            element->clut = CLUT_ID(0, 498);
             element->x = 0x28 + column * 0x58;
-            element->color = 0x808080;
+            element->color = COLOR_NEUTRAL;
             element->text = secondary_values.texts[column];
             switch (column) {
             case 0:
-                element->value_source = &parent_state->score;
+                element->value = &parent_state->score;
                 break;
             case 1:
-                element->value_source = &parent_state->rate;
+                element->value = &parent_state->rate;
                 break;
             case 2:
-                element->value_source = &parent_state->countdown;
+                element->value = &parent_state->countdown;
                 break;
             }
             element->owner = parent_state;
@@ -103,7 +104,7 @@ s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
     while (column >= 0) {
         object = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
         if (object != NULL) {
-            SceneTileObject *third_element;
+            MenuLineBody *third_element;
             render_data = build_menu_line_tile_packets;
             third_element = NODE_BODY(object);
             object->update_callback = update_callback;
@@ -115,7 +116,7 @@ s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
             third_element->panel.x = 0x1C + column * 0x58;
             third_element->panel.blend_mode = 2;
             third_element->panel.color = 0x404040;
-            third_element->linked = parent_state;
+            third_element->owner = parent_state;
             element_flags |= 1;
             third_element->panel.flags = element_flags;
         }

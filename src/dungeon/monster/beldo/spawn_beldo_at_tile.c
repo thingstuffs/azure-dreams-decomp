@@ -31,7 +31,7 @@ ActorRecord *spawn_beldo_at_tile(s16 entity_id, s16 tile_x, s16 tile_y, s16 spaw
 
     saved_tile_x = tile_x;
     saved_height = spawn_height;
-    entity = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    entity = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (entity != NULL) {
         entity_state = NODE_BODY(entity);
         beldo_active_entity = entity;

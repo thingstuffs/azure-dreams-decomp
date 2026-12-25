@@ -1,4 +1,5 @@
 #include "shared/audio_commands.h"
+#include "dungeon/effect.h"
 /* Effect texture loading, target tinting, and spiraling model effects with completion tracking. */
 #include "dungeon/effect/motion/update_directional_actor_effect.h"
 #include "dungeon/effect/screen/menu.h"
@@ -14,6 +15,7 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/system.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 
 /* The module's entry pointer, the first word of its read-only data. The switch table of the switch below
@@ -71,7 +73,7 @@ void update_spiral_darkening_spell(TimedModelTintSpellBody *effect, ObjectPositi
         actor_state = *actor_slot;
         spiral_effect_stop_flag = 0;
         actor_param = actor_state->facing; effect->spell.phase++;
-        effect->unk_14 = actor_param;
+        effect->facing = actor_param;
         break;
     case SPIRAL_DARKENING_DELAY:
         if (effect->countdown == 8) {
@@ -83,7 +85,7 @@ void update_spiral_darkening_spell(TimedModelTintSpellBody *effect, ObjectPositi
         }
         model_owner = primary_actor_record;
         effect->countdown = 0x20;
-        create_spiral_spawner(NODE_HEADER(effect), effect->unk_14, effect->spell.variant,
+        create_spiral_spawner(NODE_HEADER(effect), effect->facing, effect->spell.variant,
             model_owner->target);
         effect->spell.phase++;
         break;
@@ -240,7 +242,7 @@ void spawn_spiral_effect(ObjectNodeHeader *anchor, s16 angle, s16 unused, ActorR
     node = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &anchor->next);
     if (node == 0) return;
     node->update_callback = update_spiraling_effect_growth_and_fade;
-    register_node(node, linked_mesh_processor_address);
+    register_node(node, draw_linked_segment_aligned_quads);
     position = node->position;
     sprite = node->sprite;
     sprite->source = directional_effect_sprite_data;
@@ -248,15 +250,15 @@ void spawn_spiral_effect(ObjectNodeHeader *anchor, s16 angle, s16 unused, ActorR
     sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
     state = NODE_BODY(node);
     state->start_angle = angle;
-    if (mirrored != 0) state->start_angle = angle + 0x800;
-    state->orbit_angle = 0x1000 - state->start_angle;
+    if (mirrored != 0) state->start_angle = angle + ANGLE_HALF_TURN;
+    state->orbit_angle = ANGLE_FULL_TURN - state->start_angle;
     if (target == 0) {
         origin = &reference_tile_object;
         offset = (angle >> 9) & 7;
-        coordinate = ((origin->tile_x + dir_step_x[offset]) << 6) + TILE_SIZE / 2;
+        coordinate = tile_center(origin->tile_x + dir_step_x[offset]);
         position->x.w.i = coordinate;
         state->center_x = coordinate;
-        coordinate_y = ((origin->tile_y + dir_step_y[offset]) << 6) + TILE_SIZE / 2;
+        coordinate_y = tile_center(origin->tile_y + dir_step_y[offset]);
         position->y.w.i = coordinate_y;
         state->center_y = coordinate_y;
         state->center_z = position->z.w.i = primary_actor_record->ground_height;

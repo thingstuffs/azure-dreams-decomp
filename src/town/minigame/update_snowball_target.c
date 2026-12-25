@@ -12,24 +12,19 @@
 #include "town/player/position.h"
 
 
-
 /* Updates a sprite's launch, bounce, and fade states. */
 void update_snowball_target(SnowballTargetBody *target, ObjectPosition *motion, SpriteFrameState *sprite)
 {
-    TownCollectionSequence *root;
-    ObjectPosition *motion_source;
-    PtrSet sprite_choices;
-    void *next_sprite;
-    PtrSet *choices_ptr;
+    void *next_sprite = 0;
+    TownCollectionSequence *root = target->sequence;
+    ObjectPosition *motion_source = root->owner->position;
+    void *sprite_choices[3] = {
+        snowball_target_finish_frames_a, snowball_target_finish_frames_b, snowball_target_terminal_hit_frames
+    };
     u16 sprite_flags_2;
 
-    next_sprite = 0;
-    root = target->sequence;
-    motion_source = root->owner->position;
-    sprite_choices = snowball_target_launch_animations;
     advance_sprite_animation_and_textures(sprite);
     add_motion_deltas_to_position(motion);
-    choices_ptr = &sprite_choices;
 
     switch (target->mode) {
     case 0:
@@ -48,7 +43,7 @@ void update_snowball_target(SnowballTargetBody *target, ObjectPosition *motion, 
 
     case 1:
         if (target->flags & 1) {
-            next_sprite = choices_ptr->ptr[rand() % 3];
+            next_sprite = sprite_choices[rand() % 3];
             motion->velocity_x.v = ((rand() & 0x7f) - 0x40) << 15;
             motion->velocity_z.v = (0 - ((rand() & 0xf) + 8)) << 16;
             if (motion->velocity_x.v > 0) {

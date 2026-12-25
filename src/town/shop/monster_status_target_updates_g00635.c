@@ -42,7 +42,7 @@ void destroy_monster_status_object(ObjectNodeHeader *object)
         release_monster_status_entries(objectState->parts);
         release_monster_status_request_handles(objectState);
         object->flags |= NODE_REMOVE;
-        D_800814A0 |= OBJECT_REMOVE_PENDING;
+        object_removal_flags |= OBJECT_REMOVE_PENDING;
     }
 }
 

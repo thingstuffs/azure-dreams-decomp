@@ -4,7 +4,7 @@
 #include "town/devkit/old_minigame_imports.h"
 
 /* Register a two-color line owned by the collection sequence. */
-void create_object_from_pairs_and_words(TownCollectionLineUpdate callback, const SVECTOR *points,
+void old_snowball_create_line(TownCollectionLineUpdate callback, const SVECTOR *points,
                                         const SpriteColor *colors, TownCollectionSequence *owner)
 {
     ObjectNodeHeader *object;
@@ -20,6 +20,6 @@ void create_object_from_pairs_and_words(TownCollectionLineUpdate callback, const
             line->colors[index].c = colors[index].c;
         }
         object->update_callback = callback;
-        register_node_8003BC18(object, draw_projected_linked_records);
+        register_node_8003BC18(object, old_snowball_draw_gradient_lines);
     }
 }

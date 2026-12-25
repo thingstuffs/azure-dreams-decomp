@@ -192,7 +192,7 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
                 familiar_turn_counters_alias[cleanup_slot] = 0;
                 retain_spawn_resource(selected_item_record_alias.item->subtype, 3);
                 replay_actor_status_slots(new_object);
-                play_sound_if_enabled(0x704);
+                play_sound_if_enabled(AUDIO_FAMILIAR_MAGIC);
             }
         }
         next_state = player->actor.action_phase;

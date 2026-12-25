@@ -32,7 +32,6 @@ struct IntVector3;
 
 
 
-struct EntityRec;
 
 /* &D_800CFCEF in update_actor_effect_transition */
 

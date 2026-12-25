@@ -17,7 +17,7 @@ void * create_large_animation_effect(ActorRecord *unused_actor, ObjectPosition *
     ObjectPosition *dst_state;
     SpriteFrameState *prim;
 
-    obj = allocate_flagged_object_node(0x312);
+    obj = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_EVICTABLE);
     if (obj != 0) {
         obj->update_callback = golem_object_callback;
         register_node(obj, project_sprite_chain);

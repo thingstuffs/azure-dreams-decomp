@@ -26,12 +26,11 @@ filename is itself a runtime entry point.
 The `motion`, `position`, `object`, `state`, `mesh`, `particle` and other
 subfolders separate those kinds of work. Use the
 [dungeon row index](../../src/dungeon/INDEX.md) for row membership and the
-[source resolver](../SOURCE_LAYOUT.md) for merged files and shared homes.
-The three address-named files at the top of `src/dungeon/` are relinked copies
-of matched functions, kept separate until a link-list placement can bind a
-copy inside the same image.
+[source resolver](../LAYOUT.md#find-the-file-of-a-row) for merged files and shared homes.
+[`func_80F90A60.c`](../../src/dungeon/func_80F90A60.c) at the top of the folder is a second copy
+of other code that refers to other symbols; it keeps its address name.
 Monster variant labels are provisional where the
-[layout decisions](../evidence/r97_decisions.md) say so; a directory name alone
+[layout decisions](../DECISIONS.md) say so; a directory name alone
 does not establish a species-to-bank mapping.
 
 ## Records worth opening first
@@ -53,7 +52,7 @@ Actor MP is stored at +0x24/+0x25 and capped by +0x66; compare
 [`spend_actor_mp`](../../src/dungeon/actor/spend_actor_mp.c) with
 [`feed_actor_restore_mp`](../../src/dungeon/actor/feed_actor_restore_mp.c).
 Legacy `EntityRec` users remain where record-kind recovery is held; see
-[decision 73](../evidence/r97_decisions.md).
+[decision 73](../DECISIONS.md).
 
 ## Floor and resource loading
 

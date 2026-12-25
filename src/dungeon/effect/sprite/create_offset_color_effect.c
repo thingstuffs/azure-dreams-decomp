@@ -26,7 +26,7 @@ ObjectNodeHeader *create_offset_color_effect(ColorCyclingShrinkEffect *source_ef
         init_state->reserved_06 = 0;
         init_state->extent = 0;
         init_state->max_extent = offset;
-        init_state->clut = 0x7DCF;
+        init_state->clut = CLUT_ID(240, 503);
         init_state->brightness = 0;
 
         scale_state = obj->sprite;

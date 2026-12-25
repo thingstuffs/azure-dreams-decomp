@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_list.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
@@ -47,7 +48,7 @@ void update_anchored_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
         motion->z.w.i -= 0x40;
         effect->bounce_velocity.at00.v = 0x200000;
         sprite->scale_x = sprite->scale_y = ONE;
-        register_node(NODE_HEADER(effect), attached_fade_draw_address);
+        register_node(NODE_HEADER(effect), project_and_draw_sprite_node_chain);
         effect->phase_ticks = 0x10;
         effect->phase++;
     /* fallthrough */
@@ -55,7 +56,7 @@ void update_anchored_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
         fade_in_ticks = --effect->phase_ticks;
         if (fade_in_ticks > 0) {
             fade_in_brightness = sprite->color.c.b;
-            next_brightness = fade_in_brightness + ((0x80 - fade_in_brightness) / fade_in_ticks);
+            next_brightness = fade_in_brightness + ((COLOR_NEUTRAL_LEVEL - fade_in_brightness) / fade_in_ticks);
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = next_brightness;
         } else {
             effect->phase++;

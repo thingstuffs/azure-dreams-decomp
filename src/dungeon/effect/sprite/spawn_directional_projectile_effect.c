@@ -16,21 +16,18 @@
 
 /* Creates an effect at an offset position with direction-based motion and sprite settings. */
 void create_damped_directional_projectile(ObjectPosition *position, s16 x_offset, s16 y_offset, s16 z_offset) {
-    SignedPair16 direction_table[8];
-    SignedPair16 *direction_source;
-    s32 effect_type;
+    SignedPair16 direction_table[8] = {
+        { 1, 0 }, { 1, 1 }, { 0, 1 }, { -1, 1 }, { -1, 0 }, { -1, -1 }, { 0, -1 }, { 1, -1 }
+    };
     ObjectNodeHeader *global_state;
     ActorRecord *direction_state;
     ObjectPosition *motion;
     SpriteFrameState *sprite;
     ObjectNodeHeader *effect;
 
-    direction_source = damped_projectile_direction_steps;
-    memcpy(direction_table, direction_source, sizeof(direction_table));
-    effect_type = 0x212;
     global_state = &scene_object_list_anchor;
     direction_state = NODE_BODY(global_state);
-    effect = allocate_flagged_object_node(effect_type);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != 0) {
         SpriteFrameState *render_state;
 

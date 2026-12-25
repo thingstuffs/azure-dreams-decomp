@@ -33,8 +33,8 @@ void begin_player_pickup_animation(PlayerRecord *player, ObjectPosition *target_
 
     set_sprite_animation_frame(sprite, player_carry_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
 
-    effect = create_item_render_object(NODE_HEADER(&player->actor), player->held_item, 0, 0, 0);
-    player->unk_124 = (ActorRecord *)effect; /* the held item's node, not an actor */
+    effect = create_item_render_object(&NODE_HEADER(&player->actor)->next, player->held_item, 0, 0, 0);
+    player->carried_or_pushed_object = (ActorRecord *)effect; /* the held item's node, not an actor */
     if (effect != NULL) {
         effect->update_callback = update_held_item_attachment;
         transform = effect->position;

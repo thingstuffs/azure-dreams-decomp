@@ -1,51 +1,19 @@
 /* Ifrit texture division and linked textured-strip rendering. */
-#include "shared/ot_link.h"
 #include "shared/gpu_packets.h"
 #include "common.h"
 #include "shared/game_work.h"
 #include "shared/object_node.h"
 #include "sdk/libgpu.h"
 #include "dungeon/monster/ifrit.h"
+#include "dungeon/effect/particle/vertex_transform.h"
 #include "dungeon/effect/projected_quad_scratch.h"
 #include "sdk/libgte.h"
 #include "sdk/libgte_matrix.h"
 #include "sdk/libgpu_packets.h"
 #include "dungeon/data.h"
 
-/* Stack work for the quad transform, projection and strip heights. */
-typedef struct IfritStripWork {
-    u8 pad_00[4];
-    s16 texture_width;
-    u8 texture_height;
-    u8 texture_reserved;
-    SVECTOR vertices[4];
-    void *transform_source;
-    void *transform_destination;
-    SVECTOR rotation;
-    SVECTOR translation;
-    s16 vertex_count;
-    s16 rotation_mode;
-    u8 pad_44[4];
-    s16 strip_heights[24];
-    /* UNION: render_linked_textured_strips supplies screen.word as the projection output and reads its two
-     * signed coordinates from the same stack member. */
-    union {
-        s32 word;
-        struct { s16 x; s16 y; } parts;
-    } screen;
-    s32 scratch;
-} IfritStripWork;
-
-
-typedef struct S_func_80174228_8 {
-    u8 pad_00[0x58];
-    s16 unk_58;
-} S_func_80174228_8;
-
-/* Returns the signed input divided by 23 with integer truncation. */
+/* The width of one of the 23 strips. */
 static __inline__ s16 divide_tex(s16 n) { return n / 23; }
-extern void transform_rotated_vertices();
-
 
 /*
  * Draws each linked effect as 23 shaded texture strips with a mirrored height profile and center
@@ -53,217 +21,118 @@ extern void transform_rotated_vertices();
  */
 s32 render_linked_textured_strips(IfritStripEffectBody *item_data)
 {
-    IfritStripWork storage;
-    s32 depth;
-    s32 prev_depth;
-    s32 next_depth;
-    s32 extends_right;
-    SVECTOR *vertices;
-    s32 right_bound;
-    s32 ot_offset;
-    ScratchPair min_xy;
-    ScratchPair max_xy;
-    s32 i;
-    s32 *scratch_ptr;
-    s32 screen_width;
-    s32 strip_offset;
-    u8 tex_coord;
-    ObjectNodeHeader *next_node;
-    s32 render_arg;
-    s32 uv_arg;
-    s16 top_y;
-    s16 bottom_y;
-    s32 half_width;
-    s32 left_x;
-    u32 addr_mask;
-    u32 tag_mask;
-    POLY_FT4 *prim;
-    u8 shade;
-    u8 tex_height;
-    GpuContext *context;
-    GpuContext *context2;
-    s16 *profile_dst;
-    s32 brightness;
-    s32 shade_bias;
-    s32 vertex_depth;
-    s32 screen_x;
-    u16 bits_x;
-    s32 screen_y;
-    u16 bits_y;
+    RECT texture;
+    SVECTOR corners[4];
+    VertexTransformRequest request;
+    s16 strip_heights[24];
+    s32 screen; /* the projected point as RotTransPers writes it: x in the low half, y in the high half */
+    s32 n; /* half width of the quad, then the unused outputs of RotTransPers, then the shade and the strip offset */
     IfritStripEffectBody *item;
-    long render_term;
-    GameWork *render_state;
+    s32 depth;
+    PackedScreenPoint low, high;
+    POLY_FT4 *prim;
+    ObjectNodeHeader *next_node;
+    s32 i, width, shade, bias;
+    u8 u, h;
 
-    render_state = &g_game_work;
-    __builtin_memcpy(&storage, ifrit_strip_texture_rect_alias, 8);
+    texture = ifrit_strip_texture_rect_alias;
     depth = 0;
-    vertices = storage.vertices;
+    for (;;) {
+        GameWork *game = &g_game_work;
+        SVECTOR *vertices = corners;
 
-    do {
+        n = 64;
         item = item_data;
-        i = 3;
-        vertex_depth = -0xA0;
-        prev_depth = 0x10;
-        storage.scratch = 0x40;
-        half_width = (u16)storage.scratch;
-        left_x = -half_width;
-        do {
-            vertices[i].vx = half_width;
+        for (i = 3; i >= 0; i--) {
+            vertices[i].vx = n;
             if (i < 2) {
-                vertices[i].vx = left_x;
-                vertices[i].vy = 0;
-            } else {
-                vertices[i].vy = 0;
+                vertices[i].vx = -n;
             }
+            vertices[i].vy = 0;
             if (i & 1) {
-                vertices[i].vz = vertex_depth;
+                vertices[i].vz = -160;
             } else {
-                vertices[i].vz = prev_depth;
+                vertices[i].vz = 16;
             }
-            i--;
-        } while (i >= 0);
-
-        storage.rotation.vx = storage.rotation.vy = 0;
-        storage.transform_source = vertices;
-        storage.transform_destination = vertices;
-        storage.rotation.vz = -render_state->view.camera_rotation.parts.viewAngle;
-        storage.translation = item->origin;
-        storage.vertex_count = 4;
-        storage.rotation_mode = 0;
-        transform_rotated_vertices(&storage.transform_source, left_x, prev_depth, vertex_depth);
-
-
-
-        min_xy.parts.x = min_xy.parts.y = 0x7530;
-        max_xy.parts.x = max_xy.parts.y = 0x8AD0;
-        i = 3;
-
-        scratch_ptr = &storage.scratch;
-
-        while (i >= 0) {
-            vertex_depth = RotTransPers(&vertices[i], &storage.screen.word, scratch_ptr, scratch_ptr);
-            prev_depth = depth;
-            screen_x = storage.screen.parts.x;
-            next_depth = prev_depth + (vertex_depth - 8);
-            extends_right = (s16)max_xy.word < screen_x;
-            depth = next_depth;
-            bits_x = storage.screen.parts.x;
-            if (extends_right) {
-                max_xy.word &= 0xFFFF0000;
-                max_xy.word = bits_x | max_xy.word;
-            } else if (screen_x < (s16)min_xy.word) {
-                min_xy.word &= 0xFFFF0000;
-                min_xy.word = bits_x | min_xy.word;
-            }
-            screen_y = storage.screen.parts.y;
-            bits_y = storage.screen.parts.y;
-            if ((max_xy.word >> 16) < screen_y) {
-                max_xy.word &= 0xFFFF;
-                max_xy.word = max_xy.word | (bits_y << 16);
-            } else if (screen_y < (min_xy.word >> 16)) {
-                min_xy.word &= 0xFFFF;
-                min_xy.word = min_xy.word | (bits_y << 16);
-            }
-            i--;
         }
-
+        request.rotation.vx = request.rotation.vy = 0;
+        request.source = vertices;
+        request.destination = vertices;
+        request.rotation.vz = -game->view.camera_rotation.parts.viewAngle;
+        request.translation = item->origin;
+        request.count = 4;
+        request.rotation_mode = 0;
+        transform_rotated_vertices(&request);
+        low.parts.x = low.parts.y = 30000;
+        high.parts.x = high.parts.y = -30000;
+        for (i = 3; i >= 0; i--) {
+            depth += RotTransPers(&vertices[i], &screen, &n, &n) - 8;
+            if (high.parts.x < (s16)screen) {
+                high.parts.x = screen;
+            } else if ((s16)screen < low.parts.x) {
+                low.parts.x = screen;
+            }
+            if (high.parts.y < (s16)((u32)screen >> 16)) {
+                high.parts.y = (u32)screen >> 16;
+            } else if ((s16)((u32)screen >> 16) < low.parts.y) {
+                low.parts.y = (u32)screen >> 16;
+            }
+        }
         depth >>= 2;
-        profile_dst = &storage.strip_heights[11];
-        *profile_dst = item->profile_peak.w.i;
+        strip_heights[11] = item->profile_peak.w.i;
         for (i = 1; i < 12; i++) {
-            storage.strip_heights[11 - i] = profile_dst[i] = storage.strip_heights[12 - i] >> 1;
+            strip_heights[11 - i] = strip_heights[11 + i] = strip_heights[12 - i] >> 1;
         }
 
-        if ((u32)depth < 0x1E0U) {
-            i = 0;
-            do {
-                context = render_state->draw_buffer;
-                prim = context->packetCursor;
-                render_term = (long)(prim + 1);
-                context->packetCursor = (void *)render_term;
-
-                /* BYTES: this local holds the frame context, then a profile row read as S_func_80174228_8; a separate local changes the code */
-                context = (GpuContext *)((u8 *)&storage + i * 2 - 0x10);
-                render_term = 0xB;
-                render_term -= i;
-                brightness = ((S_func_80174228_8 *)context)->unk_58;
-                if (render_term < 0) {
-                    render_term = -render_term;
+        if (depth >= 0 && depth < 480) {
+            for (i = 0; i < 23; i++) {
+                prim = game->draw_buffer->packetCursor;
+                game->draw_buffer->packetCursor = prim + 1;
+                shade = (strip_heights[i] - __builtin_abs(11 - i)) * 2;
+                bias = item->remaining_ticks * 4 + 92;
+                shade += bias;
+                n = shade;
+                if (n < 0) {
+                    n = 0;
                 }
-                brightness -= render_term;
-                shade_bias = item->remaining_ticks;
-                brightness *= 2;
-                shade_bias *= 4;
-                shade_bias += 0x5C;
-                brightness += shade_bias;
-                storage.scratch = brightness;
-                if (brightness < 0) {
-                    storage.scratch = 0;
-                }
-                shade = storage.scratch;
-                prim->r0 = prim->g0 = prim->b0 = shade;
+                prim->r0 = prim->g0 = prim->b0 = n;
                 SetPolyFT4(prim);
                 SetSemiTrans(prim, 1);
                 prim->tpage = GetTPage(2, 1, 0x340, 0x100);
-
-                uv_arg = i * storage.texture_width / 23;
-                prim->u0 = prim->u1 = uv_arg;
-                tex_coord = uv_arg;
-                tex_coord += divide_tex(storage.texture_width);
+                u = i * texture.w / 23;
+                prim->u0 = prim->u1 = u;
+                u += divide_tex(texture.w);
                 prim->v0 = prim->v2 = 0;
-                prim->u2 = prim->u3 = tex_coord;
-
-                tex_height = storage.texture_height;
-                prim->v3 = tex_height;
-                tex_coord = prim->v0 + (tex_height >= 2 ? prim->v3 : 2);
-                right_bound = (s16)max_xy.word;
-                screen_width = right_bound - (s16)min_xy.word;
-                prim->v1 = prim->v3 = tex_coord;
-
-                strip_offset = (screen_width * i) / 23;
-                storage.scratch = strip_offset;
-                if (i < 0xB) {
-                    storage.scratch = strip_offset + item->pinch_offset.w.i;
-                    if ((screen_width >> 1) < storage.scratch) {
-                        storage.scratch = screen_width >> 1;
+                prim->u2 = prim->u3 = u;
+                h = texture.h;
+                prim->v3 = h;
+                u = prim->v0 + (h >= 2 ? prim->v3 : 2);
+                prim->v1 = prim->v3 = u;
+                width = high.parts.x - low.parts.x;
+                n = width * i / 23;
+                if (i < 11) {
+                    n += item->pinch_offset.w.i;
+                    if (n > width >> 1) {
+                        n = width >> 1;
                     }
-                } else if (i >= 0xC) {
-                    storage.scratch = strip_offset - item->pinch_offset.w.i;
-                    if (storage.scratch < (screen_width >> 1)) {
-                        storage.scratch = screen_width >> 1;
+                } else if (i > 11) {
+                    n -= item->pinch_offset.w.i;
+                    if (n < width >> 1) {
+                        n = width >> 1;
                     }
                 }
-
-                render_arg = (u16)storage.scratch;
-                render_arg += min_xy.word;
-                prim->x0 = prim->x1 = render_arg;
-                render_arg += screen_width / 23;
-                prim->x2 = prim->x3 = render_arg;
-
-                render_arg = (s32)&storage;
-                top_y = ((IfritStripWork *)render_arg)->strip_heights[i] + (min_xy.word >> 16);
-                prim->y0 = prim->y2 = top_y;
-                bottom_y = ((IfritStripWork *)render_arg)->strip_heights[i] + (max_xy.word >> 16);
-                prim->y1 = prim->y3 = bottom_y;
-
-                ot_offset = depth * 4;
-                addr_mask = 0x00FFFFFF;
-                tag_mask = 0xFF000000;
-                context = render_state->draw_buffer;
-                prim->tag = (prim->tag & tag_mask) |
-                    (*(u32 *)((u8 *)&context->orderTag[16] + ot_offset) & addr_mask);
-                context2 = render_state->draw_buffer;
-                OT_SETADDR((u8 *)&context2->orderTag[16] + ot_offset, prim, tag_mask, addr_mask);
-
-                i++;
-            } while (i < 0x17);
+                prim->x0 = prim->x1 = low.parts.x + n;
+                prim->x2 = prim->x3 = prim->x0 + width / 23;
+                prim->y0 = prim->y2 = low.parts.y + strip_heights[i];
+                prim->y1 = prim->y3 = high.parts.y + strip_heights[i];
+                addPrim(&game->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + depth, prim);
+            }
         }
-
         next_node = NODE_HEADER(item_data)->chain_next;
         if (next_node == 0) {
             break;
         }
         item_data = NODE_BODY(next_node);
-    } while (1);
+    }
     return 0;
 }

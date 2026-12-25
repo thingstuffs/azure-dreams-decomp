@@ -27,14 +27,14 @@ typedef struct MeshTransformScratch {
     MATRIX local_matrix; /* RotMatrix and ScaleMatrix output; its translation takes the mesh position */
     PackedQuadVertex vertices[3];
     u8 pad_88[0x38];
-    s32 unk_C0;
-    s32 unk_C4;
-    s32 unk_C8;
-    s32 unk_CC;
+    s32 vertex0_depth;
+    s32 vertex1_depth;
+    s32 vertex2_depth;
+    s32 origin_depth;
     MATRIX composed_matrix; /* CompMatrix of the caller's matrix and local_matrix; loaded with SetRotMatrix/SetTransMatrix */
     s32 origin_screen;
     u8 pad_F4[0x20];
-    s32 unk_114;
+    s32 normal_clip;
 } MeshTransformScratch;
 
 /* Room-collapse work in the static node floor_collapse_node: create_record_with_effect_callback clears its 0x10 words and
@@ -74,22 +74,23 @@ typedef struct DampedParticleBurstBody {
     s16 skip_action_release;
 } DampedParticleBurstBody;
 
-/* The central effect creator places this state at object +0x20. The item
- * caller stores its floor-position index in the same body at state +0x20. */
+/* Body of the central tile effect and of the eleven sprites around it. The central node uses the tile, the mode, the
+ * countdown and the slot; a child uses its parent, its part and the fade members. */
 typedef struct CentralChildEffectState {
-    void *parent;
-    SpritePartTexture part; /* the sprite's one part command (the sprite source points here); the creator sets v0 from the frame */
-    s16 mode;
-    s16 value;
-    u8 pad20[4];
-    s16 height;
-    s16 frame;
-    s16 speed;
-    s16 limit;
-    s16 item_position_index;
+    ObjectNodeHeader *parent; /* the central node; a child fades out once this node is marked for removal */
+    SpritePartTexture part; /* the sprite's one part command (the sprite source points here); the creator sets v0 from the phase */
+    s16 tile_x;
+    s16 tile_y;
+    s16 state; /* 0 grow, 1 wait for the parent, 2 fade out */
+    u16 fade_ticks;
+    s16 channels; /* colour channels that pulse: 1 red, 2 green, 4 blue; negative: the sprites are subtracted */
+    s16 phase;
+    s16 tile_flag_mode; /* 1: the holy beam flag of the tile is updated at the end, else flag 0x10 */
+    s16 ticks_left;
+    s16 slot_index; /* the floor trap slot the item callers got for the central node */
 } CentralChildEffectState;
 
-ObjectNodeHeader *create_central_and_child_effects(s16 tile_x, s16 tile_y, s16 z, s16 height, s16 speed);
+ObjectNodeHeader *create_central_and_child_effects(s16 tile_x, s16 tile_y, s16 z, s16 channels, s16 tile_flag_mode);
 
 void advance_effect_motion_and_fade(VerticalParticleBurstBody *effect_data,
                                     ObjectPosition *motion,

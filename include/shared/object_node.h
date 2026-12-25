@@ -39,6 +39,9 @@ typedef struct ObjectNodeHeader {
 #define NODE_HEADER(body) ((ObjectNodeHeader *)(body) - 1)
 
 extern ObjectNodeHeader scene_object_list_anchor;
+/* The first node in use and the first free node of the pool. */
+extern ObjectNodeHeader *active_node_list_head;
+extern ObjectNodeHeader *free_node_list_head;
 
 /* Draw-callback registry (SLUS .bss, 32 slots): register_node files a node under its draw callback's slot and
  * registered_draw_objects[slot] heads that callback's chain (draw_prev / chain_next / draw_slot above);

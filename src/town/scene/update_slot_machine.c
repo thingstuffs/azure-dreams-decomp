@@ -19,7 +19,7 @@
 #include "town/scene/value_total_data.h"
 
 /* Updates slot machine bets, reels, winning lines, and payout effects. */
-void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
+void old_slots_update_machine(SlotMachineBody *self, ObjectPosition *position)
 {
     DevkitGameWork *input;
     const u8 *interaction_script;
@@ -58,7 +58,7 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
             return;
         }
         slot_machine_bet_effect[0] = create_floating_number_widget_80232868(0, -80, 64);
-        devkit_player_record.angle = 0;
+        devkit_player_record.facing = 0;
         stop_scene_player_and_defer_action_setup_80244588();
         COUNT_STORE(COUNT_VALUE - 1000);
         bet = &self->bet;
@@ -265,7 +265,7 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
         if (self->win_flags & 1) {
             effect_obj = allocate_flagged_object_node_800373DC(0x100);
             if (effect_obj != 0) {
-                effect_obj->update_callback = animate_image_strips_signal_completion;
+                effect_obj->update_callback = old_slots_cycle_jackpot_palettes;
             }
         }
 
@@ -338,7 +338,7 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
             if (effect_obj == 0) {
                 return;
             }
-            effect_obj->update_callback = step_falling_town_object;
+            effect_obj->update_callback = old_slots_update_payout_object;
             effect_obj->position->x.v =
                 position->x.v + 0xFEC00000;
             effect_obj->position->y.v =
@@ -349,7 +349,7 @@ void update_slot_machine(SlotMachineBody *self, ObjectPosition *position)
             motion->velocity_x.v = motion->velocity_y.v = 0;
             effect_obj->position->velocity_z.v = 0x40000;
             payout_body = NODE_BODY(effect_obj);
-            register_node_8003BC18(effect_obj, score_sprite_draw_callback_address);
+            register_node_8003BC18(effect_obj, project_sprite_chain_8003C558);
             sprite = effect_obj->sprite;
             sprite->scale_x = sprite->scale_y = ONE;
 

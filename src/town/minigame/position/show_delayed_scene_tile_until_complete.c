@@ -10,18 +10,18 @@
 
 
 /* Advances the countdown state, then sets object and global flags when the status bit is set. */
-void show_delayed_scene_tile_until_complete(SceneTileObject *tile)
+void show_delayed_scene_tile_until_complete(MenuLineBody *tile)
 {
     s16 state;
     TownCollectionSequence *status_data;
     u16 flags;
 
     state = tile->state;
-    status_data = tile->linked;
+    status_data = tile->owner;
     switch (state) {
     case 0:
-        tile->delay--;
-        if (tile->delay > 0) {
+        tile->timer--;
+        if (tile->timer > 0) {
             return;
         }
         flags = tile->panel.flags;

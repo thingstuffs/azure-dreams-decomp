@@ -2,5 +2,5 @@
 #include "town/scene.h"
 #include "town/player.h"
 
-/* Returns the result of get_town_state_count with no arguments. */
-s32 get_linked_record_value(void) { return get_town_state_count(); }
+/* Returns the deepest tower floor the player has reached. */
+s32 get_deepest_floor_value(void) { return get_deepest_floor(); }

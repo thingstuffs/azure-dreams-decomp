@@ -40,8 +40,8 @@ void *create_owner_linked_pulsing_effect(ObjectPosition *spawn_pos, ActorRecord 
         map_data = object->sprite;
         map_data->source = &pulsing_effect_sprite_source;
         map_data->flags = map_data->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-        map_data->tile_x = position->x.w.i >> 6;
-        map_data->tile_y = position->y.w.i >> 6;
+        map_data->tile_x = position->x.w.i >> TILE_SHIFT;
+        map_data->tile_y = position->y.w.i >> TILE_SHIFT;
         object_state = NODE_BODY(object);
         object_state->scale_ticks = 0x10;
         object_state->spell_id = active_spell_parameters[0];

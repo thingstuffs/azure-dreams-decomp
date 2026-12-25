@@ -84,7 +84,7 @@ void finish_staged_jump_at_tile_center(ActorRecord *body, ObjectPosition *motion
         }
         resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
         body->action_phase++;
-        play_sound_if_enabled(0x804);
+        play_sound_if_enabled(AUDIO_MONSTER_STRIKE_2);
         return;
 
     case DEATH_LEAP_FALL:

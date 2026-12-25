@@ -25,7 +25,7 @@ void audio_reset_all_voices(void) {
     for (slot = 0; slot < audio_voice_count; slot++) {
         audio_voice_records[slot].index = slot;
         audio_voice_records[slot].active = 0;
-        audio_voice_records[slot].unk_18 = 0x40;
+        audio_voice_records[slot].pan = 0x40;
         audio_voice_records[slot].last_pitch_bend = 0x40;
         audio_voice_records[slot].unk_74 = 0x40;
         slot_flags = audio_voice_masks[slot];
@@ -35,11 +35,11 @@ void audio_reset_all_voices(void) {
     }
 
     channel = &audio_channel_controls[11];
-    channel->unk_0C = 0x7F;
-    channel->unk_04 = 0x40;
+    channel->volume = 0x7F;
+    channel->pan = 0x40;
     channel->f18 = 0;
     channel->f1C = 0x40;
-    channel->unk_14 = 0x7F;
+    channel->expression = 0x7F;
     channel->f20 = 0x7F;
     channel->f24 = 0x7F;
     channel->vibrato_rate = 0;

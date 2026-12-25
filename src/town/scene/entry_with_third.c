@@ -9,8 +9,9 @@
 
 #include "town/data.h"
 
-/* Per-frame portrait step: lay out the panel on first entry, blink its tint and ease it toward its target. */
-void animate_paired_threshold_indicators(PairedIndicators *hud, struct ObjectPosition *unused_position,
+/* A pay line of the older slot machine: creates its two end sprites, blinks on a win and moves the ends to their places when
+ * the bet is high enough. */
+void old_slots_update_pay_line(PairedIndicators *hud, struct ObjectPosition *unused_position,
                                          struct SpriteFrameState *unused_sprite) {
     u8 frame_pad[32];
     ObjectNodeHeader *obj;
@@ -62,8 +63,8 @@ void animate_paired_threshold_indicators(PairedIndicators *hud, struct ObjectPos
         for (i = 1; i >= 0; i--) {
             obj = allocate_flagged_object_node_800373DC(0x136);
             if (obj != NULL) {
-                obj->update_callback = copy_scene_position_and_display_flags;
-                register_node_8003BC18(obj, score_sprite_draw_callback_address);
+                obj->update_callback = old_slots_update_pay_line_end;
+                register_node_8003BC18(obj, project_sprite_chain_8003C558);
                 part = obj->sprite;
                 part->scale_x = part->scale_y = ONE / 2;
                 part->source = paired_indicator_sprite_source;
@@ -87,7 +88,7 @@ void animate_paired_threshold_indicators(PairedIndicators *hud, struct ObjectPos
     hud->blink_ticks++;
     if ((hud->blink_ticks >> 2) & 1) {
         if ((hud->owner->win_flags &
-             D_805301E4[hud->kind]) != 0) {
+             hud_indicator_win_flags[hud->kind]) != 0) {
             hud->blink_color = 0x00FFFFFF;
         } else {
             hud->blink_color = 0;

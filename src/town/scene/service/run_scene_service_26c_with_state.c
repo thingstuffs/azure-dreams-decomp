@@ -2,6 +2,6 @@
 #include "town/scene/service.h"
 
 s32 run_scene_service_26c_with_state(void) {
-    return town_scene_root->services->callback_26C(scene_event_data,
+    return town_scene_root->services->callback_26C(birth_default_player_name,
         town_scene_root->town_state->player_name);
 }

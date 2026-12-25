@@ -16,7 +16,7 @@ struct ObjectNodeHeader;
 #include "town/map/state_ids_data.h"
 #include "town/map/link_slots_data.h"
 #include "town/scene/resource_request_data.h"
-extern s32 town_resource_descriptors[218];
+#include "town/scene/resource_queue_data.h"
 #include "town/data.h"
 #include "engine/object.h"
 #include "engine/node/registration.h"

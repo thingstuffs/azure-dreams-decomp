@@ -18,8 +18,17 @@ extern u8 spawn_animation_vram_rows[];
 extern SpritePartTexture linked_effect_direction_entries[];
 extern SpritePartTexture trailing_effect_frame_limit[];
 
+/* Body of the object that turns the colours of a floor picture and puts one crystal down when its delay has run out. */
+typedef struct FloorAnimationBody {
+    s16 unk_00;
+    s16 row_ticks;   /* ticks until the next row of colours */
+    s16 unk_04;
+    s16 row;         /* row uploaded last, in steps of eight */
+    s16 spawn_delay; /* zero: no crystal is due */
+} FloorAnimationBody;
+
 /* Active node update receives the body, motion record and sprite. */
-void animate_and_schedule_dungeon_spawn(EntityRec *state, struct ObjectPosition *unused_position,
+void animate_and_schedule_dungeon_spawn(FloorAnimationBody *state, struct ObjectPosition *unused_position,
                                         struct SpriteFrameState *unused_sprite);
 
 #endif

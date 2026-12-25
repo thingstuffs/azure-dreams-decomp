@@ -216,7 +216,7 @@ void fade_moving_effect(RotatingDirectionalSpriteBody *effect, ObjectPosition *m
 }
 
 /* Fades the sprite's grayscale color in proportion to its remaining lifetime and removes it at zero. */
-void fade_gray_sprite_by_remaining_life(GrayFadeEffectBody *fadeState, void *unused, SpriteFrameState *sprite)
+void fade_gray_sprite_by_remaining_life(GrayFadeEffectBody *fadeState, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
     s32 brightness;
     u16 remainingTicks;
@@ -353,7 +353,7 @@ void create_rotating_directional_sprite(LinkedTrailSpellBody *trail, ObjectPosit
     s16 direction;
 
     direction_table = rotating_sprite_direction_steps;
-    node = allocate_flagged_object_node(0x212);
+    node = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (node != 0) {
         setup = NODE_BODY(node);
         setup->ticks_left = 5;
@@ -465,7 +465,7 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
         if (entity->timer == 24) {
             if (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&entity->x, 0) != 0) {
                 for (spawn_index = 0; spawn_index < 10; spawn_index++) {
-                    task = allocate_flagged_object_node(0x212);
+                    task = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                     task_body = NODE_BODY(task);
                     effect = &task_body->prefix;
                     if (task != 0) {
@@ -496,7 +496,7 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
 
         if (entity->timer == 24) {
             if (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&entity->x, 0) != 0) {
-                task = allocate_flagged_object_node(0x212);
+                task = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                 task_body = NODE_BODY(task);
                 effect = &task_body->prefix;
                 if (task != 0) {
@@ -535,25 +535,16 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
                     }
 
                     if (get_sprite_attachment_vector(reference_tile_object.source, &reference_tile_object, (SVECTOR *)&entity->x, 0) != 0) {
-                        s32 path_point;
                         u32 dim_color;
-                        /* Both cursors count halfwords from the start of the record. */
-                        enum { PATH_START = 0x54 / sizeof(s16) };
-                        s16 *path_cursor;
-                        s16 *next_cursor;
-
-                        path_cursor = (s16 *)entity + path_pair * 6;
-                        path_point = path_pair * 2 + 1;
-                        path_cursor[PATH_START] = entity->x / 2 + (view_reference_entity.x.w.i - entity->base[0]) / 2;
-                        path_cursor[PATH_START + 1] = entity->y / 2 + (view_reference_entity.y.w.i - entity->base[1]) / 2;
-                        path_cursor[PATH_START + 2] = entity->z / 2 + (view_reference_entity.z.w.i - entity->base[2]) / 2;
-                        next_cursor = (s16 *)entity + path_point * 3;
-                        next_cursor[PATH_START] = entity->x / 4 + (view_reference_entity.x.w.i - entity->base[0]) / 2;
-                        next_cursor[PATH_START + 1] = entity->y / 4 + (view_reference_entity.y.w.i - entity->base[1]) / 2;
-                        next_cursor[PATH_START + 2] = entity->z / 4 + (view_reference_entity.z.w.i - entity->base[2]) / 2;
+                        entity->path[path_pair * 2][0] = entity->x / 2 + (view_reference_entity.x.w.i - entity->base[0]) / 2;
+                        entity->path[path_pair * 2][1] = entity->y / 2 + (view_reference_entity.y.w.i - entity->base[1]) / 2;
+                        entity->path[path_pair * 2][2] = entity->z / 2 + (view_reference_entity.z.w.i - entity->base[2]) / 2;
+                        entity->path[path_pair * 2 + 1][0] = entity->x / 4 + (view_reference_entity.x.w.i - entity->base[0]) / 2;
+                        entity->path[path_pair * 2 + 1][1] = entity->y / 4 + (view_reference_entity.y.w.i - entity->base[1]) / 2;
+                        entity->path[path_pair * 2 + 1][2] = entity->z / 4 + (view_reference_entity.z.w.i - entity->base[2]) / 2;
 
                         if (entity->timer == 4) {
-                            task = allocate_flagged_object_node(0x212);
+                            task = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                             task_body = NODE_BODY(task);
                             effect = &task_body->prefix;
                             if (task != 0) {
@@ -564,18 +555,18 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
                                 sprite = task->sprite;
                                 sprite->tpage_abr = BLEND_ADD;
                                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                                effect->path[0] = entity->path[6];
-                                effect->path[1] = entity->path[7];
-                                effect->path[2] = entity->path[8];
-                                effect->path[3] = entity->path[0];
-                                effect->path[4] = entity->path[1];
-                                effect->path[5] = entity->path[2];
-                                effect->path[6] = entity->path[9];
-                                effect->path[7] = entity->path[10];
-                                effect->path[8] = entity->path[11];
-                                effect->path[9] = entity->path[3];
-                                effect->path[10] = entity->path[4];
-                                effect->path[11] = entity->path[5];
+                                effect->path[0] = entity->path[2][0];
+                                effect->path[1] = entity->path[2][1];
+                                effect->path[2] = entity->path[2][2];
+                                effect->path[3] = entity->path[0][0];
+                                effect->path[4] = entity->path[0][1];
+                                effect->path[5] = entity->path[0][2];
+                                effect->path[6] = entity->path[3][0];
+                                effect->path[7] = entity->path[3][1];
+                                effect->path[8] = entity->path[3][2];
+                                effect->path[9] = entity->path[1][0];
+                                effect->path[10] = entity->path[1][1];
+                                effect->path[11] = entity->path[1][2];
                                 coord = task->position;
                                 coord->x.w.i = entity->base[0];
                                 coord->y.w.i = entity->base[1];
@@ -589,7 +580,7 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
                         }
 
                         if (entity->timer == 2) {
-                            task = allocate_flagged_object_node(0x212);
+                            task = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                             task_body = NODE_BODY(task);
                             effect = &task_body->prefix;
                             if (task != 0) {
@@ -611,18 +602,18 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
                                 sprite = task->sprite;
                                 sprite->tpage_abr = BLEND_ADD;
                                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                                effect->path[0] = entity->path[12];
-                                effect->path[1] = entity->path[13];
-                                effect->path[2] = entity->path[14];
-                                effect->path[3] = entity->path[6];
-                                effect->path[4] = entity->path[7];
-                                effect->path[5] = entity->path[8];
-                                effect->path[6] = entity->path[15];
-                                effect->path[7] = entity->path[16];
-                                effect->path[8] = entity->path[17];
-                                effect->path[9] = entity->path[9];
-                                effect->path[10] = entity->path[10];
-                                effect->path[11] = entity->path[11];
+                                effect->path[0] = entity->path[4][0];
+                                effect->path[1] = entity->path[4][1];
+                                effect->path[2] = entity->path[4][2];
+                                effect->path[3] = entity->path[2][0];
+                                effect->path[4] = entity->path[2][1];
+                                effect->path[5] = entity->path[2][2];
+                                effect->path[6] = entity->path[5][0];
+                                effect->path[7] = entity->path[5][1];
+                                effect->path[8] = entity->path[5][2];
+                                effect->path[9] = entity->path[3][0];
+                                effect->path[10] = entity->path[3][1];
+                                effect->path[11] = entity->path[3][2];
                                 coord = task->position;
                                 coord->x.w.i = entity->base[0];
                                 coord->y.w.i = entity->base[1];
@@ -637,7 +628,7 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
 
                         saved_timer = entity->timer;
                         if (saved_timer == 1) {
-                            task = allocate_flagged_object_node(0x212);
+                            task = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                             task_body = NODE_BODY(task);
                             effect = &task_body->prefix;
                             if (task != 0) {
@@ -659,18 +650,18 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
                                 sprite = task->sprite;
                                 sprite->tpage_abr = BLEND_ADD;
                                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                                effect->path[0] = entity->path[18];
-                                effect->path[1] = entity->path[19];
-                                effect->path[2] = entity->path[20];
-                                effect->path[3] = entity->path[12];
-                                effect->path[4] = entity->path[13];
-                                effect->path[5] = entity->path[14];
-                                effect->path[6] = entity->path[21];
-                                effect->path[7] = entity->path[22];
-                                effect->path[8] = entity->path[23];
-                                effect->path[9] = entity->path[15];
-                                effect->path[10] = entity->path[16];
-                                effect->path[11] = entity->path[17];
+                                effect->path[0] = entity->path[6][0];
+                                effect->path[1] = entity->path[6][1];
+                                effect->path[2] = entity->path[6][2];
+                                effect->path[3] = entity->path[4][0];
+                                effect->path[4] = entity->path[4][1];
+                                effect->path[5] = entity->path[4][2];
+                                effect->path[6] = entity->path[7][0];
+                                effect->path[7] = entity->path[7][1];
+                                effect->path[8] = entity->path[7][2];
+                                effect->path[9] = entity->path[5][0];
+                                effect->path[10] = entity->path[5][1];
+                                effect->path[11] = entity->path[5][2];
                                 coord = task->position;
                                 coord->x.w.i = entity->base[0];
                                 coord->y.w.i = entity->base[1];
@@ -684,7 +675,7 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
 
                             rechecked_timer = entity->timer;
                             if (rechecked_timer == saved_timer) {
-                                task = allocate_flagged_object_node(0x212);
+                                task = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                                 task_body = NODE_BODY(task);
                                 effect = &task_body->prefix;
                                 if (task != 0) {
@@ -704,18 +695,18 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
                                     sprite = task->sprite;
                                     sprite->tpage_abr = BLEND_ADD;
                                     sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                                    effect->path[0] = entity->path[12];
-                                    effect->path[1] = entity->path[13];
-                                    effect->path[2] = entity->path[14];
-                                    effect->path[3] = entity->path[6];
-                                    effect->path[4] = entity->path[7];
-                                    effect->path[5] = entity->path[8];
-                                    effect->path[6] = entity->path[12];
-                                    effect->path[7] = entity->path[13];
-                                    effect->path[8] = entity->path[14];
-                                    effect->path[9] = entity->path[6];
-                                    effect->path[10] = entity->path[7];
-                                    effect->path[11] = entity->path[8];
+                                    effect->path[0] = entity->path[4][0];
+                                    effect->path[1] = entity->path[4][1];
+                                    effect->path[2] = entity->path[4][2];
+                                    effect->path[3] = entity->path[2][0];
+                                    effect->path[4] = entity->path[2][1];
+                                    effect->path[5] = entity->path[2][2];
+                                    effect->path[6] = entity->path[4][0];
+                                    effect->path[7] = entity->path[4][1];
+                                    effect->path[8] = entity->path[4][2];
+                                    effect->path[9] = entity->path[2][0];
+                                    effect->path[10] = entity->path[2][1];
+                                    effect->path[11] = entity->path[2][2];
                                     effect->path[12] = points.entries[entity->point_index].x * 8;
                                     effect->path[13] = points.entries[entity->point_index].y * 8;
                                     effect->path[14] = 0;
@@ -736,7 +727,7 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
 
                                 saved_timer = entity->timer;
                                 if (saved_timer == rechecked_timer) {
-                                    task = allocate_flagged_object_node(0x212);
+                                    task = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                                     task_body = NODE_BODY(task);
                                     effect = &task_body->prefix;
                                     if (task != 0) {
@@ -756,18 +747,18 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
                                         sprite = task->sprite;
                                         sprite->tpage_abr = BLEND_ADD;
                                         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                                        effect->path[0] = entity->path[18];
-                                        effect->path[1] = entity->path[19];
-                                        effect->path[2] = entity->path[20];
-                                        effect->path[3] = entity->path[12];
-                                        effect->path[4] = entity->path[13];
-                                        effect->path[5] = entity->path[14];
-                                        effect->path[6] = entity->path[18];
-                                        effect->path[7] = entity->path[19];
-                                        effect->path[8] = entity->path[20];
-                                        effect->path[9] = entity->path[12];
-                                        effect->path[10] = entity->path[13];
-                                        effect->path[11] = entity->path[14];
+                                        effect->path[0] = entity->path[6][0];
+                                        effect->path[1] = entity->path[6][1];
+                                        effect->path[2] = entity->path[6][2];
+                                        effect->path[3] = entity->path[4][0];
+                                        effect->path[4] = entity->path[4][1];
+                                        effect->path[5] = entity->path[4][2];
+                                        effect->path[6] = entity->path[6][0];
+                                        effect->path[7] = entity->path[6][1];
+                                        effect->path[8] = entity->path[6][2];
+                                        effect->path[9] = entity->path[4][0];
+                                        effect->path[10] = entity->path[4][1];
+                                        effect->path[11] = entity->path[4][2];
                                         effect->path[12] = points.entries[entity->point_index].x * 8;
                                         effect->path[13] = points.entries[entity->point_index].y * 8;
                                         effect->path[14] = 0;
@@ -794,9 +785,9 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
 
                                         for (saved_timer = 0; saved_timer < 16; saved_timer++) {
                                             fraction = saved_timer << 1;
-                                            trail_x = entity->path[18] * 2 + (entity->path[6] - entity->path[18]) * fraction / 16;
-                                            trail_y = entity->path[19] * 2 + (entity->path[7] - entity->path[19]) * fraction / 16;
-                                            trail_z = entity->path[20] * 2 + (entity->path[8] - entity->path[20]) * fraction / 16;
+                                            trail_x = entity->path[6][0] * 2 + (entity->path[2][0] - entity->path[6][0]) * fraction / 16;
+                                            trail_y = entity->path[6][1] * 2 + (entity->path[2][1] - entity->path[6][1]) * fraction / 16;
+                                            trail_z = entity->path[6][2] * 2 + (entity->path[2][2] - entity->path[6][2]) * fraction / 16;
                                             create_rotating_directional_sprite(entity, position, saved_data, trail_x, trail_y, trail_z);
                                         }
                                     }
@@ -810,7 +801,7 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
 
         focus = primary_actor_record->target;
         if (focus != 0 && entity->timer == 1) {
-            task = allocate_flagged_object_node(0x212);
+            task = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             task_body = NODE_BODY(task);
             effect = &task_body->prefix;
             if (task != 0) {

@@ -84,7 +84,7 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
 
     case GLACIER_ICE_BLOW:
         for (particle_index = 0; particle_index < 2; particle_index++) {
-            particle = allocate_flagged_object_node(0x212);
+            particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             if (particle != 0) {
 
                 particle_work = NODE_BODY(particle);
@@ -123,7 +123,7 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
                 sprite->scale_x = ONE / 2;
                 sprite->scale_y = ONE / 2;
                 sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-                sprite->clut = 0x7DCF;
+                sprite->clut = CLUT_ID(240, 503);
                 sprite->flags |= SPRITE_OWN_CLUT;
                 select_record_entry_and_value(sprite, effect_sprite_sources, 0);
             }
@@ -155,9 +155,9 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
             directions = glacier_direction_offsets;
             actor->tail.scratch.glacier.action_marker = 0;
             x = motion->x.w.i +
-                (directions[FACING_DIRECTION(entity->facing)].x << 6);
+                (directions[FACING_DIRECTION(entity->facing)].x << TILE_SHIFT);
             y = motion->y.w.i +
-                (directions[FACING_DIRECTION(entity->facing)].y << 6);
+                (directions[FACING_DIRECTION(entity->facing)].y << TILE_SHIFT);
             target_x = x;
             target_y = y;
 

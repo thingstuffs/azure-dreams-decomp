@@ -1,4 +1,5 @@
 #include "shared/actor_status_flags.h"
+#include "shared/dungeon_height_query.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
@@ -14,7 +15,6 @@
 #include "dungeon/level/tile.h"
 #include "dungeon/level/movement_limits.h"
 
-extern s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 
 /* Advance the actor along its queued path and update movement timing. */
 void advance_baloon_along_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {

@@ -6,7 +6,7 @@
 #include "town/minigame/object.h"
 
 /* Propagate bit 15 from the linked record when the record status is zero. */
-void retire_text_when_linked_removed(TownTextSpriteInit *record) {
+void retire_text_when_linked_removed(TextGlyphBody *record) {
     KeimaSelectionMenu *menu = record->owner;
 
     if (record->state == 0 &&

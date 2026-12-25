@@ -24,6 +24,7 @@ struct ObjectPosition;
 #include "shared/monster_ids.h"
 #include "dungeon/effect/screen/menu.h"
 #include "dungeon/effect/screen/timed_tile_effect.h"
+#include "dungeon/effect/dispatch.h"
 #include "shared/gpu_packets.h"
 #include "common.h"
 #include "dungeon/item/familiar_restore_sprite_data.h"
@@ -54,6 +55,7 @@ struct ObjectPosition;
 #include "shared/action_log_codes.h"
 #include "shared/audio_commands.h"
 #include "engine/node.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
 extern void SetDrawArea(void *, void *);
 extern void AddPrim(void *, void *, ...);
@@ -126,7 +128,7 @@ typedef struct
     u16 cur_z;
 }
 EllipseWork;
-extern s32 rcos(s32, ...);
+extern s32 rcos(s32);
 extern void AddPrim(void *, void *, ...);
 extern void SetPolyGT4(void *);
 /* Emit textured ellipse segments around the given position. */
@@ -273,15 +275,13 @@ void update_arcing_effect(ArcingEffectBody *motion, ObjectPosition *coords, Spri
 /* Create an object with default child and tail data when none are supplied. */
 void create_timed_model_effect(ObjectNodeHeader *owner, u16 *launch_flags, SpritePartCommand *child_data, SpritePartCommand *tail_data)
 {
-    s32 kind;
     ObjectNodeHeader *object;
     SpriteFrameState *sprite;
     ObjectNodeHeader *descriptor;
     ArcingEffectBody *motion;
     ActorRecord *header;
 
-    kind = 0x12;
-    object = allocate_list_node(kind, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
     if (object != 0) {
         sprite = object->sprite;
         object->update_callback = update_arcing_effect;
@@ -338,7 +338,7 @@ void spawn_blinking_sprite_flash(s32 x, s32 y, s32 z) {
     ObjectPosition *position;
     SpriteFrameState *sprite;
 
-    effect = allocate_flagged_object_node(0x212);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         effect->update_callback = update_blinking_sprite_flash;
         register_node(effect, project_sprite_chain);
@@ -384,7 +384,7 @@ void create_attenuating_moving_effect(ObjectNodeHeader **alloc_arg, s32 child_x,
     u16 input_z;
     s32 signed_count;
 
-    object = allocate_list_node(0x12, alloc_arg);
+    object = allocate_list_node(NODE_WITH_SPRITE, alloc_arg);
     if (object != NULL) {
         object->update_callback = attenuate_effect_scale_and_brightness;
         register_node(object, draw_linked_segment_aligned_quads);
@@ -473,16 +473,29 @@ void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void 
 }
 
 
+/* These are the library header's own declarations. The header itself cannot stand here: its TransMatrix takes two
+ * arguments, and draw_transformed_sprite_parts passes four. */
+struct MATRIX *TransMatrix(struct MATRIX *, struct VECTOR *, s32, s32);
+struct MATRIX *CompMatrix(struct MATRIX *, struct MATRIX *, struct MATRIX *);
+struct MATRIX *RotMatrix(struct SVECTOR *, struct MATRIX *);
+struct MATRIX *ScaleMatrix(struct MATRIX *, struct VECTOR *);
 void PushMatrix(void);
-extern void TransMatrix(void *, void *, s32, s32);
-extern struct MATRIX *ScaleMatrix(void *, void *);
-extern void SetRotMatrix(void *);
-extern void SetTransMatrix(void *);
+void ReadRotMatrix(struct MATRIX *);
+void SetRotMatrix(struct MATRIX *);
+void SetTransMatrix(struct MATRIX *);
+s32 RotAverage4(struct SVECTOR *, struct SVECTOR *, struct SVECTOR *, struct SVECTOR *,
+                s32 *, s32 *, s32 *, s32 *, s32 *, s32 *);
+s32 RotTransPers(struct SVECTOR *, s32 *, s32 *, s32 *);
 /* SDK RotTransSV import. */
 extern void func_80065320(SVECTOR *, SVECTOR *, s32 *);
-extern struct MATRIX *RotMatrix(void *, void *);
 extern void AddPrim(void *, void *, ...);
 extern void SetPriority(void *, s32, s32);
+
+/* A priority change and the packet place behind it. */
+typedef struct PriorityAndPartQuad {
+    DR_PRIO priority;
+    SpritePartQuad quad;
+} PriorityAndPartQuad;
 
 /* Build transformed textured quads from sprite parts and append them to the draw list. */
 void draw_transformed_sprite_parts(struct StripScreenPoint *position, void *context, u32 *ordering_table, s16 draw_mode)
@@ -500,18 +513,20 @@ void draw_transformed_sprite_parts(struct StripScreenPoint *position, void *cont
     SpritePartCommand *part = sprite->source;
     GpuContext **global_slot = &g_game_work.draw_buffer;
     SpritePartQuad *packet;
+    PriorityAndPartQuad *change;
     s32 value;
     s32 y_component;
 
     scratch->vertices[0].vz = scratch->vertices[1].vz = scratch->vertices[2].vz =
         scratch->vertices[3].vz = 0;
     packet = root->packetCursor;
+    change = root->packetCursor;
     scratch->ordering_table = ordering_table;
     scratch->sort_depth = 0;
     if (draw_mode != 0) {
-        SetPriority(packet, 0, 0);
-        AddPrim(scratch->ordering_table, packet);
-        packet = (SpritePartQuad *)((DR_PRIO *)packet + 1);
+        SetPriority(&change->priority, 0, 0);
+        AddPrim(scratch->ordering_table, &change->priority);
+        packet = &change->quad;
     }
     PushMatrix();
 
@@ -539,7 +554,7 @@ void draw_transformed_sprite_parts(struct StripScreenPoint *position, void *cont
     scratch->translation.vy = y_2;
     TransMatrix(&scratch->matrix_50, &scratch->translation,
                   x_2, y_2);
-    RotMatrix(&sprite->angle_x, &scratch->matrix_50);
+    RotMatrix((SVECTOR *)&sprite->angle_x, &scratch->matrix_50);
     ScaleMatrix(&scratch->matrix_50, &scratch->input);
     SetRotMatrix(&scratch->matrix_50);
     SetTransMatrix(&scratch->matrix_50);
@@ -711,9 +726,10 @@ void draw_transformed_sprite_parts(struct StripScreenPoint *position, void *cont
         }
     } while (1);
     if (draw_mode != 0) {
-        SetPriority(packet, 0, 1);
-        AddPrim(scratch->ordering_table, packet);
-        packet = (SpritePartQuad *)((DR_PRIO *)packet + 1);
+        change = (PriorityAndPartQuad *)packet;
+        SetPriority(&change->priority, 0, 1);
+        AddPrim(scratch->ordering_table, &change->priority);
+        packet = &change->quad;
     }
     PopMatrix();
     (*global_slot)->packetCursor = packet;
@@ -801,7 +817,7 @@ void *create_familiar_selection_marker(ActorRecord **entity_ref) {
     SpriteFrameState *sprite;
     FamiliarMarkerWork *owner_data;
 
-    object = allocate_list_node(18, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
     if (object != 0) {
         u32 color;
         u16 flags;
@@ -834,7 +850,6 @@ void *create_familiar_selection_marker(ActorRecord **entity_ref) {
     return object;
 }
 
-extern s32 rcos(s32, ...);
 
 /* Updates entity selection, interpolates its position, and animates the rendered output. */
 void update_item_target_marker(ItemTargetMarkerBody *body, ObjectPosition *position, SpriteFrameState *sprite)
@@ -1002,7 +1017,7 @@ void update_item_target_marker(ItemTargetMarkerBody *body, ObjectPosition *posit
         if (body->spin_phase < 0x10) {
             render->angle_y += 0x80;
         }
-        render->angle_y = ((render->angle_y + 0x400) & 0x7FF) - 0x400;
+        render->angle_y = ((render->angle_y + ANGLE_QUARTER_TURN) & 0x7FF) - ANGLE_QUARTER_TURN;
         body->spin_phase++;
     }
     if (render->frame_entry != 0) {
@@ -1017,12 +1032,6 @@ void update_item_target_marker(ItemTargetMarkerBody *body, ObjectPosition *posit
 
 
 
-typedef struct S_800BA074_1 {
-    u8 pad_00[0x3D7C];
-    ActorRecord *ring_anchor;
-} S_800BA074_1;
-
-
 /* Creates three linked display objects for the selection and initializes their appearance. */
 void *create_item_target_selector(DungeonItemEntry *selection_data) {
     ObjectNodeHeader *objects[3];
@@ -1033,7 +1042,7 @@ void *create_item_target_selector(DungeonItemEntry *selection_data) {
     }
 
     for (part_index = 0; part_index < 3; part_index++) {
-        objects[part_index] = allocate_flagged_object_node(0x12);
+        objects[part_index] = allocate_flagged_object_node(NODE_WITH_SPRITE);
         if (objects[part_index] != 0) {
             ItemTargetMarkerBody *part_state;
             ObjectPosition *transform;
@@ -1135,25 +1144,23 @@ s32 draw_linked_quad_chain(PulsingTileSpriteBody *node_payload, ObjectPosition *
     return 0;
 }
 
-extern struct MATRIX *CompMatrix(void *, void *, void *);
-void PushMatrix(void);
-extern void ReadRotMatrix(void *);
-extern void SetRotMatrix(void *);
-extern void SetTransMatrix(void *);
-extern u32 RotAverage4(void *, void *, void *, void *, void *, void *,
-                         void *, void *, void *, void *);
-extern struct MATRIX *RotMatrix(void *, void *);
 extern void AddPrim(void *, void *, ...);
 struct POLY_F4;
 extern void SetPolyF4(struct POLY_F4 *);
 struct DR_MODE;
 extern void SetDrawMode(struct DR_MODE *, s32, s32, s32, RECT *);
 
+/* A quad and the draw mode behind it. */
+typedef struct QuadWithDrawMode {
+    POLY_F4 quad;
+    DR_MODE mode;
+} QuadWithDrawMode;
+
 /* Project a quad and enqueue it with its draw mode when depth and screen bounds allow. */
 void draw_projected_quad_with_depth_bias(PulsingTileSpriteBody *unused, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
 {
     SpriteQuadScratch *scratch;
-    POLY_F4 *prim;
+    QuadWithDrawMode *packets;
     GpuContext **state_slot;
     SVECTOR *rotation;
     MATRIX *local_matrix;
@@ -1177,7 +1184,7 @@ void draw_projected_quad_with_depth_bias(PulsingTileSpriteBody *unused, ObjectPo
     scratch->matrix_D0.t[0] = position->x.w.i;
     scratch->matrix_D0.t[1] = position->y.w.i;
     scratch->matrix_D0.t[2] = position->z.w.i;
-    prim = state->packetCursor;
+    packets = state->packetCursor;
     state_slot = &g_game_work.draw_buffer;
 
     PushMatrix();
@@ -1205,30 +1212,31 @@ void draw_projected_quad_with_depth_bias(PulsingTileSpriteBody *unused, ObjectPo
     vertex_2 = &scratch->vertices[2];
     vertex_3 = &scratch->vertices[3];
     ot_index = (RotAverage4(vertex_0, vertex_1, vertex_2, vertex_3,
-                              &prim->x0, &prim->x1, &prim->x2, &prim->x3,
+                              (s32 *)&packets->quad.x0, (s32 *)&packets->quad.x1,
+                              (s32 *)&packets->quad.x2, (s32 *)&packets->quad.x3,
                               depth_cue, transform_flags) -
                 depth_bias) - 8;
     scratch->sort_depth = ot_index;
 
     if (ot_index < 0x1E0U) {
-        if (SPRITE_ON_SCREEN(prim->x0, prim->y0)
-            | SPRITE_ON_SCREEN(prim->x1, prim->y1)
-            | SPRITE_ON_SCREEN(prim->x2, prim->y2)
-            | SPRITE_ON_SCREEN(prim->x3, prim->y3)) {
+        if (SPRITE_ON_SCREEN(packets->quad.x0, packets->quad.y0)
+            | SPRITE_ON_SCREEN(packets->quad.x1, packets->quad.y1)
+            | SPRITE_ON_SCREEN(packets->quad.x2, packets->quad.y2)
+            | SPRITE_ON_SCREEN(packets->quad.x3, packets->quad.y3)) {
             /* The command and colors share one GPU word. */
-            *(s32 *)&prim->red = sprite->color.word;
-            SetPolyF4(prim);
-            quad = prim;
-            draw_mode = (DR_MODE *)(prim + 1);
-            prim->code |= 2;
-            prim = (POLY_F4 *)(draw_mode + 1);
+            *(s32 *)&packets->quad.red = sprite->color.word;
+            SetPolyF4(&packets->quad);
+            quad = &packets->quad;
+            draw_mode = &packets->mode;
+            packets->quad.code |= 2;
+            packets++;
             AddPrim(scratch->ordering_table + scratch->sort_depth, quad);
             SetDrawMode(draw_mode, 0, 0, 0x20, 0);
             AddPrim(scratch->ordering_table + scratch->sort_depth, draw_mode);
         }
     }
 
-    (*state_slot)->packetCursor = prim;
+    (*state_slot)->packetCursor = packets;
     PopMatrix();
 }
 
@@ -1259,15 +1267,15 @@ void *create_pulsing_tile_sprite(u16 tile_x, u16 tile_y, s16 coord_z, s32 user_d
     ObjectNodeHeader *object;
     ObjectPosition *position;
 
-    object = allocate_flagged_object_node(0x202);
+    object = allocate_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);
     if (object != 0) {
         PulsingTileSpriteBody *body;
 
         object->update_callback = update_pulsing_sprite_color;
         register_node(object, draw_linked_quad_chain);
         position = object->position;
-        position->x.w.i = ((tile_x & 0xFFFFU) * 64) + 0x20;
-        position->y.w.i = ((tile_y & 0xFFFFU) * 64) + 0x20;
+        position->x.w.i = tile_center(tile_x & 0xFFFFU);
+        position->y.w.i = tile_center(tile_y & 0xFFFFU);
         position->z.w.i = coord_z;
         body = NODE_BODY(object);
         body->channels.word = user_data;
@@ -1313,8 +1321,8 @@ void update_selection_tile_markers(ActorRecord *entity, s32 selection) {
         mode = selection & 0x3FFF;
         position = NODE_HEADER(entity)->position;
         height = entity->ground_height;
-        tile_x = (u16)position->x.w.i >> 6;
-        tile_z = (u16)position->y.w.i >> 6;
+        tile_x = (u16)position->x.w.i >> TILE_SHIFT;
+        tile_z = (u16)position->y.w.i >> TILE_SHIFT;
         mode_index = mode;
         if (mode_index == 8) {
             forward_steps = 1;
@@ -1385,15 +1393,13 @@ void update_selection_tile_markers(ActorRecord *entity, s32 selection) {
             child = entity->target;
             if (child != NULL) {
                 child_position = NODE_HEADER(child)->position;
-                create_pulsing_tile_sprite((u16)child_position->x.w.i >> 6, (u16)child_position->y.w.i >> 6,
+                create_pulsing_tile_sprite((u16)child_position->x.w.i >> TILE_SHIFT, (u16)child_position->y.w.i >> TILE_SHIFT,
                     child->ground_height, 0xFF);
             }
         }
     }
 }
 
-extern s32 rcos(s32, ...);
-extern s32 RotTransPers(void *, void *, void *, void *);
 extern void AddPrim(void *, void *, ...);
 extern void SetDrawMode(struct DR_MODE *, s32, s32, s32, RECT *);
 extern s16 func_80069EF8(void);
@@ -1468,10 +1474,10 @@ s32 draw_particle_effect_primitives(ActorLinkedParticleEffectBody *body, ObjectP
             quad_3->blue2;
 
         quad_2 = packet_cursor;
-        scratch->sort_depth = RotTransPers(&scratch->vertices[0], &quad_2->x0, scratch_90, scratch_94);
+        scratch->sort_depth = RotTransPers(&scratch->vertices[0], (s32 *)&quad_2->x0, scratch_90, scratch_94);
         *(s32 *)&quad_2->x1 = *(s32 *)&quad_2->x0;
         quad_2->x1 += 4;
-        scratch->sort_depth += RotTransPers(&scratch->vertices[1], &quad_2->x2, scratch_90, scratch_94);
+        scratch->sort_depth += RotTransPers(&scratch->vertices[1], (s32 *)&quad_2->x2, scratch_90, scratch_94);
         *(s32 *)&quad_2->x3 = *(s32 *)&quad_2->x2;
         quad_2->x3 += 2;
         scratch->sort_depth >>= 1;
@@ -1535,7 +1541,7 @@ void create_actor_linked_effect(ActorRecord *actor) {
     ObjectNodeHeader *created_object;
     ActorLinkedParticleEffectBody *body;
 
-    created_object = allocate_list_node(0x202, &NODE_HEADER(actor)->next);
+    created_object = allocate_list_node(NODE_SPRITE | NODE_EVICTABLE, &NODE_HEADER(actor)->next);
     if (created_object != 0) {
         body = NODE_BODY(created_object);
         created_object->update_callback = update_actor_linked_particle_effect;
@@ -1547,7 +1553,7 @@ void create_actor_linked_effect(ActorRecord *actor) {
 }
 
 /* Updates the object's countdown and triggers an effect when it expires. */
-void update_timed_tile_effect(TimedTileEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
+void update_timed_tile_effect(CentralChildEffectState *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     if (g_dungeon_status.flags & TURN_PLAYER_ACTED) {
         body->ticks_left--;
         if (body->ticks_left <= 0) {
@@ -1562,19 +1568,8 @@ void update_timed_tile_effect(TimedTileEffectBody *body, ObjectPosition *unused_
     }
     sprite->angle_z += 0x40;
 }
-/* Work of the pulsing colour fade: the sprite it waits on, the pulse counters and which channels pulse. */
-typedef struct PulsingColorFade {
-    SpriteFrameState *watched_sprite;
-    u8 pad04[0x0D - 4];
-    u8 field0D;
-    u8 pad0E[0x14 - 0x0E];
-    s16 state;
-    u16 fade_ticks;
-    u16 channels; /* 1 red, 2 green, 4 blue */
-    s16 phase;
-} PulsingColorFade;
 /* Animates the target amount and selected channels, then marks the effect finished after fading. */
-void update_pulsing_color_fade(PulsingColorFade *effect, void *unused_position, SpriteFrameState *sprite)
+void update_pulsing_color_fade(CentralChildEffectState *effect, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
     s8 pulse_value;
     u8 pulse_step;
@@ -1593,7 +1588,7 @@ void update_pulsing_color_fade(PulsingColorFade *effect, void *unused_position, 
     }
     /* fallthrough */
     case 1:
-        if ((effect->watched_sprite->scale_y & 0x8000) != 0) {
+        if ((effect->parent->flags & NODE_REMOVE) != 0) {
             effect->fade_ticks = 4;
             effect->state = 2;
         }
@@ -1613,7 +1608,7 @@ void update_pulsing_color_fade(PulsingColorFade *effect, void *unused_position, 
         break;
     }
     effect->phase++;
-    effect->field0D = (effect->field0D - 4) & 0xBF;
+    effect->part.v0 = (effect->part.v0 - 4) & 0xBF;
     pulse_step = effect->phase & 0x1F;
     if (effect->phase & 0x20) {
         pulse_value = 0x30 - pulse_step;
@@ -1637,7 +1632,7 @@ extern void SetDrawArea(void *, void *);
 extern void SetPriority(void *, s32, s32);
 
 /* Queues a line or filled rectangle with optional content and drawing state commands. */
-void draw_sprite_or_fill_rect(s32 *line_start, s32 *line_end, GpuRectBuffer *rect, s16 fill, void *content_id)
+void draw_sprite_or_fill_rect(s32 *line_start, s32 *line_end, GpuRectBuffer *rect, s16 fill, FivePointEffectBody *effect)
 {
     Position bottom_center;
     GpuContext **state_addr;
@@ -1655,14 +1650,14 @@ void draw_sprite_or_fill_rect(s32 *line_start, s32 *line_end, GpuRectBuffer *rec
     ordering_table = &state->orderTag[528];
     odd = state != upper_draw_context;
 
-    if (content_id != 0) {
+    if (effect != NULL) {
         primitive = state->packetCursor; state->packetCursor += 0xC;
         SetPriority(primitive, 0, 0);
         AddPrim(ordering_table, primitive);
 
         bottom_center.x = rect->rect.x + rect->rect.w / 2;
         bottom_center.y = rect->rect.y + rect->rect.h;
-        draw_transformed_sprite_with_clip_rect(content_id, rect, &bottom_center, 0, 0);
+        draw_transformed_sprite_with_clip_rect(effect, rect, &bottom_center, 0, 0);
         buf = g_game_work.draw_buffer;
         primitive = buf->packetCursor; buf->packetCursor += 0xC;
         SetPriority(primitive, 1, 0);
@@ -1716,7 +1711,6 @@ void draw_sprite_or_fill_rect(s32 *line_start, s32 *line_end, GpuRectBuffer *rec
     }
 }
 
-extern s32 rcos(s32, ...);
 
 
 
@@ -1730,7 +1724,7 @@ void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *posit
     s16 arc_length;
     s32 arc_angle;
     s32 base_angle;
-    s32 start_angle = -0x400;
+    s32 start_angle = -ANGLE_QUARTER_TURN;
     s32 radius_decay;
     s32 packet_or_angle;
     SpriteFrameState *animated_sprite;
@@ -1807,7 +1801,7 @@ void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *posit
     if (effect->phase != 0) {
         effect->orbit_angle += 0x100;
         for (point_index = 0; point_index < 4; point_index++) {
-            rotation = effect->orbit_angle + 0x400;
+            rotation = effect->orbit_angle + ANGLE_QUARTER_TURN;
             effect->orbit_angle = rotation;
             create_orbiting_color_particle(position->x.w.i, position->y.w.i, position->z.w.i, rotation,
                 effect->particle_height, effect->orbit_speed,
@@ -1863,7 +1857,7 @@ void *create_five_point_effect(s16 tile_x, s16 tile_y, s16 pos_z, void *transfor
     call_data.words[0] = 0x01000340;
     call_data.words[1] = 0x01000080;
     draw_sprite_or_fill_rect(0, 0, &call_data, 1, 0);
-    effect = allocate_list_node(0x12, &scene_object_list_anchor.next);
+    effect = allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
     if (effect != NULL) {
         s32 angle_index;
 
@@ -1871,8 +1865,8 @@ void *create_five_point_effect(s16 tile_x, s16 tile_y, s16 pos_z, void *transfor
         effect->update_callback = update_five_point_effect;
         register_node(effect, draw_linked_menu_sprites);
         position = effect->position;
-        position->x.w.i = ((tile_x << 0x10) >> 0xA) + 0x20;
-        position->y.w.i = ((tile_y << 0x10) >> 0xA) + 0x20;
+        position->x.w.i = tile_center(tile_x);
+        position->y.w.i = tile_center(tile_y);
         position->z.w.i = pos_z;
         render_data = effect->sprite;
         render_data->source = &familiar_restore_sprite_data;
@@ -1883,7 +1877,7 @@ void *create_five_point_effect(s16 tile_x, s16 tile_y, s16 pos_z, void *transfor
         select_record_entry_and_value(setup_base->animation_header, transform_data, 0);
         setup_base->scale_x = setup_base->scale_y = scale;
         setup_base->initial_color.word = COLOR_NEUTRAL;
-        angle = -0x400;
+        angle = -ANGLE_QUARTER_TURN;
         setup_base->particle_color.word = setup_word_5c;
         angle_index = 0;
         setup_base->completion_routine = completion_routine;
@@ -1900,14 +1894,13 @@ void *create_five_point_effect(s16 tile_x, s16 tile_y, s16 pos_z, void *transfor
 
 
 
-extern s32 rcos(s32, ...);
 
 /* Updates angular motion and fades three channels in, holds them, then fades them out. */
 void update_orbiting_color_particle(OrbitingColorParticleBody *body, ObjectPosition *position, SpriteFrameState *sprite) {
     position->x.w.i = body->center_x + (rcos(body->angle) >> body->shift);
     position->y.w.i = body->center_y + (rsin(body->angle) >> body->shift);
     body->angle = body->angle + body->angle_step;
-    sprite->angle_z = body->angle + 0x400;
+    sprite->angle_z = body->angle + ANGLE_QUARTER_TURN;
 
     if (body->mode == 0) {
         sprite->color.c.r = sprite->color.c.r + (body->target_color.c.r - sprite->color.c.r) / body->count;
@@ -1938,13 +1931,6 @@ void update_orbiting_color_particle(OrbitingColorParticleBody *body, ObjectPosit
 
 
 
-extern struct MATRIX *CompMatrix(void *, void *, void *);
-void PushMatrix(void);
-extern void ReadRotMatrix(void *);
-extern void SetRotMatrix(void *);
-extern void SetTransMatrix(void *);
-extern u32 RotAverage4(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
-extern struct MATRIX *RotMatrix(void *, void *);
 extern void AddPrim(void *, void *, ...);
 extern void SetPolyG4(struct POLY_G4 *);
 extern void SetDrawMode(struct DR_MODE *, s32, s32, s32, RECT *);
@@ -2056,7 +2042,7 @@ void *create_orbiting_color_particle(s16 x, s16 y, s16 z, s16 angle, s16 vertica
     ObjectNodeHeader *object;
     ObjectPosition *position;
 
-    object = allocate_list_node(0x202, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
     if (object != 0) {
         object->update_callback = update_orbiting_color_particle;
         register_node(object, draw_shaded_quad_chain);
@@ -2069,7 +2055,7 @@ void *create_orbiting_color_particle(s16 x, s16 y, s16 z, s16 angle, s16 vertica
         position->z.w.i = z;
         state->origin_z = z;
         transform = object->sprite;
-        transform->angle_z = angle + 0x400;
+        transform->angle_z = angle + ANGLE_QUARTER_TURN;
         transform->flags = transform->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         state->angle = angle;
         state->count = 4;
@@ -2130,7 +2116,7 @@ ObjectNodeHeader *create_tracked_effect(ObjectNodeHeader *owner, s16 mode, void 
     ObjectNodeHeader *object;
     TrackedSpriteEffect *fields;
 
-    object = allocate_list_node(0x110, &owner->next);
+    object = allocate_list_node(NODE_ANIMATION | NODE_POSITION, &owner->next);
     if (object != NULL) {
         object->update_callback = retire_effect_when_owner_or_value_ends;
         register_node(object, traverse_nodes_and_render_unflagged);
@@ -2148,7 +2134,6 @@ ObjectNodeHeader *create_tracked_effect(ObjectNodeHeader *owner, s16 mode, void 
 }
 
 
-extern ObjectNodeHeader *active_node_list_head;
 
 /* Remove the first active tracked effect attached to this owner. */
 void retire_tracked_effect_by_id(ObjectNodeHeader *owner) {

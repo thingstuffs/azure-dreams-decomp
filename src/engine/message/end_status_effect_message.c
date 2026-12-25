@@ -165,7 +165,7 @@ void end_status_effect_message(ActorRecord *actor, s16 action) {
                 if (attach_owner) {
                     PlayerRecord *owner_data;
                     owner_data = (PlayerRecord *)dungeon_actor_ring_anchor;
-                    owner_data->unk_124 = created_actor;
+                    owner_data->carried_or_pushed_object = created_actor;
                     created_actor->target = &owner_data->actor;
                     created_actor->flags1C |= ACTOR_LIFTED;
                     /*
@@ -188,7 +188,7 @@ void end_status_effect_message(ActorRecord *actor, s16 action) {
                 detach_record_and_update_slot_state(actor);
                 unlink_entity_node(actor);
                 NODE_HEADER(actor)->flags |= NODE_REMOVE;
-                D_800814A0 |= OBJECT_REMOVE_PENDING;
+                object_removal_flags |= OBJECT_REMOVE_PENDING;
                 actor = created_actor;
             }
         }

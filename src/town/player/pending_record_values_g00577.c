@@ -4,7 +4,7 @@
 
 /* Looks up a table value using the signed low 16 bits of the index. */
 AnimationFrameEntry *get_town_record_by_index(s32 index) {
-    AnimationFrameEntry **table = (*reference_tile_record_directory_alias.records)->parts.list;
+    AnimationFrameEntry **table = (*reference_tile_object.animation_resource)->parts.list;
     index = (s16)index;
     return table[index];
 }

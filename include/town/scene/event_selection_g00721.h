@@ -21,7 +21,6 @@ typedef void (*CallPair)(s32, s32);
 #include "town/scene/event.h"
 #include "town/data.h"
 s32 reset_event_selection_and_advance(void);
-extern EntryConditionValues event_selection_service_values;
 extern s8 home_default_script[];
 
 /* Functions defined in this file. */

@@ -7,14 +7,14 @@
 
 
 /* Allocate a text node, copy its body and register the shared draw callback. */
-void create_record_with_three_data_blocks(TownCollectionTextUpdate callback, const TownCollectionText *data_blocks)
+void old_minigame_create_text(TownCollectionTextUpdate callback, const TextGlyphBody *data_blocks)
 {
     ObjectNodeHeader *node = allocate_list_node_800374FC(1, &scene_object_factory_data);
 
     if (node != 0) {
-        TownCollectionText *body = NODE_BODY(node);
+        TextGlyphBody *body = NODE_BODY(node);
         *body = *data_blocks;
         node->update_callback = callback;
-        register_node_8003BC18(node, menu_entry_draw_callback_address);
+        register_node_8003BC18(node, build_text_glyph_sprites_8005860C);
     }
 }

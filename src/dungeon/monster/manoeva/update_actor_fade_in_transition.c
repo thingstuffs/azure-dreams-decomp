@@ -51,7 +51,7 @@ void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *p
         register_node(actor_base, process_linked_states_mode_zero);
         sprite->color.word = 0x08000000;
         sprite->tpage_abr = BLEND_ADD;
-        sprite->clut -= 0x80;
+        sprite->clut -= CLUT_ROWS(2);
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         actor_data->flags1C |= ACTOR_REFRESH_GROUND;
         actor_state->action_phase++;
@@ -64,7 +64,7 @@ void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *p
             break;
         }
         brightness = sprite->color.c.r;
-        brightness += (0x80 - brightness) / fade_ticks;
+        brightness += (COLOR_NEUTRAL_LEVEL - brightness) / fade_ticks;
         sprite->color.c.r = brightness;
         sprite->color.c.b = brightness;
         sprite->color.c.g = brightness;
@@ -82,7 +82,7 @@ void update_actor_fade_in_transition(ActorRecord *actor_state, ObjectPosition *p
         register_node(actor_base, project_sprite_chain);
         sprite->color.word = COLOR_NEUTRAL;
         sprite->tpage_abr = 0;
-        sprite->clut += 0x80;
+        sprite->clut += CLUT_ROWS(2);
         sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         create_terrain_scaled_actor_effect(actor_base, &actor_data->facing,
                       &actor_state->action_id, &actor_state->action_state_flags);

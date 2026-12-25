@@ -36,7 +36,7 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
     s32 index;
     s32 next_state;
     ObjectPosition destination;
-    GteOffset offset;
+    SVECTOR offset;
     /* Position and direction entries occupy this register at different times. */
     void *binding;
     ObjectPosition *position;
@@ -55,7 +55,7 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
     /* fallthrough */
     case HEAL_SPELL_AT_CASTER:
         owner_node = NODE_HEADER(owner);
-        if (resolve_record_orientation_or_fallback(owner_node->sprite->source, owner_node->sprite, &offset.orientation, 0) == 0 &&
+        if (resolve_record_orientation_or_fallback(owner_node->sprite->source, owner_node->sprite, &offset, 0) == 0 &&
             !(owner_node->sprite->flags & SPRITE_OFFSCREEN)) {
             break;
         }
@@ -69,10 +69,10 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
 
         if (!(owner_node->sprite->flags & SPRITE_OFFSCREEN)) {
             s16 adjusted_z;
-            motion->x.w.i += offset.orientation.vx;
-            motion->y.w.i += offset.orientation.vy;
+            motion->x.w.i += offset.vx;
+            motion->y.w.i += offset.vy;
             adjusted_z = motion->z.w.i;
-            adjusted_z += offset.orientation.vz;
+            adjusted_z += offset.vz;
             motion->z.w.i = adjusted_z;
         } else {
             motion->z.w.i = position_z - 64;
@@ -83,25 +83,18 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
             if (owner->target != 0) {
                 s32 x_delta;
 
-                index = 1;
 
                 target = NODE_HEADER(owner->target)->position;
-                offset.orientation.vx = x_delta = abs(target->x.w.i - motion->x.w.i);
-                offset.orientation.vy = abs(target->y.w.i - motion->y.w.i);
-                offset.orientation.vz = abs(owner->target->ground_height - motion->z.w.i);
+                offset.vx = x_delta = abs(target->x.w.i - motion->x.w.i);
+                offset.vy = abs(target->y.w.i - motion->y.w.i);
+                offset.vz = abs(owner->target->ground_height - motion->z.w.i);
 
                 action->duration = x_delta;
-                do {
-                    s32 signed_delta;
-                    u32 delta_bits;
-
-                    signed_delta = (s16)offset.distance[index];
-                    delta_bits = offset.distance[index];
-                    if (signed_delta > action->duration) {
-                        action->duration = delta_bits;
+                for (index = 1; index < 3; index++) {
+                    if ((&offset.vx)[index] > action->duration) {
+                        action->duration = (&offset.vx)[index];
                     }
-                    index++;
-                } while (index < 3);
+                }
                 action->duration = action->duration >> 4;
                 if (action->duration == 0) {
                     action->duration = 1;
@@ -135,7 +128,7 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
                     grid_x = path_x;
                     grid_y = path_y;
                     if (check_layer_offset_height(tile_origin(grid_x), tile_origin(grid_y), owner->ground_height,
-                            action->direction << 9) != 0) {
+                            action->direction << DIRECTION_SHIFT) != 0) {
                         break;
                     }
                     binding = &dir_step_x[action->direction];
@@ -157,28 +150,21 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
                 }
 
                 target = &destination;
-                index = 1;
                 dest_x = ((last_x << 16) >> 10) + ((dir_step_x[action->direction] + 1) << 5);
                 target->x.w.i = dest_x;
                 dest_y = ((saved_y << 16) >> 10) + ((dir_step_y[action->direction] + 1) << 5);
                 target->y.w.i = dest_y;
                 target->z.w.i = motion->z.w.i + 32;
-                offset.orientation.vx = abs(target->x.w.i - motion->x.w.i);
-                offset.orientation.vy = abs(target->y.w.i - motion->y.w.i);
-                offset.orientation.vz = abs(target->z.w.i - motion->z.w.i);
+                offset.vx = abs(target->x.w.i - motion->x.w.i);
+                offset.vy = abs(target->y.w.i - motion->y.w.i);
+                offset.vz = abs(target->z.w.i - motion->z.w.i);
 
-                action->duration = offset.orientation.vx;
-                do {
-                    s32 signed_delta;
-                    u32 delta_bits;
-
-                    signed_delta = (s16)offset.distance[index];
-                    delta_bits = offset.distance[index];
-                    if (signed_delta > action->duration) {
-                        action->duration = delta_bits;
+                action->duration = offset.vx;
+                for (index = 1; index < 3; index++) {
+                    if ((&offset.vx)[index] > action->duration) {
+                        action->duration = (&offset.vx)[index];
                     }
-                    index++;
-                } while (index < 3);
+                }
                 action->duration = action->duration >> 4;
                 if (action->duration == 0) {
                     action->duration = 1;
@@ -216,7 +202,7 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
 
     case HEAL_SPELL_HEAL:
         if (action->timer >= 49) {
-            apply_random_hp_gain(owner->target, action->spell.variant, owner);
+            apply_random_value_gain(owner->target, action->spell.variant, owner);
             action->timer = 0;
             action->spell.phase++;
         }

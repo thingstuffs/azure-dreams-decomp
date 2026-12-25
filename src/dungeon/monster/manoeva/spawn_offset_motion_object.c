@@ -51,11 +51,11 @@ void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin
               motion->facing_source = &parent_data->facing,
               select_sprite_entry(object_data, 0x45, 0),
               register_node(object, &draw_linked_record_chain),
-              angle = (VIEW_DIRECTION(*motion->facing_source) + 2) << 9,
+              angle = (VIEW_DIRECTION(*motion->facing_source) + 2) << DIRECTION_SHIFT,
               object_data->angle_y = angle,
-              angle == 0x400) ||
-             (angle == 0xC00))) {
-            object_data->angle_y = angle + 0x100;
+              angle == ANGLE_QUARTER_TURN) ||
+             (angle == 3 * ANGLE_QUARTER_TURN))) {
+            object_data->angle_y = angle + ANGLE_STEP / 2;
         }
     }
 }

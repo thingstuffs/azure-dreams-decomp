@@ -14,7 +14,7 @@ void *select_mode_nine_lookup(struct TownObjectSet *set, s32 check_value, s32 se
         set_fur_love_flag();
         result = apply_entry_position(&fur_shop_fur_love_response_entries, &scene_response_context, set, 9);
         if (resolve_entry_flag(&fur_shop_fur_love_response_entries, set, 9) != 0) {
-            result = select_response_by_town_state_count(set, check_value, 9);
+            result = select_response_by_deepest_floor(set, check_value, 9);
         }
     } else {
         result = &fur_shop_non_love_mode_response;

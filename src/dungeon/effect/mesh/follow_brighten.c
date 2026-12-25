@@ -91,7 +91,7 @@ ObjectNodeHeader *create_owner_counter_sprite_effect(RadialTargetSpellBody *owne
         select_record_entry_and_value(sub, shared_sprite_entries, 0);
 
         sub->scale_x = sub->scale_y = ONE;
-        sub->clut = 0x7E09;
+        sub->clut = CLUT_ID(144, 504);
         sub->flags |= SPRITE_OWN_CLUT;
         register_node(obj, project_sprite_chain);
 
@@ -151,7 +151,7 @@ ObjectNodeHeader *create_radial_height_offset_effect(RadialTargetSpellBody *owne
         state->origin_z = origin->z.w.i;
         sprite = node->sprite;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
-        sprite->clut = 0x7E09;
+        sprite->clut = CLUT_ID(144, 504);
         sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         sprite->tpage_abr |= BLEND_ADD;
         sprite->flags |= SPRITE_OWN_CLUT;
@@ -467,7 +467,7 @@ void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, Object
 
         while (index < 8) {
             if (check_layer_offset_height(tile_origin(tile_x), tile_origin(tile_y), entity->ground_height,
-                    state_arg->direction << 9) != 0) {
+                    state_arg->direction << DIRECTION_SHIFT) != 0) {
                 break;
             }
             binding = &dir_step_x[state_arg->direction];
@@ -491,9 +491,9 @@ void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, Object
         }
 
         target = (s32)(&work.target);
-        target_x = (final_x << 6) + ((dir_step_x[state_arg->direction] + 1) << 5);
+        target_x = (final_x << TILE_SHIFT) + ((dir_step_x[state_arg->direction] + 1) << 5);
         ((ObjectPosition *)target)->x.w.i = target_x;
-        target_y = (saved_y << 6) + ((dir_step_y[state_arg->direction] + 1) << 5);
+        target_y = (saved_y << TILE_SHIFT) + ((dir_step_y[state_arg->direction] + 1) << 5);
         destination = (ObjectPosition *)target;
         destination->y.w.i = target_y;
         destination->z.w.i = motion->z.w.i + 32;

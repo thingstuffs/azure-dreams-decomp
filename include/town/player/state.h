@@ -13,7 +13,6 @@ struct SpriteFrameState;
 #include "town/player/state_fields.h"
 
 struct TownRectangle;
-struct EntityRec;
 struct TownObjectRecord;
 
 /* advance_player_state.c */
@@ -35,10 +34,10 @@ void play_sound_by_height_range(void);
 void ease_object_value_and_advance_state(TownPlayerRecord *player, ObjectPosition *position);
 
 /* forward_state_value_to_handler_a.c */
-void forward_state_value_to_handler_a(TownPlayerRecord *player, ObjectPosition *value);
+void forward_state_value_to_handler_a(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* forward_state_value_to_handler_b.c */
-void forward_state_value_to_handler_b(TownPlayerRecord *player, ObjectPosition *value);
+void forward_state_value_to_handler_b(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* get_script_flag_mask.c */
 s32 get_script_flag_mask(s32 flagIndex);

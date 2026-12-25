@@ -9,7 +9,7 @@
 #include "town/scene/object/menu_visual_data.h"
 
 /* Create and initialize the owner's eight objects using its kind-specific table. */
-void create_eight_objects_from_kind_table(TownCollectionSequence *owner)
+void old_snowball_create_targets(TownCollectionSequence *owner)
 {
     s32 slot;
 
@@ -21,8 +21,8 @@ void create_eight_objects_from_kind_table(TownCollectionSequence *owner)
             SpriteFrameState *sprite;
             SnowballTargetBody *target;
 
-            object->update_callback = step_cutscene_actor;
-            register_node_8003BC18(object, score_sprite_draw_callback_address);
+            object->update_callback = old_snowball_update_target;
+            register_node_8003BC18(object, project_sprite_chain_8003C558);
             target = NODE_BODY(object);
             target->sequence = owner;
             position = object->position;

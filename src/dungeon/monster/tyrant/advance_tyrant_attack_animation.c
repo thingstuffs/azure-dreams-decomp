@@ -10,6 +10,7 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/system.h"
 #include "dungeon/monster/tyrant/actions.h"
+#include "shared/audio_commands.h"
 
 /* Advances a timed actor animation and applies its completion effects. */
 void advance_tyrant_attack_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -45,7 +46,7 @@ void advance_tyrant_attack_animation(ActorRecord *body, ObjectPosition *position
     case ACTOR_LONG_ATTACK_STRIKE:
         if (ticks_left > 0)
             return;
-        play_sound_if_enabled(0x809);
+        play_sound_if_enabled(AUDIO_MONSTER_STRIKE_3);
         resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
         body->action_phase = ACTOR_LONG_ATTACK_FINISH;
         return;

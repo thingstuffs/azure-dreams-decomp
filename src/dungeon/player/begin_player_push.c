@@ -48,7 +48,7 @@ void begin_player_push(PlayerRecord *player, ObjectPosition *position, SpriteFra
         if (target != 0) {
             if (can_push_adjacent_actor(actor, target, next_x, next_y,
                                actor->ground_height) != 0) {
-                player->unk_124 = target;
+                player->carried_or_pushed_object = target;
                 update_map_cell_flags_with_item_limit(sprite->tile_x,
                               sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
                 sprite->tile_x += *x_step;

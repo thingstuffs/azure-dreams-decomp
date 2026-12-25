@@ -25,7 +25,7 @@ void audio_reset_sequence_tracks_and_channels(void) {
         audio_sequence_tracks[entry_index].tick_step = 0;
         audio_sequence_tracks[entry_index].unk_28 = 0;
         audio_sequence_tracks[entry_index].track_finished = 1;
-        audio_sequence_tracks[entry_index].unk_34 = 0;
+        audio_sequence_tracks[entry_index].time_signature = 0;
         audio_sequence_tracks[entry_index].previous_position = 0;
         audio_sequence_tracks[entry_index].tick_accumulator = 0x78;
         audio_sequence_tracks[entry_index].delay_remainder = 0;
@@ -39,7 +39,7 @@ void audio_reset_sequence_tracks_and_channels(void) {
         if (audio_voice_records[entry_index].channel < 0x10) {
             audio_voice_records[entry_index].index = entry_index;
             audio_voice_records[entry_index].active = 0;
-            audio_voice_records[entry_index].unk_18 = 0x40;
+            audio_voice_records[entry_index].pan = 0x40;
             audio_voice_records[entry_index].sustain_hold = 0;
             audio_voice_records[entry_index].vibrato_phase = 0;
             audio_voice_records[entry_index].vibrato_delay_ticks = 0;
@@ -63,11 +63,11 @@ void audio_reset_sequence_tracks_and_channels(void) {
     }
 
     for (entry_index = 0; entry_index < 0x10; entry_index++) {
-        audio_channel_controls[entry_index].unk_0C = 0x7F;
-        audio_channel_controls[entry_index].unk_04 = 0x40;
+        audio_channel_controls[entry_index].volume = 0x7F;
+        audio_channel_controls[entry_index].pan = 0x40;
         audio_channel_controls[entry_index].f18 = 0;
         audio_channel_controls[entry_index].f1C = 0x40;
-        audio_channel_controls[entry_index].unk_14 = 0x7F;
+        audio_channel_controls[entry_index].expression = 0x7F;
         audio_channel_controls[entry_index].f20 = 0x7F;
         audio_channel_controls[entry_index].f24 = 0x7F;
         audio_channel_controls[entry_index].vibrato_rate = 0;
@@ -88,7 +88,7 @@ void audio_reset_sequence_tracks_and_channels(void) {
         audio_channel_controls[entry_index].f80 = 0;
         audio_channel_controls[entry_index].f84 = 0;
         audio_channel_controls[entry_index].f28 = 0;
-        audio_channel_controls[entry_index].unk_2C = 0;
+        audio_channel_controls[entry_index].volume_squaring = 0;
         audio_channel_controls[entry_index].portamento_time = 0;
         audio_channel_controls[entry_index].f98 = 0;
     }

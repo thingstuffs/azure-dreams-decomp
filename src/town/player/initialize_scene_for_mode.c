@@ -77,7 +77,7 @@ void initialize_scene_for_mode(void)
     if (state->alternate != 0) {
         TownRectangle *position_entry;
 
-        object->update_callback = noop_at_8008_ffc_0;
+        object->update_callback = no_op_town_player_update;
         position_entry = state->position;
         scene->x.w.i = state->x_offset + position_entry->origin_x;
         scene->y.w.i = state->y_offset + position_entry->origin_y;
@@ -91,7 +91,7 @@ void initialize_scene_for_mode(void)
 
         object->update_callback = rebuild_menu_node_list;
         register_node(object, draw_entry_overlays);
-        neutral_color = 0x808080;
+        neutral_color = COLOR_NEUTRAL;
         render->scale_x = render->scale_y = ONE;
 
         position_entry = state->position;
@@ -137,7 +137,7 @@ void synchronize_mode_and_pending_callback(void) {
     TownPlayerRecord *handler_state = &scene_object_payload_alias;
     TownSceneInitCallback callback;
 
-    if ((s32)NODE_HEADER(handler_state)->update_callback != (s32)noop_at_8008_ffc_0) {
+    if ((s32)NODE_HEADER(handler_state)->update_callback != (s32)no_op_town_player_update) {
         if (test_resident_bitmap_bit(F_player_mizugi) == 0) {
             handler_state->sprite_mode = 0;
             disabled_flag = test_resident_bitmap_bit(F_player_mizugi);
@@ -278,7 +278,7 @@ void process_scene_record_update(TownPlayerRecord *player, ObjectPosition *motio
     clear_blocked_motion(motion);
 
     if (camera_turn_lock[0] == 0) {
-        if ((u16)work->view.camera_rotation.parts.viewAngle >= 0x800) {
+        if ((u16)work->view.camera_rotation.parts.viewAngle >= ANGLE_HALF_TURN) {
             work->view.camera_rotation.parts.viewAngle |= 0xF000;
         }
 
@@ -330,7 +330,7 @@ void process_scene_record_update(TownPlayerRecord *player, ObjectPosition *motio
         (callback == update_actor_input_and_interaction)) {
         player->display_facing =
             step_angle_toward(player->display_facing,
-                          player->facing, 0x200);
+                          player->facing, ANGLE_STEP);
     } else {
         player->display_facing = player->facing;
     }

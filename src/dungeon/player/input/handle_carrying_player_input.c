@@ -31,7 +31,6 @@
 #include "dungeon/actor/state_ids.h"
 #include "shared/action_log_codes.h"
 #include "shared/direction.h"
-extern s32 (*actor_command_handlers[])(s32, u16);
 
 /* Handles commands while carrying an object, including movement, menus, familiar actions, putting it
    down, and throwing. */
@@ -111,7 +110,7 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, 
             table[VIEW_DIRECTION(entity->facing)], 0, 1);
         return;
     }
-    if ((player->unk_124 != 0) && ((can_entity_gain_level(entity) == 0)
+    if ((player->carried_or_pushed_object != 0) && ((can_entity_gain_level(entity) == 0)
         || (begin_selected_target_level_up(&player->actor, motion, sprite, entity) == 0))) {
         if (!(g_dungeon_status.flags & TURN_INPUT_HELD)) {
             if (entity->flags1C & ACTOR_PARALYZED) {
@@ -142,7 +141,7 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, 
                     facing = entity->facing;
                     expected_facing = (u8)direction;
                     target_facing = direction << 9;
-                    facing_bits = facing & 0xFFF;
+                    facing_bits = facing & ANGLE_MASK;
                     expected_facing <<= 9;
                     entity->facing = facing_bits;
                     if (facing_bits != expected_facing) {
@@ -150,13 +149,13 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, 
                         s32 step;
                         s32 signed_target;
                         s32 diff;
-                        if (facing & 0x800) {
+                        if (facing & ANGLE_HALF_TURN) {
                             normalized = facing_bits | 0xF800;
                         } else {
                             normalized = facing & 0x7FF;
                         }
                         entity->facing = normalized;
-                        if (target_facing & 0x800) {
+                        if (target_facing & ANGLE_HALF_TURN) {
                             diff = target_facing | 0xF800;
                         } else {
                             diff = target_facing & 0x7FF;
@@ -170,8 +169,8 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, 
                         if (diff < 0) {
                             diff = 0 - diff;
                         }
-                        if (diff >= 0x801) {
-                            entity->facing = ((target_facing & ~0xFFF) | (facing_bits & 0xFFF));
+                        if (diff > ANGLE_HALF_TURN) {
+                            entity->facing = ((target_facing & ~ANGLE_MASK) | (facing_bits & ANGLE_MASK));
                         }
                         step = entity->facing;
                         facing_bits = (u16)entity->facing;

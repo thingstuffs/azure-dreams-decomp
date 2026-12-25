@@ -56,7 +56,7 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *a
         if (!(((b72 | b73) != 0) && (sprite->room_index == (s16)kind))) {
             actor->target_tile_y = 0;
             actor->target_tile_x = 0;
-            actor->unk_67 = 0;
+            actor->route_entry_kind = 0;
             sprite->movement_index = 0xFF;
             s1 = get_active_room_entries(sprite->room_index);
             if (s1 != 0) {
@@ -64,7 +64,7 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *a
                 for (i = 0; i < count; i++) {
                     if (s1[i].x != 0 && abs(sprite->tile_x - s1[i].x) < 2 && abs(sprite->tile_y - s1[i].y) < 2) {
                         sprite->movement_index = i;
-                        actor->unk_67 = s1[i].kind;
+                        actor->route_entry_kind = s1[i].kind;
                         break;
                     }
                 }
@@ -76,7 +76,7 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *a
                         s0 = mod;
                         if (s1[mod].x != 0) {
                             if (sprite->movement_index != mod) {
-                                match = direction_matches(&s1[mod], actor->unk_67);
+                                match = direction_matches(&s1[mod], actor->route_entry_kind);
                                 if (match) {
                                     goto L_BCB8;
                                 }
@@ -102,7 +102,7 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *a
                         s0 = mod;
                         if (s1[mod].x != 0) {
                             if (sprite->movement_index != mod) {
-                                match = direction_matches(&s1[mod], actor->unk_67);
+                                match = direction_matches(&s1[mod], actor->route_entry_kind);
                                 if (match) {
                                     goto L_BCB8;
                                 }
@@ -116,32 +116,32 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *a
             return 0;
         }
 
-        d = ((actor->facing >> 9) - 4) & 7;
+        d = ((actor->facing >> DIRECTION_SHIFT) - 4) & DIRECTION_MASK;
         /* BYTES: Clearing the eight flags by byte or by library call changes the compiled unit. */
         *(s32 *)&bitmap[0] = 0;
         /* BYTES: Clearing the eight flags by byte or by library call changes the compiled unit. */
         *(s32 *)&bitmap[4] = 0;
         bitmap[d] = 1;
-        bitmap[(d + 1) & 7] = 1;
-        bitmap[(d - 1) & 7] = 1;
+        bitmap[(d + 1) & DIRECTION_MASK] = 1;
+        bitmap[(d - 1) & DIRECTION_MASK] = 1;
         angle = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, actor->target_tile_x, actor->target_tile_y,
-            out) & 0xFFF;
-        d = ((angle >> 9) - 4) & 7;
+            out) & ANGLE_MASK;
+        d = ((angle >> DIRECTION_SHIFT) - 4) & DIRECTION_MASK;
         bitmap[d] = 1;
-        bitmap[(d + 1) & 7] = 1;
-        bitmap[(d - 1) & 7] = 1;
+        bitmap[(d + 1) & DIRECTION_MASK] = 1;
+        bitmap[(d - 1) & DIRECTION_MASK] = 1;
         for (i = 0; i < 8; i++) {
             if (*out & 2) {
-                d = ((angle - actor_turn_angle_offsets[i]) >> 9) & 7;
+                d = ((angle - actor_turn_angle_offsets[i]) >> DIRECTION_SHIFT) & DIRECTION_MASK;
                 n = d;
             } else {
-                d = ((angle + actor_turn_angle_offsets[i]) >> 9) & 7;
+                d = ((angle + actor_turn_angle_offsets[i]) >> DIRECTION_SHIFT) & DIRECTION_MASK;
                 n = d;
             }
             if (bitmap[n] == 0) {
                 if (sample_terrain_surface_height(direction_x_offsets[n] + tile_origin(sprite->tile_x),
                     direction_y_offsets[n] + tile_origin(sprite->tile_y), actor->ground_height - HEIGHT_STEP) < TERRAIN_NO_FLOOR) {
-                    actor->facing = d << 9;
+                    actor->facing = d << DIRECTION_SHIFT;
                     return 0;
                 }
             }
@@ -151,7 +151,7 @@ s32 select_actor_route_target(SpriteFrameState *sprite, s32 kind, ActorRecord *a
 L_BCB8:
         actor->target_tile_x = s1[s0].x;
         actor->target_tile_y = s1[s0].y;
-        actor->unk_67 = s1[s0].kind;
+        actor->route_entry_kind = s1[s0].kind;
         actor->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, actor->target_tile_x, actor->target_tile_y, out);
         sprite->movement_index = s0;
     } else {
@@ -162,7 +162,7 @@ L_BCB8:
         if (sample_terrain_surface_height(direction_x_offsets[dir] + tile_origin(sprite->tile_x),
             direction_y_offsets[dir] + tile_origin(sprite->tile_y),
                 actor->ground_height - HEIGHT_STEP) < TERRAIN_NO_FLOOR) {
-            actor->facing = dir << 9;
+            actor->facing = dir << DIRECTION_SHIFT;
         }
     }
     return 0;

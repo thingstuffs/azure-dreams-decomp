@@ -3,6 +3,8 @@
 struct TownCollectionSequence;
 
 #include "common.h"
+#include "engine/menu.h"
+#include "engine/text/glyph_body.h"
 #include "shared/word_blocks.h"
 #include "shared/entity.h"
 #include "shared/town_state.h"
@@ -12,7 +14,7 @@ struct SpriteFrameState;
 
 
 struct MinigameImageAnimationObject;
-void animate_image_strips_signal_completion(struct MinigameImageAnimationObject *callback);
+void old_slots_cycle_jackpot_palettes(struct MinigameImageAnimationObject *callback);
 
 /* Controller shared by the timed actor creator and its falling objects. */
 typedef struct FallingSceneController {
@@ -25,42 +27,12 @@ typedef struct FallingSceneController {
     u16 flags;
 } FallingSceneController;
 
-/* Labels in both rows point back to the controller. The second row reads a
- * value, level or count through value_source. The result label uses ticks. */
-typedef struct FallingSceneLabel {
-    s16 state;
-    u16 ticks;
-    char *text;
-    s16 *value_source;
-    FallingSceneController *owner;
-    u32 color;
-    s16 x;
-    s16 y;
-    u16 blend_mode;
-    u16 clut;
-} FallingSceneLabel;
 
-/* Background panels use the cursor draw callback and carry the controller
- * link at +4 instead of the label's text pointer. */
-typedef struct FallingScenePanel {
-    s16 state;
-    u16 ticks;
-    FallingSceneController *owner;
-    s32 color;
-    s16 x;
-    s16 y;
-    u16 width;
-    u16 height;
-    s16 mode;
-    u16 flags;
-} FallingScenePanel;
-
-
-void run_menu_entry_animation(FallingSceneController *self);
-void raise_object_flag_when_linked_flag_2(FallingSceneLabel *label);
-void process_entry_and_raise_object_flag(FallingSceneLabel *label);
-void fade_scene_color_after_linked_flag(FallingScenePanel *panel);
-void raise_object_flag_when_countdown_expires(FallingSceneLabel *label);
+void old_mole_update_controller(FallingSceneController *self);
+void old_mole_retire_label_on_completion(TextGlyphBody *label);
+void old_mole_update_counter_text(TextGlyphBody *label);
+void old_mole_fade_tile_on_completion(MenuLineBody *panel);
+void old_mole_retire_on_countdown(TextGlyphBody *label);
 
 struct RisingScorePanel;
 
@@ -75,7 +47,7 @@ typedef struct RisingEffectObject {
 } RisingEffectObject;
 
 /* draw_rotating_collection_frame.c */
-void draw_rotating_collection_frame(struct TownCollectionSequence *sequence);
+void old_snowball_create_line_cage(struct TownCollectionSequence *sequence);
 
 /* The controller keeps the center node and three choice panels.
  * Each node links back to the controller through its callback body. */
@@ -121,9 +93,9 @@ typedef struct BettingScoreSprite {
 } BettingScoreSprite;
 
 /* Callback entry points. */
-void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void animate_falling_timed_object(struct TownObjectRecord *obj, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
-void animate_rising_effect_object(RisingEffectObject *obj, struct ObjectPosition *state_in, struct SpriteFrameState *sprite);
+void old_wheel_update_spin(CollectionCenterControlBody *ctrl, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void old_mole_update_mole(struct TownObjectRecord *obj, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
+void old_tako_update_projectile(RisingEffectObject *obj, struct ObjectPosition *state_in, struct SpriteFrameState *sprite);
 
 /* Functions and data declared for other files. */
 /* Copied into the new score node before its bouncing callback is installed. */
@@ -146,19 +118,20 @@ typedef struct BettingCoinSpawnData {
     /* 0x76 */ u8 pad_76[0xA];
 } BettingCoinSpawnData;
 
-void animate_bouncing_score_object(BouncingScoreBody *st, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
+void old_wheel_update_bouncing_pickup(BouncingScoreBody *st, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 extern u16 town_motion_state_integer_position_alias[];
 extern char timed_round_finish_label[16];
-extern u8 falling_timed_object_hit_scale_x_table[];
-extern u8 falling_timed_object_hit_scale_y_table[];
+extern u16 falling_timed_object_hit_scale_x_table[6];
+extern u16 falling_timed_object_hit_scale_y_table[6];
 extern u8 D_805266D8[];
-void D_8052BC80(FallingSceneLabel *);
+void D_8052BC80(TextGlyphBody *);
 extern u8 falling_timed_object_collision_bounds[];
 
 extern u8 rising_effect_split_negative_velocity_y_sprite_source[];
 extern u8 rising_effect_split_positive_velocity_y_sprite_source[];
 extern u8 falling_timed_object_frames[];
+extern void *falling_timed_object_sprite_source[]; /* the word after the frames */
 extern u8 falling_timed_object_horizontal_frames[];
 extern u8 falling_timed_object_vertical_frames[];
 extern u8 falling_timed_object_spawn_frames[16];
@@ -173,7 +146,6 @@ extern u8 scene_snowball_target_terminal_hit_frames[];
 extern u8 scene_snowball_target_finish_frames_a[];
 extern u8 scene_snowball_target_finish_frames_b[];
 extern WordBlock12 scene_snowball_target_launch_animations;
-extern WordBlock12 falling_object_kind_values;
 
 extern const u8 devkit_score_empty_interaction_script[];
 

@@ -21,6 +21,7 @@
 #include "dungeon/player/action_handlers_data.h"
 #include "shared/action_log_codes.h"
 #include "shared/monster_ids.h"
+#include "shared/audio_commands.h"
 
 
 
@@ -40,38 +41,38 @@ s32 try_begin_lift_object(PlayerRecord *action, ObjectPosition *unused_position,
         actor,
         sprite->tile_x + dir_step_x[direction_index],
         sprite->tile_y + dir_step_y[direction_index]);
-    action->unk_124 = lifted;
+    action->carried_or_pushed_object = lifted;
     if (lifted != 0) {
         /* BYTES: actor addresses are negative as signed words; comparing with LIFT_TARGET_NOT_CREATED loads that constant and tests for equality. */
         if ((s32)lifted > 0) {
             return -1;
         }
         if (!(lifted->flags14 & ACTOR_LIFTABLE)) {
-            action->message_actor = action->unk_124;
-            action->unk_124 = 0;
+            action->message_actor = action->carried_or_pushed_object;
+            action->carried_or_pushed_object = 0;
         } else {
             if (GAME_STATE->dungeon_mode_state == 1) {
                 target_kind = lifted->species;
                 if ((target_kind == 0x39) || (target_kind == MONSTER_KEWNE)) {
                     if (g_game_work.pressed_buttons & PAD_CROSS) {
                         play_sound_if_enabled(0x506);
-                        adjust_source_value_and_finalize(action->unk_124, &dungeon_lift_floor_forbidden_tail_message);
+                        adjust_source_value_and_finalize(action->carried_or_pushed_object, &dungeon_lift_floor_forbidden_tail_message);
                         tail_result = 0;
                     } else {
                         tail_result = 0;
                     }
                     *(s32 *)&held_item_record = 0;
-                    action->unk_124 = 0;
+                    action->carried_or_pushed_object = 0;
                     action->actor.action_callback.player_handler = handle_player_input;
                     return tail_result;
                 }
             }
-            target = action->unk_124;
+            target = action->carried_or_pushed_object;
             target->flags1C |= ACTOR_LIFTED;
             actor->flags1C |= ACTOR_CARRYING;
-            action->unk_124->target = actor;
+            action->carried_or_pushed_object->target = actor;
             append_packed_action_record(actor, LOG_ACTION_LIFT, 0, 0);
-            play_sound_if_enabled(0x511);
+            play_sound_if_enabled(AUDIO_PICK_UP);
         }
         action->actor.action_id = PLAYER_STATE_LIFT;
         action->actor.action_phase = 0;

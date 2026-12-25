@@ -1,6 +1,7 @@
 #ifndef DUNGEON_OVL_18EE800_H
 #define DUNGEON_OVL_18EE800_H
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "engine/audio.h"
 #include "dungeon/effect/sprite/directional_entries.h"
 #include "dungeon/effect/spell_effect.h"
 #include "sdk/libc.h"
@@ -111,7 +112,6 @@ extern const SpriteDirectionSteps sprite_route_direction_offsets;
 extern s16 linked_point_effect_updated[5];
 #include "engine/graphics.h"
 #include "dungeon/actor/state.h"
-extern void drain_audio_commands_and_service_channels(void);
 
 extern SpritePartTexture chasing_star_sprite_commands_template;
 

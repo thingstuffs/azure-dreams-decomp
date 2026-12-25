@@ -28,7 +28,7 @@ ActorRecord *spawn_univern_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_he
     s32 entry_index;
 
     actor = NULL;
-    node = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    node = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (node != NULL) {
         actor = NODE_BODY(node);
         node->update_callback = update_univern_motion_and_facing;
@@ -72,7 +72,7 @@ ActorRecord *spawn_univern_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_he
         body->action_state_flags |= UNIVERN_HOVER_SETTLED;
 
         do {
-            ObjectNodeHeader *child = allocate_list_node(0x112, &scene_object_list_anchor.next);
+            ObjectNodeHeader *child = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
 
             body->action_data.child_nodes[child_index] = child;
             if (child != NULL) {

@@ -28,6 +28,7 @@
 #include "dungeon/level/room_count_data.h"
 #include "shared/dungeon_image_buffer.h"
 #include "dungeon/system/random.h"
+#include "dungeon/system/random_range.h"
 typedef struct {
     u8 kind;
     u8 layout;
@@ -36,7 +37,6 @@ typedef struct {
     u8 special;
 } FloorTrackConfiguration;
 typedef SoundStreamResourceEntry floor_generate_isolated_80286684_Object;
-typedef SoundEffectBankDescriptor floor_generate_isolated_80286894_S_80019894_0;
 /* Room indices joined by a generated corridor. */
 typedef struct DungeonRoomLink {
     u8 from_room;
@@ -51,11 +51,20 @@ typedef struct CorridorEndpoint {
 } CorridorEndpoint;
 typedef u32 CoordPair __attribute__((aligned(2)));
 
-/* A floor layout begins with two shifts. Each room rectangle is followed by
- * a variable-length entry list. A zero width ends the rectangle sequence. */
+/* One room of a floor layout. Its cells follow, four bytes each (column, row, kind, unused); a zero column and one
+ * more byte end them, and the next room follows. A room of zero width ends the sequence. */
+typedef struct FloorLayoutRoom {
+    u16 x;
+    u16 y;
+    u16 w;
+    u16 h;
+} FloorLayoutRoom;
+
+/* A floor layout begins with two shifts. The cells stand between the rooms, so only the first room can be indexed. */
 typedef struct FloorLayoutHeader {
     u16 shift_x;
     u16 shift_y;
+    FloorLayoutRoom rooms[1];
 } FloorLayoutHeader;
 
 extern DungeonRoomEntry generation_region_cell_entries[][16];
@@ -65,17 +74,13 @@ extern struct CdReadCommand *floor_layout_resource_descriptors[];
 extern s16 floor_layout_loaded;
 #include "dungeon/level/floor_object_sprite_sources.h"
 #include "dungeon/system.h"
-extern void bind_view_triplet_source(void *source);
 extern FloorTrackConfiguration floor_track_configuration_records[];
 extern struct CdReadCommand *floor_track_resource_descriptors[];
 extern u8 floor_generation_track_variant;
 extern struct CdReadCommand *floor_variant_resource_descriptors[];
 extern u8 floor_resource_buffer[];
 #include "shared/audio_commands.h"
-extern void drain_audio_commands_and_service_channels(void);
-extern u16 random_dungeon_range_16(s32 lower, u16 upper); /* the calls here narrow the upper bound to 16 bits; the routine itself takes 32 */
 #include "slus.h"
-extern s8 D_80012D52;
 extern s16 sound_stream_buffer_index;
 #include "slus/data.h"
 extern s32 generation_room_columns;

@@ -13,8 +13,8 @@ extern u8 dreamin_direction_frames[];
 s16 try_dreamin_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void damp_dreamin_motion_and_recenter(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 
-struct ActorRecord *damp_effect_motion_and_fade_sprite(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-struct ActorRecord *move_and_fade_effect_sprite(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_dreamin_slot_c(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_dreamin_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 struct ActorRecord *spawn_dreamin_slot_b(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 extern u8 dungeon_dreamin_used_hypnosis_tail_message[];
@@ -32,7 +32,7 @@ void dreamin_slot_f_action_callback(ActorRecord *body, ObjectPosition *position,
 struct ActorRecord *spawn_dreamin_in_slot_f(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void begin_dreamin_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
-struct ActorRecord *move_expand_and_fade_effect_sprite(s16 spawn_flags, s16 spawn_x, s16 spawn_y, s16 initial_value);
+struct ActorRecord *spawn_dreamin_slot_a(s16 spawn_flags, s16 spawn_x, s16 spawn_y, s16 initial_value);
 
 struct ActorRecord;
 struct ObjectPosition;

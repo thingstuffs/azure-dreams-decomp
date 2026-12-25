@@ -7,6 +7,7 @@
 #include "dungeon/effect/sprite.h"
 #include "dungeon/effect/screen.h"
 #include "shared/monster_ids.h"
+#include "shared/direction.h"
 
 
 /* Keeps both sprite scales at normal size and removes the effect when its countdown ends. */
@@ -92,7 +93,6 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition 
     s32 tile_row;
     s32 pixel_index;
     s16 column_x;
-    u32 *buffer_base; /* StoreImage and LoadImage use words, the mask loop edits halfword pixels. */
     u16 *pixel;
 
     moving_rect = tiled_fade_sprite_clip_rect;
@@ -105,10 +105,9 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition 
         effect->bob_phase = 0;
         position->z.v += 0x20000;
     }
-    switch (effect->unk_00) {
+    switch (effect->phase) {
     case 0:
         tile_col = 0;
-        buffer_base = (u32 *)0x80020000;
         column_x = 0x340;
         while (tile_col < 4) {
             for (tile_row = 0; tile_row < 4; tile_row++) {
@@ -116,11 +115,11 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition 
                 tile_rect.y = tile_row * 0x15 + 0x154;
                 tile_rect.w = 0x18;
                 tile_rect.h = 0x15;
-                StoreImage(&tile_rect, (buffer_base + 0x5EE8 / sizeof(*buffer_base)));
+                StoreImage(&tile_rect, tiled_fade_pixels);
                 while (DrawSync(1) != 0) {
                 }
 
-                pixel = (u16 *)(buffer_base + 0x5EE8 / sizeof(*buffer_base));
+                pixel = (u16 *)tiled_fade_pixels;
                 for (pixel_index = 0; pixel_index < 0x1F8; pixel_index++) {
                     if (*pixel == 0) {
                         *pixel = -0x1;
@@ -130,14 +129,14 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition 
                     pixel++;
                 }
 
-                LoadImage(&tile_rect, (buffer_base + 0x5EE8 / sizeof(*buffer_base)));
+                LoadImage(&tile_rect, tiled_fade_pixels);
             }
 
             tile_col++;
             column_x += 0x18;
         }
 
-        effect->unk_00++;
+        effect->phase++;
         render_state->flags &= ~SPRITE_HIDDEN;
 
     /* fallthrough */
@@ -167,7 +166,7 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition 
 
         if (++effect->timer >= 0x65) {
             effect->timer = 0;
-            effect->unk_00++;
+            effect->phase++;
             effect->spawner->fade_done = 1;
             NODE_MARK_REMOVE(effect);
         }
@@ -209,7 +208,7 @@ void create_owner_linked_mirrored_sprite(SpellEffectHeader *spell, ObjectPositio
         sprite->color.c.r = source_sprite->color.c.r;
         sprite->color.c.g = source_sprite->color.c.g;
         sprite->color.c.b = source_sprite->color.c.b;
-        sprite->angle_z = 0x1000 - source_sprite->angle_z;
+        sprite->angle_z = ANGLE_FULL_TURN - source_sprite->angle_z;
         body->texture = mirrored_sprite_commands_template;
         sprite->source = &body->texture;
     }

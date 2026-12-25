@@ -66,7 +66,7 @@ void update_expiring_sprite_effect(RadialEffectSegmentBody *effect, ObjectPositi
         position->velocity_z.v += (s32) (size_step + (size_step >> 0x1F)) >> 1;
     }
     display_size = position->velocity_z.w.i + 0x10;
-    effect->unk_54 = effect->unk_56 = display_size;
+    effect->z[0] = effect->z[1] = display_size;
     if ((effect->ticks_remaining < 0x13) && !(effect->ticks_remaining & 1)) {
         for (index = 0; index < 4; index++) {
             if (effect->x[index] < 0) {

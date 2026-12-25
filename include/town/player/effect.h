@@ -39,7 +39,4 @@ typedef struct RadialSpreadPair {
     IntVector3 second;
 } RadialSpreadPair;
 
-extern RadialSpreadPair radial_spawn_spread_extents;
-extern RadialSpreadPair paired_radial_effect_spreads;
-
 #endif

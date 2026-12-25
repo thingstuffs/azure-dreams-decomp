@@ -13,7 +13,7 @@
 
 
 /* Updates the three-choice selection and the object's vertical motion. */
-void update_gym_lane_selection(struct TownPlayerRecord *unused, EntityRec *object)
+void update_gym_lane_selection(struct TownPlayerRecord *unused, ObjectPosition *object)
 {
     GameWork *button_base;
     s32 height_limit;
@@ -51,9 +51,9 @@ void update_gym_lane_selection(struct TownPlayerRecord *unused, EntityRec *objec
         }
     }
 
-    object->flags14 += 0x1D000;
+    object->velocity_z.v += 0x1D000;
     if (height_limit < object->z.w.i) {
         object->z.w.i = height_limit;
-        object->flags14 = 0;
+        object->velocity_z.v = 0;
     }
 }

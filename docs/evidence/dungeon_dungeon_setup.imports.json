@@ -369,6 +369,17 @@
       "map": "xfer_dungeon_A3000",
       "evidence": "docs/evidence/dungeon_dungeon_setup.imports.json"
     },
+    "D_800E03EC": {
+      "symbol": "D_800E03EC",
+      "kind": "data",
+      "vma": 2148402156,
+      "foff": 1027212,
+      "view_bytes": 106,
+      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+      "map": "xfer_dungeon_A3000",
+      "evidence": "docs/evidence/dungeon_dungeon_setup.imports.json"
+    },
     "D_800E296C": {
       "symbol": "D_800E296C",
       "kind": "data",

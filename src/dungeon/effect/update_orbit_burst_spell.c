@@ -18,13 +18,10 @@
 #include "shared/audio_commands.h"
 #include "shared/direction.h"
 
-/* BYTES: Using the flag block changes the order of the removal updates. */
-extern s32 D_800814A0;
-
 void update_orbit_burst_spell(OrbitBurstSpell *spell, ObjectPosition *motion, SpriteFrameState *sprite) {
     ActorRecord *caster = spell->effect.caster;
     ObjectPosition destination;
-    GteOffset delta;
+    SVECTOR delta;
     ObjectNodeHeader *caster_node;
     ObjectPosition *target_position;
     int i;
@@ -52,7 +49,7 @@ void update_orbit_burst_spell(OrbitBurstSpell *spell, ObjectPosition *motion, Sp
         /* fall through */
     case 1:
         caster_node = NODE_HEADER(caster);
-        if (!resolve_record_orientation_or_fallback(caster_node->sprite->source, caster_node->sprite, &delta.orientation, 0) &&
+        if (!resolve_record_orientation_or_fallback(caster_node->sprite->source, caster_node->sprite, &delta, 0) &&
             !(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
             break;
         }
@@ -62,9 +59,9 @@ void update_orbit_burst_spell(OrbitBurstSpell *spell, ObjectPosition *motion, Sp
         motion->y.w.i = caster_position->y.w.i;
         motion->z.w.i = caster_position->z.w.i;
         if (!(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
-            motion->x.w.i += delta.orientation.vx;
-            motion->y.w.i += delta.orientation.vy;
-            motion->z.w.i += delta.orientation.vz;
+            motion->x.w.i += delta.vx;
+            motion->y.w.i += delta.vy;
+            motion->z.w.i += delta.vz;
         } else {
             motion->z.w.i -= 64;
         }
@@ -77,12 +74,12 @@ void update_orbit_burst_spell(OrbitBurstSpell *spell, ObjectPosition *motion, Sp
         }
         if (caster->target) {
             target_position = NODE_HEADER(caster->target)->position;
-            delta.distance[0] = abs(target_position->x.w.i - motion->x.w.i);
-            delta.distance[1] = abs(target_position->y.w.i - motion->y.w.i);
-            delta.distance[2] = abs(caster->target->ground_height - motion->z.w.i);
-            spell->duration = delta.distance[0];
+            delta.vx = abs(target_position->x.w.i - motion->x.w.i);
+            delta.vy = abs(target_position->y.w.i - motion->y.w.i);
+            delta.vz = abs(caster->target->ground_height - motion->z.w.i);
+            spell->duration = delta.vx;
             for (i = 1; i < 3; i++) {
-                s16 distance = delta.distance[i];
+                s16 distance = (&delta.vx)[i];
                 if (distance > spell->duration) {
                     spell->duration = distance;
                 }
@@ -105,7 +102,7 @@ void update_orbit_burst_spell(OrbitBurstSpell *spell, ObjectPosition *motion, Sp
                 grid_x = tile_x;
                 grid_y = tile_y;
                 if (check_layer_offset_height(tile_origin(grid_x), tile_origin(grid_y), caster->ground_height,
-                                                   spell->direction << 9)) {
+                                                   spell->direction << DIRECTION_SHIFT)) {
                     break;
                 }
                 height = sample_terrain_surface_height(tile_center(grid_x + dir_step_x[spell->direction]),
@@ -126,12 +123,12 @@ void update_orbit_burst_spell(OrbitBurstSpell *spell, ObjectPosition *motion, Sp
             end_y = ((end_tile_y << 16) >> 10) + ((dir_step_y[spell->direction] + 1) << 5);
             target_position->y.w.i = end_y;
             target_position->z.w.i = motion->z.w.i + 32;
-            delta.distance[0] = abs(target_position->x.w.i - motion->x.w.i);
-            delta.distance[1] = abs(target_position->y.w.i - motion->y.w.i);
-            delta.distance[2] = abs(target_position->z.w.i - motion->z.w.i);
-            spell->duration = delta.distance[0];
+            delta.vx = abs(target_position->x.w.i - motion->x.w.i);
+            delta.vy = abs(target_position->y.w.i - motion->y.w.i);
+            delta.vz = abs(target_position->z.w.i - motion->z.w.i);
+            spell->duration = delta.vx;
             for (i = 1; i < 3; i++) {
-                s16 distance = delta.distance[i];
+                s16 distance = (&delta.vx)[i];
                 if (distance > spell->duration) {
                     spell->duration = distance;
                 }
@@ -183,13 +180,13 @@ void update_orbit_burst_spell(OrbitBurstSpell *spell, ObjectPosition *motion, Sp
             spell->effect.phase++;
             if (spell->core) {
                 spell->core->flags |= NODE_REMOVE;
-                D_800814A0 |= OBJECT_REMOVE_PENDING;
+                object_removal_flags |= OBJECT_REMOVE_PENDING;
                 spell->core = 0;
             }
             for (i = 31; i >= 0; i--) {
                 if (spell->orbs[i]) {
                     spell->orbs[i]->flags |= NODE_REMOVE;
-                    D_800814A0 |= OBJECT_REMOVE_PENDING;
+                    object_removal_flags |= OBJECT_REMOVE_PENDING;
                     spell->orbs[i] = 0;
                 }
             }
@@ -197,7 +194,7 @@ void update_orbit_burst_spell(OrbitBurstSpell *spell, ObjectPosition *motion, Sp
         break;
     case 5:
         if (spell->timer >= 16) {
-            apply_attack_power_and_element_effects(caster->target, 19, spell->effect.variant, 1, spell->direction << 9,
+            apply_attack_power_and_element_effects(caster->target, 19, spell->effect.variant, 1, spell->direction << DIRECTION_SHIFT,
                                                    caster, 1);
             spell->timer = 0;
             spell->effect.phase++;

@@ -3,7 +3,7 @@
 #include "town/scene.h"
 
 
-/* Returns the word at offset 12 in the selected 24-byte table entry. */
+/* What is said before the total of the bill. */
 s32 get_selected_row_field_12(void) {
-    return scene_rows[selected_scene_row_index].unk_0C;
+    return restaurant_dishes[selected_dish_index].bill_lead_in;
 }

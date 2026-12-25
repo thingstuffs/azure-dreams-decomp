@@ -3,7 +3,7 @@
 9 exact ordinary C rows /452 B (town). Each piece compiled to retail-identical code except that retail has
 `ori rX,$zero,K` where the stock assembler expands `li` to `addiu rX,$zero,K` (ASPSX older than 2.50,
 maspsx `expand_li`). The pieces sit in the town old-assembler island already established by decision 49
-(r97_decisions.md; 22 genuine-2.34 rows). Recipe: the fixed 2.6.3-G0 plus the per-row as-flag
+(docs/history/decisions.md; 22 genuine-2.34 rows). Recipe: the fixed 2.6.3-G0 plus the per-row as-flag
 `--aspsx-version=2.40` (config/overlays/town.as_flags.jsonl, one proof record per row, with true-name alias).
 No C was changed to dodge the difference.
 

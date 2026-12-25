@@ -2,6 +2,7 @@
 #define TOWN_MAP_SHADED_TILE_RENDERING_G00594_H
 /* Shaded tile rendering. */
 
+#include "engine/graphics/sprite_packet.h"
 #include "common.h"
 #include "shared/dungeon_trail_views.h"
 #include "town/map/surface_queries.h"
@@ -64,23 +65,21 @@ typedef struct ShadedTileScratch {
 } ShadedTileScratch;
 
 
-/* The tile-texture setter fills these fields in the order copied to a textured quad. */
-typedef struct MapTileTextureCoords {
-    u8 u0, v0;
-    u16 clut;
-    u8 u1, v1;
-    u16 tpage;
-    u8 u2, v2;
-    u8 u3, v3;
-} MapTileTextureCoords;
+/* UNION: set_texture_quad_32_uv stores the two coordinates of a corner as bytes, render_shaded_map_tiles copies
+ * the pair into the packet as a halfword. */
+typedef union MapTileCorner {
+    struct { u8 u, v; } bytes;
+    u16 uv;
+} MapTileCorner;
 
-/* The renderer copies the first two UVs with their GPU attributes as whole words. */
-typedef struct MapTilePacketCoords {
-    s32 uv0_clut;
-    s32 uv1_tpage;
-    u16 uv2;
-    u16 uv3;
-} MapTilePacketCoords;
+/* Texture coordinates of the flat map tile, in the order of a textured quad: the first two corners carry the
+ * palette and the texture page. */
+typedef struct MapTileTextureCoords {
+    PacketTexel uv0_clut;
+    PacketTexel uv1_tpage;
+    MapTileCorner uv2;
+    MapTileCorner uv3;
+} MapTileTextureCoords;
 
 /* UNION: render_shaded_map_tiles uses the scratchpad base both as an address to OR offsets into and as a
  * record pointer; casts do not match. */

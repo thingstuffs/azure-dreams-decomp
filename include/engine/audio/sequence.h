@@ -20,17 +20,17 @@ typedef struct SoundBankData {
  * same table for note settings. */
 typedef struct AudioChannelControl {
     /* 0x00 */ s32 program; /* program number the sequence gave the channel; start_channel_note keeps its low halfword */
-    /* 0x04 */ s32 unk_04; /* pan term read by audio_compute_voice_stereo_volumes */
+    /* 0x04 */ s32 pan; /* pan term read by audio_compute_voice_stereo_volumes */
     /* 0x08 */ s32 vibrato_rate;
-    /* 0x0C */ s32 unk_0C;
+    /* 0x0C */ s32 volume;
     /* 0x10 */ s32 f10;
-    /* 0x14 */ s32 unk_14;
+    /* 0x14 */ s32 expression;
     /* 0x18 */ s32 f18;
     /* 0x1C */ s32 f1C;
     /* 0x20 */ s32 f20;
     /* 0x24 */ s32 f24;
     /* 0x28 */ u32 f28;
-    /* 0x2C */ s32 unk_2C;
+    /* 0x2C */ s32 volume_squaring;
     /* 0x30 */ u8 f30;
     u8 pad31[0x34 - 0x31];
     /* 0x34 */ s32 vibrato_rising;
@@ -96,7 +96,7 @@ typedef struct SoundVoiceRecord {
     /* 0x02 */ s16 unk_02;
     /* 0x04 */ u16 program_id;
     /* 0x06 */ u16 channel; /* audio_channel_controls index; 0x10 and above means no sequence channel */
-    /* 0x08 */ s16 unk_08;
+    /* 0x08 */ s16 tone_index;
     /* 0x0A */ u16 note;
     /* 0x0C */ u16 base_note; /* pitch base: shifted left by seven before the channel offsets are added */
     /* 0x0E */ u8 pad_0E[0x2];
@@ -106,7 +106,7 @@ typedef struct SoundVoiceRecord {
     /* 0x15 */ u8 tone_volume;
     /* 0x16 */ u8 program_pan;
     /* 0x17 */ u8 tone_pan;
-    /* 0x18 */ s16 unk_18;
+    /* 0x18 */ s16 pan;
     /* 0x1A */ u16 active; /* nonzero while the voice sounds; the key-off counter counts it up */
     /* 0x1C */ u8 velocity_flags;
     /* 0x1D */ u8 sustain_hold;
@@ -165,23 +165,23 @@ typedef struct SequenceTrack {
     /* 0x08 */ s32 loop_count; /* loop repeat count; 0x7F repeats without end */
     /* 0x0C */ s32 unk_0C;
     /* 0x10 */ u32 delay_ticks; /* event delay in ticks; the timing-division scaler divides it unsigned */
-    /* 0x14 */ s32 unk_14;
+    /* 0x14 */ s32 loop_delay_ticks;
     /* 0x18 */ s32 step;
     /* 0x1C */ s32 next_position;
     /* 0x20 */ u32 tempo; /* tempo step; the tempo meta event and the tempo override set it with tick_step */
     /* 0x24 */ u32 tick_step;
     /* 0x28 */ s32 unk_28;
     /* 0x2C */ s32 track_finished; /* set by the end-of-track meta event */
-    /* 0x30 */ s32 unk_30;
-    /* 0x34 */ s32 unk_34;
+    /* 0x30 */ s32 loop_track_finished;
+    /* 0x34 */ s32 time_signature;
     /* 0x38 */ s32 previous_position;
     /* 0x3C */ s32 tick_accumulator;
     /* 0x40 */ s32 delay_remainder;
-    /* 0x44 */ s32 unk_44;
+    /* 0x44 */ s32 loop_delay_remainder;
     /* 0x48 */ u8 unk_48;
     /* 0x49 */ u8 using_running_status; /* set while a running status byte is being reused */
     /* 0x4A */ u8 running_status; /* last MIDI status byte; compact sequences keep the last note here */
-    /* 0x4B */ u8 unk_4B;
+    /* 0x4B */ u8 loop_running_status;
     /* 0x4C */ u8 channel; /* channel the track's events address */
     /* 0x4D */ s8 unk_4D[3];
 } SequenceTrack;
@@ -240,7 +240,7 @@ s16 audio_configure_explicit_voice(s16 sound_id, s32 voice_id, s16 note, unsigne
 
 /* audio_get_current_bank_tone_record.c */
 struct VagAtr;
-struct VagAtr *audio_get_current_bank_tone_record(void *row_data, s32 column);
+struct VagAtr *audio_get_current_bank_tone_record(struct AudioChannelControl *command, s32 tone);
 
 /* audio_initialize_resident_sequence.c */
 void audio_initialize_resident_sequence(void);

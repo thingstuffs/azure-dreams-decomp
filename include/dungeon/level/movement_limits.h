@@ -12,6 +12,7 @@ enum MovementCheck {
     MOVE_UP = 3, /* free, the floor there is higher */
 };
 
+#define TILE_SHIFT 6 /* a tile number shifted left by it is the world position of the tile's low edge; shifted right, a world position is a tile number */
 #define TILE_SIZE 0x40 /* width of a map tile in world units */
 #define HEIGHT_STEP 0x20 /* how far above the actor a floor may lie and still be stepped on */
 #define TERRAIN_NO_FLOOR 0x200 /* larger floor heights mean that there is no floor: the terrain query returns 0x400. Callers differ on 0x200 itself */

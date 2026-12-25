@@ -34,7 +34,7 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
     s16 quad_y;
     s32 wave_phase;
     SpritePartCallback draw_callback;
-    DR_PRIO *priority;
+    PriorityAndSpriteQuad *change;
     SpriteQuadPacket *packet;
     ObjectPosition *draw_callback_arg;
     s32 edge_value;
@@ -66,6 +66,7 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
     scratch->vertices[1].vz = 0;
     scratch->vertices[0].vz = 0;
     packet = render_context->packetCursor;
+    change = render_context->packetCursor;
     scratch->ordering_table = ordering_tag;
     scratch->sort_depth = 0;
     scratch->screen_origin.x = screen_pos->x - 0xA0;
@@ -73,10 +74,9 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
     saved_draw_mode = draw_mode;
     shifted_mode = draw_mode << 0x10;
     if (shifted_mode != 0) {
-        priority = (DR_PRIO *)packet;
-        SetPriority(priority, 0, 0);
-        addPrim(scratch->ordering_table, priority);
-        packet = (SpriteQuadPacket *)(priority + 1);
+        SetPriority(&change->priority, 0, 0);
+        addPrim(scratch->ordering_table, &change->priority);
+        packet = &change->quad;
     }
     view_matrix = &effect_view_matrix;
     view_matrix->t[2] = render_state->view.projection_distance;
@@ -260,10 +260,10 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
         frame++;
     } while (1);
     if (saved_draw_mode != 0) {
-        priority = (DR_PRIO *)packet;
-        SetPriority(priority, 0, 1);
-        addPrim(scratch->ordering_table, priority);
-        packet = (SpriteQuadPacket *)(priority + 1);
+        change = (PriorityAndSpriteQuad *)packet;
+        SetPriority(&change->priority, 0, 1);
+        addPrim(scratch->ordering_table, &change->priority);
+        packet = &change->quad;
     }
     PopMatrix();
     final_context = render_state->draw_buffer;

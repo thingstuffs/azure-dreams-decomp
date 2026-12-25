@@ -55,10 +55,10 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
     widget->draw_commands = panel->text_buffers[1];
     widget->block->fields.x = 0xBC;
     widget->block->fields.y = 0x110;
-    if (card_slot_header_cache[panel->selected_slot].unk_08 != 0) {
+    if (card_slot_header_cache[panel->selected_slot].saved_mode.word != 0) {
         widget = &panel->entries[6]->display;
         strcpy_8007BF80(text_buf, card_slot_extra_detail_prefix_strings[0]);
-        func_8003830C(card_slot_header_cache[panel->selected_slot].unk_34, number_buf);
+        func_8003830C(card_slot_header_cache[panel->selected_slot].dungeon_floor, number_buf);
         strcat_8007BF50(text_buf, number_buf);
         strcat_8007BF50(text_buf, card_slot_extra_detail_suffix_text);
         detail_text = panel->text_buffers[2];
@@ -68,7 +68,7 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
         widget->block->fields.y = 0x140;
     }
     widget = &panel->entries[7]->display;
-    func_80051804(card_slot_header_cache[panel->selected_slot].unk_24, 0xA, text_buf);
+    func_80051804(card_slot_header_cache[panel->selected_slot].saved_money, 0xA, text_buf);
     remap_flagged_string_bytes_80051900(text_buf);
     value_text = panel->text_buffers[3];
     build_positioned_text_glyphs_80051520(value_text, text_buf, 1);
@@ -96,7 +96,7 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
     widget->block->fields.x = 0x147;
     widget->block->fields.y = 0x120;
     widget = &panel->entries[9]->display;
-    func_80051804(card_slot_header_cache[panel->selected_slot].unk_2C, 4, text_buf);
+    func_80051804(card_slot_header_cache[panel->selected_slot].tower_entry_count, 4, text_buf);
     remap_flagged_string_bytes_80051900(text_buf);
     count_text = panel->text_buffers[5];
     build_positioned_text_glyphs_80051520(count_text, text_buf, 1);

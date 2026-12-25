@@ -14,7 +14,7 @@ void initialize_depth_sprite_object(ObjectNodeHeader *object, void *state_value,
     GlacierProjectedDepthBody *body = NODE_BODY(object);
 
     body->reference_position = state_value;
-    register_node(object, sprite_chain_projector_address);
+    register_node(object, project_sprite_chain);
     render_state = object->sprite;
     render_state->tpage_abr = BLEND_ADD;
     render_state->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;

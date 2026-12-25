@@ -14,7 +14,7 @@
     {
       "row": "town/func_808C3938",
       "home": "town/func_80878670",
-      "tu": "src/town/shop/state/shop_set_indexed_flag.c",
+      "tu": "src/town/devkit/set_indexed_flag.c",
       "foff": "0x843938",
       "vma": "0x80007938",
       "size": 80,
@@ -26,7 +26,7 @@
     {
       "row": "town/func_808C3988",
       "home": "town/func_808786C0",
-      "tu": "src/town/shop/state/shop_clear_indexed_flag.c",
+      "tu": "src/town/devkit/clear_indexed_flag.c",
       "foff": "0x843988",
       "vma": "0x80007988",
       "size": 84,
@@ -38,7 +38,7 @@
     {
       "row": "town/func_808C39DC",
       "home": "town/func_80878714",
-      "tu": "src/town/shop/state/shop_test_indexed_flag.c",
+      "tu": "src/town/devkit/test_indexed_flag.c",
       "foff": "0x8439dc",
       "vma": "0x800079dc",
       "size": 96,

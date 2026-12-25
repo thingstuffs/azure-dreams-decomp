@@ -12,7 +12,7 @@ void layout_slot_window_entries(CardDevMenu10 *window) {
 
     if (card_slot_header_cache[window->slot_index].marker != 0) {
         card_dev_layout_selected_slot_entries(window);
-        if (card_slot_header_cache[window->slot_index].unk_08 != 0) {
+        if (card_slot_header_cache[window->slot_index].saved_mode.word != 0) {
             card_dev_layout_option_entries(window);
             return;
         }

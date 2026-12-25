@@ -16,6 +16,7 @@
 #include "dungeon/monster/garuda/direction_frames.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "shared/audio_commands.h"
 
 /* Advances the actor animation sequence and resets its action state on completion. */
 void complete_garuda_attack_animation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite,
@@ -41,7 +42,7 @@ void complete_garuda_attack_animation(ActorRecord *body, ObjectPosition *motion,
         if (body->action_timer != 2) {
             break;
         }
-        play_sound_if_enabled(0x808);
+        play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
         body->action_phase++;
         break;

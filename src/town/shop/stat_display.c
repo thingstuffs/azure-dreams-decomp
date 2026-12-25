@@ -7,7 +7,7 @@
 #include "town/shop.h"
 
 /* Builds a formatted marker string for the object's value, including an odd remainder. */
-void *format_gauge_text(void *output, void *stats)
+void *format_gauge_text(void *output, ActorRecord *actor)
 {
     s16 fill;
     u8 format_buf[64];
@@ -16,7 +16,7 @@ void *format_gauge_text(void *output, void *stats)
 
     *prefix = stat_gauge_text_prefix;
     strcat(output, uint_to_dec_str(1, format_buf));
-    fill = calc_gauge_fill(stats);
+    fill = calc_gauge_fill(actor);
     for (i = 0; i < fill / 2; i++) {
         strcat(output, stat_gauge_full_unit_marker);
     }

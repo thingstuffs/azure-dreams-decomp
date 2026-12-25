@@ -73,7 +73,7 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
     case FACING_TRAVEL_AT_CASTER:
         owner_meta = NODE_HEADER(owner);
         owner_node = owner_meta->sprite;
-        if (!resolve_record_orientation_or_fallback(owner_node->source, owner_node, &work.offset.orientation, 0)) {
+        if (!resolve_record_orientation_or_fallback(owner_node->source, owner_node, &work.offset, 0)) {
             if (!(owner_meta->sprite->flags & SPRITE_OFFSCREEN)) {
                 break;
             }
@@ -87,9 +87,9 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
         motion->z.w.i = source_z;
 
         if (!(owner_meta->sprite->flags & SPRITE_OFFSCREEN)) {
-            motion->x.w.i += work.offset.orientation.vx;
-            motion->y.w.i += work.offset.orientation.vy;
-            motion->z.w.i += work.offset.orientation.vz;
+            motion->x.w.i += work.offset.vx;
+            motion->y.w.i += work.offset.vy;
+            motion->z.w.i += work.offset.vz;
         } else {
             motion->z.w.i = source_z - 0x40;
         }
@@ -106,22 +106,22 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
 
             x_distance = target_pos->x.w.i - motion->x.w.i;
             x_distance = abs(x_distance);
-            work.offset.orientation.vx = x_distance;
+            work.offset.vx = x_distance;
 
             y_delta = target_pos->y.w.i;
             y_delta -= motion->y.w.i;
             y_delta = abs(y_delta);
-            work.offset.orientation.vy = y_delta;
+            work.offset.vy = y_delta;
 
             z_distance = target_pos->z.w.i -
                     entity_height_offsets[state->target->species] - motion->z.w.i;
             z_distance = abs(z_distance);
-            work.offset.orientation.vz = z_distance;
+            work.offset.vz = z_distance;
 
             state->duration = x_distance;
             for (; index < 3; index++) {
-                if ((s16)work.offset.distance[index] > state->duration) {
-                    state->duration = work.offset.distance[index];
+                if ((&work.offset.vx)[index] > state->duration) {
+                    state->duration = (&work.offset.vx)[index];
                 }
             }
             state->duration = state->duration >> 4;
@@ -151,7 +151,7 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
                 grid_y = tile_y;
                 if (check_layer_offset_height(tile_origin(grid_x), tile_origin(grid_y),
                                        owner->ground_height,
-                                       state->direction << 9) != 0) {
+                                       state->direction << DIRECTION_SHIFT) != 0) {
                     break;
                 }
                 position_or_step = &dir_step_x[state->direction];
@@ -181,14 +181,14 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
             dest_y = ((end_tile_y << 16) >> 10) + ((dir_step_y[state->direction] + 1) << 5);
             target_pos->y.w.i = dest_y;
             target_pos->z.w.i = motion->z.w.i + 0x20;
-            work.offset.orientation.vx = abs(target_pos->x.w.i - motion->x.w.i);
-            work.offset.orientation.vy = abs(target_pos->y.w.i - motion->y.w.i);
-            work.offset.orientation.vz = abs(target_pos->z.w.i - motion->z.w.i);
+            work.offset.vx = abs(target_pos->x.w.i - motion->x.w.i);
+            work.offset.vy = abs(target_pos->y.w.i - motion->y.w.i);
+            work.offset.vz = abs(target_pos->z.w.i - motion->z.w.i);
 
-            state->duration = work.offset.orientation.vx;
+            state->duration = work.offset.vx;
             for (; index < 3; index++) {
-                if ((s16)work.offset.distance[index] > state->duration) {
-                    state->duration = work.offset.distance[index];
+                if ((&work.offset.vx)[index] > state->duration) {
+                    state->duration = (&work.offset.vx)[index];
                 }
             }
             state->duration = state->duration >> 4;
@@ -230,7 +230,7 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
         if (state->timer < 0x30) {
             break;
         }
-        apply_random_hp_gain(owner->target, state->spell.variant, owner);
+        add_hp_delta_and_show_popup(owner->target, state->spell.variant, owner);
         state->spell.phase++;
         state->timer = 0;
         break;

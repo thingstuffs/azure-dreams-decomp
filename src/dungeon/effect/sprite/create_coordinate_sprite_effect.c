@@ -60,7 +60,7 @@ ObjectNodeHeader *create_coordinate_sprite_effect(struct OrbitRingSpell *owner, 
         render_data->color.c.r = render_data->color.c.g = render_data->color.c.b = COLOR_NEUTRAL_LEVEL;
         select_record_entry_and_value(render_data, coordinate_effect_sprite_data, 0);
         render_data->scale_x = render_data->scale_y = ONE / 2;
-        render_data->clut = 0x7E07;
+        render_data->clut = CLUT_ID(112, 504);
         render_data->flags |= SPRITE_OWN_CLUT;
         register_node(obj, project_sprite_chain);
         coords = obj->position;
@@ -163,7 +163,7 @@ ObjectNodeHeader *create_random_radial_effect(struct OrbitRingSpell *owner, Obje
         effect_data->base_z = origin->z.w.i + 0x20;
         sprite = effect->sprite;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x60;
-        sprite->clut = 0x7E07;
+        sprite->clut = CLUT_ID(112, 504);
         sprite->tpage_abr |= BLEND_ADD_QUARTER;
         sprite->flags |= SPRITE_OWN_CLUT;
         shifted_frame = frame_index << 0x10;
@@ -213,7 +213,7 @@ ObjectNodeHeader *create_randomly_rotated_effect(struct OrbitRingSpell *owner, O
         *owner_slot = owner;
         render_state = object->sprite;
         render_state->source = randomly_rotated_effect_sprite_commands;
-        render_state->clut = 0x7E07;
+        render_state->clut = CLUT_ID(112, 504);
         render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = 0;
         render_state->tpage_abr |= BLEND_ADD_QUARTER;
         render_state->flags = render_state->flags | (SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT);

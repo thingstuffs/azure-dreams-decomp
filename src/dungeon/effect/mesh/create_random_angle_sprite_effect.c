@@ -31,7 +31,7 @@ void create_random_angle_sprite_effect(ObjectNodeHeader *object_value, u16 *spel
         child->scale_x = child->scale_y = 0x1800;
         random_value = rand();
         child->angle_z = random_value % 0x1000;
-        child->clut = 0x7DCF;
+        child->clut = CLUT_ID(240, 503);
         child->tpage_abr |= BLEND_ADD;
         child->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
     }

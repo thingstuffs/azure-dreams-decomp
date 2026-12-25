@@ -1,4 +1,5 @@
 #include "dungeon/menu/object_table_initialization_g00375.h"
+#include "engine/graphics.h"
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
 #include "dungeon/menu.h"
@@ -15,9 +16,9 @@ void initialize_nine_records_and_vectors(MenuTableSetup *setup) {
         setup->blocks[i].words[2] = display_block_defaults.words[2];
         setup->blocks[i].words[3] = display_block_defaults.words[3];
         setup->blocks[i].fields.mode = 4;
-        setup->vectors[i].words.unk0 = display_vector_defaults.unk0;
-        setup->vectors[i].words.unk4 = display_vector_defaults.unk4;
-        setup->vectors[i].words.unk8 = display_vector_defaults.unk8;
+        setup->vectors[i].words.rotation_xy = display_vector_defaults.rotation_xy;
+        setup->vectors[i].words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
+        setup->vectors[i].words.offset_yz = display_vector_defaults.offset_yz;
     }
 }
 
@@ -53,7 +54,7 @@ void *create_dungeon_menu_object(void) {
             object->sprite = (SpriteFrameState *)run_object_setup_and_finalize(data, source_table[0]);
             invalidate_hud_cache(object);
             object->update_callback = update_dungeon_menu_object;
-            register_node(object, dungeon_menu_tag);
+            register_node(object, draw_tinted_node_sprites_scratch);
             return object;
         }
         object->flags |= NODE_REMOVE;

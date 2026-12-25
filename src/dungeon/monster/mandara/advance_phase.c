@@ -16,6 +16,7 @@ typedef struct {
 } LayeredStripProjectionWork;
 
 #include "dungeon/data.h"
+#include "dungeon/effect/projected_quad_scratch.h"
 
 /* Adds 80 and four times the layer index to the phase. */
 static __inline__ s32 advance_phase(s32 phase, s32 layer)
@@ -28,17 +29,10 @@ static __inline__ s32 advance_phase(s32 phase, s32 layer)
  * Projects linked objects into four layers of wavy textured strips and queues them at their
  * average depth.
  */
-/* UNION: draw_layered_wavy_object_strips initializes min_xy and max_xy by halves and updates those same
- * local bounds as masked words. */
-typedef union {
-    s32 word;
-    struct { s16 x; s16 y; } parts;
-} PackedScreenPoint;
-
 s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
     RECT bounds;
-    MandaraStripMaterial material;
+    RECT texture = { 0x340, 0x100, 0x40, 0x40 };
     SVECTOR vertices[4];
     VertexTransformRequest projection;
     LayeredStripProjectionWork scratch;
@@ -61,7 +55,6 @@ s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPos
     s32 phase;
     s32 i;
 
-    memcpy(&material, mandara_wavy_strip_texture_rect, sizeof(material));
     depth = 0;
     while (1) {
         object = object_data;
@@ -138,15 +131,15 @@ s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPos
                     memcpy(&quad->r0, &sprite->color, sizeof(sprite->color));
                     SetPolyFT4(quad);
                     SetSemiTrans(quad, 1);
-                    quad->tpage = GetTPage(2, sprite->color.c.r != 0x80, 0x340, 0x100);
+                    quad->tpage = GetTPage(2, sprite->color.c.r != COLOR_NEUTRAL_LEVEL, 0x340, 0x100);
                     quad->u0 = quad->u1 = 0;
-                    quad->u2 = quad->u3 = material.texture_width;
+                    quad->u2 = quad->u3 = texture.w;
                     quad->x0 = bottom - first;
                     if (quad->x0 == 0) {
                         quad->x0 = bottom - first + 1;
                     }
-                    quad->v0 = quad->v2 = material.texture_height * (i - first) / quad->x0;
-                    quad->v3 = material.texture_height / quad->x0;
+                    quad->v0 = quad->v2 = texture.h * (i - first) / quad->x0;
+                    quad->v3 = texture.h / quad->x0;
                     quad->v1 = quad->v3 = quad->v0 + (quad->v3 >= 2 ? quad->v3 : 2);
                     quad->x0 = quad->x1 = bounds.x + (rsin(phase) >> 9);
                     quad->x2 = quad->x3 = quad->x0 + bounds.w;

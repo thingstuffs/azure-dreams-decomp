@@ -147,7 +147,7 @@ def _load_modules(root=ROOT):
    if a!=expected or (a['foff']!=cursor and not (Z.symbolic(m) or Z.switches(m) and a is m['members'][0])) or r['container']!=m['container'] or r['cfg']!=m['recipe']['cfg'] or (r.get('row_asflags') or '')!=m['recipe']['row_asflags']:raise ValueError('member identity, contiguity or recipe differs: '+a['id'])
    cursor=a['foff']+a['size']
   if not int(region['foff_start'],0)<=module_first(m)['foff']<cursor<=int(region['foff_end'],0):raise ValueError('module outside proven load map')
-  if Z.enabled(m):Z.validate(m,root,region)
+  if Z.enabled(m):Z.validate(m,root,region,[r for r in ranges(root,m['container']) if r['base_confidence']=='proven' and int(r['delta'],0)==delta])
   if m.get('membership_evidence'):
    ev=read_json(local(root,m['membership_evidence']))
    if m['membership_evidence'] not in m['review_inputs']:raise ValueError('membership evidence not fingerprinted')

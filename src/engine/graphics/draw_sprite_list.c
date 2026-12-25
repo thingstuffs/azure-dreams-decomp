@@ -102,7 +102,7 @@ void draw_sprite_list(void)
 
         setlen(prim, 9);
         prim->color.c.code = 0x2C;
-        prim->color.c.r = prim->color.c.g = prim->color.c.b = 0x80;
+        prim->color.c.r = prim->color.c.g = prim->color.c.b = COLOR_NEUTRAL_LEVEL;
         DrawPrim(prim);
         prim++;
         if ((s8)sprite->flags < 0) {

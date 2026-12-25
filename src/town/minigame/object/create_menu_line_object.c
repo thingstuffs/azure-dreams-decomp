@@ -7,12 +7,12 @@
 #include "town/minigame/position.h"
 
 /* The snowball panels copy their tile body before installing its fade or delay callback. */
-void create_menu_line_object(TownCollectionPanelUpdate update, const SceneTileObject *template_tile) {
+void create_menu_line_object(TownCollectionPanelUpdate update, const MenuLineBody *template_tile) {
     ObjectNodeHeader *object;
 
     object = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
     if (object != 0) {
-        SceneTileObject *panel = NODE_BODY(object);
+        MenuLineBody *panel = NODE_BODY(object);
 
         *panel = *template_tile;
         object->update_callback = update;

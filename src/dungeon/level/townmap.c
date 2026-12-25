@@ -1,4 +1,5 @@
 #include "engine/graphics/sprite_animation.h"
+#include "engine/object.h"
 #include "slus.h"
 #include "engine/node.h"
 #include "engine/window.h"
@@ -17,12 +18,10 @@ struct ObjectNodeHeader;
 void process_pending_resource_load(void)
 {
     struct SpriteBundle **entry_result;
-    s32 *catalog_entries;
 
     if (town_resource_request != 0) {
         DrawSync(0);
-        catalog_entries = &town_resource_descriptors[15];
-        entry_result = load_cd_resource(catalog_entries[town_resource_request]);
+        entry_result = load_cd_resource(town_request_resource_ids[town_resource_request - 1]);
         loaded_town_resource_attributes[0] = entry_result;
         if (town_resource_request == 1) {
             town_resource_request = 0;
@@ -92,7 +91,7 @@ s32 town_map_set(u8 *entries, s32 entry_count) {
         if (resource_cursor != resources) {
             do {
                 --resource_cursor;
-                clear_word(&(*resource_cursor)->unk_00);
+                clear_word(&(*resource_cursor)->in_use);
             } while (resource_cursor != resources);
         }
         return 0;
@@ -142,7 +141,7 @@ void initialize_town_map_object_state(s32 mode, TownMapBody *parent, ObjectNodeH
 
 
     init_context->update_callback = run_map_object_callback;
-    register_node(init_context, town_map_tag);
+    register_node(init_context, draw_linked_sprite_nodes);
     transform = init_context->position;
     display = init_context->sprite;
 
@@ -307,9 +306,9 @@ void handle_town_map_input(TownMapBody *body, ObjectPosition *position, SpriteFr
     } else if (state == 9) {
         advance_sprite_animation_and_textures(sprite);
         display_record = body->context;
-        display_record->translation_x = view_reference_entity.x.w.i / 64 - 0x18;
+        display_record->translation_x = view_reference_entity.x.w.i / TILE_SIZE - 0x18;
         display_record = body->context;
-        display_record->translation_y = view_reference_entity.y.w.i / 64 - 0x40;
+        display_record->translation_y = view_reference_entity.y.w.i / TILE_SIZE - 0x40;
         return;
     } else if (state == 10) {
         s32 selection_index_3;
@@ -371,7 +370,7 @@ void restore_town_map_input_state(TownMapBody *body) {
 /* Clears the referenced runtime record and callback, then sets local and global removal flags. */
 void release_town_map_record(TownMapBody *body) {
     int global_flags;
-    clear_word(&body->context->unk_00);
+    clear_word(&body->context->in_use);
     NODE_HEADER(body)->flags |= NODE_REMOVE;
     global_flags = object_flag_block.flags;
     NODE_HEADER(body)->update_callback = 0;

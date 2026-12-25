@@ -55,7 +55,7 @@ void update_glacier_hop_animation(ActorRecord *body, ObjectPosition *motion, Spr
         if (move_frames != 0) {
             target_x = sprite->tile_x;
             position_component = motion->x.w.i;
-            target_x <<= 6;
+            target_x <<= TILE_SHIFT;
             position_component -= TILE_SIZE / 2;
             motion->velocity_x.v = ((target_x - position_component) << 16) / move_frames;
 

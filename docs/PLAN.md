@@ -10,13 +10,15 @@ defines the terms without duplicating changing totals.
 | Check | Scope and limit |
 |---|---|
 | Per-row verification (`tools/verify.py`) | Ordinary SLUS rows compare pinned objects; overlay rows compare retail slices. Grouped SLUS candidates use their module/partition image context. This is the candidate feedback step. |
-| Legacy overlay window gate (dual-proof transition only) | Compiles and links a complete selected region against the extracted container. It checks placement and resolved targets that a row-only score can miss. |
 | SLUS image gate | Rebuilds the executable and checks its retail SHA-1 and pinned build recipe. |
 | `make check` | Builds and compares every selected image and extra recipe layout with the disc. Current content-bound receipts identify compiled rows; native TUs use the canonical genuine ASPSX comparison when provisioned. |
-| Legacy module/placement certificate | Retained behind `--legacy-certificates` for one dual-proof comparison, then retired as a landing and L4/L5 requirement. |
 | Byte-map census | Accounts for physical container extents, including code outside registered C, library code, data and unresolved spans. It does not turn a data label into compiled C. |
 
-Use [source locations](SOURCE_LAYOUT.md) to resolve row IDs to the editable TU.
+A row that matches by itself can still be linked at the wrong place or refer to the wrong
+target. That is why an overlay change needs the image check, not only the row check.
+Certificates of single modules, which older notes ask for, are no longer used.
+
+Use [the source resolver](LAYOUT.md#find-the-file-of-a-row) to resolve row IDs to the editable TU.
 Use [link lists](LINK_LISTS.md) to understand multiple placements of that TU.
 Code sharing and compilation boundaries need evidence; adjacency alone does not
 prove a historical source file.
@@ -45,9 +47,8 @@ of the toolchain; no row needs either now. The compilers are known: see
 [FIDELITY.md](FIDELITY.md#compiler-and-assembler-evidence).
 
 L4 and L5 are not a measure of readability. Both require a registered module,
-and the modules and source files are a modern grouping: when last counted, 186
-of the 238 source files that hold several functions of one image did not hold
-neighbours. The build links every piece at its known address, so a matching
+and the modules and source files are a modern grouping. Most source files with
+several functions of one image do not hold neighbours. The build links every piece at its known address, so a matching
 image does not test which functions shared an original file. A low L4 figure
 mostly means that few functions have been put into registered modules.
 
@@ -58,18 +59,16 @@ an exact C row does not prove that all other code in its container is decompiled
 ## Making a change
 
 Explain the evidence for the name, type, source shape or module boundary.
-Compare the candidate at the registered recipe, run `make -j8` and `make check`,
-then regenerate levels and status. During the transition, run the full window
-gate once on the same tree; retain `tools/levels.py --legacy-certificates` for
-the quality-level comparison. A header change can
+Compare the candidate at the registered recipe, then run `make -j4` and `make check`.
+The landing regenerates the levels and the status page. A header change can
 affect multiple containers; a shared TU can affect multiple placements.
-See the [documentation index](README.md) for a concrete lookup/verification
-example and [type consolidation](TYPE_CONSOLIDATION.md) for shared types.
+[One change from start to finish](WORKED_EXAMPLE.md) shows the steps, and
+[type consolidation](TYPE_CONSOLIDATION.md) covers shared types.
 
 Preserve measured failures as explicit limits. An address, successful link or
 passing byte comparison cannot by itself establish a type's meaning, a source
 filename, a runtime load path or unreachable code.
 
-The [decision record](evidence/r97_decisions.md) preserves the historical rulings.
+The [decisions](DECISIONS.md) that still hold are on one page; the [record](history/decisions.md) has all.
 Earlier entries can describe superseded tooling and totals; use the current
 guides and generated status when checking a contribution.

@@ -21,8 +21,8 @@
 #include "shared/audio_commands.h"
 #include "shared/direction.h"
 #include "dungeon/actor/position.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 
-extern u32 D_800814A0;
 
 /* spell.phase of the spell that sets an ice wall on a tile. */
 enum IceWallSpellPhase {
@@ -37,7 +37,7 @@ enum IceWallSpellPhase {
 void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, SpriteFrameState *sprite) {
     struct {
         ObjectPosition target;
-        GteOffset offset;
+        SVECTOR offset;
     } travel;
     ObjectPosition *target;
     u16 result_flags[2];
@@ -82,16 +82,16 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
     case ICE_WALL_SPELL_AT_CASTER:
         source_node = NODE_HEADER(source_actor);
         attachment_sprite = source_node->sprite;
-        if ((resolve_record_orientation_or_fallback(attachment_sprite->source, attachment_sprite, &travel.offset.orientation, 0) != 0) || (source_node->sprite->flags & SPRITE_OFFSCREEN)) {
+        if ((resolve_record_orientation_or_fallback(attachment_sprite->source, attachment_sprite, &travel.offset, 0) != 0) || (source_node->sprite->flags & SPRITE_OFFSCREEN)) {
             source_position = source_node->position;
             motion->x.w.i = source_position->x.w.i;
             motion->y.w.i = source_position->y.w.i;
             source_height = source_position->z.w.i;
             motion->z.w.i = source_height;
             if (!(source_node->sprite->flags & SPRITE_OFFSCREEN)) {
-                motion->x.w.i += travel.offset.distance[0];
-                motion->y.w.i += travel.offset.distance[1];
-                motion->z.w.i += travel.offset.distance[2];
+                motion->x.w.i += travel.offset.vx;
+                motion->y.w.i += travel.offset.vy;
+                motion->z.w.i += travel.offset.vz;
             } else {
                 motion->z.w.i = source_height - 0x40;
             }
@@ -107,10 +107,10 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
                     spell->tile_y = reference_tile_object.tile_y + dir_step_y[spell->direction];
                 }
                 tile_center_x = spell->tile_x;
-                tile_center_x = (tile_center_x << 6) + 0x20;
+                tile_center_x = tile_center(tile_center_x);
                 target->x.w.i = tile_center_x;
                 tile_center_y = spell->tile_y;
-                tile_center_y = (tile_center_y << 6) + 0x20;
+                tile_center_y = tile_center(tile_center_y);
                 target->y.w.i = tile_center_y;
                 target->z.w.i = primary_actor_record->ground_height - 0x20;
                 height_result = get_surface_height_at_record(target);
@@ -144,17 +144,17 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
                 }
                 axis_count = 1;
                 x_distance = abs(target->x.w.i - motion->x.w.i);
-                travel.offset.distance[0] = x_distance;
+                travel.offset.vx = x_distance;
                 y_distance = target->y.w.i - motion->y.w.i;
                 y_distance = abs(y_distance);
-                travel.offset.distance[1] = y_distance;
+                travel.offset.vy = y_distance;
                 z_distance = target->z.w.i - motion->z.w.i;
                 z_distance = abs(z_distance);
-                travel.offset.distance[2] = z_distance;
+                travel.offset.vz = z_distance;
                 spell->duration = x_distance;
                 do {
-                    if ((s16)travel.offset.distance[axis_count] > spell->duration) {
-                        spell->duration = travel.offset.distance[axis_count];
+                    if ((&travel.offset.vx)[axis_count] > spell->duration) {
+                        spell->duration = (&travel.offset.vx)[axis_count];
                     }
                     axis_count++;
                 } while (axis_count < 3);
@@ -203,7 +203,7 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
             visual = spell->visual;
             if (visual != 0) {
                 visual->flags |= NODE_REMOVE;
-                D_800814A0 |= OBJECT_REMOVE_PENDING;
+                object_removal_flags |= OBJECT_REMOVE_PENDING;
             }
             spell->ticks = 0;
             spell->spell.phase++;

@@ -10,19 +10,19 @@
 struct RisingScoreChild;
 
 /* advance_effect_and_reduce_scale.c */
-void advance_effect_and_reduce_scale(struct RisingScoreChild *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void old_tako_drift_and_shrink_effect(struct RisingScoreChild *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
 struct TownObjectRecord;
 void create_map_particle_effect(struct TownObjectRecord *parent, ObjectPosition *position, SpriteFrameState *unused_sprite);
 
 /* Callback entry points. */
-struct RisingScoreFade;
-void fade_effect_color_until_done(struct RisingScoreFade *effect);
+struct MenuLineBody;
+void old_tako_fade_tile_on_exit(struct MenuLineBody *effect);
 
 /* Functions and data declared for other files. */
 struct ObjectPosition;
-void spawn_offset_seed_effect(struct ObjectPosition *source_motion);
-void spawn_scattered_seed_effect(struct ObjectPosition *source_motion);
+void old_tako_create_trail_particle(struct ObjectPosition *source_motion);
+void old_tako_create_brief_particle(struct ObjectPosition *source_motion);
 
 extern u8 shop_display_counter_text_template[];
 extern const u8 devkit_shop_panel_empty_interaction_script[];
@@ -32,14 +32,13 @@ extern u8 offset_seed_effect_frames[];
 extern void *offset_seed_effect_frames_source_alias[];
 struct RisingScorePanel;
 struct TownScoreCounterBody;
-void advance_object_by_velocity(void *, ObjectPosition *, SpriteFrameState *);
-struct RisingScoreTextDisplay;
-struct RisingScoreTextDisplay;
+void old_tako_move_particle_until_animation_ends(void *, ObjectPosition *, SpriteFrameState *);
+struct TextGlyphBody;
 
 extern MovieListNode town_scene_movie_callback_node;
 
 struct BouncingScoreBody;
 struct ObjectPosition;
-void create_bouncing_score_sprite(struct BouncingScoreBody *source_data, struct ObjectPosition *source_motion);
+void old_wheel_create_bouncing_pickup(struct BouncingScoreBody *source_data, struct ObjectPosition *source_motion);
 
 #endif

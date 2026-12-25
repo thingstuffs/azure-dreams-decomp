@@ -1,4 +1,5 @@
 #include "dungeon/monster/u_boat_frames.h"
+#include "shared/dungeon_height_query.h"
 #include "dungeon/monster/dragon/display_orientation.h"
 #include "shared/entity.h"
 #include "shared/actor_status_ids.h"
@@ -14,7 +15,6 @@
 #include "engine/entity.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-extern s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 #include "dungeon/item/position.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/tile.h"

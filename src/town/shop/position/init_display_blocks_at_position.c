@@ -18,12 +18,12 @@ void init_display_blocks_at_position(ItemMenuPart *part, StorageDisplayBlock *bl
     block->words[0] = display_defaults->words[0];
     block->words[1] = display_defaults->words[1];
     block->words[2] = display_defaults->words[2];
-    first_word = vector_defaults->unk0;
+    first_word = vector_defaults->rotation_xy;
     block->words[3] = display_defaults->words[3];
 
-    display_position->words.unk0 = first_word;
-    display_position->words.unk4 = vector_defaults->unk4;
-    display_position->words.unk8 = vector_defaults->unk8;
+    display_position->words.rotation_xy = first_word;
+    display_position->words.rotation_z_offset_x = vector_defaults->rotation_z_offset_x;
+    display_position->words.offset_yz = vector_defaults->offset_yz;
 
     part->position = &block->display;
     part->vector = display_position;

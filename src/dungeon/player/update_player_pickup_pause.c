@@ -31,7 +31,7 @@ void update_player_pickup_pause(PlayerRecord *player, ObjectPosition *unused_pos
                 return;
             }
         }
-        player->unk_124 = 0;
+        player->carried_or_pushed_object = 0;
         player->actor.action_callback.player_handler = handle_player_input;
         break;
     }

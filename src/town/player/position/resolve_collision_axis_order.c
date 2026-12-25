@@ -26,7 +26,7 @@ void resolve_collision_axis_order(ObjectPosition *position) {
             probe.position.x = position->x.v;
             probe.position.y = position->y.v - town_collision_motion.velocity_y.v;
             probe.position.z = position->z.v;
-            y_hit = (call_callee_8008_c_610_global_800_d_0418_parameter(&probe.position, 0) << 16);
+            y_hit = (evaluate_secondary_probe_samples(&probe.position, 0) << 16);
             y_hit = position->y.v < y_hit;
             y_hit ^= 1;
             if (!x_hit && !y_hit) {
@@ -60,7 +60,7 @@ void resolve_collision_axis_order(ObjectPosition *position) {
             probe.position.x = position->x.v;
             probe.position.y = position->y.v - town_collision_motion.velocity_y.v;
             probe.position.z = position->z.v;
-            y_hit = (call_callee_8008_c_6_b_8_global_800_d_041_c_parameter(&probe.position, 0) << 16) >= position->y.v;
+            y_hit = (evaluate_position_entry_samples(&probe.position, 0) << 16) >= position->y.v;
             if (!x_hit && !y_hit) {
                 if ((position->x.w.i & 0x3F) < (abs(position->y.w.i) & 0x3F)) {
                     clamp_x_then_correct_boundaries(position);
@@ -90,11 +90,11 @@ void resolve_collision_axis_order(ObjectPosition *position) {
             probe.position.x = position->x.v - town_collision_motion.velocity_x.v;
             probe.position.y = position->y.v;
             probe.position.z = position->z.v;
-            x_hit = (call_callee_8008_c_570_global_800_d_0414_parameter(&probe.position, 0) << 16) >= position->x.v;
+            x_hit = (evaluate_probe_adjustment_samples(&probe.position, 0) << 16) >= position->x.v;
             probe.position.x = position->x.v;
             probe.position.y = position->y.v - town_collision_motion.velocity_y.v;
             probe.position.z = position->z.v;
-            y_hit = (call_callee_8008_c_610_global_800_d_0418_parameter(&probe.position, 1) << 16);
+            y_hit = (evaluate_secondary_probe_samples(&probe.position, 1) << 16);
             y_hit = position->y.v < y_hit;
             y_hit ^= 1;
             if (!x_hit && !y_hit) {
@@ -108,7 +108,7 @@ void resolve_collision_axis_order(ObjectPosition *position) {
             probe.position.x = position->x.v - town_collision_motion.velocity_x.v;
             probe.position.y = position->y.v - town_collision_motion.velocity_y.v;
             probe.position.z = position->z.v - town_collision_motion.velocity_y.v;
-            hit = (call_callee_8008_c_570_global_800_d_0414_parameter(&probe.position, 0) << 16) >= position->x.v;
+            hit = (evaluate_probe_adjustment_samples(&probe.position, 0) << 16) >= position->x.v;
             if (hit) {
                 clamp_x_then_correct_boundaries(position);
             } else {
@@ -124,11 +124,11 @@ void resolve_collision_axis_order(ObjectPosition *position) {
             probe.position.x = position->x.v - town_collision_motion.velocity_x.v;
             probe.position.y = position->y.v;
             probe.position.z = position->z.v;
-            x_hit = (call_callee_8008_c_570_global_800_d_0414_parameter(&probe.position, 1) << 16) >= position->x.v;
+            x_hit = (evaluate_probe_adjustment_samples(&probe.position, 1) << 16) >= position->x.v;
             probe.position.x = position->x.v;
             probe.position.y = position->y.v - town_collision_motion.velocity_y.v;
             probe.position.z = position->z.v;
-            y_hit = (call_callee_8008_c_6_b_8_global_800_d_041_c_parameter(&probe.position, 1) << 16) >= position->y.v;
+            y_hit = (evaluate_position_entry_samples(&probe.position, 1) << 16) >= position->y.v;
             if (!x_hit && !y_hit) {
                 if ((abs(position->x.w.i) & 0x3F) < (abs(position->y.w.i) & 0x3F)) {
                     correct_boundaries_then_clamp_x(position);
@@ -140,7 +140,7 @@ void resolve_collision_axis_order(ObjectPosition *position) {
             probe.position.x = position->x.v - town_collision_motion.velocity_x.v;
             probe.position.y = position->y.v - town_collision_motion.velocity_y.v;
             probe.position.z = position->z.v - town_collision_motion.velocity_y.v;
-            hit = (call_callee_8008_c_570_global_800_d_0414_parameter(&probe.position, 1) << 16) >= position->x.v;
+            hit = (evaluate_probe_adjustment_samples(&probe.position, 1) << 16) >= position->x.v;
             if (hit) {
                 clamp_x_then_correct_boundaries(position);
             } else {

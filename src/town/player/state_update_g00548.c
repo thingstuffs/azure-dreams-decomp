@@ -17,7 +17,7 @@ void update_player_global_state(TownPlayerRecord *entity, ObjectPosition *positi
         entity->sub_callback = advance_timed_action_handler;
     } else if ((state->pressed_buttons & PAD_UP) && ((adjustment = town_player_target_adjustment) >= 0)) {
         town_player_target_adjustment = adjustment - 1;
-        entity->facing = 0x800;
+        entity->facing = ANGLE_HALF_TURN;
         entity->timer = 4;
         dispatch_selected_entry_if_nonzero(slow_to_stop_direction_frames, entity, sprite);
         entity->sub_callback = advance_player_toward_target;

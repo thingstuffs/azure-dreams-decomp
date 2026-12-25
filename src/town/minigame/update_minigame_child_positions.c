@@ -61,7 +61,7 @@ void update_minigame_child_positions(PairedIndicators *indicators, struct Object
                 kind = (s32)child_obj->sprite;
                 sprite = (SpriteFrameState *)kind;
                 sprite->flags = SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                color = 0x00808080;
+                color = COLOR_NEUTRAL;
                 sprite->scale_x = sprite->scale_y = ONE / 2;
                 sprite->source = minigame_paired_indicator_sprite_source;
                 sprite->frame_index = 0;

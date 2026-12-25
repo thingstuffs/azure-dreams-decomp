@@ -1,4 +1,3 @@
-#include "modules/town_ovl_3ef1c8.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "town/scene.h"
@@ -10,7 +9,8 @@
 
 #include "town/data.h"
 
-/* Looks up an entry and applies special-case overrides for selectors 0xB and 0x1C. */
+/* Looks up an entry. Selector 0xB also sets the script flag of the current object set and may give the repeat response;
+ * selector 0x1C gives its own script the first time. */
 void *lookup_entry_with_selector_overrides(TownObjectSet *entry_id, s32 unused_arg, s32 selector)
 {
     void *entry_data;
@@ -19,7 +19,7 @@ void *lookup_entry_with_selector_overrides(TownObjectSet *entry_id, s32 unused_a
     entry_table = nico_house_selector_override_entries;
     entry_data = apply_entry_position(entry_table, scene_event_lookup_context, entry_id, selector);
     if (selector == 0xB) {
-        check_ready_or_run_followup();
+        set_current_entry_script_flag();
         if (resolve_entry_flag(entry_table, entry_id, 0xB) != 0) {
             return nico_house_sero_repeat_response;
         }

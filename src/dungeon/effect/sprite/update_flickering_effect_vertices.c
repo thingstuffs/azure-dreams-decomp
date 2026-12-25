@@ -87,8 +87,8 @@ void run_ground_trail_projectile(GroundTrailSpell *spell, ObjectPosition *motion
         if (target == 0) {
             distance_or_script = 0;
             while (distance_or_script < 2) {
-                coord_x = ((actor_data->tile_x + step_x * distance_or_script) << 6) + TILE_SIZE / 2;
-                coord_y = ((actor_data->tile_y + step_y * distance_or_script) << 6) + TILE_SIZE / 2;
+                coord_x = tile_center(actor_data->tile_x + step_x * distance_or_script);
+                coord_y = tile_center(actor_data->tile_y + step_y * distance_or_script);
                 effect = (ObjectNodeHeader *)(coord_x & 0xFFFF);
                 if (check_enabled_neighbor_height((u32)effect, (u16)coord_y,
                     sample_terrain_surface_height((u32)effect, coord_y, TERRAIN_FROM_TOP),
@@ -242,7 +242,7 @@ void update_flickering_effect_vertices(GroundTrailParticle *obj)
     if (obj->state == 1 && obj->timer < 5) {
         obj->aux = 1;
         obj->color.c.r += (0xFF - obj->color.c.r) >> 2;
-        obj->color.c.g += (0x80 - obj->color.c.g) >> 2;
+        obj->color.c.g += (COLOR_NEUTRAL_LEVEL - obj->color.c.g) >> 2;
     } else if (obj->state < 2) {
         height_or_index = (-obj->z.w.i >> 2) + 15;
         if (height_or_index < 16) {
@@ -254,7 +254,7 @@ void update_flickering_effect_vertices(GroundTrailParticle *obj)
     }
 
     obj->angle = (obj->angle + ((rand() & 0xFF)
-                  - (obj->z.w.i << 2))) & 0xFFF;
+                  - (obj->z.w.i << 2))) & ANGLE_MASK;
 
     if (obj->z.v < (s32)0xFFD00000 || obj->state == 3) {
         NODE_MARK_REMOVE(obj);

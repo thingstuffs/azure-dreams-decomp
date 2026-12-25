@@ -11,6 +11,7 @@
 #include "town/event/object.h"
 #include "town/event/state.h"
 #include "town.h"
+#include "shared/direction.h"
 
 /* Creates and initializes the enabled town object using its saved or default position. */
 void initialize_enabled_scene_object(void) {
@@ -106,12 +107,12 @@ void update_entity_sprite_and_effects(TownObjectRecord *entity, ObjectPosition *
             create_shrinking_white_fade_effect(&effect_pos);
         } else {
             sprite->color.c.r -= 8;
-            if ((u32)(sprite->color.c.r & 0xFF) < 0x80U) {
-                sprite->color.c.r = 0x80;
+            if ((u32)(sprite->color.c.r & 0xFF) < COLOR_NEUTRAL_LEVEL) {
+                sprite->color.c.r = COLOR_NEUTRAL_LEVEL;
             }
             sprite->color.c.g -= 0x10;
-            if ((u32)(sprite->color.c.g & 0xFF) < 0x80U) {
-                sprite->color.c.g = 0x80;
+            if ((u32)(sprite->color.c.g & 0xFF) < COLOR_NEUTRAL_LEVEL) {
+                sprite->color.c.g = COLOR_NEUTRAL_LEVEL;
             }
             sprite->color.c.b = sprite->color.c.g;
         }
@@ -158,7 +159,7 @@ void update_bicycle_position_and_heading(TownObjectRecord *object, TownObjectRec
         initialize_object_entries(object, sprite, bicycle_update_entries);
         select_object_value_by_height_band(object, update_context, position, sprite);
         heading = (u16)object->heading;
-        heading += 0x200;
+        heading += ANGLE_STEP;
         heading &= 0xFC00;
     } else {
         TownPlayerRecord *player = NODE_BODY(state);

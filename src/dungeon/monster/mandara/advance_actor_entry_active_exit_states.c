@@ -153,7 +153,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *body, ObjectPosition *p
                 effect_state->mode = 1;
             }
 
-            body->tail.scratch.mandara.palette = sprite->clut + 0x40;
+            body->tail.scratch.mandara.palette = sprite->clut + CLUT_ROWS(1);
             g_dungeon_status.activity_counts.parts.pending_action_count++;
 
             body->action_phase++;
@@ -249,7 +249,7 @@ second_call:
         }
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         body->action_phase++;
-        body->tail.scratch.mandara.palette = sprite->clut + 0x40;
+        body->tail.scratch.mandara.palette = sprite->clut + CLUT_ROWS(1);
         return;
     }
 

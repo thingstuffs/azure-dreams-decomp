@@ -89,7 +89,7 @@ void try_move_carrying_player(PlayerRecord *player, ObjectPosition *motion, Spri
         append_packed_action_record(actor_data, LOG_ACTION_MOVE, 0, 0);
     } else {
         sprite->frameTable = player_carry_frames;
-        direction_index = ((dungeon_state->view.camera_rotation.parts.viewAngle + actor_data->facing + 0x100) >> 9) & 7;
+        direction_index = NEAREST_DIRECTION(dungeon_state->view.camera_rotation.parts.viewAngle + actor_data->facing);
         set_sprite_animation_frame(sprite, player_carry_frames[direction_index], 0, 1);
         player->actor.action_callback.player_handler = handle_carrying_player_input;
         return;

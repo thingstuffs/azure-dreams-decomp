@@ -29,7 +29,7 @@ ActorRecord *spawn_nyuel_slot_g(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_hei
     ActorRecord *secondary;
 
     result = 0;
-    allocation = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    allocation = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (allocation != 0) {
         result = NODE_BODY(allocation);
         result->species = MONSTER_NYUEL;

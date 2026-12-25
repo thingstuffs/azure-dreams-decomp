@@ -23,7 +23,7 @@ typedef struct {
 
 
 /* Advance the animation and handle delayed object spawning. */
-void animate_and_schedule_dungeon_spawn(EntityRec *state, struct ObjectPosition *unused_position,
+void animate_and_schedule_dungeon_spawn(FloorAnimationBody *state, struct ObjectPosition *unused_position,
                                         struct SpriteFrameState *unused_sprite) {
     DungeonItemEntry spawn_data;
     CoordBuf spawn_tile;
@@ -32,28 +32,28 @@ void animate_and_schedule_dungeon_spawn(EntityRec *state, struct ObjectPosition 
     s16 anim_ticks;
     s16 anim_offset;
 
-    anim_ticks = state->x.w.i - 1;
-    state->x.w.i = anim_ticks;
+    anim_ticks = state->row_ticks - 1;
+    state->row_ticks = anim_ticks;
     if (anim_ticks <= 0) {
-        state->x.w.i = 1;
-        anim_offset = state->y.w.i + 8;
-        state->y.w.i = anim_offset;
+        state->row_ticks = 1;
+        anim_offset = state->row + 8;
+        state->row = anim_offset;
         if (anim_offset >= 0x70) {
-            state->y.w.i = 0;
+            state->row = 0;
         }
-        upload_vram_row_and_cache(spawn_animation_vram_rows + (state->y.w.i * 4), 0x7380, 1, 2);
+        upload_vram_row_and_cache(spawn_animation_vram_rows + (state->row * 4), 0x7380, 1, 2);
     }
     if ((test_resident_bit(0xA2) != 0) && (has_saved_entry_key(6, 3) == 0) && (has_active_dungeon_cell_key(6, 3) == 0)) {
         DungeonItemEntry *item = &held_item_record;
         if ((item->subtype != 3) || (item->kind != ITEM_KIND_CRYSTAL)) {
-            if ((s16)state->z.w.frac == 0) {
-                state->z.w.frac = 0x40;
+            if (state->spawn_delay == 0) {
+                state->spawn_delay = 0x40;
             }
         }
     }
-    if ((s16)state->z.w.frac != 0) {
-        state->z.w.frac--;
-        if ((s16)state->z.w.frac == 0) {
+    if (state->spawn_delay != 0) {
+        state->spawn_delay--;
+        if (state->spawn_delay == 0) {
             spawn_data.subtype = 3;
             spawn_data.kind = ITEM_KIND_CRYSTAL;
             spawn_data.amount = 0;

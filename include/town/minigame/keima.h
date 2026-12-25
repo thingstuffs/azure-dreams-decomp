@@ -12,10 +12,10 @@
 #include "town/minigame/entry_state.h"
 
 /* Local entry points for the shared text and tile creators. */
-struct SceneTileObject;
-struct TownTextSpriteInit;
-void func_800201C8(void *callback, struct TownTextSpriteInit *label);
-void func_8002025C(void *callback, const struct SceneTileObject *tile);
+struct MenuLineBody;
+struct TextGlyphBody;
+void func_800201C8(void *callback, struct TextGlyphBody *label);
+void func_8002025C(void *callback, const struct MenuLineBody *tile);
 
 /* Body of the selection node allocated by baken_uriba. The ticket text,
  * grid tiles and row highlight keep this body as their owner. */
@@ -29,22 +29,17 @@ typedef struct KeimaSelectionMenu {
 
 void update_race_track_selection_menu(KeimaSelectionMenu *menu);
 
-/* Each ticket option selects two indices into keima_payout_factors. */
 typedef struct {
     u8 *labels[6];
 } KeimaOptionLabels;
 
+/* The two indices into keima_payout_factors of one ticket option; the payout multiplies both factors. */
 typedef struct {
     s16 first;
     s16 second;
 } KeimaFactorPair;
 
-typedef struct {
-    KeimaFactorPair pair[6];
-} KeimaFactorTable;
-
 extern KeimaOptionLabels race_track_pair_bet_option_labels;
-extern KeimaFactorTable race_track_pair_bet_factor_indices;
 
 /* The table cursor advances eight bytes. The former +0E flag access is
  * the following waypoint's +6, not a sixteen-byte waypoint. */
@@ -161,11 +156,6 @@ typedef struct RaceTrackTimeText {
     char chars[8];
 } RaceTrackTimeText;
 
-typedef struct {
-    s32 v[8];
-} RaceTrackSpriteFrames;
-
-extern RaceTrackSpriteFrames race_track_grid_mesh_indices[];
 extern RaceTrackTimeText race_track_time_text_buffers[];
 extern RaceTrackTimeText race_track_decimal_text_template[];
 

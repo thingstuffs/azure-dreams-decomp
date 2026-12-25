@@ -7,7 +7,7 @@
 
 
 /* Returns 1 when the actor is a party member and either familiar is rustproof. */
-s32 has_anchor_linked_object_flag(ActorRecord *actor) {
+s32 is_actor_equipment_rustproof(ActorRecord *actor) {
     s32 slot_index;
     ActorRecord *linked_object;
 

@@ -60,9 +60,9 @@ void create_scripted_encounter_object(void) {
         sprite->frameTable = beldo_large_frame_set_8;
         sprite->tile_y = origin_y + 7;
         initialize_actor_sprite_and_animation(object, object_attrs, sprite, 0);
-        st->facing = 0xC00;
+        st->facing = 3 * ANGLE_QUARTER_TURN;
         facing_frames = sprite->frameTable;
-        select_sprite_entry(sprite, facing_frames[VIEW_DIRECTION(0xC00)], 0);
+        select_sprite_entry(sprite, facing_frames[VIEW_DIRECTION(3 * ANGLE_QUARTER_TURN)], 0);
         sprite->scale_x = sprite->scale_y = ONE;
         st->flags1C |= ACTOR_HOVERING;
         st->action_work.height = 0;

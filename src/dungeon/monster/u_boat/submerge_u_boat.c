@@ -1,4 +1,5 @@
 #include "shared/entity.h"
+#include "engine/graphics/sprite_list.h"
 #include "common.h"
 #include "engine/node/registration.h"
 #include "shared/object_node.h"
@@ -60,7 +61,7 @@ void submerge_u_boat(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
             if (effect != NULL) {
                 body->tail.scratch.u_boat.effect = effect;
                 effect->update_callback = update_u_boat_dark_spot;
-                register_node(effect, clipped_sprite_renderer_address);
+                register_node(effect, draw_linked_sprites_clipped);
                 effect_state = NODE_BODY(effect);
                 effect_state->duration = 5;
                 effect_state->owner = body;

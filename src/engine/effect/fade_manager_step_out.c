@@ -6,7 +6,6 @@
 #include "shared/sprite_frame_state.h"
 #include "engine/effect.h"
 
-extern s32 D_800814A0;
 
 /* Decreases intensity and marks the object finished when its countdown expires. */
 void fade_manager_step_out(FadeManagerBody *manager, ObjectPosition *unused_position, SpriteFrameState *sprite) {
@@ -27,8 +26,8 @@ void fade_manager_step_out(FadeManagerBody *manager, ObjectPosition *unused_posi
     }
 
     unlink_node_if_registered(manager);
-    /* Removal mark through a flags pointer: as a member store, the D_800814A0 load moves above it. */
+    /* Removal mark through a flags pointer: as a member store, the object_removal_flags load moves above it. */
     flags = &NODE_HEADER(manager)->flags;
     *flags |= NODE_REMOVE;
-    D_800814A0 |= OBJECT_REMOVE_PENDING;
+    object_removal_flags |= OBJECT_REMOVE_PENDING;
 }

@@ -52,7 +52,7 @@ ActorRecord *spawn_clown_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spaw
 
     saved_tile_x = tile_x;
     saved_tile_y = tile_y;
-    created = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    created = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (created != 0) {
 
         result = NODE_BODY(created);
@@ -583,9 +583,9 @@ void choose_clown_move(ActorRecord *body, ObjectPosition *position, SpriteFrameS
                 u16 target_x;
                 u16 target_y;
                 target_x = reference_tile_object.tile_x +
-                    dir_step_x[(actor_data->approach_direction + (primary_actor_record->facing >> 9)) & 7];
+                    dir_step_x[(actor_data->approach_direction + (primary_actor_record->facing >> DIRECTION_SHIFT)) & DIRECTION_MASK];
                 target_y = reference_tile_object.tile_y +
-                    dir_step_y[(actor_data->approach_direction + (primary_actor_record->facing >> 9)) & 7];
+                    dir_step_y[(actor_data->approach_direction + (primary_actor_record->facing >> DIRECTION_SHIFT)) & DIRECTION_MASK];
 
                 if (sprite->tile_x == target_x &&
                     sprite->tile_y == target_y) {
@@ -623,7 +623,7 @@ void choose_clown_move(ActorRecord *body, ObjectPosition *position, SpriteFrameS
             (blocker->flags1C & ACTOR_PLAYER_SIDE) &&
             get_actor_height_difference(blocker, actor_data) < 0x81) {
             if (check_diagonal_side_height(
-                    (actor_data->facing >> 9) & 0xFFFF, sprite->tile_x, sprite->tile_y,
+                    (actor_data->facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x, sprite->tile_y,
                         actor_data->ground_height - HEIGHT_STEP) != 0) {
                 actor_data->movement_queue_state &= PATH_LENGTH_MASK;
                 return;
@@ -639,7 +639,7 @@ void choose_clown_move(ActorRecord *body, ObjectPosition *position, SpriteFrameS
                     target_position->tile_x, target_position->tile_y) != 0) {
                 if (get_actor_height_difference(primary_actor_record, actor_data) < 0x81) {
                     if (check_diagonal_side_height(
-                            (actor_data->facing >> 9) & 0xFFFF, sprite->tile_x, sprite->tile_y,
+                            (actor_data->facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x, sprite->tile_y,
                                 actor_data->ground_height - HEIGHT_STEP) != 0) {
                         actor_data->movement_queue_state &= PATH_LENGTH_MASK;
                         return;
@@ -882,7 +882,7 @@ void finish_actor_action_animation(ActorRecord *body, ObjectPosition *motion, Sp
         SELECT_VIEW_FRAMES(anim, clown_frame_set, actor->facing);
         body->action_timer = 0;
         body->action_phase++;
-        play_sound_if_enabled(0x804);
+        play_sound_if_enabled(AUDIO_MONSTER_STRIKE_2);
         return;
     case ACTOR_ATTACK_STRIKE:
         body->action_timer++;
@@ -1129,14 +1129,14 @@ void damp_actor_motion_and_recenter(ActorRecord *body, ObjectPosition *motion, S
             s32 tile_coord;
             s32 offset_coord;
 
-            tile_coord = sprite->tile_x << 6;
+            tile_coord = sprite->tile_x << TILE_SHIFT;
             offset_coord = motion->x.w.i;
             offset_coord -= TILE_SIZE / 2;
             motion->velocity_x.v = ((tile_coord - offset_coord) << 15) / timer;
 
             offset_coord = motion->y.w.i;
             offset_coord -= TILE_SIZE / 2;
-            tile_coord = sprite->tile_y << 6;
+            tile_coord = sprite->tile_y << TILE_SHIFT;
             motion->velocity_y.v =
                 ((tile_coord - offset_coord) << 15) / body->action_timer;
         }
@@ -1543,7 +1543,7 @@ void create_angled_source_effect(
     ObjectPosition *transform;
     s16 wrapped_angle;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     wrapped_angle = angle;
     if (object != NULL) {
         state = NODE_BODY(object);
@@ -1563,8 +1563,8 @@ void create_angled_source_effect(
         transform = object->position;
         state->center_x = origin->x.v;
         state->center_y = origin->y.v;
-        while (wrapped_angle >= 0x1001) {
-            wrapped_angle -= 0x1000;
+        while (wrapped_angle > ANGLE_FULL_TURN) {
+            wrapped_angle -= ANGLE_FULL_TURN;
         }
 
         transform->x.v = state->center_x + ((state->radius * rcos(wrapped_angle)) << 4);
@@ -1580,7 +1580,7 @@ void create_angled_source_effect(
         state->base_green = display->color.c.g;
         state->base_blue = display->color.c.b;
         select_record_entry_and_value(display, shared_sprite_entries, 0);
-        display->clut = 0x7DCF;
+        display->clut = CLUT_ID(240, 503);
         display->flags |= SPRITE_OWN_CLUT;
     }
 }
@@ -1627,9 +1627,9 @@ void fade_entity_colors_to_neutral(MonsterTintTransition *entity, ObjectPosition
             return;
         }
     } else {
-        colors->view.tint.parts.tint_r += (0x80 - colors->view.tint.parts.tint_r) / entity->ticks;
-        colors->view.tint.parts.tint_g += (0x80 - colors->view.tint.parts.tint_g) / entity->ticks;
-        colors->view.tint.parts.tint_b += (0x80 - colors->view.tint.parts.tint_b) / entity->ticks;
+        colors->view.tint.parts.r += (COLOR_NEUTRAL_LEVEL - colors->view.tint.parts.r) / entity->ticks;
+        colors->view.tint.parts.g += (COLOR_NEUTRAL_LEVEL - colors->view.tint.parts.g) / entity->ticks;
+        colors->view.tint.parts.b += (COLOR_NEUTRAL_LEVEL - colors->view.tint.parts.b) / entity->ticks;
 
         entity->ticks--;
         if (entity->ticks <= 0) {
@@ -1691,19 +1691,19 @@ void advance_clown_cd_cue_effect(ActorRecord *body, ObjectPosition *position, Sp
             return;
         }
         target_color = actor_effect_color_targets[lookup_masked_byte_table(actor)];
-        scene_color->view.tint.parts.tint_r +=
-            (target_color->r - scene_color->view.tint.parts.tint_r) / body->action_timer;
-        scene_color->view.tint.parts.tint_g +=
-            (target_color->g - scene_color->view.tint.parts.tint_g) / body->action_timer;
-        scene_color->view.tint.parts.tint_b +=
-            (target_color->b - scene_color->view.tint.parts.tint_b) / body->action_timer;
+        scene_color->view.tint.parts.r +=
+            (target_color->r - scene_color->view.tint.parts.r) / body->action_timer;
+        scene_color->view.tint.parts.g +=
+            (target_color->g - scene_color->view.tint.parts.g) / body->action_timer;
+        scene_color->view.tint.parts.b +=
+            (target_color->b - scene_color->view.tint.parts.b) / body->action_timer;
         return;
     case ACTOR_REPLACE_CREATE_OVERLAY:
     {
         s16 effect_index;
         s16 spawn_count;
 
-        node = allocate_flagged_object_node(0x12);
+        node = allocate_flagged_object_node(NODE_WITH_SPRITE);
         if (node == NULL) {
             return;
         }

@@ -35,6 +35,8 @@ s32 rand();
 
 /* Both groups initialize the spell link and the tail. Only the burst sets the target coordinates. */
 typedef struct HomingParticleInit {
+    /* PAD: Bytes 0x04-0x0B, 0x12-0x4B keep the body layout.
+     * Nothing uses them after the node is cleared. Observed from creation to removal. */
     TimedSpellBody *spell;
     u8 pad_04[8];
     u16 target_x;
@@ -107,7 +109,7 @@ void update_target_distortion_strike_spell(DistortionStrikeSpellBody *strike, Ob
         particle_callback = &update_shrinking_effect_sprite;
         particle_texture = &secondary_sprite;
         while (count >= 0) {
-            object = allocate_list_node(0x312, &scene_object_list_anchor.next);
+            object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (object != NULL) {
                 s32 scale;
                 void *callback;
@@ -224,7 +226,7 @@ void update_target_distortion_strike_spell(DistortionStrikeSpellBody *strike, Ob
         ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i,
             position->z.w.i - 0x30);
         for (count = 3; count >= 0; count--) {
-            object = allocate_list_node(0x312, &scene_object_list_anchor.next);
+            object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (object != NULL) {
                 void *callback;
                 register_node(object, project_sprite_chain);

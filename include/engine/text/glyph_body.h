@@ -1,18 +1,23 @@
 #ifndef ENGINE_TEXT_GLYPH_BODY_H
 #define ENGINE_TEXT_GLYPH_BODY_H
+
 #include "common.h"
-/* Common observed prefix of the text nodes drawn by build_text_glyph_sprites.
- * create_settings_color_effect copies 0x30 bytes; callback-specific tail and
- * owner fields are intentionally not inferred here. */
+
+/* Node body of one line of text. build_text_glyph_sprites draws the text at the place given; what stands before the
+ * colour belongs to the routine that updates the node. */
 typedef struct TextGlyphBody {
-    u8 pad_00[4];
+    s16 state;
+    s16 timer;      /* ticks until the text shows, or until its node goes */
     u8 *text;
-    u8 pad_08[8];
+    s16 *value;     /* the number the update routine writes into the text */
+    void *owner;    /* body of the game or scene the text belongs to; it tells when the text goes */
     s32 color;
     s16 x;
-    u16 y;
+    s16 y;
     s16 blend_mode;
-    u16 clut;
-    u16 flags;
+    s16 clut;
+    u16 flags;      /* bit 0: draw half transparent; bit 1: do not draw */
+    u8 pad_1E[0x12]; /* the copied start values are 0x30 bytes long */
 } TextGlyphBody;
+
 #endif

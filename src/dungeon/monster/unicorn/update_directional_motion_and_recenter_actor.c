@@ -7,6 +7,7 @@
 #include "dungeon/level/map_cell_flags.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/direction.h"
+#include "shared/audio_commands.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/monster/unicorn.h"
@@ -131,10 +132,10 @@ void fade_and_remove_entity_sprite(ActorRecord *body, ObjectPosition *position, 
                 announce_familiar_defeat(entity);
             }
         }
-        play_sound_if_enabled(0x805);
+        play_sound_if_enabled(AUDIO_DEFEAT);
         body->action_timer = 4;
         body->action_phase++;
-        sprite->clut -= 0x80;
+        sprite->clut -= CLUT_ROWS(2);
                         /* fallthrough */
     case ACTOR_FADE_DEFEAT_FADE_OUT:
         break;

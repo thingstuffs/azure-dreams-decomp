@@ -9,11 +9,11 @@ and MIPS Clang; tests use `unittest`.
 python3 -m unittest discover -s tools/typing/cast_routes -v
 nice -n 10 python3 tools/codemap/codemap.py refresh --root . --workers 4
 nice -n 10 python3 tools/typing/cast_routes/census.py --root . \
-  --out work/cast_routes/census --workers 4 --expected 44128
+  --out work/cast_routes/census --workers 4
 ```
 
-`--expected` is optional: supply the current independent debt count, rather
-than copying an old count. The census reconciles every file to debt_check and
+`--expected N` is optional: it compares the result with the pointer cast count
+that `tools/lint/debt_check.py` gives today. The census reconciles every file to debt_check and
 records its Git revision. AST caches are keyed by source, headers, recipes and
 the extractor. A census is a discovery index, never permission to replay stale
 edits. Refresh it after typing changes. Large facts and receipts belong beneath

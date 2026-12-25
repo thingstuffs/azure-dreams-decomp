@@ -89,7 +89,7 @@ s32 draw_entry_overlays(void) {
                 textured = CUR_PAGE->packetCursor;
                 CUR_PAGE->packetCursor = textured + 1;
                 /* BYTES: The colour and code bytes are stored as one word; four byte stores or setRGB0 change the unit. */
-                *(u32 *)&textured->r0 = 0x808080;
+                *(u32 *)&textured->r0 = COLOR_NEUTRAL;
                 SetPolyFT4(textured);
                 texture_rect = &player_overlay_texture_rect;
                 textured->tpage = GetTPage(2, 2,

@@ -57,7 +57,7 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
     /* fallthrough */
     case ACTOR_FADE_DEFEAT_BEGIN:
         sprite->tpage_abr = BLEND_ADD;
-        sprite->clut -= 0x80;
+        sprite->clut -= CLUT_ROWS(2);
         sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         entity->flags1C = entity->flags1C | ACTOR_NO_STATUS_TINT;
         entity_type = entity->species;

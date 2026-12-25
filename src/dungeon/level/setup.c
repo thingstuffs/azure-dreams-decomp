@@ -17,7 +17,7 @@
 #include "dungeon/item/monster_resource_slots_g00325.h"
 #include "dungeon/menu/state.h"
 #include "engine/scene.h"
-#include "engine/scene/cd_read_request.h"
+#include "engine/scene/command_words.h"
 #include "engine/message/controller.h"
 #include "engine/message/data.h"
 #include "dungeon/actor/state_ids.h"
@@ -118,7 +118,7 @@ void initialize_floor_generation_state(void) {
     build_dungeon_floor();
     dungeon_music_restart_pending = 0;
     camera_transition_timer = 0;
-    set_continuation_value((u8 *)generation_cells - 0x9C14);
+    set_continuation_value(text_glyph_pairs);
 }
 
 /* Clears floor items and dungeon activity state, records floor progress, and loads shared sprite assets. */
@@ -183,7 +183,7 @@ void reset_dungeon_runtime_state(void) {
  * The resource request is drained before timed sequence data is reset.
  */
 void initialize_dungeon_floor_state(void) {
-    ResourceChunkRequest floor_request;
+    CdReadCommand floor_request;
     s32 floor_index;
     RuntimeDispatchState *dungeon_state;
     GameState *globals;
@@ -219,9 +219,9 @@ void initialize_dungeon_floor_state(void) {
     if (dungeon_state->current_entry >= 0x12) {
         floor_index = dungeon_state->current_entry - 0x12;
         request_scene_dispatch_state(0x11);
-        pack_tagged_resource_descriptor(0xC, GAME_STATE, floor_request.words,
+        pack_tagged_resource_descriptor(0xC, GAME_STATE, &floor_request,
                       (floor_index * 0xC) + 0x399D);
-        Control_CD(CdlReadN, floor_request.words, 0);
+        Control_CD(CdlReadN, &floor_request, 0);
         drain_cd_command_queue();
         D_800E3D1C = 0x384;
         globals->log.head.flags |= LOG_DEMO_FLOOR | LOG_PLAYBACK;
@@ -388,7 +388,7 @@ retry_position:
     bind_angle = &player->actor.facing;
     player->actor.sprite_direction = -1;
     player->floor_turns = 0;
-    entity->facing = ANGLE_QUARTER_TURN - ((g_game_work.view.camera_rotation.parts.viewAngle + 0x100) & 0xE00);
+    entity->facing = ANGLE_QUARTER_TURN - ((g_game_work.view.camera_rotation.parts.viewAngle + ANGLE_STEP / 2) & 0xE00);
     create_tracked_effect(&scene_object_list_anchor, 1, &state->frameTable, bind_angle);
 
     clear_flag_mask = ~ACTOR_CARRYING;
@@ -674,7 +674,7 @@ void init_koh_properties_and_entry_tables(void)
     GAME_STATE->carry.player.experience = 0;
     GAME_STATE->carry.player.attack_power = 0;
     GAME_STATE->carry.player.defense_power = 0;
-    GAME_STATE->carry.player.facing = 0x400;
+    GAME_STATE->carry.player.facing = ANGLE_QUARTER_TURN;
     for (i = 3; i >= 0; i--) {
         GAME_STATE->carry.player.status[i].type = 0;
         GAME_STATE->carry.player.status[i].value = 0;
@@ -734,7 +734,7 @@ void initialize_random_effect_position(ObjectPosition *target_position, s16 base
         }
         view->camera_position.vz = target_position->z.w.i - 0x400;
         view->camera_rotation.parts.camera_rotation_x = 0;
-        view->camera_rotation.parts.viewAngle = (rand() & 1) ? 0x800 : -0x800;
+        view->camera_rotation.parts.viewAngle = (rand() & 1) ? ANGLE_HALF_TURN : -ANGLE_HALF_TURN;
         camera->output = &camera->target_x;
         camera->mode = 1;
         camera->transition_frames_left = 0x40;

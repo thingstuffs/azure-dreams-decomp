@@ -36,20 +36,20 @@ ObjectNodeHeader *create_channel_tinted_effect(ColorCyclingShrinkEffect *source,
         color_channel = color_index % 3;
         switch (color_channel) {
         case 0:
-            visual->color.c.r = 0x80;
+            visual->color.c.r = COLOR_NEUTRAL_LEVEL;
             visual->color.c.g = visual->color.c.b = 0;
             break;
         case 1:
-            visual->color.c.g = 0x80;
+            visual->color.c.g = COLOR_NEUTRAL_LEVEL;
             visual->color.c.r = visual->color.c.b = 0;
             break;
         case 2:
-            visual->color.c.b = 0x80;
+            visual->color.c.b = COLOR_NEUTRAL_LEVEL;
             visual->color.c.r = visual->color.c.g = 0;
             break;
         }
         data_ptr = visual;
-        visual->clut = 0x7DCF;
+        visual->clut = CLUT_ID(240, 503);
         visual->flags = visual->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         visual->tpage_abr |= BLEND_ADD_QUARTER;
         visual->flags |= SPRITE_OWN_CLUT;

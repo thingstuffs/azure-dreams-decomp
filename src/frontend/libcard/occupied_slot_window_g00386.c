@@ -23,7 +23,7 @@ void card_boot_format_occupied_slot_window(CardSlotWindow *slot_owner) {
     slot->block->fields.y = 0x91;
 
     slot = slot_owner->pointers[4];
-    format_int_space_padded(card_save_slot_metadata[slot_owner->slot_index].unk_2C, 4, data_buffer);
+    format_int_space_padded(card_save_slot_metadata[slot_owner->slot_index].tower_entry_count, 4, data_buffer);
     remap_flagged_string_bytes(data_buffer);
     slot->draw_commands = build_positioned_text_glyphs(slot_owner->value_glyphs, data_buffer, 1);
     slot->block->fields.x = 0x147;
@@ -61,7 +61,7 @@ void card_boot_populate_slot_window_display(CardSlotWindow *window) {
     func_80023BE4(window->small_panel, 0x2A, 0x14);
     if (card_save_slot_metadata[window->slot_index].marker != 0) {
         card_boot_format_occupied_slot_window(window);
-        if (card_save_slot_metadata[window->slot_index].load_marker != 0) {
+        if (card_save_slot_metadata[window->slot_index].saved_mode.parts.dungeon_save_marker != 0) {
             card_boot_layout_alternate_slot_window(window);
             return;
         }

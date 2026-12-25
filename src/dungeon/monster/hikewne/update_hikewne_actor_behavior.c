@@ -57,7 +57,7 @@ void update_hikewne_actor_behavior(ActorRecord *actor_head, ObjectPosition *cont
     if (actor->flags1C & ACTOR_ASLEEP) {
         if (sprite->frameTable == hikewne_frame_set_2) {
             actor_head->action_id = ACTOR_STATE_ASLEEP;
-            actor_head->action_phase = HIKEWNE_SLEEP_SINK;
+            actor_head->action_phase = HOVERING_SLEEP_SINK;
             actor_head->action_callback.handler = 0;
             actor->flags1C &= ~ACTOR_HOVERING;
             return;

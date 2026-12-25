@@ -6,10 +6,10 @@
 #include "town/minigame/keima.h"
 
 /* Follow the selected row and retire the highlight when the menu closes. */
-void update_tile_row_position(SceneTileObject *tile) {
+void update_tile_row_position(MenuLineBody *tile) {
     KeimaSelectionMenu *menu;
 
-    menu = tile->linked;
+    menu = tile->owner;
     tile->panel.y = (menu->selection * 0xC) + 0x1E;
     if (menu->flags & 0x8000) {
         NODE_MARK_REMOVE(tile);

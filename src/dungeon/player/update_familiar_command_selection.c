@@ -32,7 +32,6 @@ struct ObjectPosition;
 #include "dungeon/effect/camera_follow.h"
 #include "shared/action_log_codes.h"
 #include "shared/audio_commands.h"
-extern char D_80088904[];
 
 
 enum FamiliarCommandPhase {
@@ -68,7 +67,7 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
         call_message_mode_handler();
         if (player->familiar_command_from_menu == 0) {
             if (GAME_STATE->carry_player_FA[1] == 0) {
-                submit_script_with_registered_context(D_80088904);
+                submit_script_with_registered_context(dungeon_familiar_command_directional_button_message);
             } else {
                 submit_script_with_registered_context(dungeon_familiar_command_collar_buttons_label_message);
             }
@@ -82,7 +81,7 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
         if (selection_code != 0xFFF) {
             player->selected_familiar->facing = selection_code;
             append_packed_action_record(actor, LOG_ACTION_FAMILIAR_FACING, player->selected_familiar == player->actor.tail.player.familiars[1],
-                (selection_code >> 9) & 7);
+                (selection_code >> DIRECTION_SHIFT) & DIRECTION_MASK);
         }
         if (player->familiar_command_from_menu == 0) {
             selection_data = player->selected_familiar;

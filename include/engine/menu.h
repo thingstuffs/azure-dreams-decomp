@@ -6,6 +6,7 @@ struct ObjectNodeHeader;
 /* Prototypes of the functions defined in src/engine/menu/. */
 
 #include "common.h"
+#include "shared/sprite_part_command.h"
 #include "engine/menu/selection_menu.h"
 #include "shared/gpu_packets.h"
 #include "sdk/libgpu_types.h"
@@ -26,10 +27,14 @@ typedef struct MenuLinePanel {
     u16 flags;
 } MenuLinePanel;
 
-/* The drawer skips the updater work at the front of the body. */
+/* Node body of a panel or line drawn by build_menu_line_tile_packets. What stands before the panel belongs to the
+ * routine that updates the node. */
 typedef struct MenuLineBody {
-    u8 pad_00[8];
+    s16 state;
+    s16 timer;      /* ticks until the panel shows, or until its node goes */
+    void *owner;    /* body of the game or scene the panel belongs to; it tells when the panel goes */
     MenuLinePanel panel;
+    u8 pad_18[0x10]; /* the copied start values are 0x28 bytes long */
 } MenuLineBody;
 
 /* Callback payload stored immediately after the animated selection owner node header. */
@@ -137,7 +142,7 @@ s16 read_terminal_tagged_entry_value(struct SpritePartTexture *entries);
 void *lookup_item_category_mapped_value(s32 category_index, s32 record_index);
 /* item_effect_descriptor (0x8006E240): the fixed sprite command source of item kind 0x12, used where
  * lookup_item_category_mapped_value would supply a category icon. */
-extern u8 item_effect_descriptor[];
+extern SpritePartCommand item_effect_descriptor[];
 
 /* reset_menu_slot_leaf_records.c */
 void reset_menu_slot_leaf_records(MenuSelectionWidgets *widgets);

@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-/* Body of a child effect eased toward a moving target: update_directional_actor_effect fills it and installs
+/* Body of a child effect eased toward a moving target: update_aimed_paralysis_spell fills it and installs
  * move_effect_toward_target, which advances the 16.16 target by the velocity while ticks_left is positive and
  * moves the node a fifth of the way toward it each frame. */
 typedef struct TargetEasingEffectBody {

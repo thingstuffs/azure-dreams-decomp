@@ -14,7 +14,7 @@ s32 store_charge_for_selected_row(s32 unused_0, s32 unused_1, s32 unused_2, s32 
     u8 kind;
 
     slot = town_scene_root->event_data + town_scene_root->entry_index;
-    kind = selected_scene_row_index;
+    kind = selected_dish_index;
     request[1] = 0x19;
     request[0] = kind;
     slot->progress.event_index = kind;

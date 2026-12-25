@@ -37,7 +37,7 @@ enum ResolvedEffectPhase {
 /* Creates and follows a directional sprite copy, sets target status slot 29, and displays its
    completion message. */
 void process_resolved_item_value(ResolvedItemEffect *effect_state, ObjectPosition *motion, SpriteFrameState *sprite) {
-    ActorRecord *owner = effect_state->owner;
+    ActorRecord *owner = effect_state->spell.caster;
     EffectDirectionOffsets directions = resolved_item_direction_table;
     ObjectNodeHeader *owner_header = NODE_HEADER(owner);
     ObjectPosition *owner_position = owner_header->position;
@@ -50,22 +50,22 @@ void process_resolved_item_value(ResolvedItemEffect *effect_state, ObjectPositio
     s8 *message;
     s8 *cursor;
 
-    switch (effect_state->phase) {
+    switch (effect_state->spell.phase) {
     case RESOLVED_EFFECT_INIT:
         sprite->color.word = COLOR_NEUTRAL;
         sprite->scale_x = sprite->scale_y = ONE;
         select_record_entry_and_value(sprite, (u32)directional_sprite_entries, 0);
         shaded_effect_update_flag = 1;
         effect_state->direction = FACING_DIRECTION(owner->facing);
-        effect_state->phase++;
+        effect_state->spell.phase++;
         /* fallthrough */
     case RESOLVED_EFFECT_FOLLOW_OWNER:
         motion->x.w.i = owner_position->x.w.i;
         motion->y.w.i = owner_position->y.w.i;
         motion->z.w.i = owner_position->z.w.i;
-        if (*effect_state->animation_flags & 0x80) {
+        if (*effect_state->spell.context & 0x80) {
             effect_state->frame = 0;
-            effect_state->phase++;
+            effect_state->spell.phase++;
         }
         break;
     case RESOLVED_EFFECT_SPAWN_COPY:
@@ -78,7 +78,7 @@ void process_resolved_item_value(ResolvedItemEffect *effect_state, ObjectPositio
             projectile->owner = owner;
             projectile->target = owner->target;
             projectile->controller = effect_state;
-            projectile->kind = effect_state->kind;
+            projectile->kind = effect_state->spell.variant;
             projectile->direction = effect_state->direction;
             tile_sprite = NODE_HEADER(owner)->sprite;
             effect_state->tile_x = tile_sprite->tile_x + dir_step_x[effect_state->direction];
@@ -91,7 +91,7 @@ void process_resolved_item_value(ResolvedItemEffect *effect_state, ObjectPositio
                 projectile->has_target = 1;
                 projectile->phase_timer = 0;
                 set_or_clear_actor_status_slot(owner->target, STATUS_DAMAGE_GUARD,
-                                               (effect_state->kind >> 2) + 3 + (generate_random_value() & 3));
+                                               (effect_state->spell.variant >> 2) + 3 + (generate_random_value() & 3));
             } else {
                 projectile->range = 0x20;
                 projectile->phase_timer = 0;
@@ -115,7 +115,7 @@ void process_resolved_item_value(ResolvedItemEffect *effect_state, ObjectPositio
             effect_state->motion = node_position;
             effect_state->value = 0x63;
         }
-        effect_state->phase++;
+        effect_state->spell.phase++;
         break;
     case RESOLVED_EFFECT_FOLLOW_COPY:
         if (effect_state->value == 0x63) {
@@ -131,7 +131,7 @@ void process_resolved_item_value(ResolvedItemEffect *effect_state, ObjectPositio
         }
         if (effect_state->complete != 0) {
             effect_state->frame = 0;
-            effect_state->phase++;
+            effect_state->spell.phase++;
             if (owner->target != NULL) {
                 cursor = get_unused_text_buffer();
                 message = cursor;

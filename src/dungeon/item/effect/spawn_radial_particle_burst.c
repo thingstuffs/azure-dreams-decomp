@@ -46,15 +46,15 @@ void spawn_radial_particle_burst(s16 x, s16 y, s16 z, s16 flags, s32 unused)
         if (flags & 2) {
             texture = rising_sprite_entries;
             sprite->frame_entry = texture;
-            color = 0x808080;
+            color = COLOR_NEUTRAL;
         } else if (flags & 4) {
             texture = moving_sprite_entries;
             sprite->frame_entry = texture;
-            color = 0x808080;
+            color = COLOR_NEUTRAL;
         } else {
             texture = effect_sprite_sources;
             sprite->frame_entry = texture;
-            color = 0x808080;
+            color = COLOR_NEUTRAL;
         }
         frame = sprite->frame_entry;
         texture_data = frame->source;
@@ -87,15 +87,15 @@ void spawn_radial_particle_burst(s16 x, s16 y, s16 z, s16 flags, s32 unused)
             if (flags & 2) {
                 texture = rising_sprite_entries;
                 sprite->frame_entry = texture;
-                color = 0x808080;
+                color = COLOR_NEUTRAL;
             } else if (flags & 4) {
                 texture = moving_sprite_entries;
                 sprite->frame_entry = texture;
-                color = 0x808080;
+                color = COLOR_NEUTRAL;
             } else {
                 texture = effect_sprite_sources;
                 sprite->frame_entry = texture;
-                color = 0x808080;
+                color = COLOR_NEUTRAL;
             }
             frame = sprite->frame_entry;
             texture_data = frame->source;

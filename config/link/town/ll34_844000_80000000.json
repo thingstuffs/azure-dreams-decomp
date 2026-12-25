@@ -13,7 +13,7 @@
   "entries": [
     {
       "row": "town/func_808C4760",
-      "tu": "src/town/scene/print_scene_sequence_number_sno.c",
+      "tu": "src/town/devkit/print_scene_sequence_number_sno.c",
       "home": "town/func_808B7D44",
       "foff": "0x844760",
       "vma": "0x80000760",
@@ -37,7 +37,7 @@
     },
     {
       "row": "town/func_808C47F0",
-      "tu": "src/town/devkit/shop_dispatch_entry_value.c",
+      "tu": "src/town/devkit/propagate_indexed_flag_pair.c",
       "home": "town/func_8087807C",
       "foff": "0x8447F0",
       "vma": "0x800007F0",
@@ -49,7 +49,7 @@
     },
     {
       "row": "town/func_808C4884",
-      "tu": "src/town/devkit/shop_skip_accepted_entries.c",
+      "tu": "src/town/devkit/test_flag_list_terminator.c",
       "home": "town/func_80878110",
       "foff": "0x844884",
       "vma": "0x80000884",
@@ -62,7 +62,7 @@
     },
     {
       "row": "town/func_808C48F4",
-      "tu": "src/town/scene/post_slot_ready_code.c",
+      "tu": "src/town/devkit/set_flag_107_if_entry_bit_0.c",
       "home": "town/func_80883198",
       "foff": "0x8448F4",
       "vma": "0x800008F4",
@@ -74,7 +74,7 @@
     },
     {
       "row": "town/func_808C493C",
-      "tu": "src/town/scene/post_entry_gates_allow_handler.c",
+      "tu": "src/town/devkit/advance_devkit_entry_step_107.c",
       "home": "town/func_808831E0",
       "foff": "0x84493C",
       "vma": "0x8000093C",
@@ -88,7 +88,7 @@
     },
     {
       "row": "town/func_808C49D4",
-      "tu": "src/town/devkit/shop_find_first_eligible_entry.c",
+      "tu": "src/town/devkit/advance_clear_flag_row.c",
       "home": "town/func_80878260",
       "foff": "0x8449D4",
       "vma": "0x800009D4",
@@ -128,7 +128,7 @@
     },
     {
       "row": "town/func_808C4ADC",
-      "tu": "src/town/scene/get_table_entry_plus_global.c",
+      "tu": "src/town/devkit/get_table_entry_plus_global.c",
       "home": "town/func_808BB364",
       "foff": "0x844ADC",
       "vma": "0x80000ADC",
@@ -143,7 +143,7 @@
     },
     {
       "row": "town/func_808C4B40",
-      "tu": "src/town/shop/state/shop_set_indexed_flag.c",
+      "tu": "src/town/devkit/set_indexed_flag.c",
       "home": "town/func_80878670",
       "foff": "0x844B40",
       "vma": "0x80000B40",
@@ -160,7 +160,7 @@
     },
     {
       "row": "town/func_808C4B90",
-      "tu": "src/town/shop/state/shop_clear_indexed_flag.c",
+      "tu": "src/town/devkit/clear_indexed_flag.c",
       "home": "town/func_808786C0",
       "foff": "0x844B90",
       "vma": "0x80000B90",
@@ -177,7 +177,7 @@
     },
     {
       "row": "town/func_808C4BE4",
-      "tu": "src/town/shop/state/shop_test_indexed_flag.c",
+      "tu": "src/town/devkit/test_indexed_flag.c",
       "home": "town/func_80878714",
       "foff": "0x844BE4",
       "vma": "0x80000BE4",
@@ -213,13 +213,13 @@
       "size": 36,
       "bindings": {
         "0x80702C14": "0x00000DF8",
-        "0x807030B0": "0x00000E60"
+        "0x807030A0": "0x00000E50"
       },
       "evidence": "placement: re-homed from relinked copy town/func_80883524 onto town/func_80878A54; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "town/func_808C4CB0",
-      "tu": "src/town/scene/setup_data_resolve_record_indices.c",
+      "tu": "src/town/devkit/setup_data_and_resolve_record_indices.c",
       "home": "town/func_808BB5EC",
       "foff": "0x844CB0",
       "vma": "0x80000CB0",

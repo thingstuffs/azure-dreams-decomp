@@ -6,7 +6,6 @@ struct ActorRecord;
 #include "common.h"
 #include "shared/game_state.h"
 #include "dungeon/monster/ghosh/entries.h"
-#include "dungeon/monster/unaligned_word.h"
 #include "shared/object_node.h"
 #include "shared/entity.h"
 #include "shared/vector.h"
@@ -161,7 +160,6 @@ typedef struct GhoshBossTileOffsets {
     u8 tile[12][2];
 } GhoshBossTileOffsets;
 
-extern GhoshActorTileOffsets ghosh_actor_tile_offsets[];
 extern GhoshBossTileOffsets ghosh_boss_tile_offsets[];
 extern u8 ghosh_sleep_enter_direction_frames[];
 extern u8 ghosh_wake_direction_frames[];

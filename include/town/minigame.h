@@ -37,6 +37,8 @@ typedef struct TimedSoundObject {
 
 /* State and countdown for the slot-machine image animation. */
 typedef struct MinigameImageAnimationObject {
+    /* PAD: Bytes 0x00-0x5B keep the body layout.
+     * Nothing uses them after the node is cleared. Observed from creation to removal. */
     /* 0x00 */ u8 pad_00[0x5C];
     /* 0x5C */ s16 state;
     /* 0x5E */ s16 timer;
@@ -134,11 +136,11 @@ struct GymMeshWork;
 struct LitMeshSprite;
 void rotate_gym_mesh_y(struct GymMeshWork *work, ObjectPosition *position, struct LitMeshSprite *sprite);
 void rotate_gym_mesh_x(struct GymMeshWork *work, ObjectPosition *position, struct LitMeshSprite *sprite);
-void tick_scene_value_text(TownCollectionText *message);
-void tick_summed_scene_value_text(TownCollectionText *text);
+void tick_scene_value_text(TextGlyphBody *message);
+void tick_summed_scene_value_text(TextGlyphBody *text);
 void tick_timed_sound(TimedSoundObject *object);
-struct GymSpriteObject;
-void update_linked_four_column_number(struct GymSpriteObject *sprite_object);
+struct TextGlyphBody;
+void update_linked_four_column_number(struct TextGlyphBody *sprite_object);
 void update_minigame_image_animation(MinigameImageAnimationObject *anim);
 void update_minigame_scroll(SlotReelBody *reel);
 void run_timed_value_decrease(TimedValueDecreaseObject *sequence, ObjectPosition *position);
@@ -150,7 +152,6 @@ void update_betting_effect(TownEffect *effect);
 void update_minigame_transition(MinigameTransitionObject *digit, ObjectPosition *position, LitMeshSprite *display);
 /* Mode-three record setup (town/scene/configure_set_mode_n_d.c) as the minigame constructors call it. */
 #include "town/data.h"
-extern RECT casino_palette_rect_init;   /* initializer of the casino palette rectangle (112, 449, 48, 1) */
 extern SpritePartTexture casino_banner_glyph_buffer[];
 extern CollisionBounds casino_main_model_bounds[]; /* bounds of the betting model's scene node */
 extern CollisionBounds casino_digit_bounds[];
@@ -186,11 +187,10 @@ s32 initialize_gym_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s
 
 extern u8 snowball_actor_jump_animation[];
 struct TownPlayerRecord;
-void update_gym_lane_selection(struct TownPlayerRecord *unused, EntityRec *object);
+void update_gym_lane_selection(struct TownPlayerRecord *unused, ObjectPosition *object);
 extern u8 mogura_horizontal_frames[];
 extern u8 mogura_vertical_frames[];
 
-extern TownRewardValues pickup_denomination_reward_units;
 /* Three text addresses, one per column, that initialize_mole_minigame copies and stores into its column text
  * sprites (refresh_mogura_counter_text writes the counters' digits into the second table's texts). */
 typedef struct MoleColumnTexts {
@@ -198,13 +198,12 @@ typedef struct MoleColumnTexts {
 } MoleColumnTexts;
 
 extern MoleColumnTexts mogura_counter_label_texts;
-extern TownRewardValues bouncing_pickup_after_hit_reward_units;
 
 struct KeimaSelectionMenu;
-struct MinigameTextValueObject;
+struct TextGlyphBody;
 struct ObjectPosition;
 struct SpriteFrameState;
-void update_minigame_text_value(struct MinigameTextValueObject *text_value, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void update_minigame_text_value(struct TextGlyphBody *text_value, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void update_snowball_target(struct SnowballTargetBody *, ObjectPosition *, SpriteFrameState *);
 struct KeimaExitState;
 void format_inactive_entry_value(struct KeimaExitState *);
@@ -216,11 +215,6 @@ void update_tako_target(struct TakoChildBody *, ObjectPosition *, SpriteFrameSta
 void update_tako_minigame(TakoMinigameState *);
 extern ObjectNodeHeader *race_track_payout_widget;
 
-/* Scale tables read along the minigame movement path. */
-typedef struct HalfTable {
-    u16 value[6];
-} HalfTable;
-
 struct KeimaFadeState;
 void advance_timed_color_fade(struct KeimaFadeState *effect, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 extern u8 snowball_target_rebound_frames_a[0x28];
@@ -228,8 +222,6 @@ extern u8 snowball_target_rebound_frames_b[0x68];
 extern u8 snowball_target_terminal_hit_frames[0x40];
 extern u8 snowball_target_finish_frames_a[0x28];
 extern u8 snowball_target_finish_frames_b[0x28];
-extern HalfTable mogura_hit_scale_x_table;
-extern HalfTable mogura_hit_scale_y_table;
 
 struct TownCollectionLine;
 

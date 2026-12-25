@@ -6,7 +6,7 @@
  * four-byte entries. */
 
 
-/* Calls process_flagged_entries_after_header with the scene shop item entries. */
-void process_entry_list_mode_1(void) {
+/* Sells the flagged entries of the scene shop list. */
+void sell_scene_shop_item_entries(void) {
     process_flagged_entries_after_header(scene_shop_item_entries);
 }

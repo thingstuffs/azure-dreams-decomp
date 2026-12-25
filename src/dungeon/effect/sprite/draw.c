@@ -136,14 +136,14 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                     left_z = (rsin(angle) * geometry->amplitude) >> 0x10;
                     layout->vertices[0].vz = layout->vertices[2].vz = left_z;
                     angle += geometry->angle_step;
-                    if (angle >= 0x1001) {
-                        angle -= 0x1000;
+                    if (angle > ANGLE_FULL_TURN) {
+                        angle -= ANGLE_FULL_TURN;
                     }
                     right_z = (rsin(angle) * geometry->amplitude) >> 0x10;
                     layout->vertices[1].vz = layout->vertices[3].vz = right_z;
                     angle -= geometry->angle_step;
                     if (angle < 0) {
-                        angle += 0x1000;
+                        angle += ANGLE_FULL_TURN;
                     }
                     if ((part->flags ^ layout->sprite_flags) & 1) {
                         s32 left_x, width;
@@ -322,8 +322,8 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                     half += 1;
                 } while (half < 2);
                 angle += geometry->angle_step;
-                if (angle >= 0x1001) {
-                    angle -= 0x1000;
+                if (angle > ANGLE_FULL_TURN) {
+                    angle -= ANGLE_FULL_TURN;
                 }
                 column++;
                 strip_x += 1;

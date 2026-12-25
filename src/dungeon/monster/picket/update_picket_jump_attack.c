@@ -66,7 +66,7 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
         if ((sprite->frame_index == state &&
              (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
-            play_sound_if_enabled(0x808);
+            play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
             body->height_offset.value = 0;
             body->action_state_flags |= ACTION_NO_GRAVITY;
             motion->velocity_z.v = -0xB0000;

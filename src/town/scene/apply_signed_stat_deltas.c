@@ -4,16 +4,15 @@
 #include "town/scene.h"
 
 /* Invoke the callback and add two signed deltas to the current stats. */
-void apply_signed_stat_deltas(void *deltas)
+void apply_signed_stat_deltas(SignedPair16 *deltas)
 {
-    const SignedPair16 *stat_deltas = deltas;
     TownPositionState *first_stats;
     TownPositionState *second_stats;
 
     town_scene_root->services->callback_258(1);
 
     first_stats = town_scene_root->position;
-    first_stats->x += stat_deltas->x;
+    first_stats->x += deltas->x;
     second_stats = town_scene_root->position;
-    second_stats->y += stat_deltas->y;
+    second_stats->y += deltas->y;
 }

@@ -124,7 +124,7 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
         flags_page = (DungeonObjectFlagPage *)0x80080000;
     }
     if ((flags_page->pending_sound != 0) && (dungeon_button_latch == 0) && (read_sound_mode_blocking_status(1) == 0)) {
-        SD_Call(0x200);
+        SD_Call(AUDIO_PLAY_SEQUENCE);
         flags_page->pending_sound = 0;
         scene_music_hold = 1;
     }
@@ -144,7 +144,7 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
         queue_view_slot(1);
         set_camera_targets(0, &dungeon_camera_targets.rotation, 2);
     }
-    player->actor.action_count = (world_object->camera_rotation.parts.viewAngle >> 9) & 7;
+    player->actor.action_count = FACING_DIRECTION(world_object->camera_rotation.parts.viewAngle);
     g_dungeon_status.flags &= 0xFFCF;
     if ((g_dungeon_status.activity_counts.word == previous_dungeon_activity_snapshot.activity_counts) && (g_dungeon_status.active_actor == previous_dungeon_activity_snapshot.active_actor)
         && (g_dungeon_status.pending_display_owner == previous_dungeon_activity_snapshot.pending_display_owner)

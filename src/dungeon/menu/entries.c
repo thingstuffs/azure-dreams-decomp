@@ -1,4 +1,5 @@
 /* Paged menu records, cursor input, widget setup, resource lifetime, and drawing packets. */
+#include "sdk/libc.h"
 #include "engine/graphics.h"
 #include "engine/item.h"
 #include "shared/audio_commands.h"
@@ -193,7 +194,7 @@ char *pack_selected_menu_entries(s32 held_entry_set, s32 position, s32 entry_cou
         }
         entry = find_menu_entry_occurrence(held_entry_set, position * 8);
         for (i = 0; i < entry_count; i++) {
-            strncpy(buffer + i * 0x12, &GAME_STATE->text_records[entry], 0x12);
+            strncpy(buffer + i * 0x12, GAME_STATE->text_records[entry].text, 0x12);
             entry = find_menu_entry_from_index(held_entry_set, entry + 1);
         }
     }
@@ -210,55 +211,33 @@ void *get_mapped_menu_table_entry(s32 row_id, s32 entry_index)
     return name_entry_preset_names + (row * 0x41) + (entry_index * 0xD);
 }
 
-/* Builds a page of matching menu records, including five fixed entries on the first page. */
-s32 build_menu_text_page(s32 context, s32 scroll_y, s32 entry_count, s32 list_type) {
+/* Builds the page of eight names at a scroll position: five preset names come first, then the matching records. */
+char *build_menu_text_page(s32 context, s32 position, s32 entry_count, s32 list_type) {
+    char *buffer;
+    s32 entry;
     s32 slot;
-    s32 dest;
-    s32 entry_type;
-    s32 text_table;
-    s32 buffer;
 
-    entry_type = list_type;
-    scroll_y /= 72;
+    position /= 72;
     buffer = allocate_node_body(0x91);
-    if (buffer != 0) {
-        entry_count -= scroll_y * 8;
-        if (entry_count >= 9) {
+    if (buffer != NULL) {
+        entry_count -= position * 8;
+        if (entry_count > 8) {
             entry_count = 8;
         }
-        if (scroll_y == 0) {
-            slot = 0;
-            dest = slot;
-            scroll_y = buffer;
-            do {
-                func_80069E88(scroll_y, get_mapped_menu_table_entry(entry_type, slot | dest), 0x12);
-                slot += 1;
-                scroll_y += 0x12;
-            } while (slot < 5);
-            scroll_y = find_menu_entry_pair_occurrence(context, entry_type, 0);
-            if (slot < entry_count) {
-                text_table = 0x800157C0;
-                dest = (slot * 0x12) + buffer;
-                do {
-                    func_80069E88(dest, (scroll_y * 0x13) + text_table, 0x12);
-                    scroll_y = find_menu_entry_by_pair_from_index(context, entry_type, scroll_y + 1);
-                    slot += 1;
-                    dest += 0x12;
-                } while (slot < entry_count);
-                return buffer;
+        if (position == 0) {
+            for (slot = 0; slot < 5; slot++) {
+                func_80069E88(buffer + slot * 0x12, get_mapped_menu_table_entry(list_type, slot + position * 8), 0x12);
+            }
+            entry = find_menu_entry_pair_occurrence(context, list_type, 0);
+            for (; slot < entry_count; slot++) {
+                func_80069E88(buffer + slot * 0x12, GAME_STATE->text_records[entry].text, 0x12);
+                entry = find_menu_entry_by_pair_from_index(context, list_type, entry + 1);
             }
         } else {
-            scroll_y = find_menu_entry_pair_occurrence(context, entry_type, (scroll_y * 8) - 5);
-            slot = 0;
-            if (entry_count > 0) {
-                text_table = 0x800157C0;
-                dest = buffer;
-                do {
-                    func_80069E88(dest, (scroll_y * 0x13) + text_table, 0x12);
-                    scroll_y = find_menu_entry_by_pair_from_index(context, entry_type, scroll_y + 1);
-                    slot += 1;
-                    dest += 0x12;
-                } while (slot < entry_count);
+            entry = find_menu_entry_pair_occurrence(context, list_type, position * 8 - 5);
+            for (slot = 0; slot < entry_count; slot++) {
+                func_80069E88(buffer + slot * 0x12, GAME_STATE->text_records[entry].text, 0x12);
+                entry = find_menu_entry_by_pair_from_index(context, list_type, entry + 1);
             }
         }
     }
@@ -549,9 +528,8 @@ void advance_enabled_menu_stream(MenuProgressState *progress) {
  * four, then draws it with shared_primitive_color.
  */
 void draw_menu_progress_bar(MenuProgressState *progress, s32 current, s32 maximum) {
-    RECT rect;
+    RECT rect = { -56, 8, 120, 0 };
 
-    rect = menu_progress_bar_rect[0];
     rect.h = (current * 0x90 / maximum) + 4;
     build_tinted_gradient_rect(&progress->commands->bar.top.command,
                                &rect, &shared_primitive_color);
@@ -592,7 +570,7 @@ void position_scaled_entries(ItemMenuPart **parts, s32 scale_numerator, s32 scal
 /* Loads row text resources as their objects enter the display range and retires them when they leave. */
 void refresh_menu_entry_resources(ItemMenuPart **parts, char *resource_names)
 {
-    MenuRowName name_buffer;
+    char name[0x20];
     s32 name_offset;
     s32 entry_index;
     ItemMenuPart **entry_slot;
@@ -604,12 +582,12 @@ void refresh_menu_entry_resources(ItemMenuPart **parts, char *resource_names)
         ItemMenuPart *entry = *entry_slot;
         ItemMenuPartPosition *position = entry->position;
         s32 row_y = position->y;
-        name_buffer.prefix = menu_entry_name_prefix;
+        memcpy(name, &menu_entry_name_prefix, sizeof(menu_entry_name_prefix));
 
         if (row_y >= 0x79) {
             if (entry->handler == 0) {
-                strncat(&name_buffer, resource_names + name_offset, 0x12);
-                (*entry_slot)->handler = func_8004DC14((char *)&name_buffer, 1);
+                strncat(name, resource_names + name_offset, 0x12);
+                (*entry_slot)->handler = func_8004DC14(name, 1);
             }
         } else if (entry->handler != 0) {
             flag_optional_object_for_removal(entry->handler);
@@ -740,18 +718,18 @@ void initialize_menu_header_records(MenuProgressState *unused, ItemMenuDisplayLi
     s32 *first_word;
 
     block->words[0] = defaults_a->words[0];
-    first_word = &defaults_b->unk0;
+    first_word = &defaults_b->rotation_xy;
     block->words[1] = defaults_a->words[1];
     block->words[2] = defaults_a->words[2];
     block->words[3] = defaults_a->words[3];
 
-    position->words.unk0 = *first_word;
-    position->words.unk4 = defaults_b->unk4;
-    position->words.unk8 = defaults_b->unk8;
+    position->words.rotation_xy = *first_word;
+    position->words.rotation_z_offset_x = defaults_b->rotation_z_offset_x;
+    position->words.offset_yz = defaults_b->offset_yz;
 
     header->display = &block->display;
     header->position = position;
-    header->unk_00 = 0;
+    header->draw_commands = 0;
 
     header->display->x = -0x58;
     header->display->y = -0x40;
@@ -834,9 +812,9 @@ s32 allocate_menu_object_buffers(MenuPanelBody *panel, s32 buffer_param)
 
         progress->commands = commands;
         if (commands != 0) {
-            progress->display_position.words.unk0 = display_vector_defaults.unk0;
-            progress->display_position.words.unk4 = display_vector_defaults.unk4;
-            progress->display_position.words.unk8 = display_vector_defaults.unk8;
+            progress->display_position.words.rotation_xy = display_vector_defaults.rotation_xy;
+            progress->display_position.words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
+            progress->display_position.words.offset_yz = display_vector_defaults.offset_yz;
             set_menu_part_vectors(progress->entries, &progress->display_position, 15);
             success = 1;
         }

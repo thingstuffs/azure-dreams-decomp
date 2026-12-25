@@ -29,11 +29,11 @@ void move_color_channels_toward_neutral(SpriteColor *channels)
         }
         channels->c.r = value + (adjusted_delta >> 2);
     } else {
-        channels->c.r = 0x80;
+        channels->c.r = COLOR_NEUTRAL_LEVEL;
     }
 
     value = channels->c.g;
-    delta = 0x80 - value;
+    delta = COLOR_NEUTRAL_LEVEL - value;
     magnitude = delta;
     magnitude = abs(magnitude);
     if (magnitude >= 5) {
@@ -43,18 +43,18 @@ void move_color_channels_toward_neutral(SpriteColor *channels)
         }
         channels->c.g = value + (adjusted_delta >> 2);
     } else {
-        channels->c.g = 0x80;
+        channels->c.g = COLOR_NEUTRAL_LEVEL;
     }
 
     value = channels->c.b;
-    delta = 0x80 - value;
+    delta = COLOR_NEUTRAL_LEVEL - value;
     magnitude = delta;
     magnitude = abs(magnitude);
     if (magnitude >= 5) {
         adjusted_delta = delta;
         channels->c.b = value + (adjusted_delta / 4);
     } else {
-        channels->c.b = 0x80;
+        channels->c.b = COLOR_NEUTRAL_LEVEL;
     }
 }
 

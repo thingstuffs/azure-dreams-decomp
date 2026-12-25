@@ -13,7 +13,7 @@
 /* Sets the global flag, runs the setup sequence, and processes both global data blocks. */
 void play_movie_and_reload_town_files(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
     scene_music_hold = 1;
-    SD_Call(0x7F);
+    SD_Call(AUDIO_STOP_ALL);
     drain_audio_commands_and_service_channels();
     SD_Call(0x60C);
     drain_audio_commands_and_service_channels();

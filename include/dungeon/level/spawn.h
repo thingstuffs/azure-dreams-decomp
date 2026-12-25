@@ -17,7 +17,6 @@
 #include "dungeon/item.h"
 struct ObjectNodeHeader;
 typedef MonsterFactory SpawnFunc;
-#define floor_spawns_isolated_8028BF0C_PAGE_8008 ((u8 *)0x80080000)
 extern u16 spawn_category_weight_totals[];
 #include "modules/town_ovl_3fe0d0_p00.h"
 #include "engine/entity/experience_data.h"
@@ -25,8 +24,6 @@ extern u16 spawn_category_weight_totals[];
 #include "dungeon/level/floor_object_sprite_sources.h"
 #include "dungeon/system.h"
 extern void func_80042640(void *, s32);
-extern MonsterResourceSlot *find_or_retain_sprite_resource_slot(s32, s32);
-s32 linked_sprite_renderer_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern void *floor_digit_sprite_sources[];
 extern u8 floor_label_sprite_source[];
 extern u8 special_floor_label_sprite_source[];

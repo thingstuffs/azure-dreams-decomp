@@ -6,12 +6,12 @@
 /* Increments three state bytes while the first is below 0x80, otherwise sets flag bits. */
 void brighten_scene_tint(GhoshBrightenBody *effect)
 {
-    u8 state_value = g_game_work.view.tint.parts.tint_r;
+    u8 state_value = g_game_work.view.tint.parts.r;
 
-    if (state_value < 0x80U) {
-        g_game_work.view.tint.parts.tint_r = state_value + 4;
-        g_game_work.view.tint.parts.tint_g += 4;
-        g_game_work.view.tint.parts.tint_b += 4;
+    if (state_value < COLOR_NEUTRAL_LEVEL) {
+        g_game_work.view.tint.parts.r = state_value + 4;
+        g_game_work.view.tint.parts.g += 4;
+        g_game_work.view.tint.parts.b += 4;
         return;
     }
 

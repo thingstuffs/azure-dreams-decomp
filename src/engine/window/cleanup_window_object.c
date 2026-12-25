@@ -11,7 +11,7 @@ void cleanup_window_object(WindowObjectBody *window) {
 
     if (window->finished[0] == 1 && window->finished[1] == 1) {
         clear_graphics_record(window->controller);
-        clear_word(&window->render.model->unk_00);
+        clear_word(&window->render.model->in_use);
         unlink_owner_list_node(&window->owner_link);
         node = NODE_HEADER(window);
         unlink_node(node);

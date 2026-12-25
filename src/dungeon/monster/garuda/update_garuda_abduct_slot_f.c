@@ -134,8 +134,8 @@ void update_garuda_abduct_slot_f(ActorRecord *actor, ObjectPosition *motion, Spr
         attempts = 0x40;
         reverse_angle = entity->facing;
         saved_y = target_sprite->tile_y;
-        reverse_angle = (reverse_angle + ANGLE_HALF_TURN) & 0xFFF;
-        direction = reverse_angle >> 9;
+        reverse_angle = (reverse_angle + ANGLE_HALF_TURN) & ANGLE_MASK;
+        direction = reverse_angle >> DIRECTION_SHIFT;
         /* Search up to 63 alternative tile pairs, then restore the original tile. */
         for (;;) {
             attempts -= 1;
@@ -235,7 +235,7 @@ commit_tile_positions:
         motion->x.v = tile_center(sprite->tile_x) << 16;
         final_y = sprite->tile_y;
         motion->velocity_x.v = motion->velocity_y.v = 0;
-        motion->y.v = (final_y * 64 + TILE_SIZE / 2) << 16;
+        motion->y.v = tile_center(final_y) << 16;
         target_actor->action_callback.handler = actor->tail.scratch.garuda.saved_handler;
         spend_actor_mp(entity, MP_POINTS(1));
         actor->action_callback.handler = garuda_slot_f_action_callback;

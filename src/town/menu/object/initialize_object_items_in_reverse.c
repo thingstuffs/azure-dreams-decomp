@@ -2,6 +2,7 @@
 
 #include "town/menu/motion.h"
 #include "town/menu/object.h"
+#include "shared/direction.h"
 
 /* Initializes the object's items in reverse order and sets its default fields. */
 s32 initialize_object_items_in_reverse(struct DoorTransitionEffect *effect, struct ObjectPosition *origin, s32 item_count) {
@@ -19,7 +20,7 @@ s32 initialize_object_items_in_reverse(struct DoorTransitionEffect *effect, stru
     }
 
     effect->angle_x = 0;
-    effect->angle_y = 0x800;
+    effect->angle_y = ANGLE_HALF_TURN;
     effect->angle_z = 0;
     effect->extent = 0x180;
     effect->intensity = 0;

@@ -432,7 +432,8 @@
         "0x80171728": "0x80153650",
         "0x80173D4C": "0x801559E0",
         "0x8016D568": "0x8016D568",
-        "0x801588A4": "0x801588A4"
+        "0x801588A4": "0x801588A4",
+        "0x80174574": "0x8015607C"
       },
       "evidence": "LL3a attestation sha256:0f4804bebf457fd3408f473d4256c9fbf4d6c6c0c1a561ea97e7dd329fa99f9f; current-TU paired HI16/LO16 relocation screen; scoped window gate"
     },
@@ -446,7 +447,8 @@
       "bindings": {
         "0x80173D4C": "0x80173D4C",
         "0x8016D568": "0x8016D568",
-        "0x801588A4": "0x801588A4"
+        "0x801588A4": "0x801588A4",
+        "0x80174574": "0x8015607C"
       },
       "evidence": "; LL3a preserves prior rule-3 binding"
     },

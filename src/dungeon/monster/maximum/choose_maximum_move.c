@@ -25,7 +25,6 @@
 #include "dungeon/monster/maximum.h"
 #include "dungeon/actor/effect.h"
 
-extern s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/item/actor_target.h"
@@ -104,7 +103,7 @@ void choose_maximum_move(ActorRecord *body, ObjectPosition *position, SpriteFram
             } else {
                 u32 follow_offset;
 
-                follow_offset = (actor->approach_direction + (primary_actor_record->facing >> 9)) & 7;
+                follow_offset = (actor->approach_direction + (primary_actor_record->facing >> DIRECTION_SHIFT)) & DIRECTION_MASK;
                 target_x = reference_tile_object.tile_x + dir_step_x[follow_offset];
                 target_y = reference_tile_object.tile_y + dir_step_y[follow_offset];
                 if (sprite->tile_x == (u16)target_x && sprite->tile_y == (u16)target_y) {
@@ -139,7 +138,7 @@ void choose_maximum_move(ActorRecord *body, ObjectPosition *position, SpriteFram
             if ((blocker != 0) && (blocker->flags1C & ACTOR_PLAYER_SIDE) &&
                 (get_actor_height_difference(blocker, actor) < 0x81) &&
                 (check_diagonal_side_height(
-                     (actor->facing >> 9) & 0xFFFF,
+                     (actor->facing >> DIRECTION_SHIFT) & 0xFFFF,
                      sprite->tile_x, sprite->tile_y,
                      actor->ground_height - HEIGHT_STEP) != 0)) {
                 actor->movement_queue_state &= PATH_LENGTH_MASK;
@@ -157,7 +156,7 @@ void choose_maximum_move(ActorRecord *body, ObjectPosition *position, SpriteFram
                                        reference_tile_object.tile_y) != 0) {
                     if (get_actor_height_difference(primary_actor_record, actor) < 0x81) {
                         if (check_diagonal_side_height(
-                                (actor->facing >> 9) & 0xFFFF,
+                                (actor->facing >> DIRECTION_SHIFT) & 0xFFFF,
                                 sprite->tile_x, sprite->tile_y,
                                 actor->ground_height - HEIGHT_STEP) != 0) {
                             actor->movement_queue_state &= PATH_LENGTH_MASK;

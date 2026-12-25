@@ -7,10 +7,10 @@
 #include "town/minigame.h"
 
 /* Submits text for a zero-state entry and sets flags when requested by its configuration. */
-void update_value_text_entry(TextEntryObject *text_entry) {
+void update_value_text_entry(TextGlyphBody *text_entry) {
     TakoMinigameState *text_config;
 
-    text_config = text_entry->configuration;
+    text_config = text_entry->owner;
     if (text_entry->state == 0) {
         format_decimal_field_space_padded(*text_entry->value, strlen(text_entry->text),
             text_entry->text);

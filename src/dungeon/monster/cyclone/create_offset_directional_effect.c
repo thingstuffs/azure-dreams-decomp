@@ -8,6 +8,7 @@
 
 
 #include "dungeon/monster/cyclone.h"
+#include "shared/direction.h"
 
 /* Creates a directional effect and applies the supplied position offsets. */
 ObjectNodeHeader *create_offset_directional_effect(ActorRecord *body, ObjectPosition *position, SpriteFrameState *source_sprite) {
@@ -25,7 +26,7 @@ ObjectNodeHeader *create_offset_directional_effect(ActorRecord *body, ObjectPosi
         angle = body->facing;
         direction_state = NODE_BODY(effect);
         biased_angle = angle;
-        direction_state->direction_index = (angle % 4096) >> 9;
+        direction_state->direction_index = (angle % ANGLE_FULL_TURN) >> DIRECTION_SHIFT;
         direction_state->base_clut = body->tail.scratch.cyclone.base_clut;
         sprite = effect->sprite;
         sprite->animation_resource = source_sprite->animation_resource;

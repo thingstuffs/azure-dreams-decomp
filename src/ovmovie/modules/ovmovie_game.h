@@ -23,11 +23,14 @@ typedef struct {
     MovieBuffer buffers;
     s32 done;
     s32 width, height;
+    u32 stream_ring[0x20][0x800 / sizeof(u32)];  /* the sectors as they arrive */
+    u32 strip_pixels[0x5A00 / sizeof(u32)];      /* one decoded strip, uploaded by the completion callback */
+    u32 coded_frames[2][0xD070 / sizeof(u32)];   /* run-length data for the picture decoder, one frame each */
 } MovieState;
 typedef struct { u8 pad00[8]; u32 frame; u8 pad0C[4]; u16 width, height; } FrameInfo;
 
 extern s32 movie_rgb24_one_shot_pending;
-extern s32 movie_frame_number, movie_stop_frame, movie_strip_x_offset, movie_strip_y_offset, movie_rgb24_mode, D_801781E4;
+extern s32 movie_frame_number, movie_stop_frame, movie_strip_x_offset, movie_strip_y_offset, movie_rgb24_mode, movie_uses_full_height;
 extern u8 movie_cd_status[8];
 extern MovieState *active_movie;
 #include "slus/data.h"

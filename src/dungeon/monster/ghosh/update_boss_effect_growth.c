@@ -7,6 +7,7 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/monster/ghosh.h"
 #include "dungeon/monster/ghosh_frames.h"
+#include "shared/direction.h"
 
 /* Brighten and rotate the sprite, track its source position, then fade it out. */
 void update_boss_effect_growth(GhoshTrackedFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
@@ -33,8 +34,8 @@ void update_boss_effect_growth(GhoshTrackedFadeBody *effect, ObjectPosition *pos
     next_angle = angle + 0x190;
     sprite->angle_z = next_angle;
     sprite->depth_bias = owner_value;
-    if (next_angle >= 0x1001) {
-        sprite->angle_z = next_angle - 0x1000;
+    if (next_angle > ANGLE_FULL_TURN) {
+        sprite->angle_z = next_angle - ANGLE_FULL_TURN;
     }
 
     mode = effect->phase;

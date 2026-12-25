@@ -64,7 +64,7 @@ int update_reset_button_hold(void)
             service_sound_on_vsync_elapsed_change(2);
         }
 
-        SD_Call(0x74);
+        SD_Call(AUDIO_STOP_CD);
         while (read_sound_mode_blocking_status(4) != 0) {
             service_cd_command_queue();
             service_sound_on_vsync_elapsed_change(2);
@@ -81,7 +81,7 @@ int update_reset_button_hold(void)
         sound_set_cd_playback_volume_scale(saved_setting);
         sound_set_sequence_volume_scale(saved_sequence_volume_scale);
         sound_set_voice_gain_scale(saved_voice_gain_scale);
-        SD_Call(0x7F);
+        SD_Call(AUDIO_STOP_ALL);
         reset_game_state_preserving_session_fields();
         animation_tick_scale = 2;
         return 1;

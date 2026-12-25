@@ -84,7 +84,7 @@
     name on HEAD.  Developer identifiers: the name, `FNO_<name>` or `S_<name>` (or, for `..._script_flag_<x>`,
     `F<x>` or `<x>`) is #defined in include/script_symbols.h (the TOWN.BIN symbol dump), the name is a Psy-Q
     function include/sdk declares, or the row's evidence cites a symbol dump or a developer symbol, name or
-    identifier (docs/SYMBOLS.md: preserve an original developer identifier).  A BASE row whose address HEAD
+    identifier (docs/EVIDENCE.md: preserve an original developer identifier).  A BASE row whose address HEAD
     names with a different name and no longer with the BASE name is a rename; it fails --fail-new and
     --fail-all unless the HEAD row's evidence records the owner's decision, spelled
     `owner decision <id>: developer symbol renamed` (or `owner ruling ...: developer symbol ...`).

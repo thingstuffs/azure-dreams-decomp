@@ -2,7 +2,7 @@
 #include "town/scene.h"
 #include "town/player.h"
 
-/* Returns whether get_town_state_count reports zero. */
-s32 is_status_zero(void) {
-    return get_town_state_count() == 0;
+/* Returns 1 while no floor of the tower has been reached. */
+s32 is_deepest_floor_zero(void) {
+    return get_deepest_floor() == 0;
 }

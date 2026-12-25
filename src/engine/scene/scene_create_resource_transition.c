@@ -20,7 +20,7 @@ void *scene_create_resource_transition(struct ObjectNodeHeader *owner, s32 callb
         body = NODE_BODY(node);
         body->callback_index = callback_index;
         body->owner = owner;
-        SD_Call(0xD1);
+        SD_Call(AUDIO_FADE_SEQUENCE_SLOW);
         NODE_HEADER(body)->update_callback = schedule_deferred_resource_transition;
         begin_transition_texture_read(&body->image_ready);
     }

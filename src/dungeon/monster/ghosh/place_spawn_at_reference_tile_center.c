@@ -10,8 +10,8 @@
 void place_spawn_at_reference_tile_center(void) {
     setup_object_within_planar_range(
         &g_dungeon_status.monster_spawn_table,
-        tile_origin(reference_tile_object.tile_x) | 0x20,
-        tile_origin(reference_tile_object.tile_y) | 0x20,
+        tile_origin(reference_tile_object.tile_x) | TILE_SIZE / 2,
+        tile_origin(reference_tile_object.tile_y) | TILE_SIZE / 2,
         dungeon_actor_ring_anchor->ground_height,
         1,
         0x400

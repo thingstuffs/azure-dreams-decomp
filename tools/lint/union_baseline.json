@@ -8,7 +8,7 @@
   "include/dungeon/actor/motion.h::TrailHalf.TrailHalf",
   "include/dungeon/effect/mesh.h::LinkedEffectControllerBody.arc_steps_left",
   "include/dungeon/effect/mesh.h::LinkedEffectControllerBody.state",
-  "include/dungeon/effect/mesh/star_edge_effect.h::StarEdgeEffectBody.unk_40",
+  "include/dungeon/effect/mesh/star_edge_effect.h::StarEdgeEffectBody.phase_and_ticks",
   "include/dungeon/effect/particle.h::TwoRowObjectGroupBody.color",
   "include/dungeon/effect/particle/update_staged_color_flash_effect.h::Scratch.Scratch",
   "include/dungeon/effect/popup_body.h::ActorValuePopupBody.bounce_velocity",

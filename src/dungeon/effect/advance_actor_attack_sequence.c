@@ -250,7 +250,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
             set_sprite_animation_frame(animation, player_attack_frames[VIEW_DIRECTION(actor->facing)], 0,
                 1);
             player->actor.action_timer = 2;
-            delta_x = animation->tile_x << 6;
+            delta_x = animation->tile_x << TILE_SHIFT;
             delta_y = motion->x.w.i;
             delta_y -= TILE_SIZE / 2;
             delta_x -= delta_y;

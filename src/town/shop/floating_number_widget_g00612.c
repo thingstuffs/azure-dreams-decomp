@@ -1,5 +1,6 @@
 /* Floating number widget. */
 #include "town/shop/floating_number_widget_g00612.h"
+#include "engine/graphics.h"
 #include "shared/object_node.h"
 #include "town/shop/display_objects.h"
 #include "town/shop.h"
@@ -91,7 +92,7 @@ ObjectNodeHeader *create_floating_number_widget(ObjectNodeHeader *owner, s32 x, 
             initialize_four_anchored_nodes(widget);
             widget->display_part.next = link_save_heading_draw_nodes(widget->parts);
             initialize_floating_number_widget_part(widget, owner, x, y);
-            register_node(object, dungeon_menu_tag);
+            register_node(object, draw_tinted_node_sprites_scratch);
             object->update_callback = lower_value_toward_target;
         } else {
             flag_object_for_removal(widget->text_buffer);

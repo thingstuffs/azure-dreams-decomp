@@ -61,7 +61,7 @@ s32 apply_holy_beam_tile_item(ActorRecord *body, DungeonItemEntry *object_data, 
                           entity->tile_y,
                           body->ground_height, 6, node);
     entries = dungeon_floor_object_positions;
-    placed_effect->item_position_index = entry_index;
+    placed_effect->slot_index = entry_index;
     entries[entry_index].sprite_source_word = 0;
 
     handle = get_unused_text_buffer();

@@ -1,25 +1,25 @@
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
-#include "shared/dungeon_projectile_views.h"
+#include "shared/object_node.h"
 #include "town/scene/effect.h"
 #include "town/scene/score_sprite_data.h"
 #include "town/devkit/old_minigame_imports.h"
 
 
 /* Spawn a 0x136 effect at the seed's offset position with a randomised vertical kick. */
-void spawn_offset_seed_effect(ObjectPosition *source_motion) {
+void old_tako_create_trail_particle(ObjectPosition *source_motion) {
     u32 page;
     u16 flags;
     void *source_entry;
     SpriteFrameState *sprite;
     ObjectPosition *motion;
-    ProjectileObject *slot;
+    ObjectNodeHeader *slot;
 
     slot = allocate_flagged_object_node_800373DC(0x136);
     if (slot != 0) {
-        slot->update_callback = advance_object_by_velocity;
-        register_node_8003BC18(slot, &score_sprite_draw_callback_address);
+        slot->update_callback = old_tako_move_particle_until_animation_ends;
+        register_node_8003BC18(slot, project_sprite_chain_8003C558);
         motion = slot->position;
         sprite = slot->sprite;
         motion->x.v = source_motion->x.v + (-0x70000);

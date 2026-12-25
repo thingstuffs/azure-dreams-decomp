@@ -8,7 +8,7 @@
 /* Runs image commands to decompress, upload or copy data, adjust palettes and relocate pointers. */
 void run_image_load_commands(u8 *data_base, void *scratch)
 {
-    ImageLoadCommand *entry = (ImageLoadCommand *)data_base;
+    CdImageStreamCommand *entry = (CdImageStreamCommand *)data_base;
     u16 entry_size;
     s32 color_index, item_index, item_count;
     CdImageRelocation *reloc;
@@ -18,56 +18,56 @@ void run_image_load_commands(u8 *data_base, void *scratch)
     u8 *src;
     s32 src_offset;
     s32 flags;
-    ImageLoadCommand *command;
+    CdImageStreamCommand *command;
 
     for (;;) {
-        cmd_index = entry->cmd - 1;
+        cmd_index = entry->header.type - 1;
         command = entry;
         switch (cmd_index) {
         default:
             return;
         case 0:
-            decompress_lz(data_base + command->offset, scratch);
-            LoadImage(&entry->u, scratch);
+            decompress_lz(data_base + command->header.source, scratch);
+            LoadImage(&entry->args.upload.x, scratch);
             DrawSync(0);
             break;
         case 4:
-            LoadImage(&entry->u, (u32 *)(data_base + command->offset));
+            LoadImage(&entry->args.upload.x, (u32 *)(data_base + command->header.source));
             DrawSync(0);
             break;
         case 1:
-            vram_offset = entry->u.t.x;
-            palette_count = entry->u.t.y;
-            src_offset = command->offset;
-            flags = (s16)entry->u.t.w;
+            vram_offset = entry->args.upload.x;
+            palette_count = entry->args.upload.y;
+            src_offset = command->header.source;
+            flags = (s16)entry->args.upload.flags;
             src = data_base + src_offset;
             goto call_tile;
         case 5:
-            cmd_index = entry->u.t.w;
-            vram_offset = entry->u.t.x;
-            palette_count = entry->u.t.y;
-            src_offset = command->offset;
+            cmd_index = entry->args.upload.flags;
+            vram_offset = entry->args.upload.x;
+            palette_count = entry->args.upload.y;
+            src_offset = command->header.source;
             cmd_index |= 2;
             src = data_base + src_offset;
             goto sign_flags;
         case 6:
-            src = data_base + command->offset;
-            item_count = entry->u.t.y << 4;
+            src = data_base + command->header.source;
+            item_count = entry->args.upload.y << 4;
             color = (u16 *)src;
             color++;
             for (item_index = 1; item_index < item_count; item_index++) {
                 *color |= 0x8000;
                 color++;
             }
-            cmd_index = entry->u.t.w;
-            vram_offset = entry->u.t.x;
-            palette_count = entry->u.t.y;
+            cmd_index = entry->args.upload.flags;
+            vram_offset = entry->args.upload.x;
+            palette_count = entry->args.upload.y;
             cmd_index |= 4;
             goto sign_flags;
         case 7:
-            src = data_base + command->offset;
+            src = data_base + command->header.source;
             color = (u16 *)src;
-            item_count = entry->u.t.y;
+            item_count = entry->args.upload.y;
             for (item_index = 0; item_index < item_count; item_index++) {
                 color++;
                 for (color_index = 1; color_index < 16; color_index++) {
@@ -75,9 +75,9 @@ void run_image_load_commands(u8 *data_base, void *scratch)
                     color++;
                 }
             }
-            cmd_index = entry->u.t.w;
-            vram_offset = entry->u.t.x;
-            palette_count = entry->u.t.y;
+            cmd_index = entry->args.upload.flags;
+            vram_offset = entry->args.upload.x;
+            palette_count = entry->args.upload.y;
             cmd_index |= 2;
 sign_flags:
             item_index = cmd_index << 16;
@@ -88,24 +88,24 @@ call_tile:
             DrawSync(0);
             break;
         case 2:
-            src_offset = command->offset;
+            src_offset = command->header.source;
             decompress_lz(data_base + src_offset,
-                          image_load_data_base + command->u.m.a);
+                          image_load_data_base + command->args.copy_at_offset.offset);
             break;
         case 3:
             memcpy(image_load_data_base,
-                   data_base + command->offset,
-                   command->u.m.b + command->u.m.a);
+                   data_base + command->header.source,
+                   command->args.copy_at_offset.size + command->args.copy_at_offset.offset);
             break;
         case 8:
             /* BUG: the pointer is not advanced, so the first entry is relocated once per count and the others never. */
-            reloc = (CdImageRelocation *)(data_base + command->offset);
-            for (item_index = entry->u.t.x; item_index > 0; item_index--) {
+            reloc = (CdImageRelocation *)(data_base + command->header.source);
+            for (item_index = entry->args.upload.x; item_index > 0; item_index--) {
                 reloc->address = (u32)data_base + reloc->address;
             }
         }
-        entry_size = entry->size;
-        entry = (ImageLoadCommand *)((u8 *)entry + entry_size);
+        entry_size = entry->header.next;
+        entry = (CdImageStreamCommand *)((u8 *)entry + entry_size);
         if (entry_size == 0) {
             image_load_data_base = 0;
             return;

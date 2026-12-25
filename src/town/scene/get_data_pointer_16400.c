@@ -4,6 +4,6 @@
 
 
 /* Returns the address of paired_scene_second_object_sets. */
-TownObjectSet *get_data_pointer_16400(void) {
+TownObjectSet *get_paired_scene_second_object_sets(void) {
     return paired_scene_second_object_sets;
 }

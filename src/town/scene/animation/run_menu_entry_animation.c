@@ -12,8 +12,8 @@
 #include "shared/object_node_flags.h"
 
 
-/* Updates timed object spawning, result displays, and the stored best value. */
-void run_menu_entry_animation(FallingSceneController *self) {
+/* Runs the older mole game: lets the moles appear, shows the result and keeps the best score. */
+void old_mole_update_controller(FallingSceneController *self) {
     char *result_data;
     s16 level_period;
     s16 spawn_period;
@@ -21,8 +21,8 @@ void run_menu_entry_animation(FallingSceneController *self) {
     ObjectNodeHeader *obj;
     SpriteFrameState *part;
     TownObjectRecord *actor;
-    FallingSceneLabel *label;
-    FallingScenePanel *panel;
+    TextGlyphBody *label;
+    MenuLineBody *panel;
 
     level_period = 42 - self->level / 6;
     spawn_period = level_period;
@@ -47,8 +47,8 @@ void run_menu_entry_animation(FallingSceneController *self) {
                 }
                 obj = allocate_list_node_800374FC(0x136, &scene_object_factory_data);
                 if (obj != 0) {
-                    obj->update_callback = animate_falling_timed_object;
-                    register_node_8003BC18(obj, score_sprite_draw_callback_address);
+                    obj->update_callback = old_mole_update_mole;
+                    register_node_8003BC18(obj, project_sprite_chain_8003C558);
                     part = obj->sprite;
                     actor = NODE_BODY(obj);
                     obj->position->x.v = 0x03200000;
@@ -79,27 +79,27 @@ void run_menu_entry_animation(FallingSceneController *self) {
         obj = allocate_list_node_800374FC(1, &scene_object_factory_data);
         if (obj != 0) {
             label = NODE_BODY(obj);
-            obj->update_callback = raise_object_flag_when_countdown_expires;
-            register_node_8003BC18(obj, menu_entry_draw_callback_address);
+            obj->update_callback = old_mole_retire_on_countdown;
+            register_node_8003BC18(obj, build_text_glyph_sprites_8005860C);
             label->x = 0x7C;
             label->y = 0x78;
-            label->clut = 0x7C80;
-            label->color = 0x00808080;
+            label->clut = CLUT_ID(0, 498);
+            label->color = COLOR_NEUTRAL;
             label->text = result_data;
-            label->ticks = 0x96;
+            label->timer = 0x96;
         }
         obj = allocate_list_node_800374FC(1, &scene_object_factory_data);
         if (obj != 0) {
             panel = NODE_BODY(obj);
             obj->update_callback = D_8052BC80;
-            register_node_8003BC18(obj, menu_cursor_object_template);
-            panel->x = 0x74;
-            panel->y = 0x74;
-            panel->width = 0x58;
-            panel->height = 0x10;
-            panel->color = 0x00101010;
-            panel->ticks = 0x96;
-            panel->flags |= 1;
+            register_node_8003BC18(obj, build_menu_line_tile_packets_8005888C);
+            panel->panel.x = 0x74;
+            panel->panel.y = 0x74;
+            panel->panel.width = 0x58;
+            panel->panel.height = 0x10;
+            panel->panel.color = 0x00101010;
+            panel->timer = 0x96;
+            panel->panel.flags |= 1;
         }
         self->timer = 0x96;
         self->state = 3;
@@ -109,27 +109,27 @@ void run_menu_entry_animation(FallingSceneController *self) {
         obj = allocate_list_node_800374FC(1, &scene_object_factory_data);
         if (obj != 0) {
             label = NODE_BODY(obj);
-            obj->update_callback = raise_object_flag_when_countdown_expires;
-            register_node_8003BC18(obj, menu_entry_draw_callback_address);
+            obj->update_callback = old_mole_retire_on_countdown;
+            register_node_8003BC18(obj, build_text_glyph_sprites_8005860C);
             label->x = 0x80;
             label->y = 0x78;
-            label->clut = 0x7C80;
+            label->clut = CLUT_ID(0, 498);
             label->text = gym_survival_label;
-            label->color = 0x00808080;
-            label->ticks = 0x96;
+            label->color = COLOR_NEUTRAL;
+            label->timer = 0x96;
         }
         obj = allocate_list_node_800374FC(1, &scene_object_factory_data);
         if (obj != 0) {
             panel = NODE_BODY(obj);
             obj->update_callback = D_8052BC80;
-            register_node_8003BC18(obj, menu_cursor_object_template);
-            panel->x = 0x78;
-            panel->y = 0x74;
-            panel->width = 0x50;
-            panel->height = 0x10;
-            panel->color = 0x00101010;
-            panel->ticks = 0x96;
-            panel->flags |= 1;
+            register_node_8003BC18(obj, build_menu_line_tile_packets_8005888C);
+            panel->panel.x = 0x78;
+            panel->panel.y = 0x74;
+            panel->panel.width = 0x50;
+            panel->panel.height = 0x10;
+            panel->panel.color = 0x00101010;
+            panel->timer = 0x96;
+            panel->panel.flags |= 1;
         }
         self->state = 4;
         self->timer = 0x64;
@@ -149,8 +149,8 @@ void run_menu_entry_animation(FallingSceneController *self) {
         if (self->timer >= 0) {
             break;
         }
-        if (GAME_STATE->best_score_339C < self->value) {
-            GAME_STATE->best_score_339C = self->value;
+        if (GAME_STATE->old_mole_best_score < self->value) {
+            GAME_STATE->old_mole_best_score = self->value;
             set_resident_bit_80050BFC(0x553);
         } else {
             clear_resident_bit_80050BD8(0x553);

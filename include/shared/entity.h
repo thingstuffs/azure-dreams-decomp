@@ -62,11 +62,7 @@ struct DungeonItemEntry;
  * (shared/object_node.h) followed by a body that depends on its callback; the node's +0x08 and +0x0C slots
  * point at separate position (ObjectPosition) and sprite (SpriteFrameState) records. The records the game
  * allocates are ObjectPosition (0x18), ActorRecord (0xBC, the pooled actor body) and PlayerRecord (0x12C, the
- * static player body, which is ActorRecord plus a player tail).
- * EntityRec (below) is only the legacy overlaid view, a union of records that share offsets (motion x/y/z at
- * 0x00..0x17 overlap actor stats, sprite tile bytes at 0x24 overlap the actor's MP). It remains where the
- * record kind is not yet known, in effect payloads and in copies of that code. New code must use the split
- * records; do not add members to EntityRec. */
+ * static player body, which is ActorRecord plus a player tail). */
 
 /* One position component stored as a 16.16 word; position initializers and motion updates write it. */
 /* UNION: src/town/minigame/update_snowball_minigame_actor.c:61-62 advances the full position word
@@ -92,11 +88,10 @@ typedef union UFixed1616 {
 } UFixed1616;
 
 /* ObjectPosition: the 0x18-byte position and motion record that an object node points at through
- * ObjectNodeHeader.unk_08 (split out of EntityRec). Node allocation places it at node+0xDC, +0xE8, +0xF4 or
+ * ObjectNodeHeader.unk_08. Node allocation places it at node+0xDC, +0xE8, +0xF4 or
  * +0x10C according to the flags (payload - 0x18). The static player and town scene nodes point it at
  * D_80083780, which initialize_dungeon_actor clears with six words. add_motion_deltas_to_position adds each
- * velocity word to the matching coordinate (other views call them velocityX/Y/Z). The first six words have
- * the layout of the legacy EntityRec view. */
+ * velocity word to the matching coordinate. */
 /* World position and motion owned through ObjectNodeHeader.position.
  * Pooled storage lasts until node retirement; scene setup clears the separate static player position. */
 typedef struct ObjectPosition {
@@ -107,99 +102,6 @@ typedef struct ObjectPosition {
     /* 0x10 */ Fixed1616 velocity_y; /* Y increment per motion update, in the same 16.16 units as y */
     /* 0x14 */ Fixed1616 velocity_z; /* height increment per motion update, in the same 16.16 units as z */
 } ObjectPosition;                                  /* 0x18 */
-
-/* EntityRec: the legacy overlaid view (see above), 0x12C bytes. */
-/* Legacy overlay used where the backing record kind is unresolved; it has no independent allocation.
- * The actual owner determines field meaning and lifetime: actor +0x24 is MP, sprite +0x24 is a tile column. */
-typedef struct EntityRec {
-    /* 0x000 */ Fixed1616 x;                      /* world x, 16.16; the integer half is often read on its own (tile*64+32 in spawn_floor_monster_from_table) */
-    /* 0x004 */ Fixed1616 y;                      /* world y (the second ground axis; dirStepY pairs with it) */
-    /* 0x008 */ Fixed1616 z;                      /* height: compared with the ground height func_800BCB04 returns (func_807B0110) */
-    /* 0x00C */ int unk_0C; /* overlays ObjectPosition.velocity_x and packed ActorRecord ability bytes; owner determines meaning */
-    /* 0x010 */ unsigned int unk_10; /* overlays ObjectPosition.velocity_y and ActorRecord template bytes; some users read individual bytes */
-    /* 0x014 */ int flags14; /* overlays ObjectPosition.velocity_z and ActorRecord property flags; not a universal flag word */
-    /* 0x018 */ int unk_18;                       
-    /* 0x01C */ int flags1C;                      /* the actor status bit word (ActorRecord.flags1C, shared/actor_status_flags.h) under the legacy view */
-    /* 0x020 */ short unk_20;                     
-    /* 0x022 */ unsigned char pad_22[2];          
-    /* 0x024 */ unsigned char tileX; /* tile-column spelling in legacy consumers; the actor layout has fractional MP at this offset */
-    /* 0x025 */ unsigned char tileY; /* tile-row spelling in legacy consumers; the actor layout has whole MP at this offset */
-    /* 0x026 */ unsigned char unk_26;             
-    /* 0x027 */ unsigned char unk_27;             
-    /* 0x028 */ unsigned char unk_28; /* actor users read current HP here; sprite users read an animation/resource handle at the same offset */
-    /* 0x029 */ unsigned char unk_29;             
-    /* 0x02A */ short facing;                     /* as_s16 692: `(viewAngle + facing + 0x100) >> 9 & 7` picks the 8-way sprite; set to direction << 9 */
-    /* 0x02C */ short unk_2C;                     
-    /* 0x02E */ unsigned char pad_2E[4];          
-    /* 0x032 */ short unk_32;                     
-    /* 0x034 */ unsigned char pad_34[13];         
-    /* 0x041 */ signed char unk_41;               
-    /* 0x042 */ signed char unk_42;               
-    /* 0x043 */ unsigned char unk_43;             
-    /* 0x044 */ unsigned short unk_44;            /* whole word read 3x (view) */
-    /* 0x046 */ unsigned short unk_46;            /* at02_u16 282: bit 15 cleared (&= 0x7FFF) */
-    /* 0x048 */ unsigned char unk_48;             /* s32/s8/u8 views */
-    /* 0x049 */ unsigned char unk_49;             
-    /* 0x04A */ unsigned char unk_4A;             
-    /* 0x04B */ unsigned char unk_4B;             
-    /* 0x04C */ void * unk_4C;                    /* as_pv 4 / s32 3 */
-    /* 0x050 */ unsigned short unk_50;            /* u16 / pointer / s32 views */
-    /* 0x052 */ unsigned short unk_52;            
-    /* 0x054 */ int unk_54;                       
-    /* 0x058 */ void * unk_58;                    
-    /* 0x05C */ void *unk_5C;                     
-    /* 0x060 */ void * target;                    /* as_pv 41: the entity an action targets (func_80CC266C stores the chosen neighbour) */
-    /* 0x064 */ short unk_64;                     /* as_s16 63 / u16 3 */
-    /* 0x066 */ unsigned char pad_66[2];          
-    /* 0x068 */ unsigned char unk_68;             
-    /* 0x069 */ unsigned char unk_69;             
-    /* 0x06A */ unsigned short unk_6A;            /* as_u16 93 / s16 7: (unk_6A >> 9) & 7 is a direction */
-    /* 0x06C */ unsigned char pad_6C[1];          
-    /* 0x06D */ signed char unk_6D;               /* as_s8 74+65 / u8 47+80 (A/B in REPORT) */
-    /* 0x06E */ unsigned char pad_6E[3];          
-    /* 0x071 */ unsigned char unk_71;             /* as_u8 50+78 / s8 2 */
-    /* 0x072 */ signed char unk_72;               
-    /* 0x073 */ signed char unk_73;               
-    /* 0x074 */ unsigned char pad_74[16];         
-    /* 0x084 */ unsigned char unk_84; /* the ActorRecord.accuracy byte (unsigned by its sign trial); no EntityRec user reads it */
-    /* 0x085 */ signed char unk_85;               
-    /* 0x086 */ unsigned char pad_86[2];          
-    /* 0x088 */ short unk_88;                     
-    /* 0x08A */ short unk_8A;                     
-    /* 0x08C */ unsigned char pad_8C[10];         
-    /* 0x096 */ unsigned short unk_96;            
-    /* 0x098 */ unsigned short unk_98;            
-    /* 0x09A */ unsigned char unk_9A;             
-    /* 0x09B */ unsigned char unk_9B;             
-    /* 0x09C */ unsigned char pad_9C[8];          
-    /* 0x0A4 */ int unk_A4;                       /* s32 / s16+2 / u16+2 views (Rec_D_800814A8 reads +2 as u16) */
-    /* 0x0A8 */ unsigned char unk_A8;             /* Rec_D_800814A8 */
-    /* 0x0A9 */ unsigned char pad_A9[1];          
-    /* 0x0AA */ short unk_AA;                     
-    /* 0x0AC */ void * unk_AC;                    /* Rec_D_800814A8 */
-    /* 0x0B0 */ void * unk_B0;                    /* Rec_D_800814A8 */
-    /* 0x0B4 */ unsigned char pad_B4[20];         
-    /* 0x0C8 */ void * unk_C8;                    
-    /* 0x0CC */ unsigned char pad_CC[6];          
-    /* 0x0D2 */ unsigned char unk_D2;             
-    /* 0x0D3 */ unsigned char pad_D3[5];          
-    /* 0x0D8 */ int unk_D8;                       
-    /* 0x0DC */ unsigned char pad_DC[20];         
-    /* 0x0F0 */ void *unk_F0;                    /* selected four-byte item entry, or null */
-    /* 0x0F4 */ int unk_F4;                       /* Rec_D_800814A8 */
-    /* 0x0F8 */ unsigned char pad_F8[10];         
-    /* 0x102 */ unsigned char unk_102;            /* Rec_D_800814A8 */
-    /* 0x103 */ unsigned char pad_103[1];         
-    /* 0x104 */ int unk_104;                      
-    /* 0x108 */ unsigned char pad_108[4];         
-    /* 0x10C */ unsigned short unk_10C;           /* Rec_D_800814A8 */
-    /* 0x10E */ unsigned char pad_10E[2];         
-    /* 0x110 */ struct DungeonItemEntry *unk_110; /* player: item whose use is deferred (PlayerRecord.pending_item_action) */
-    /* 0x114 */ int unk_114;                      /* word stores 0x202080 / 0x802020 before item-effect dispatch */
-    /* 0x118 */ unsigned char pad_118[12];        
-    /* 0x124 */ void *unk_124;                   /* linked record; flags read after null check */
-    /* 0x128 */ int unk_128;                      
-} EntityRec;
 
 /* ActorRecord: the body of a live actor (monster, familiar or the player), the 0xBC bytes after a 0x20-byte
  * ObjectNodeHeader in a pooled 0x124-byte node allocated with flags 0x112. reset_node_pool steps by 0x124,
@@ -276,14 +178,14 @@ typedef struct ActorRecord {
                                                     * stores the index and spawn_manoeva_from_record tests the sign and reads it. */
     /* 0x064 */ short hp_delta; /* signed pending HP delta; effective HP is hp + hp_delta before applying queued damage */
     /* 0x066 */ unsigned char max_mp; /* effective maximum MP: level_max_mp, doubled under a status bit and capped at 255 */
-    /* 0x067 */ unsigned char unk_67;
+    /* 0x067 */ unsigned char route_entry_kind;
     /* 0x068 */ unsigned char base_attack; /* effective baseline attack: attack, doubled under a status bit and capped at 255 */
     /* 0x069 */ unsigned char base_defense; /* effective baseline defense: defense, doubled under a status bit and capped at 255 */
     /* 0x06A */ short movement_facing; /* queued movement angle copied to facing; 0x1000 units per turn */
     /* 0x06C */ unsigned char turn_fraction; /* fractional turn progress: turn_speed is added into turn_fraction..pending_turn_updates as one 8.8 halfword each turn (the same shape as mp_fraction..mp), 0x100 is one action; the idle reset clears it */
     /* 0x06D */ signed char pending_turn_updates; /* queued turn updates; update_actor_status_and_mp spends MP and advances status timers once per decrement */
     /* 0x06E */ short turn_speed; /* 8.8 turns per game turn: apply_entity_effects sets 0x100, doubles it under the speed status and halves it when slowed; apply_scaled_entity_velocity and the tile classifier multiply by it, nothing accumulates it */
-    /* 0x070 */ unsigned char unk_70;
+    /* 0x070 */ unsigned char evasion; /* added to the roll that lets the actor dodge; no routine that writes it was found */
     /* 0x071 */ unsigned char movement_queue_state; /* queued-path state/count, unsigned in most uses; the (s8) tests against 0 ask for the control bit 0x80, which update_actor_status_and_mp clears before processing */
     /* 0x072 */ signed char target_tile_x; /* target map column, in tiles */
     /* 0x073 */ signed char target_tile_y; /* target map row, in tiles */
@@ -535,6 +437,10 @@ typedef struct ActorRecord {
                 /* 0x0B8 */ short fade_complete;
             } damage;
             struct {
+                unsigned char pad_A8[10];
+                /* 0x0B2 */ unsigned short grow_ticks; /* ticks the sprite still stretches before it shrinks away */
+            } shrink;
+            struct {
                 /* 0x0A8 */ short saved_height;
                 /* 0x0AA */ short unk_AA;
                 /* 0x0AC */ struct ObjectNodeHeader *effect;
@@ -664,7 +570,7 @@ typedef struct PlayerRecord {
     /* 0x11C */ struct ActorRecord *message_actor; /* actor a pending player message names: the lift path stores an actor it cannot lift and update_lift_object prints its name; begin_actor_spell_action stores the casting actor */
     /* 0x120 */ short familiar_command_from_menu;
     unsigned char pad_122[2];
-    /* 0x124 */ ActorRecord *unk_124; /* actor the player lifts, carries, pushes or throws, or null; the lift lookup can also leave a dropped-item body or a failure sentinel here */
+    /* 0x124 */ ActorRecord *carried_or_pushed_object; /* what the player lifts, carries, pushes or throws, or null: an actor, a dropped item body or a node */
     /* 0x128 */ int turn_random;
 } PlayerRecord;                                   /* 0x12C */
 

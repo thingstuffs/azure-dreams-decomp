@@ -9,6 +9,7 @@
 #include "engine/node.h"
 #include "sdk/libc.h"
 #include "shared/direction.h"
+#include "dungeon/level/movement_limits.h"
 
 
 
@@ -57,9 +58,9 @@ void spawn_ghosh_item_sometimes(void) {
             sprite->depth_bias = ghosh_effect_direction_offsets[FACING_DIRECTION(source_state->facing)].y * 6;
             source_state->tail.scratch.ghosh.unk_AA = 0x4D;
             rounded_x = source_pos->x.w.i;
-            effect_state->tile_x = rounded_x / 64;
+            effect_state->tile_x = rounded_x / TILE_SIZE;
             rounded_y = source_pos->y.w.i;
-            effect_state->tile_y = rounded_y / 64;
+            effect_state->tile_y = rounded_y / TILE_SIZE;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             sprite->source = ghosh_conditional_item_sprite_source;
             sprite->flags |= SPRITE_HIDDEN;

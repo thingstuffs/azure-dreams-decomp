@@ -32,7 +32,7 @@ void update_ring_effect(FollowingColorBlendEffectBody *body, ObjectPosition *pos
         value1E = sprite->scale_y;
         byteValue = sprite->color.c.r;
         sprite->scale_y = value1E + ((ONE - value1E) / body->stage_ticks);
-        byteDistance = 0x80 - byteValue;
+        byteDistance = COLOR_NEUTRAL_LEVEL - byteValue;
         value3C = body->radius_scale;
         nextByteValue = byteValue + ((byteDistance - value3C) / body->stage_ticks);
         sprite->color.c.r = nextByteValue;

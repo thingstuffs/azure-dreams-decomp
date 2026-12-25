@@ -72,7 +72,7 @@ void create_randomized_grayscale_effect(LinkedPathEffectBody *owner, ObjectPosit
     ObjectNodeHeader *effect;
     GrayscaleFadeSpriteBody *body;
 
-    effect = allocate_flagged_object_node(0x212);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         render_state = effect->sprite;
         effect->update_callback = advance_fading_effect;
@@ -81,7 +81,7 @@ void create_randomized_grayscale_effect(LinkedPathEffectBody *owner, ObjectPosit
         render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = intensity;
         select_record_entry_and_value(render_state, &rising_sprite_entries, 0);
         render_state->scale_x = render_state->scale_y = 0x1800;
-        render_state->clut = 0x7E0B;
+        render_state->clut = CLUT_ID(176, 504);
         render_state->tpage_abr |= BLEND_ADD_QUARTER;
         render_state->flags = render_state->flags | (SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT);
         register_node(effect, project_sprite_chain);
@@ -195,7 +195,7 @@ void create_coordinate_sprite_object(LinkedPathEffectBody *owner, ObjectPosition
     CoordinateSpriteObjectBody *state;
     ObjectPosition *coord_pairs;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != 0) {
         object->update_callback = animate_spiral_grayscale_effect;
         state = NODE_BODY(object);
@@ -245,7 +245,7 @@ void create_shrinking_brightening_gray_sprite(LinkedPathEffectBody *owner, Objec
     SpriteFrameState *sprite;
     ObjectPosition *dst;
 
-    obj = allocate_flagged_object_node(0x212);
+    obj = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (obj != 0) {
         obj->update_callback = shrink_and_brighten_effect;
         sprite = obj->sprite;
@@ -254,7 +254,7 @@ void create_shrinking_brightening_gray_sprite(LinkedPathEffectBody *owner, Objec
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         select_record_entry_and_value(sprite, shrinking_gray_sprite_animation_list, 0);
         sprite->scale_x = sprite->scale_y = 0x4000;
-        sprite->clut = 0x7E0B;
+        sprite->clut = CLUT_ID(176, 504);
         sprite->tpage_abr |= BLEND_ADD_QUARTER;
         sprite->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
         register_node(obj, project_sprite_chain);

@@ -25,6 +25,7 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_action_flags.h"
 #include "shared/item_ids.h"
+#include "dungeon/level/movement_limits.h"
 
 /* ActorRecord.action_phase of the egg theft. */
 enum ViperEggGrabPhase {
@@ -61,8 +62,8 @@ void update_viper_egg_grab(ActorRecord *entity, ObjectPosition *motion, SpriteFr
             actor->carried_item = *record;
             tiles = dungeon_ground_item_positions;
             tile = &tiles[index];
-            spawned = create_item_render_object(NODE_HEADER(entity), record, (tile->x << 6) | 0x20,
-                                    (tile->y << 6) | 0x20, motion->z.w.i);
+            spawned = create_item_render_object(&NODE_HEADER(entity)->next, record, (tile->x << TILE_SHIFT) | TILE_SIZE / 2,
+                                    (tile->y << TILE_SHIFT) | TILE_SIZE / 2, motion->z.w.i);
             if (spawned != 0) {
                 spawned->update_callback = update_timed_effect_size_and_position;
                 body = NODE_BODY(spawned);

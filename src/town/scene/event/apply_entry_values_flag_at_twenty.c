@@ -2,8 +2,8 @@
 #include "town/scene.h"
 #include "town/scene/flags.h"
 
-s32 apply_entry_values_flag_at_twenty(TownObjectSet *set, s32 entry_index) {
-    if (get_town_state_count() >= 20) {
+s32 apply_entry_values_flag_at_floor_20(TownObjectSet *set, s32 entry_index) {
+    if (get_deepest_floor() >= 20) {
         set_current_entry_script_flag();
     }
     return apply_selected_entry_values(set, entry_index);

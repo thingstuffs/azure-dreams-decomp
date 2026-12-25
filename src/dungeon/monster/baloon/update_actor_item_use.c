@@ -167,7 +167,7 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         }
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
         body->action_phase++;
-        play_sound_if_enabled(0x703);
+        play_sound_if_enabled(AUDIO_SPELL_CAST);
 
     /* fallthrough */
     case BALOON_SPELL_START_SINKING:
@@ -226,7 +226,7 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         if (body->action_timer >= 10 && body->action_timer <= 16) {
             s16 angle;
 
-            for (angle = 0; angle < 0x1000; angle += 0x200) {
+            for (angle = 0; angle < ANGLE_FULL_TURN; angle += ANGLE_STEP) {
                 if (angle != actor->facing) {
                     for (effect_count = 0; effect_count <= 0; effect_count++) {
                         spawn_directional_random_velocity_effect(NODE_HEADER(body), angle);

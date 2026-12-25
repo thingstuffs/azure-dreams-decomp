@@ -39,4 +39,8 @@ enum ActionLogCode {
     LOG_ACTION_CALL_HANDLER = 0xD8, /* scripts: call actor_command_handlers[payload & 0x7F] */
 };
 
+/* The three routines a script can call by number: remove_non_party_actors, link_pending_actor_nodes and mark_selfi_actors. None of
+ * them takes an argument, but the script reader of the carrying player passes two, so the table has no parameter list. */
+extern void (*actor_command_handlers[3])();
+
 #endif

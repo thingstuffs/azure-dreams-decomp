@@ -49,7 +49,7 @@ The Oleem route reserves one completion, but the pentagram and the returning Man
 
 [adrando entry: Golem idle animation and Select](https://adrando.com/guide/bugs.html).
 
-- **B028**: Select keeps the Golem's idle reservation and null callback armed. After watchdog recovery, Koh's movement check admits a ready familiar's tile even though this Golem cannot move away, allowing both actors onto the same tile. Source: [update_directional_transition_state](../src/dungeon/monster/golem/update_directional_transition_state.c), [classify_adjacent_tile_height](../src/dungeon/level/tile.c), [update_shrinking_sprite_effect](../src/dungeon/monster/golem/update_golem_motion_and_facing.c).
+- **B028**: Select keeps the Golem's idle reservation and null callback armed. After watchdog recovery, Koh's movement check admits a ready familiar's tile even though this Golem cannot move away, allowing both actors onto the same tile. Source: [update_directional_transition_state](../src/dungeon/monster/golem/update_directional_transition_state.c), [classify_adjacent_tile_height](../src/dungeon/level/tile.c), [update_golem_motion_and_facing](../src/dungeon/monster/golem/update_golem_motion_and_facing.c).
 
 The collared Golem starts idle state 23 after 61 eligible idle updates. Completion requires nonzero input with Select clear, so Select keeps its normal callback null. After Koh leaves idle, 901 unchanged busy updates let the watchdog clear the pending count. With ordinary turn scale 0x100 and Golem scale 0x100, the movement classifier permits Koh to enter a healthy familiar's occupied tile because it expects the familiar to move away. The Golem's ready-pass wrapper instead skips its null callback, and Select still blocks idle completion. This proves a sufficient overlap route after watchdog recovery without clearing occupancy. Separate host executions check the actual button handler and the actual movement classifier; no emulator replay is claimed.
 
@@ -277,7 +277,7 @@ sites of the slot-index return-value defect described in DB003-DB006.
   message for a visible target. Updating an existing status in slot 0 does the same.
   With all four slots holding IDs 1-4, insertion of status 18, 19 or 20 fails and
   instead prints the success message. Insertion into slot 3 reports success normally.
-  Sources: [apply_random_actor_value_adjustment](../src/dungeon/effect/particle/view_parameter_transition.c),
+  Sources: [try_apply_fire_protect_status](../src/dungeon/effect/particle/view_parameter_transition.c),
   [apply_water_protect_status](../src/dungeon/effect/particle/project_textured_quad_or_callback.c),
   [try_apply_wind_protection](../src/dungeon/effect/mesh/transform_and_queue_mesh_primitives.c).
 - **DB011-DB013 — three more spells suppress success and announce rejected statuses.**
@@ -297,28 +297,19 @@ sites of the slot-index return-value defect described in DB003-DB006.
   See [transfer_linked_object_state](../src/dungeon/monster/manoeva/linked_entity_state_g00259.c) and
   [find_linked_object_slot_index](../src/dungeon/item/find_linked_object_slot_index.c).
 
-## Searchable source markers and reconciliation
+## Find the bugs in the source
 
-Original-game defect comments begin with `BUG:`. Their wording, uncertainty and
-community attribution are preserved. Source links above name C symbols and do
-not depend on line numbers; a merged C file can contain several symbols.
+A comment that starts with `BUG:` stands beside each place where the original game goes wrong. The comments do not
+carry the numbers of this page; the links above lead to the files. Some comments describe small faults that have
+no entry here. List them all with:
 
-The current inventory contains 51 distinct IDs (including B009A/B009D,
-B015F/B015T/B015E/B015V, B016S, B026H and DB001-DB014), represented by 55
-comments including 54 detailed comments and the additional DB012 function summary.
-B005 is cited under both large-EXP community reports. Every tagged comment has
-an entry above; no confirmed numbered entry lacks its defect comment.
-B028 also cites `classify_adjacent_tile_height` and
-`update_shrinking_sprite_effect` as supporting code; those comments describe
-ordinary movement and callback behavior rather than an additional defect.
+```sh
+rg --max-filesize 4M 'BUG:' src/dungeon src/town src/engine src/frontend
+```
 
-Two community entries have no confirmed cause/comment to tag:
+Two reports of players have no confirmed cause, so no comment marks them:
 
 | Entry | Missing evidence |
 | --- | --- |
 | Manoeva/Picket item duplication | Second usable item owner and precise input sequence remain unverified. No symbol is asserted as its complete cause. |
 | Agility without a known use | Exhaustive alias-aware consumer audit and intended mechanic are missing. No unused-stat defect is asserted. |
-
-The replay package's `bug_map.tsv` maps IDs to actual definition symbols and
-comment text, including these unresolved entries. No source-only defect
-comments remain without a documentation entry.

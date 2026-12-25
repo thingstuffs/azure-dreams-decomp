@@ -1,4 +1,5 @@
 #include "shared/dungeon_item_entries.h"
+#include "engine/graphics/sprite_list.h"
 #include "dungeon/level/tile.h"
 #include "dungeon/actor/effect/effect.h"
 #include "dungeon/actor/actor_page.h"
@@ -568,10 +569,10 @@ void create_floor_label_sprite(s16 x, s16 y, s16 tinted, s32 render_param)
     ObjectPosition *position;
     FloorLabelTransitionBody *transition;
 
-    object = allocate_flagged_object_node(2);
+    object = allocate_flagged_object_node(NODE_SPRITE);
     if (object != NULL) {
         object->update_callback = update_effect_position_and_scale_transition;
-        register_node(object, linked_sprite_renderer_address);
+        register_node(object, draw_linked_sprites);
         position = object->position;
         position->x.w.i = x + 0x280;
         position->y.w.i = y;

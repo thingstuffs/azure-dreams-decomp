@@ -1,11 +1,12 @@
 #include "engine/util.h"
 #include "slus.h"
 #include "common.h"
+#include "sdk/libc.h"
 #include "shared/record_ptrs.h"
 #include "dungeon/menu.h"
 #include "dungeon/menu/object_table_initialization_g00375.h"
+#include "shared/direction.h"
 
-u32 strlen();
 
 
 enum DisplayTurnStage {
@@ -32,6 +33,7 @@ void update_display_transition(DungeonMenuSetupBody *transition, MenuDisplayNode
     MenuDisplayBlock *green_channel;
     MenuDisplayBlock *blue_channel;
     MenuDisplayBlock *layout;
+    u32 label_length;
     MenuDisplayBlock *color_reset;
     MenuDisplayBlock *paired_color_reset;
     MenuDisplayBlock *paired_color;
@@ -73,7 +75,8 @@ void update_display_transition(DungeonMenuSetupBody *transition, MenuDisplayNode
                 flag_optional_object_for_removal(transition->tables.nodes[8].draw_commands);
                 copy_cached_hud_rectangle_to_fixed_position();
                 layout = transition->tables.blocks;
-                layout[8].fields.x = ((3 - (strlen(transition->label_text) >> 1)) * 6) + 0xA4;
+                label_length = strlen(transition->label_text);
+                layout[8].fields.x = ((3 - (label_length / 2)) * 6) + 0xA4;
                 transition->tables.nodes[8].draw_commands = create_label_glyph_entries(transition->label_text, 6);
                 if (transition->tables.nodes[8].draw_commands == 0) {
                     return;
@@ -92,8 +95,8 @@ void update_display_transition(DungeonMenuSetupBody *transition, MenuDisplayNode
         green_channel = red_channel;
         blue_channel = red_channel;
         angle = &node->vector->position.rotation_x;
-        phase_offset = 0x400 - ((*angle - 0x400) & 0x7FF);
-        if ((*angle & 0x7FF) < 0x400) {
+        phase_offset = ANGLE_QUARTER_TURN - ((*angle - ANGLE_QUARTER_TURN) & 0x7FF);
+        if ((*angle & 0x7FF) < ANGLE_QUARTER_TURN) {
             shade = (phase_offset >> 4) - 0x80;
         } else {
             shade = (phase_offset >> 3) - 0x80;
@@ -113,8 +116,8 @@ void update_display_transition(DungeonMenuSetupBody *transition, MenuDisplayNode
             if (transition->turn_frames == 0) {
                 transition->turn_stage = DISPLAY_TURN_FIRST_QUARTER;
                 node->vector->position.rotation_x = 0;
-                transition->tables.nodes[8].vector->position.rotation_x = 0x800;
-                neutral_shade = 0x80;
+                transition->tables.nodes[8].vector->position.rotation_x = ANGLE_HALF_TURN;
+                neutral_shade = COLOR_NEUTRAL_LEVEL;
                 color_reset = node->block;
                 color_reset->color.r = color_reset->color.g = color_reset->color.b = neutral_shade;
                 paired_color_reset = transition->tables.nodes[8].block;

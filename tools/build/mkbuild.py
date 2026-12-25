@@ -1117,6 +1117,8 @@ def _generate():
             flat = RECIPE_CACHE.name(os.path.realpath(gate.ROOT/sb['matched_sources'][0]['source_dir'])) if RECIPE_CACHE is not None else None
             values = checkpoint('matches:'+family, select, copy_value=False, bind=[flat] if flat else ())
             matches[family] = {(v['start'], v['size']): gate.MatchEntry(**dict(v, source=Path(v['source']))) for v in values}
+            check_constant_claims(family, [(off, size, family + '/' + m.source.stem) for (off, size), m in matches[family].items()
+                                           if (family, off, size) not in module_rows], constant_claims(family, modules.values(), placements))
         old_run, old_rebind, old_copy = gate.run, linklist.rebind_object, linklist.copy_link_object
         gate.run, linklist.rebind_object = record, rebound
         linklist.copy_link_object = lambda *a, **k: {}  # applied at the image link (_image_one), not per recipe
@@ -1467,6 +1469,29 @@ def owner_switch_tables(family):
                     raise ValueError('bad switch table record: ' + line[:120])
                 records[record['foff']] = record
     return records
+
+
+def check_constant_claims(family, rows, claims):
+    """Refuse bytes that a registered source row has and that a routine's own constants supply as well.
+
+    The compiler emits a routine's switch tables and the initialisers of its locals with the routine. A registered table or a
+    module allocation places them; the data row that held the same bytes before has to be retired in the same change. An image
+    refuses the double claim only when both land in it, and a row with a check image of its own never meets the other claim.
+    `rows` and `claims` are (foff, size, name)."""
+    found, held = [], []
+    for start, size, name, claim in sorted([(*r, False) for r in rows] + [(*c, True) for c in claims]):
+        held = [h for h in held if h[1] > start]
+        found += ['0x%X: %s and %s' % (start, h[2], name) for h in held if claim or h[3]]
+        held.append((start, start + size, name, claim))
+    if found:
+        raise ValueError('bytes claimed twice in %s, retire the data row: %s' % (family, '; '.join(found[:20])))
+
+
+def constant_claims(family, modules, placements):
+    """(foff, size, name) of the bytes that routines of `family` bring along: module storage and registered switch tables."""
+    storage = [(a['foff'], a['size'], 'the constants of module ' + m['key']) for m in [*modules, *placements] if m['container'] == family
+               for a in m.get('allocations', ()) if not a['section'].startswith('.text')]
+    return storage + [(r['foff'], r['size'], 'the switch table of ' + r['owner']) for r in owner_switch_tables(family).values()]
 
 
 def check_linker_words(root, family, start, size, compiled, padding, retail=None):

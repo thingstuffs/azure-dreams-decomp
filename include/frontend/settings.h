@@ -9,23 +9,11 @@
 #include "shared/sprite_frame_state.h"
 #include "frontend/settings/controller_body.h"
 
-/* Copied together before the controller allocates the three child nodes. */
-typedef struct SettingsSpriteSources {
-    void *ids[3];
-} SettingsSpriteSources;
-
 /* Each temporary sprite from update_settings_effect stores its table index. */
 typedef struct SettingsElementBody {
     u8 unk_00[0x0C];
     s16 index;
 } SettingsElementBody;
-
-typedef struct SettingsSyncObjectBody {
-    /* 0x00 */ s16 state;
-    /* 0x02 */ u8 pad_02[2];
-    /* 0x04 */ SettingsMenuBody *child;
-    MenuLinePanel panel;
-} SettingsSyncObjectBody;
 
 /* Controller body for the settings color and rotation effect. */
 typedef struct SettingsVisualEffectBody {
@@ -90,7 +78,7 @@ void create_settings_controller(void);
 
 struct ObjectNodeHeader;
 /* create_settings_sprite_object.c */
-struct ObjectNodeHeader *create_settings_sprite_object(struct SettingsPositionPair *position, void (*update_callback)(), void *render_source, SettingsScreenBody *owner);
+struct ObjectNodeHeader *create_settings_sprite_object(struct SettingsPositionPair *position, void (*update_callback)(), struct SpritePartCommand *sprite_source, SettingsScreenBody *owner);
 
 /* handle_settings_menu_input.c */
 void handle_settings_menu_input(SettingsScreenBody *menu);

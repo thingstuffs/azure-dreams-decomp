@@ -147,7 +147,7 @@ void advance_selected_actor_action(ActorRecord *body, ObjectPosition *transform,
         }
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
         body->action_phase++;
-        play_sound_if_enabled(0x703);
+        play_sound_if_enabled(AUDIO_SPELL_CAST);
                         /* fall through */
 
     case ACTOR_HELD_SPELL_RELEASE:

@@ -85,7 +85,7 @@ void update_jump_movement_and_landing(ActorRecord *body, ObjectPosition *motion,
             return;
         }
         SELECT_VIEW_FRAMES(sprite, kewne_uncached_trail_attack_strike_direction_frames, actor->facing);
-        play_sound_if_enabled(0x808);
+        play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         body->action_phase++;
         return;
 

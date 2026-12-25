@@ -58,7 +58,7 @@ void create_forward_layered_sprite_pulse(s32 unused_phase, ActorRecord *unused_t
             sprite->color.c.g = 0;
             sprite->color.c.r = 0;
             sprite->depth_bias = 0;
-            sprite->clut = 0x7DCF;
+            sprite->clut = CLUT_ID(240, 503);
             sprite->flags |= SPRITE_OWN_CLUT;
             select_record_entry_and_value(sprite, ribbon_sprite_entries, 0);
         }

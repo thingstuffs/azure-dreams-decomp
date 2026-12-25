@@ -6,9 +6,8 @@
 #include "shared/town_root.h"
 
 /* Invokes the root callback and adjusts two object fields using signed offsets. */
-void apply_position_offset_pair(void *offset_words)
+void apply_position_offset_pair(SignedPair16 *offsets)
 {
-    const SignedPair16 *offsets = offset_words;
     TownResourceContext *root;
     s16 second_offset;
 

@@ -4,10 +4,10 @@
 #include "town/scene/theater_event_data.h"
 
 
-/* Returns the shared result address when the input check succeeds. */
-void *get_scene_result_address(TownObjectSet *check_input_a, s32 check_input_b, s32 check_input_c) {
-    if (lookup_with_override_fallback(check_input_a, check_input_b, check_input_c) != 0) {
-        return theater_override_match_response;
+/* Returns the response for a player inside the target region, or the one for a player outside it. */
+void *get_scene_result_address(TownObjectSet *unused_set, s32 unused, s32 unused_entry_index) {
+    if (is_player_in_target_region() != 0) {
+        return theater_in_region_response;
     }
-    return theater_override_miss_response;
+    return theater_out_of_region_response;
 }

@@ -28,13 +28,4 @@ typedef struct TownEventArgumentPair16 {
     short sequence_flags; /* second town_seq_reserve argument; 0x200 at every literal call */
 } TownEventArgumentPair16;
 
-/* Indexed value records rooted at D_80016470; the two tail words stay opaque. */
-/* Town value-table view rooted at D_80016470; this view owns no separate allocation.
- * copy_indexed_entry_to_state and copy_indexed_entry_value select its leading word. */
-typedef struct TownIndexedValueEntry {
-    int value; /* selected value copied to the destination town state at +0x20 */
-    int unk4;
-    int unk8;
-} TownIndexedValueEntry;
-
 #endif

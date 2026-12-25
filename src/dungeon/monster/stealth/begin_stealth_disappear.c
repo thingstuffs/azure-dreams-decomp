@@ -43,7 +43,7 @@ void begin_stealth_disappear(ActorRecord *body, ObjectPosition *unused_position,
         body->action_timer = 0;
 
         part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        part->clut -= 0x80;
+        part->clut -= CLUT_ROWS(2);
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         actor->pending_turn_updates--;
         part->frameTable = stealth_disappear_direction_frames;

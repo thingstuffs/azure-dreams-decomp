@@ -47,7 +47,6 @@ extern u8 card_rotated_grid_object[ ];
 extern ObjectNodeHeader card_boot_slot_selection_menu_node;
 extern u8 card_boot_choice_panel_node[ ];
 extern u8 card_save_heading_object[ ];
-s32 text_sprite_builder_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern SpritePartCommand settings_screen_panel_sprite_source[];
 extern s32 card_boot_slot_details_piece_0_parts;
 extern s32 card_boot_slot_details_piece_1_parts;
@@ -62,10 +61,7 @@ extern s32 card_dev_selected_slot_marker_commands[ ];
 extern s32 card_dev_slot_option_sprite_commands;
 extern s32 card_dev_selected_slot_sprite_commands;
 extern s32 card_dev_title_layout_sprite_commands;
-extern void *settings_controller_child_sprite_sources[3];
-extern void *settings_effect_element_sprite_sources[10];
-extern s16 settings_effect_element_radii[10];
-extern s32 settings_effect_color_masks[10];
+extern SpritePartCommand settings_effect_sprite_entries[23];
 
 
 extern SpriteSourceEntry settings_phase_right_child_frames[];
@@ -85,7 +81,7 @@ extern s32 dev_card_remaining_8k_blocks[2];
 
 
 /* Static objects supplied by the MAIN card server. */
-extern struct CardDevBackgroundObject card_background_object;
+extern struct CardBackgroundObject card_background_object;
 /* The imported symbol declares the first 0x120 bytes of the static node.
  * init_card_sme_object clears 0x180 bytes starting at its body. */
 typedef struct CardDevSmeObject {
@@ -163,13 +159,9 @@ extern u16 card_options_object_flags;
 extern ObjectNodeHeader card_dev_slot_object[];
 extern u16 card_slot_object_flags;
 extern u16 card_slot_screen_effect_flags;
-extern u8 D_80410000[ ];
-extern u8 D_804F281B[ ];
-extern u8 D_805030EF[ ];
+extern u8 card_dev_dialog_quad_template[0x18]; /* a ShadedQuadCommand, copied as bytes */
 extern u8 attract_scene_index[ ];
 extern s32 dev_card_directory_counts[ ];
-s32 display_registration_tag(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-extern u8 runtime_state_restore_requested;
 extern u8 save_heading_chain_indices[];
 extern u8 settings_palette_rect[8];
 

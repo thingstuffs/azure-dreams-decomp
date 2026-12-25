@@ -17,8 +17,8 @@ s16 mark_tiles_beside_direction(s16 direction, s16 origin_x, s16 origin_y) {
     MapGrid *settings = &g_game_work.map;
     s16 second_stopped = 0;
     s16 first_stopped = 0;
-    s16 plus_dir = (direction + 2) & 7;
-    s16 minus_dir = (direction - 2) & 7;
+    s16 plus_dir = (direction + 2) & DIRECTION_MASK;
+    s16 minus_dir = (direction - 2) & DIRECTION_MASK;
     u16 first_count;
     u16 second_count;
     s16 first_x = dir_step_x[direction] + origin_x;
@@ -152,34 +152,34 @@ void mark_tiles_in_view_direction(void) {
     state = &g_game_work;
     direction_work = &state->view;
     if (sync_saved_view_vectors() != 0) {
-        facing = 2 - ((state->view.camera_rotation.parts.viewAngle + 0x100) >> 9);
+        facing = 2 - ((state->view.camera_rotation.parts.viewAngle + ANGLE_STEP / 2) >> DIRECTION_SHIFT);
         clear_listed_tile_flags();
         coord_x = (u16) direction_work->camera_position.vx >> 6;
         coord_y = (u16) direction_work->camera_position.vy >> 6;
-        direction = facing & 7;
+        direction = facing & DIRECTION_MASK;
         if (facing & 1) {
             diagonal_x = coord_x;
-            scan_flagged_tiles_along_direction((direction + 1) & 7, diagonal_x, coord_y);
-            scan_flagged_tiles_along_direction((direction - 1) & 7, diagonal_x, coord_y);
+            scan_flagged_tiles_along_direction((direction + 1) & DIRECTION_MASK, diagonal_x, coord_y);
+            scan_flagged_tiles_along_direction((direction - 1) & DIRECTION_MASK, diagonal_x, coord_y);
             next_direction = direction + 3;
-            next_direction &= 7;
+            next_direction &= DIRECTION_MASK;
             diagonal_x_step = dir_step_x;
             diagonal_x_step = &diagonal_x_step[direction];
             scan_flagged_tiles_along_direction(next_direction, (s16)(diagonal_x + (*diagonal_x_step * 0xA)),
                 (s16)(coord_y + (dir_step_y[direction] * 0xA)));
-            scan_flagged_tiles_along_direction((direction - 3) & 7,
+            scan_flagged_tiles_along_direction((direction - 3) & DIRECTION_MASK,
                 (s16)(diagonal_x + (*diagonal_x_step * 0xA)), (s16)(coord_y + (dir_step_y[direction] * 0xA)));
         } else {
             axis_index = direction;
             scan_flagged_tiles_along_direction(axis_index, coord_x, coord_y);
             next_axis_direction = axis_index + 2;
-            next_axis_direction &= 7;
+            next_axis_direction &= DIRECTION_MASK;
             scan_flagged_tiles_along_direction(next_axis_direction, coord_x, coord_y);
             last_direction = axis_index - 2;
-            last_direction &= 7;
+            last_direction &= DIRECTION_MASK;
             scan_flagged_tiles_along_direction(last_direction, coord_x, coord_y);
             next_direction = axis_index + 4;
-            next_direction &= 7;
+            next_direction &= DIRECTION_MASK;
             x_step = dir_step_x;
             x_step = &x_step[axis_index];
             offset_x_high = (coord_x + (*x_step * 0xA)) << 16;

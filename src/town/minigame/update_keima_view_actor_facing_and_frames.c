@@ -28,7 +28,7 @@ void update_keima_view_actor_facing_and_frames(KeimaPathActor *actor, ObjectPosi
     advance_sprite_animation_and_textures(sprite);
     *position = view_reference_entity;
     actor->facing =
-        (0x1400 - state_base->facing) & 0xFFF;
+        (0x1400 - state_base->facing) & ANGLE_MASK;
 
     switch (actor->state) {
     case 0:

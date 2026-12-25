@@ -20,7 +20,7 @@ void update_expanding_spiral_sprite(ExpandingSpiralBody *body, ObjectPosition *p
     angle = body->angle + body->angle_step;
     angle_table = &g_game_work;
     body->angle = angle;
-    body->angle = angle % 0x1000;
+    body->angle = angle % ANGLE_FULL_TURN;
     body->radius += 4;
 
     position->x.w.i = body->center_x +

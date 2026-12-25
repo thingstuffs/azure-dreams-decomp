@@ -4,13 +4,7 @@
 #include "engine/scene.h"
 #include "slus.h"
 
-extern ObjectNodeHeader *active_node_list_head;
 
-extern struct {
-    int pad[2];
-    ObjectNodeHeader *active_head;
-    int force_large;
-} free_node_list_head;
 
 /* Returns the current value of value. */
 inline s32 inline_fn(s32 value)
@@ -28,7 +22,7 @@ void *initialize_scene_object_in_buffer(s32 flags, void *buffer, s16 word_count)
     flags |= 0x80;
     node = buffer;
     zero_words(node, word_count);
-    old_head = free_node_list_head.active_head;
+    old_head = active_node_list_head;
     active_node_list_head = node;
     node->pprev = 0;
     node->next = old_head;

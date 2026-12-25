@@ -9,14 +9,14 @@ void initialize_catalog_view_records(CatalogViewLinks *header, MenuDisplayBlock 
     s32 *default_word;
 
     primary_record->words[0] = primary_defaults->words[0];
-    default_word = &secondary_defaults->unk0;
+    default_word = &secondary_defaults->rotation_xy;
     primary_record->words[1] = primary_defaults->words[1];
     primary_record->words[2] = primary_defaults->words[2];
     primary_record->words[3] = primary_defaults->words[3];
 
-    secondary_record->words.unk0 = *default_word;
-    secondary_record->words.unk4 = secondary_defaults->unk4;
-    secondary_record->words.unk8 = secondary_defaults->unk8;
+    secondary_record->words.rotation_xy = *default_word;
+    secondary_record->words.rotation_z_offset_x = secondary_defaults->rotation_z_offset_x;
+    secondary_record->words.offset_yz = secondary_defaults->offset_yz;
 
     header->block = primary_record;
     header->vector = secondary_record;

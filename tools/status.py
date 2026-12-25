@@ -446,7 +446,7 @@ PROOF_TEXT = ("(1) Per row: the row's C is compiled with the period compiler and
               "(3) Module certificates: a certificate records that a module's complete translation unit and every affected window rebuild to retail with the "
               "genuine assembler; it is bound to a fingerprint of the module's sources, recipe, headers and tools, so any change to those makes it stale.\n")
 READ_NEXT = ("\n**Read next.** [README](README.md) (project overview) - [docs/README.md](docs/README.md) (documentation index) - [docs/PLAN.md](docs/PLAN.md) "
-             "(levels L0-L5) - [docs/FIDELITY.md](docs/FIDELITY.md) (what scaffolding means) - [docs/SLUS_MODULES.md](docs/SLUS_MODULES.md) (executable modules) - "
+             "(levels L0-L5) - [docs/FIDELITY.md](docs/FIDELITY.md) (what scaffolding means) - [docs/MODULES.md](docs/MODULES.md) (executable modules) - "
              "[CONTRIBUTING.md](CONTRIBUTING.md).\n")
 
 def main():
@@ -728,7 +728,7 @@ def main():
     def _void_tiers():
         """Tier per symbol in config/void_callees.txt.  The file carries no per-line tier marker
         (checked): tier is read instead from its `# ---- tier A ...` / `# ---- tier B ...`
-        section-header comments, the convention docs/L0_BLOCKED_PLAN_20260922.md section 6
+        section-header comments, the convention docs/history/L0_BLOCKED_PLAN_20260922.md section 6
         introduced it under."""
         tiers = {}; tier = None
         p = ROOT / "config" / "void_callees.txt"

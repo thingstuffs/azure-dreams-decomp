@@ -62,8 +62,8 @@ void update_owner_sprite_facing(OwnerFacingEffectBody *owner_data, ObjectPositio
 
     angle_table = &g_game_work;
     angle_sector =
-        (angle_table->view.camera_rotation.parts.viewAngle + owner_data->facing + 0x100) >> 9;
-    direction_index = angle_sector & 7;
+        (angle_table->view.camera_rotation.parts.viewAngle + owner_data->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+    direction_index = angle_sector & DIRECTION_MASK;
     sector_check = direction_index;
 
     angle_sector = owner_data->view_sector;
@@ -80,7 +80,7 @@ void update_owner_sprite_facing(OwnerFacingEffectBody *owner_data, ObjectPositio
     position_data->z.w.i = coords->z.w.i;
 
     direction_index =
-        (angle_table->view.camera_rotation.parts.viewAngle + owner_data->facing + 0x100) >> 9 & 7;
+        (angle_table->view.camera_rotation.parts.viewAngle + owner_data->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT & DIRECTION_MASK;
     sprite->depth_bias = view_direction_depth_biases[(u8)direction_index] * 4;
     sprite->scale_x = appearance->scale_x;
     sprite->scale_y = appearance->scale_y;

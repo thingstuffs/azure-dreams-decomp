@@ -7,7 +7,7 @@
 
 
 /* Create a lit mesh at the supplied gym position and install its rotation callback. */
-void create_gym_mesh_object(ObjectPosition *position, s32 mesh_index, void *update, struct GymState *parent) {
+void create_gym_mesh_object(ObjectPosition *position, s32 mesh_index, void (*update)(), struct GymState *parent) {
     ObjectNodeHeader *object;
     GymMeshWork *work;
     LitMeshSprite *object_data;

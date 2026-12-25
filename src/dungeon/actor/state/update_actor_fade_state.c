@@ -17,6 +17,7 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/level/map_cell_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "shared/audio_commands.h"
 
 /* Waits for pending actions, shrinks and darkens the actor sprite, then detaches the actor and clears
    its map occupancy. */
@@ -41,7 +42,7 @@ void update_actor_fade_state(ActorRecord *body, ObjectPosition *unused_position,
             break;
         }
         entity->flags1C |= ACTOR_NO_STATUS_TINT;
-        play_sound_if_enabled(0x805);
+        play_sound_if_enabled(AUDIO_DEFEAT);
         sprite->color.word = COLOR_NEUTRAL;
         body->action_timer = 0x10;
         body->action_phase++;

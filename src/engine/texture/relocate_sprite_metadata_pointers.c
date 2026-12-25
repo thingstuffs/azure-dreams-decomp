@@ -17,7 +17,7 @@ s32 relocate_sprite_metadata_pointers(SpriteBundle *bundle)
         bundle->anchor = bundle;
         /* These addresses can still be file offsets until they are adjusted here. */
         bundle->parts.list = (AnimationFrameEntry **)((u8 *)bundle->parts.list + delta);
-        bundle->parts.listEnd = (SpritePartListEntry *)((u8 *)bundle->parts.listEnd + delta);
+        bundle->parts.listEnd = (AnimationFrameEntry *)((u8 *)bundle->parts.listEnd + delta);
         bundle->image_data += delta;
         bundle->word_14 += delta;
         bundle->payload_offset += delta;

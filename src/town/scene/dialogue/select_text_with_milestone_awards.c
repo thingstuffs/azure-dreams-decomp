@@ -10,7 +10,7 @@
 
 /*
  * Selects dialogue for IDs 18/19 and milestone awards for IDs 52 through 54; ID 12 chooses between
- * D_8001D6B5 and D_8001D7A5 using F_sbs32_pad32, with scene_string_fallback for other IDs.
+ * bar_theater_unnoticed_message and bar_theater_dream_message using F_sbs32_pad32, with scene_string_fallback for other IDs.
  */
 char *select_text_with_milestone_awards(struct TownObjectSet *unused_set, s32 entry_index, s32 text_id)
 {
@@ -21,9 +21,9 @@ char *select_text_with_milestone_awards(struct TownObjectSet *unused_set, s32 en
         return bar_choice_eighteen_message;
     case 12:
         if (get_script_flag_mask(F_sbs32_pad32) != 0) {
-            return D_8001D6B5;
+            return bar_theater_unnoticed_message;
         }
-        return D_8001D7A5;
+        return bar_theater_dream_message;
     case 52:
     case 53:
     case 54:

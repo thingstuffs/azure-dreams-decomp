@@ -3,7 +3,7 @@
 One compiler stream, natural order within each allocation, all emitted bytes
 accounted for. Only zero GNU section-end alignment padding may be removed.
 """
-import ast,hashlib,json,re,struct,sys,shutil,tempfile,os,dataclasses
+import ast,hashlib,importlib.util,json,re,struct,sys,shutil,tempfile,os,dataclasses
 from pathlib import Path
 from functools import lru_cache
 from gate_read_cache import memo_read
@@ -54,6 +54,13 @@ def source_symbol_pattern(symbol,root,text=None):
    if len(aliases)!=1:raise ValueError('ambiguous or invalid source ownership alias')
   names.update(aliases)
  return '(?:'+'|'.join(re.escape(n) for n in sorted(names))+')'
+CONSTANTS='local_constants'
+def unnamed(slot):return slot['kind']==CONSTANTS
+def check_unnamed(slot,m):
+ """Initialisers of locals: the compiler emits them into .rodata without a symbol, so neither a name nor a declaration can be asked for. The record
+ names the routines that read them. The bytes are the compiler's own; the complete retail comparison of the allocation decides."""
+ owners={a['function']:a['source'] for a in m['members']}
+ if set(slot)!={'kind','offset','size','consumers','source'} or not isinstance(slot['consumers'],list) or not slot['consumers'] or len(set(slot['consumers']))!=len(slot['consumers']) or any(owners.get(c)!=slot['source'] for c in slot['consumers']):raise ValueError('unnamed constants need their complete-member consumers')
 def slot_literal(slot,root):
  p=Path(slot['source'])
  if p.is_absolute() or '..' in p.parts:raise ValueError('unsafe storage source')
@@ -87,7 +94,7 @@ def slot_literal(slot,root):
  else:raise ValueError('unsupported literal allocation kind')
  if len(data)!=slot['size']:raise ValueError('literal slot extent differs')
  return data
-def validate(m,root=None,region=None):
+def validate(m,root=None,region=None,same_load=()):
  if switches(m):return X.validate(m,root,region)
  if not enabled(m) or m.get('owned_data') or (m.get('data_members') and not symbolic(m)) or any(a.get('body_offset') for a in m['members']):raise ValueError('mixed/unsupported separated allocation model')
  allocations=m['allocations']
@@ -101,11 +108,18 @@ def validate(m,root=None,region=None):
  if any(a['foff']!=code['foff']+sum(b['size'] for b in members[:i]) or a['vma']!=code['vma']+a['foff']-code['foff'] for i,a in enumerate(members)):raise ValueError('text order/placement differs')
  for a in allocations:
   if a['vma']-a['foff']!=code['vma']-code['foff'] or a['link_alignment']!=4 or a['vma']%4:raise ValueError('allocation load map/alignment differs')
-  if region and not int(region['foff_start'],0)<=a['foff']<a['foff']+a['size']<=int(region['foff_end'],0):raise ValueError('allocation outside proven resident region')
+  # One image may have several records of its load, each proven for its own extent: unnamed constants may stand in another one of the same delta.
+  held=[region,*same_load] if any(unnamed(s) for s in a.get('slots',[])) else [region]
+  if region and not any(int(r['foff_start'],0)<=a['foff']<a['foff']+a['size']<=int(r['foff_end'],0) for r in held):raise ValueError('allocation outside proven resident region')
   if a['section']=='.text.*':continue
   if a['section'] not in ('.data','.rodata') or not a['slots']:raise ValueError('unsupported storage section')
   cursor=0;names=set()
   for slot in a['slots']:
+   if unnamed(slot):
+    check_unnamed(slot,m)
+    if a['section']!='.rodata' or slot['offset']!=(cursor+3)&~3 or slot['size']<=0:raise ValueError('slot order/alignment differs')
+    if slot['source'] not in m['review_inputs']:raise ValueError('storage source is not fingerprinted')
+    cursor=slot['offset']+slot['size'];continue
    if slot['symbol'] in names or slot['offset']!=(cursor+3)&~3:raise ValueError('slot order/alignment differs')
    names.add(slot['symbol'])
    if slot['kind'] not in ('function_pointers','typed_records') and (slot['kind']=='typed_string' and a['section']!='.rodata' or slot['kind']!='typed_string' and a['section']!='.data'):raise ValueError('slot section/type differs')
@@ -127,7 +141,7 @@ def prepare(m,blob,root):
   index,h=headers[a['section']];body=blob[h[4]:h[4]+h[5]];semantic=a['size'];align=h[8]
   if not align or align&(align-1) or len(body)!=(semantic+align-1)&~(align-1) or any(body[semantic:]):raise ValueError('noncanonical GNU end padding')
   expected=bytearray(semantic)
-  for slot in a['slots']:expected[slot['offset']:slot['offset']+slot['size']]=slot_literal(slot,root)
+  for slot in a['slots']:lo=slot['offset'];hi=lo+slot['size'];expected[lo:hi]=body[lo:hi] if unnamed(slot) else slot_literal(slot,root)
   if symbolic(m):P.check_relocations(m,a,blob,root)
   if body[:semantic]!=expected:raise ValueError('compiled literal storage differs from declarations')
   struct.pack_into('<I',out,table+index*stride+20,semantic)
@@ -162,12 +176,19 @@ def check_views(m,ma,ge,addresses):
   if (not symbolic(m) and ma.obj.sections.get(gn)!=ge.obj.sections.get(sn)) or len(ma.obj.sections.get(gn,b''))!=a['size']:raise ValueError('genuine storage extent/content differs')
   if symbolic(m):P.check_views(m,a,ma,ge)
   elif any(r[0]==gn for r in ma.obj.relocs) or any(r[0]==sn for r in ge.obj.relocs):raise ValueError('literal allocation has a relocation')
-  expected_symbols={slot['symbol'] for slot in a['slots']}
+  expected_symbols={slot['symbol'] for slot in a['slots'] if not unnamed(slot)}
   actual_symbols={name for name,symbol in ma.obj.symbols.items() if symbol[0]==gn}
   if actual_symbols!=expected_symbols:raise ValueError('unaccounted GNU storage symbol')
   genuine_symbols={name for name,symbol in ge.obj.symbols.items() if symbol[0]==sn}
   if genuine_symbols-expected_symbols:raise ValueError('unaccounted genuine storage symbol')
   for slot in a['slots']:
+   if unnamed(slot):
+    # Both objects must address the constants from every routine that the record names, by the section itself.
+    for view in (ma,ge):
+     for consumer in slot['consumers']:
+      fsec,begin,end=view.funcs[consumer]
+      if not {'HI16','LO16'}<={kind for (s,off),(kind,target) in view.rel.items() if s==fsec and begin<=off<end and target[:2]==('sec','.rodata') and slot['offset']<=target[2]<slot['offset']+slot['size']}:raise ValueError('unnamed constants are not read by their consumer')
+    continue
    for view,section in [(ma,gn),(ge,sn)]:
     symbol=view.obj.symbols.get(slot['symbol'])
     # Production LNK omits local data labels. Their offsets are checked through
@@ -201,7 +222,12 @@ def build(m,out,root,G,substitutions=None,*,artifact_only=False):
  def run(cmd,name,stdin=None,cwd=root):return G.command(cmd,cwd,env,out/(name+'.log'),stdin)
  member_dirs=sorted({str((root/a['source']).parent) for a in m['members']})
  run([gcc/'gcc','-B'+str(gcc)+'/', '-S',*G.module_cflags(m),'-I'+str(root/'include'),*['-I'+p for p in member_dirs],'-w',source,'-o',out/'module.s'],'compile')
- raw=(out/'module.s').read_bytes();processed=run([sys.executable,G.gate_tool(root,'ccproc.py'),'--names-tsv',root/'config/names.tsv'],'ccproc',raw);(out/'sectioned.s').write_bytes(processed)
+ name_spec=importlib.util.spec_from_file_location('native_name_inputs',Path(G.gate_tool(root,'ccproc.py')).resolve().with_name('name_inputs.py'))
+ name_tools=importlib.util.module_from_spec(name_spec);name_spec.loader.exec_module(name_tools)
+ names=name_tools.table(root/'config/names.tsv')
+ # A member whose registered name is not its load address: the same binding as for a module without separate allocations.
+ raw,entry_bindings=G.bind_native_entries(m,(out/'module.s').read_bytes(),G.rows(root),names,name_tools.copies(root/'config/names.tsv'))
+ processed=run([sys.executable,G.gate_tool(root,'ccproc.py'),'--names-tsv',root/'config/names.tsv'],'ccproc',raw);(out/'sectioned.s').write_bytes(processed)
  run([root/'.venv/bin/python',root/'tools/maspsx/maspsx.py','--aspsx-version=2.79','--dont-force-G0','--run-assembler','--gnu-as-path=mipsel-linux-gnu-as','-I'+str(root),'-I'+str(root/'include'),'-EL','-march=r3000','-G8','-o',out/'module.o'],'assemble',processed)
  original=(out/'module.o').read_bytes();(out/'module.untrimmed.o').write_bytes(original);cooked,padding=prepare(m,original,root);(out/'module.o').write_bytes(cooked)
  payload=[s for s in G.sections(out/'module.o') if s['flags']&2 and s['size'] and s['name'] not in G.META]
@@ -227,6 +253,7 @@ def build(m,out,root,G,substitutions=None,*,artifact_only=False):
  retail=retail_bytes(m,root,G);(out/'module.bin').write_bytes(packed);(out/'retail.bin').write_bytes(retail)
  if packed!=retail:raise ValueError('complete allocation retail mismatch')
  canonical=run([sys.executable,G.gate_tool(root,'ccproc.py'),'--names-only','--names-tsv',root/'config/names.tsv'],'names',raw)
+ G.retain_native_name_lookups(env,entry_bindings,names,name_tools)
  sys.path.insert(0,str(root/'tools/fidelity'));import aspsx_diff as A
  (out/'IN.S').write_bytes(A.aspsx_input(canonical.decode()))
  # ASPSX has a DOS path-length limit; keep its working directory short.

@@ -62,8 +62,8 @@ void update_actor_movement_and_map_flags(PlayerRecord *player, ObjectPosition *p
                 anim_table = actor_default_frames;
                 if (sprite->frameTable != anim_table) {
                     sprite->frameTable = anim_table;
-                    direction = (globals->view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-                    anim_entry = anim_table + (direction & 7);
+                    direction = (globals->view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+                    anim_entry = anim_table + (direction & DIRECTION_MASK);
                     select_record_entry_and_value(sprite, *anim_entry, 0);
                 }
             } else if ((globals->buttons & PAD_CIRCLE) && check_action_available_without_nearby_actor()) {
@@ -72,8 +72,8 @@ void update_actor_movement_and_map_flags(PlayerRecord *player, ObjectPosition *p
                 move_state->flags |= TURN_FAST;
                 alternate_anim = actor_default_frames;
                 sprite->frameTable = alternate_anim;
-                direction = (globals->view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-                select_record_entry_and_value(sprite, alternate_anim[direction & 7], 0);
+                direction = (globals->view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+                select_record_entry_and_value(sprite, alternate_anim[direction & DIRECTION_MASK], 0);
             } else {
                 move_result = 5;
                 player->actor.action_phase = PLAYER_HOP_HIGH_BEGIN;
@@ -87,8 +87,8 @@ void update_actor_movement_and_map_flags(PlayerRecord *player, ObjectPosition *p
             process_unflagged_linked_entries(actor->next_actor_header);
             if (!(updated_state->flags & TURN_FAST)) {
                 sprite->frameTable = actor_default_frames;
-                direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-                select_record_entry_and_value(sprite, actor_default_frames[direction & 7], 0);
+                direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+                select_record_entry_and_value(sprite, actor_default_frames[direction & DIRECTION_MASK], 0);
                 player->actor.action_id = PLAYER_STATE_FROG_WALK;
             } else {
                 player->actor.action_id = PLAYER_STATE_FROG_WALK;
@@ -97,8 +97,8 @@ void update_actor_movement_and_map_flags(PlayerRecord *player, ObjectPosition *p
         } else {
             player->actor.action_state_flags |= ACTION_NO_GRAVITY | ACTION_NO_LANDING;
             sprite->frameTable = actor_default_frames + 8;
-            direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-            select_record_entry_and_value(sprite, (actor_default_frames + 8)[direction & 7], 0);
+            direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+            select_record_entry_and_value(sprite, (actor_default_frames + 8)[direction & DIRECTION_MASK], 0);
             if (move_kind < 4) {
                 player->actor.action_work.player.input_flags |= PLAYER_LANDING_DUE;
             } else if (move_kind == 2 || move_kind == 4) {
@@ -118,8 +118,8 @@ void update_actor_movement_and_map_flags(PlayerRecord *player, ObjectPosition *p
 
         idle_anim = actor_default_frames;
         sprite->frameTable = idle_anim;
-        direction = (globals->view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-        select_record_entry_and_value(sprite, idle_anim[direction & 7], 0);
+        direction = (globals->view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_record_entry_and_value(sprite, idle_anim[direction & DIRECTION_MASK], 0);
         player->actor.action_callback.player_handler = update_actor_commands_and_facing;
         return;
     }

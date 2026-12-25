@@ -1,12 +1,11 @@
 #include "common.h"
 #include "dungeon/system.h"
+#include "dungeon/menu/state.h"
+#include "shared/object_node.h"
 
-typedef struct S_80025524_0 {
-    u8 pad_00[0x40];
-    s32 unk_40;
-} S_80025524_0;
+/* Returns the item window node of an item view, the first of the view's children. */
+ObjectNodeHeader *get_stored_object_value(ObjectNodeHeader *object) {
+    ItemViewBody *view = NODE_BODY(object);
 
-/* Returns the object's value at offset 0x40. */
-s32 get_stored_object_value(S_80025524_0 *object) {
-    return object->unk_40;
+    return view->children[ITEM_VIEW_WINDOW];
 }

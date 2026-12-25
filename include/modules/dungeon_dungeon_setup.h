@@ -52,13 +52,10 @@ extern struct CdReadCommand dungeon_setup_file_entry_4;
 #include "dungeon/actor/effect/effect.h"
 #include "dungeon/data.h"
 #include "dungeon/actor/entity_resource_read_complete.h"
-extern void clear_floor_resource_state_table(void);
 #include "dungeon/actor/effect.h"
 #include "engine/item.h"
 #include "slus.h"
 #include "modules/control_cd.h"
-extern void invalidate_four_sprite_resource_slots(void);
-extern s32 tower_entry_count_alias;
 #include "dungeon/player/button_latch_data.h"
 extern s32 D_800E3D1C;
 #include "dungeon/player/familiar_record.h"

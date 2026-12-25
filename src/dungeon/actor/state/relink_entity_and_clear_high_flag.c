@@ -7,14 +7,14 @@
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
 
-extern s16 select_creature_action_and_target(ObjectPosition *, u8 *, ActorRecord *, s16, s16, s8 *); /* Unprototyped: this call retains its local argument widths */
+extern s16 select_creature_action_and_target(ObjectPosition *, SpriteFrameState *, ActorRecord *, s16, s16, s8 *); /* Unprototyped: this call retains its local argument widths */
 
 /* Process an entity and clear its high flag when relinking it into the active list. */
-s16 relink_entity_and_clear_high_flag(ObjectPosition *context, void *position, ActorRecord *entity,
+s16 relink_entity_and_clear_high_flag(ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity,
                   s16 near_range, s16 far_range, s8 *state_out_addr) {
 
     u16 entity_flags;
-    s16 result = select_creature_action_and_target(context, position, entity, near_range, far_range, state_out_addr);
+    s16 result = select_creature_action_and_target(context, sprite, entity, near_range, far_range, state_out_addr);
 
     if (result && (result != TURN_CHOICE_MOVE) && (result != TURN_CHOICE_COMBINED) &&
         ((g_dungeon_status.activity_counts.parts.pending_movement_count != 0) ||

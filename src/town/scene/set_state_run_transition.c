@@ -1,8 +1,8 @@
 #include "common.h"
-#include "town/scene/birth_scene_data.h"
+#include "town/scene/data_access.h"
 
 
-/* Returns the address of birth_transition_script. */
-u8 *set_state_4_run_transition(void) {
-    return birth_transition_script;
+/* Returns the address of home_return_entry_bytes_b. */
+u8 *get_scene_entry_bytes_b(void) {
+    return home_return_entry_bytes_b;
 }

@@ -1,10 +1,8 @@
 # Reading the source
 
 Choose a game feature, follow its callbacks, and resolve a row ID whenever an
-old address name leads to a missing file. These guides were first written
-against snapshot `f4f4ed991` and their named functions were rechecked against
-commit `dce2eb55fd`; each feature example links to its implementation, and the
-link check below keeps those links pointing at files that exist.
+old address name leads to a missing file. Each example links to its code. The
+[glossary](../GLOSSARY.md) explains the words.
 
 | Guide | Start here for |
 | --- | --- |
@@ -24,6 +22,16 @@ familiars, items, floor generation, monster decisions and town systems from
 the C, with formulas, verification notes and links to original bugs. It
 distinguishes checked behavior from inference and incomplete data catalogs.
 
+## Saves, unused content and oddities
+
+Three pages for players, writers of save editors and modders:
+
+- [Save data](save-data.md): the save file, its checksum and every field, with
+  the traps for an editor, the building numbers and the building sizes.
+- [Unused content](unused-content.md): the older town games, development tools,
+  draft scenes, old copies and filler on the disc.
+- [Oddities](oddities.md): forty surprising facts, each with a link to its code.
+
 ## Find a function
 
 From the repository root, without a disc:
@@ -37,7 +45,7 @@ python3 tools/source_layout.py --root . check
 The first command resolves a stable row ID to its current editable file; the
 second finds rows associated with that file. The implementation is
 [`row_relative` / `row_ids_for_paths`](../../tools/gate/source_layout.py).
-Use the [source-layout reference](../SOURCE_LAYOUT.md) for merged TUs and
+Use the [source resolver](../LAYOUT.md#find-the-file-of-a-row) for merged TUs and
 inlined member extents. The generated container indexes
 ([SLUS](../../src/slus/INDEX.md), [MAIN](../../src/main/INDEX.md),
 [town](../../src/town/INDEX.md), [dungeon](../../src/dungeon/INDEX.md),
@@ -61,9 +69,8 @@ address as a particular overlay.
 
 ## Counts and identities
 
-A **row** is a registered function or data extent; a **TU** is a compiler input;
-a **placement** links a home's source into another image. These relationships
-are represented by [row records](../../ledger/rows.jsonl),
+[Rows, translation units and placements](../GLOSSARY.md#how-the-source-is-counted)
+are different counts. The tables behind them are [row records](../../ledger/rows.jsonl),
 [source layout](../../ledger/layout.jsonl),
 [inline extents](../../ledger/layout_inline.jsonl), and
 [link lists](../LINK_LISTS.md). A source folder is not a disc container.
@@ -73,11 +80,14 @@ The README's source census uses
 `readability-v2`. It reads every physical `.c`/`.h` file under `src/` once,
 including local headers, static helpers, K&R definitions and both sides of
 conditional compilation, without expanding includes or multiplying placements.
-At commit `dce2eb55fd` it finds 5,953 files (5,951 C files and 2 headers) and
-8,556 function definitions. Of those, 8,534 (99.7%) have names other than
-address placeholders: identifiers matching
-`(?:func_|w_|sub_)[0-9A-Fa-f]{8}(?:_.*)?` in full are excluded. This measures
+A function counts as named when its name is not an address: names that match
+`(?:func_|w_|sub_)[0-9A-Fa-f]{8}(?:_.*)?` in full are left out. This measures
 spelling, not recovered original names or reviewed gameplay meanings.
+
+<!-- generated:source-census -->
+Counted in the tree that follows landing 289: 5,809 C files and 2 local
+headers with 8,426 function definitions, of which 8,405 (99.8%) are named.
+<!-- /generated -->
 
 [Readability methodology](../READABILITY.md) describes the scanner and weighted
 source-debt metrics; its generated tables carry their own baseline label.
@@ -86,7 +96,7 @@ Neither a source definition nor a readability score is a byte-proof receipt.
 
 ## Naming and ownership
 
-The following summarizes [decisions 61, 73, 74 and 75](../evidence/r97_decisions.md);
+The following summarizes [decisions 61, 73, 74 and 75](../DECISIONS.md);
 the decision record is authoritative, and held source may still use older forms.
 
 - **61 — names and folders:** use short English `snake_case` function names,
@@ -122,8 +132,7 @@ and [`run_dispatch_entry_callbacks`](../../src/engine/resource/run_dispatch_entr
 The guides describe individual branches of this route; they do not infer
 runtime exclusivity from build layouts. [BUILD.md](../BUILD.md) explains actual
 load/file images versus diagnostic recipe and placement images, imported gaps,
-and the current `make` / `make check` proof. Certificates are retired from the
-landing requirement (decision 71).
+and the current `make` / `make check` proof.
 
 Check every local link in the public entry pages and these guides with:
 

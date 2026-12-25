@@ -12,9 +12,8 @@ typedef struct ParticleOrigin ParticleOrigin;
 
 
 /* Creates an object, copies three source fields to its child, and applies sixteen setup steps. */
-void *create_fading_particle_ring(void *owner_body, void *origin_or_owner, s32 unused, s32 object_value)
+void *create_fading_particle_ring(void *owner_body, ObjectPosition *origin, s32 unused, s32 object_value)
 {
-    ObjectPosition *origin = origin_or_owner;
     u32 stored_value;
     ObjectNodeHeader *owner;
     s32 step;
@@ -25,7 +24,7 @@ void *create_fading_particle_ring(void *owner_body, void *origin_or_owner, s32 u
 
     stored_value = object_value;
     owner = NODE_HEADER(owner_body);
-    object = allocate_list_node(2, &owner->next);
+    object = allocate_list_node(NODE_SPRITE, &owner->next);
     if (object != 0) {
         object->update_callback = advance_object_and_global_counters;
         register_node(object, draw_adjacent_row_quads);
@@ -35,12 +34,11 @@ void *create_fading_particle_ring(void *owner_body, void *origin_or_owner, s32 u
         step = 0;
         child->y.w.i = origin->y.w.i;
         child->z.w.i = origin->z.w.i;
-        origin_or_owner = owner;
         body = NODE_BODY(object);
         *body = stored_value;
 
         do {
-            create_moving_fading_particle(child, step << 8, 0x40, -0x100, origin_or_owner);
+            create_moving_fading_particle(child, step << 8, 0x40, -0x100, &NODE_HEADER(owner_body)->next);
             step += 1;
         } while (step < 0x10);
     }

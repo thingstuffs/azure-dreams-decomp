@@ -13,15 +13,14 @@ between `src/slus/` and feature folders under `src/engine/`; the
 | Files / folders | Concrete responsibility and starting function |
 | --- | --- |
 | `src/slus/code.c` | Retained mixed routines: [`initialize_memory_card_services`, `zero_words`, `copy_words_forward`](../../src/slus/code.c) |
-| `src/slus/code2.c` | [`set_scene_phase_callback` and `reset_scene_frame_callback_list`](../../src/slus/code2.c) maintain scene callbacks |
-| CD command cohort | [`Control_CD`](../../src/slus/w_8003E4FC.c) queues commands; [`service_cd_command_queue`](../../src/slus/w_8003E758.c) advances their state |
-| CD-owned storage | [`cd_command_state_owned.c`](../../src/slus/cd_command_state_owned.c) defines queue state and includes cohort members |
+| `src/slus/code2.c` | [`set_scene_phase_callback`](../../src/slus/code2.c) sets the scene callback; [`reset_scene_frame_callback_list`](../../src/engine/runtime/runtime_callbacks.c) empties the frame callback list |
+| `src/engine/cd/cd_command_queue.c` | [`Control_CD`](../../src/engine/cd/cd_command_queue.c) queues CD commands and `service_cd_command_queue` in the same file advances them; the file also defines the state of the queue |
 | Sound library | Sony library code (LIBSPU), taken from the executable as library spans and declared in [`sdk/libspu.h`](../../include/sdk/libspu.h); two routines that equal no library version stay in C: [`update_spu_register_pair`](../../src/slus/sound_key_buffer.c) and [`apply_spu_voice_attributes`](../../src/engine/audio/spu/jtbl.c) |
 | `src/engine/scene/`, `src/engine/audio/` | Named resident routines such as [`initialize_hardware_and_game_state`](../../src/engine/scene/initialize_hardware_and_game_state.c) and [`init_audio_subsystem`](../../src/engine/audio/init_audio_subsystem.c) |
 
 These are reading entry points, not a claim that every C file is an original
-historical TU. The CD storage owner still contains member includes; use the
-[layout resolver](../SOURCE_LAYOUT.md) when following an old row name.
+historical TU. Use the [layout resolver](../LAYOUT.md#find-the-file-of-a-row) when following an
+old row name.
 
 ## Initialization and one frame
 

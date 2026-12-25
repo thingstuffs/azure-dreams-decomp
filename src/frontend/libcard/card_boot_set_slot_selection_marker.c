@@ -12,7 +12,7 @@ void card_boot_set_slot_selection_marker(ObjectNodeHeader *object_addr, s32 enab
     if (object_addr != 0) {
         window = NODE_BODY(object_addr);
         marker = window->pointers[9];
-        window->frame_block.fields.unk_00 = 0x808080;
+        window->frame_block.fields.tint = 0x808080;
         if (enable_table != 0) {
             marker->draw_commands = card_selection_display_data;
         } else {

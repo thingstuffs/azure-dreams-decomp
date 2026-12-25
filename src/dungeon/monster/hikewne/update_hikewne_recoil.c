@@ -73,14 +73,14 @@ void update_monster_recoil_toward_attacker(ActorRecord *body, ObjectPosition *mo
             s32 tile_coord;
             s32 offset_coord;
 
-            tile_coord = sprite->tile_x << 6;
+            tile_coord = sprite->tile_x << TILE_SHIFT;
             offset_coord = motion->x.w.i;
             offset_coord -= TILE_SIZE / 2;
             motion->velocity_x.v = ((tile_coord - offset_coord) << 15) / timer;
 
             offset_coord = motion->y.w.i;
             offset_coord -= TILE_SIZE / 2;
-            tile_coord = sprite->tile_y << 6;
+            tile_coord = sprite->tile_y << TILE_SHIFT;
             motion->velocity_y.v =
                 ((tile_coord - offset_coord) << 15) / body->action_timer;
         }

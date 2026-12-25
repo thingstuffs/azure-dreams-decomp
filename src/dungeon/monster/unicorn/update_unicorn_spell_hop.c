@@ -46,7 +46,7 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
     s32 move_kind;
     ActorRecord *target;
     SpriteFrameState *target_sprite;
-    u16 position[3];
+    SVECTOR position;
 
     state = body->action_phase;
     use_player = 0;
@@ -119,16 +119,16 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
                 actor->target_tile_y = abs(actor->target_tile_y);
             }
 
-            position[0] = motion->x.w.i;
-            position[1] = motion->y.w.i;
-            position[2] = motion->z.w.i;
+            position.vx = motion->x.w.i;
+            position.vy = motion->y.w.i;
+            position.vz = motion->z.w.i;
             if (create_actor_spell_effect(actor, move_id, use_player,
                               &body->action_state_flags) == 0) {
                 return;
             }
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            play_sound_if_enabled(0x703);
-            create_two_row_object_group(position, (*move_id - 1) % 3);
+            play_sound_if_enabled(AUDIO_SPELL_CAST);
+            create_two_row_object_group(&position, (*move_id - 1) % 3);
             body->action_phase++;
             return;
         }

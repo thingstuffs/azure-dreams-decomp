@@ -4,6 +4,7 @@
 
 /* Increase the record value by 0x200, clamp at 0x800, and handle the upper limit. */
 #include "town/map.h"
+#include "shared/direction.h"
 
 void increase_town_record_value(TownMapBody *body) {
     WindowModel *record;
@@ -12,8 +13,8 @@ void increase_town_record_value(TownMapBody *body) {
     first_record = body->context;
     first_record->rotation_y += 0x200;
     record = body->context;
-    if (record->rotation_y >= 0x801) {
-        record->rotation_y = 0x800;
+    if (record->rotation_y > ANGLE_HALF_TURN) {
+        record->rotation_y = ANGLE_HALF_TURN;
         release_town_map_record(body);
     }
 }

@@ -14,7 +14,7 @@ void *find_free_pool_record(void)
     s32 slot_index;
 
     for (slot_index = 0; slot_index < 20; slot_index++, slot++) {
-        if ((slot->unk_00 & 0xFF) == 0)
+        if ((slot->in_use & 0xFF) == 0)
             return slot;
     }
     return NULL;

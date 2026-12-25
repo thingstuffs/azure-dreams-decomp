@@ -8,9 +8,11 @@
 
 struct TownObjectSet;
 
-/* Body of a scattered seed node: spawn_scattered_seed_effect sets its tick count and installs
- * advance_three_component_motion, which moves the node until the count runs out. */
+/* Body of a scattered seed node: old_tako_create_brief_particle sets its tick count and installs
+ * old_tako_advance_particle_until_timeout, which moves the node until the count runs out. */
 typedef struct ScatteredSeedEffectBody {
+    /* PAD: Bytes 0x00-0x0D keep the body layout.
+     * Nothing uses them after the node is cleared. Observed from creation to removal. */
     /* 0x00 */ u8 pad_00[0xE];
     /* 0x0E */ u16 ticks;
 } ScatteredSeedEffectBody;
@@ -30,7 +32,7 @@ s32 nudge_scene_y_in_state_two(void);
 s32 shift_scene_position_in_state_three(void);
 
 /* advance_three_component_motion.c */
-void advance_three_component_motion(ScatteredSeedEffectBody *effect, ObjectPosition *motion);
+void old_tako_advance_particle_until_timeout(ScatteredSeedEffectBody *effect, ObjectPosition *motion);
 
 /* apply_entry_position.c */
 void *apply_entry_position(struct ScenePositionEntry *entries, void *object, struct TownObjectSet *set, s32 selection);
@@ -55,7 +57,7 @@ void copy_callback_value_to_destination(struct TownSpawnEntry *destination, cons
 void copy_selected_row_to_player_position(void);
 
 /* draw_wrapped_tile_column.c */
-void draw_wrapped_tile_column(s16 column, s16 row, s16 scroll_y);
+void old_slots_draw_reel(s16 column, s16 row, s16 scroll_y);
 
 /* enable_position_offset.c */
 void enable_position_offset(void);
@@ -71,7 +73,7 @@ void resolve_collider_overlaps(struct MovingCollider *collider, ObjectPosition *
 
 /* motion.c */
 struct TimedSoundObject;
-void play_timed_sound_sequence(struct TimedSoundObject *object);
+void old_tako_tick_timed_sound(struct TimedSoundObject *object);
 
 /* place_player_at_fixed_position.c */
 #include "town/scene/fixed_position.h"
@@ -99,7 +101,7 @@ void submit_position_record_copy(void);
 
 /* update_motion_and_brightness.c */
 struct SpriteFrameState;
-void update_motion_and_brightness(void *object, ObjectPosition *motion, struct SpriteFrameState *visual);
+void old_tako_update_tinted_particle(void *object, ObjectPosition *motion, struct SpriteFrameState *visual);
 
 /* Script command for building on the scene lot. */
 void build_scene_land_building(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);

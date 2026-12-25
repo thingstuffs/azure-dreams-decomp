@@ -10,8 +10,8 @@ s32 get_surface_height_at_coordinates(u16 x, u16 y) {
     u32 cellIndex;
     TerrainMapCell *cells = gridState->map.cells;
 
-    cellIndex = ((y >> 6) << gridState->map.shiftX) & 0xFFFF;
-    cellIndex += x >> 6;
+    cellIndex = ((y >> TILE_SHIFT) << gridState->map.shiftX) & 0xFFFF;
+    cellIndex += x >> TILE_SHIFT;
     if (cells[cellIndex].face_index != 0) {
         return (s16) (0 - cells[cellIndex].height_offset);
     }

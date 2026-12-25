@@ -40,14 +40,14 @@ void card_boot_refresh_paired_choice_labels(CardChoiceOwner *choice)
         first_link = choice->pointers[slot];
         row = id_table - (-choice->selection);
         id = (*row)[slot];
-        first_dest = &first_link->block->fields.unk_00;
+        first_dest = &first_link->block->fields.tint;
         first_value = value_table[id];
         *first_dest = first_value;
 
         second_link = choice->pointers[slot + 2];
         second_row = id_table - (-choice->selection);
         second_id = (*second_row)[slot];
-        second_dest = &second_link->block->fields.unk_00;
+        second_dest = &second_link->block->fields.tint;
         second_value = value_table[second_id];
         slot++;
         *second_dest = second_value;

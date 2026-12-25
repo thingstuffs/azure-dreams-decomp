@@ -37,7 +37,7 @@ void advance_actor_staged_animation(ActorRecord *body, ObjectPosition *motion, S
             return;
         }
         SELECT_VIEW_FRAMES(animation, blume_strike_direction_frames, actor->facing);
-        play_sound_if_enabled(0x808);
+        play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         body->action_timer = 0; body->action_phase++;
         return;
 

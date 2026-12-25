@@ -10,15 +10,15 @@
 
 
 /* Creates an object at the given position and configures its color and rendering. */
-void create_colored_object_at_position(s32 color, s32 x, s32 y, s32 z) {
+void old_tako_create_tinted_particle(s32 color, s32 x, s32 y, s32 z) {
     SpriteFrameState *render_data;
     ObjectNodeHeader *object;
     void *resource_word;
 
     object = allocate_flagged_object_node_800373DC(0x136);
     if (object != NULL) {
-        object->update_callback = update_motion_and_brightness;
-        register_node_8003BC18(object, score_sprite_draw_callback_address);
+        object->update_callback = old_tako_update_tinted_particle;
+        register_node_8003BC18(object, project_sprite_chain_8003C558);
         render_data = object->sprite;
         object->position->x.v = x;
         object->position->y.v = y;
@@ -30,7 +30,7 @@ void create_colored_object_at_position(s32 color, s32 x, s32 y, s32 z) {
         render_data->frame_ticks = 0;
         render_data->color.word = color;
         render_data->source = resource_word;
-        if (color == 0x808080) {
+        if (color == COLOR_NEUTRAL) {
             render_data->flags = render_data->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         } else if (color == 0xF0F0F0) {
             render_data->tpage_abr = BLEND_ADD_QUARTER;

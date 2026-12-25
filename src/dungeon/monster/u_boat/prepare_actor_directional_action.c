@@ -106,8 +106,8 @@ void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *posit
 
     if (frame_table != 0) {
         action_sprite->frameTable = frame_table;
-        selection_index = (g_game_work.view.camera_rotation.parts.viewAngle + self->facing + 0x100) >> 9;
-        select_sprite_entry(action_sprite, frame_table[selection_index & 7], 0);
+        selection_index = (g_game_work.view.camera_rotation.parts.viewAngle + self->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(action_sprite, frame_table[selection_index & DIRECTION_MASK], 0);
     }
 
     g_dungeon_status.activity_counts.parts.pending_action_count++;

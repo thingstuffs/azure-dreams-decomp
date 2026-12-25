@@ -17,10 +17,10 @@ void update_directional_record(KeimaPathActor *orientation, KeimaPathActor *stat
     u16 flags;
     u8 *frames;
 
-    angle = (orientation->facing + 0x2000) & 0xFFF;
+    angle = (orientation->facing + 0x2000) & ANGLE_MASK;
     orientation->facing = angle;
-    angle_sector = (g_game_work.view.camera_rotation.parts.viewAngle + angle + 0x100) >> 9;
-    direction = angle_sector & 7;
+    angle_sector = (g_game_work.view.camera_rotation.parts.viewAngle + angle + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+    direction = angle_sector & DIRECTION_MASK;
     if (sprite->flags & SPRITE_ANIM_DONE) {
         frames = sprite->frameTable;
         select_sprite_entry(sprite, frames[direction], 0);

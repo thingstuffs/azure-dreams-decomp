@@ -5,7 +5,6 @@
 #include "engine/graphics.h"
 #include "engine/scene.h"
 
-extern int D_800814A0; /* global 32-bit "used"/flags word */
 
 /* When the task it started is done, loads the variant textures, tells its parent the same and asks to be removed. */
 void propagate_task_flag_to_parent(SceneLoadBody *body)
@@ -20,6 +19,6 @@ void propagate_task_flag_to_parent(SceneLoadBody *body)
             u16 *flags = &NODE_HEADER(body)->flags;
             *flags |= NODE_REMOVE;
         }
-        D_800814A0 |= OBJECT_REMOVE_PENDING;
+        object_removal_flags |= OBJECT_REMOVE_PENDING;
     }
 }

@@ -19,7 +19,7 @@ void announce_familiar_defeat(ActorRecord *actor);
 void fade_out_and_remove_actor(ActorRecord *actor_data, s32 unused, SpriteFrameState *visual, ActorRecord *current_actor);
 void begin_action_33_and_dispatch(ActorRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *target);
 s16 begin_actor_attack(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);
-s16 check_active_object_state_567(void);
+s16 has_familiar_with_combined_action(void);
 s16 check_enabled_neighbor_height(s32 world_x, s32 world_y, s16 world_z, u32 direction, s32 disabled);
 s16 check_entity_eligibility(ActorRecord *actor);
 s32 check_row_column_or_diagonal_alignment(SpriteFrameState *source_sprite, SpriteFrameState *target_sprite);
@@ -80,7 +80,7 @@ void begin_actor_display_action(ActorRecord *actor, ObjectPosition *unused_posit
 void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_table, ActorActionHandler next_state);
 s32 cap_pending_actor_value_delta(ActorRecord *actor);
 s16 check_adjacent_tile_height_clearance(u16 x, u16 y, s32 z, ActorRecord *target);
-s32 check_entity_flag_20000000(struct ActorRecord *entity);
+s32 is_actor_poison_proof(struct ActorRecord *entity);
 ActorRecord *choose_best_eligible_entry(SpriteFrameState *sprite, ActorRecord *actor, s32 score_limit);
 void *create_actor_spell_effect(ActorRecord *actor, void *record_data, s16 mode, void *action_flags);
 s16 find_matching_initial_stat_slot(ActorRecord *record);
@@ -110,7 +110,7 @@ s32 trigger_actor_floor_trap(SpriteFrameState *sprite, ActorRecord *actor);
 void advance_actor_status_turn(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_actor_floor_trap_action(struct SpriteFrameState *unused_sprite, ActorRecord *actor);
 void begin_actor_throw_from_attachment(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
-s32 check_entity_flag_4000(ActorRecord *entity);
+s32 is_actor_attack_loss_proof(ActorRecord *entity);
 #include "shared/catalog_text.h"
 void update_actor_floor_contact(ActorRecord *actor, ObjectPosition *motion_arg, SpriteFrameState *sprite);
 
@@ -155,7 +155,7 @@ void draw_paired_clipped_sprites(ActorRecord *left_actor, ActorRecord *right_act
 s32 roll_sleep_effect(ActorRecord *actor, s16 chance, s8 action);
 
 
-s32 try_attack_target_tile(ActorRecord *body, void *action_context, SpriteFrameState *sprite, ActorRecord *actor_ptr);
+s32 try_attack_target_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_ptr);
 s32 update_actor_random_warp(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void no_op_hook_third(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);

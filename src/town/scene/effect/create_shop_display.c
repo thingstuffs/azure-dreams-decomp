@@ -14,16 +14,16 @@
 
 
 
-/* Build the shop display: the root object plus three item panels and their sprites. */
-s32 create_shop_display(void)
+/* Starts the older tako game: its controller, the three targets with their sprites, and the score text. */
+s32 old_tako_initialize(void)
 {
     RootPair roots[2];
     TownScoreCounterBody *base;
     ObjectNodeHeader *obj;
     s32 label_y;
     RisingScorePanel *panel;
-    RisingScoreTextDisplay *label;
-    RisingScoreFade *fade;
+    TextGlyphBody *label;
+    MenuLineBody *fade;
     u8 *copy_src;
     s32 i;
     s32 scale;
@@ -33,7 +33,7 @@ s32 create_shop_display(void)
     base = 0;
     roots[0] = shop_display_label_text_pair;
     roots[1] = shop_display_counter_buffer_pair;
-    create_value_object(0x5A);
+    old_tako_create_timed_sound(0x5A);
     func_800351A8(0x3B, 0);
 
     obj = allocate_flagged_object_node_800373DC(2);
@@ -41,7 +41,7 @@ s32 create_shop_display(void)
     i = 2;
     if (obj != 0) {
         base = NODE_BODY(obj);
-        obj->update_callback = run_scheduled_three_actor_display;
+        obj->update_callback = old_tako_update_controller;
         base->area = rand_80071494() & 1;
     }
 
@@ -55,8 +55,8 @@ s32 create_shop_display(void)
             SpriteFrameState *part;
             ObjectPosition *position;
 
-            obj->update_callback = advance_shop_item_panel;
-            register_node_8003BC18(obj, score_sprite_draw_callback_address);
+            obj->update_callback = old_tako_update_target;
+            register_node_8003BC18(obj, project_sprite_chain_8003C558);
             part = obj->sprite;
             position = obj->position;
             panel = NODE_BODY(obj);
@@ -82,15 +82,15 @@ s32 create_shop_display(void)
         obj = allocate_list_node_800374FC(1, &scene_object_factory_data);
         if (obj != 0) {
             label = NODE_BODY(obj);
-            obj->update_callback = set_record_flags_when_linked;
-            register_node_8003BC18(obj, menu_entry_draw_callback_address);
+            obj->update_callback = old_tako_retire_label_on_exit;
+            register_node_8003BC18(obj, build_text_glyph_sprites_8005860C);
             label->x = 0x20;
             label->blend_mode = 3;
-            label->clut = 0x7C80;
+            label->clut = CLUT_ID(0, 498);
             label->y = y;
-            label->color = 0x00808080;
+            label->color = COLOR_NEUTRAL;
             label->text = roots[0].entries[i];
-            label->controller = base;
+            label->owner = base;
         }
         i--;
         y -= 0xC;
@@ -118,13 +118,13 @@ s32 create_shop_display(void)
         obj = allocate_list_node_800374FC(1, &scene_object_factory_data);
         if (obj != 0) {
             label = NODE_BODY(obj);
-            obj->update_callback = update_number_display_record;
-            register_node_8003BC18(obj, menu_entry_draw_callback_address);
+            obj->update_callback = old_tako_update_value_text;
+            register_node_8003BC18(obj, build_text_glyph_sprites_8005860C);
             label->x = 0x50;
             label->blend_mode = 3;
-            label->clut = 0x7C80;
+            label->clut = CLUT_ID(0, 498);
             label->y = label_y;
-            label->color = 0x00808080;
+            label->color = COLOR_NEUTRAL;
             label->text = roots[1].entries[i];
             switch (i) {
             case 0:
@@ -134,7 +134,7 @@ s32 create_shop_display(void)
                 label->value = &base->score;
                 break;
             }
-            label->controller = base;
+            label->owner = base;
         }
         i--;
         label_y -= 0xC;
@@ -146,18 +146,18 @@ s32 create_shop_display(void)
         u32 final_color;
 
         fade = NODE_BODY(obj);
-        obj->update_callback = fade_effect_color_until_done;
-        register_node_8003BC18(obj, menu_cursor_object_template);
+        obj->update_callback = old_tako_fade_tile_on_exit;
+        register_node_8003BC18(obj, build_menu_line_tile_packets_8005888C);
         final_color = 0x00404040;
         final_dim = 0x1C;
-        fade->x = final_dim;
-        fade->y = final_dim;
-        fade->width = 0x48;
-        fade->height = final_dim;
-        fade->tpage_mode = 2;
-        fade->color = final_color;
-        fade->controller = base;
-        fade->flags |= 1;
+        fade->panel.x = final_dim;
+        fade->panel.y = final_dim;
+        fade->panel.width = 0x48;
+        fade->panel.height = final_dim;
+        fade->panel.blend_mode = 2;
+        fade->panel.color = final_color;
+        fade->owner = base;
+        fade->panel.flags |= 1;
     }
     return 0;
 }

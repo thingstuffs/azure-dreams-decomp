@@ -104,7 +104,7 @@ void advance_battnel_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         height_delta = ((ticks_left << 16) >> 4) + 0x2000;
         body->height_offset.value -= height_delta;
         if (body->action_timer == 6) {
-            play_sound_if_enabled(0x808);
+            play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         }
         if (body->action_timer == 2) {
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);

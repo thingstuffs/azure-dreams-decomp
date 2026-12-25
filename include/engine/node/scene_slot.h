@@ -16,6 +16,5 @@ typedef struct SceneNodeSlot {
 extern SceneNodeSlot scene_node_pool[0x100];
 
 /* The removal setters import only the first word of the resident object flag block. */
-extern int D_800814A0;
 
 #endif

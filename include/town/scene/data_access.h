@@ -30,6 +30,7 @@ extern s32 scene_mode_one_entry_offsets[];
 extern s32 scene_mode_two_entry_offsets[];
 extern s32 scene_mode_three_entry_offsets[];
 extern u8 home_return_entry_bytes;
+extern u8 home_return_entry_bytes_b[];
 extern s32 home_return_entry_data_a;
 extern s32 theater_scene_entry_default_script;
 extern s32 theater_scene_entry_alternate_default_script;

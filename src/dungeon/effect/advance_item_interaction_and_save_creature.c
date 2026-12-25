@@ -57,7 +57,6 @@
 #include "shared/audio_commands.h"
 
 
-extern s32 D_800814A0;
 
 /* ActorRecord.action_phase of PLAYER_STATE_HATCH_EGG. */
 enum PlayerHatchPhase {
@@ -129,10 +128,9 @@ void advance_item_interaction_and_save_creature(
     switch (action->actor.action_phase) {
     case PLAYER_HATCH_TURN:
         view_base = &g_game_work;
-        if ((((view_base->view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) == 2) {
+        if (NEAREST_DIRECTION(view_base->view.camera_rotation.parts.viewAngle + actor->facing) == 2) {
             sprite->frameTable = item_interaction_start_direction_frames;
-            set_sprite_animation_frame(sprite, item_interaction_start_direction_frames[((view_base->view.camera_rotation.parts.viewAngle + actor->facing
-                + 0x100) >> 9) & 7], 0, 1);
+            set_sprite_animation_frame(sprite, item_interaction_start_direction_frames[NEAREST_DIRECTION(view_base->view.camera_rotation.parts.viewAngle + actor->facing)], 0, 1);
             action->actor.action_timer = 0x12;
             action->actor.action_phase++;
             return;
@@ -393,7 +391,7 @@ void advance_item_interaction_and_save_creature(
         stored_creature->flags1C |= ACTOR_LEAVE_PENDING;
         hidden_creature = actor->target;
         hidden_creature->flags14 &= ~ACTOR_MOTION_HELD;
-        play_sound_if_enabled(0x704);
+        play_sound_if_enabled(AUDIO_FAMILIAR_MAGIC);
         action->actor.action_phase++;
         return;
     case PLAYER_HATCH_WAIT_SHRINK:
@@ -408,7 +406,7 @@ void advance_item_interaction_and_save_creature(
         saved_creature->flags14 &= ~ACTOR_PARTY_MEMBER;
         release_value = actor->target;
         NODE_HEADER(release_value)->flags |= NODE_REMOVE;
-        D_800814A0 |= OBJECT_REMOVE_PENDING;
+        object_removal_flags |= OBJECT_REMOVE_PENDING;
         sprite->frameTable = familiar_save_frames;
         direction_anim = familiar_save_frames + VIEW_DIRECTION(actor->facing);
         set_sprite_animation_frame(sprite, *direction_anim, 0, 1);

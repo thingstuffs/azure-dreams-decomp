@@ -91,6 +91,8 @@ void update_dropped_object_motion(DroppedObjectMotionBody *body, register Object
 /* Callback entry points. */
 /* The function that creates the offset sprite sets the source body and starts the pulse timer. */
 typedef struct OffsetSpritePulseBody {
+    /* PAD: Bytes 0x00-0x03, 0x08-0x63 keep the body layout.
+     * Nothing uses them after the node is cleared. Observed from creation to removal. */
     u8 pad_00[4];
     void *source_body;
     u8 pad_08[0x5C];
@@ -105,6 +107,8 @@ void advance_effect_fade_scale_and_pulse(OffsetSpritePulseBody *effect, ObjectPo
 
 /* The two endpoints move by the full step and half the step respectively. */
 typedef struct AngularSegmentBody {
+    /* PAD: Bytes 0x00-0x0B, 0x18-0x65, 0x68-0x73 keep the body layout.
+     * Nothing uses them after the node is cleared. Observed from creation to removal. */
     u8 pad_00[0xC];
     s32 step_x;
     s32 step_y;
@@ -119,7 +123,7 @@ void advance_effect_positions_and_fade(AngularSegmentBody *effect, ObjectPositio
 
 void unmark_selected_item(void *selection);
 /* Functions and data declared for other files. */
-s32 place_item_at_valid_floor_position(s16 x, s16 y, s16 z, void *sprite_source, DungeonItemEntry *object_data);
+s32 place_item_at_valid_floor_position(s16 x, s16 y, s16 z, struct SpritePartCommand *sprite_source, DungeonItemEntry *object_data);
 
 s32 try_apply_paralysis_effect(struct ActorRecord *actor, s32 chance, s32 action);
 s32 try_apply_sleep_effect(struct ActorRecord *actor, s32 chance, s32 action);
@@ -152,6 +156,8 @@ void fade_effect_primitive(struct SourceLinkedFadeEffectBody *effect, ObjectPosi
 #include "dungeon/actor/state/create_status_linked_render_effect_api.h"
 struct StatusLinkedRenderBody;
 s32 render_actor_sprite_chain(struct StatusLinkedRenderBody *initial_state, ObjectPosition *position, SpriteFrameState *sprite);
+/* The first argument is the body whose node owns the sprite; the routine does not read it. */
+void render_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
 void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 extern u8 blind_failed_message[];
@@ -168,6 +174,8 @@ extern SpriteSourceEntry source_linked_fading_effect_sprite_sources[];
 ObjectNodeHeader *create_timed_effect_at_tile(s32 tile_x, s32 tile_y, s32 z, DungeonItemEntry *init_data);
 
 typedef struct BouncingItemBody {
+    /* PAD: Bytes 0x00-0x97, 0x9C-0x9F, 0xA2-0xA3 keep the body layout.
+     * Nothing uses them after the node is cleared. Observed from creation to removal. */
     u8 pad_00[0x98];
     s32 item_descriptor;
     u8 pad_9C[4];

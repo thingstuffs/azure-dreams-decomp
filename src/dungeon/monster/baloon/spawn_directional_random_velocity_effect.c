@@ -9,6 +9,7 @@
 #include "sdk/libc.h"
 
 #include "dungeon/data.h"
+#include "shared/direction.h"
 
 /* Spawns a directional sprite effect near the source with randomized velocity. */
 void spawn_directional_random_velocity_effect(ObjectNodeHeader *source, s32 angle)
@@ -30,7 +31,7 @@ void spawn_directional_random_velocity_effect(ObjectNodeHeader *source, s32 angl
         node->position->z.w.i =
             source->position->z.w.i - 0x58;
 
-        direction_step = &actor_direction_step_pairs[((u32)angle >> 9) & 7];
+        direction_step = &actor_direction_step_pairs[((u32)angle >> DIRECTION_SHIFT) & DIRECTION_MASK];
         node->position->x.w.i += direction_step->x * 0x12;
         node->position->y.w.i += direction_step->y * 0x12;
 
@@ -62,7 +63,7 @@ void spawn_directional_random_velocity_effect(ObjectNodeHeader *source, s32 angl
         part->scale_y = ONE / 2;
         part->color.c.r = part->color.c.g = part->color.c.b = COLOR_NEUTRAL_LEVEL;
         part->flags |= SPRITE_OWN_CLUT;
-        part->clut = 0x7DCF;
+        part->clut = CLUT_ID(240, 503);
         select_record_entry_and_value(part, effect_sprite_sources, 0);
     }
 }

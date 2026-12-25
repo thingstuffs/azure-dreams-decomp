@@ -5,7 +5,7 @@
 #define zu_object_callback draw_linked_gradient_quads
 #define zu_bark_return_direction_frames timed_visual_slot_f_return_frames
 #define zu_bark_wait_direction_frames timed_visual_slot_f_wait_frames
-#define create_cylindrical_effect func_8016E5E0
+#define update_blinking_light_beam func_8016E5E0
 #include "modules/dungeon_ovl_fa7000.h"
 #include "dungeon/actor/timed_visual_slot_f.h"
 #include "dungeon/actor.h"
@@ -61,7 +61,7 @@ void update_actor_timed_visual(ActorRecord *body, ObjectPosition *motion, Sprite
             spawn_offset.vx = spawn_offset.vy = spawn_offset.vz = 0;
         }
 
-        effect_object = allocate_list_node(0x201, &scene_object_list_anchor.next);
+        effect_object = allocate_list_node(NODE_PLAIN_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (effect_object != NULL) {
             func_8004491C(effect_object, draw_linked_gradient_quads);
             effect_object->update_callback = func_8016E5E0;

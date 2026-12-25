@@ -93,4 +93,6 @@ void reset_catalog_scroll_indicators(CatalogDisplay *display);
 extern void (*catalog_initial_state_callbacks[])(CatalogDisplay *);
 extern void (*catalog_callbacks[])(CatalogDisplay *);
 
+extern u8 catalog_page_footer_text;
+
 #endif

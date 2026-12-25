@@ -1,16 +1,6 @@
 {
   "module": "town_shop_state_entry_processing_g00562",
-  "runtime_views": {
-    "D_8001029C": {
-      "symbol": "D_8001029C",
-      "kind": "runtime_data",
-      "vma": 2147549852,
-      "view_bytes": 4,
-      "owner": "resident_runtime:slus",
-      "evidence": "docs/evidence/town_shop_state_entry_processing_g00562.imports.json",
-      "declaration": "include/town/shop/state_entry_processing_g00562.h"
-    }
-  },
+  "runtime_views": {},
   "views": {},
   "maps": {},
   "basis": [

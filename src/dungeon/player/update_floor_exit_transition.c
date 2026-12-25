@@ -50,7 +50,7 @@ void update_floor_exit_transition(PlayerRecord *player, ObjectPosition *unused_p
     case FLOOR_EXIT_BEGIN:
         slot_index = 1;
         player->actor.action_timer = 0;
-        create_map_position_object(tile_origin(sprite->tile_x) | 0x20, tile_origin(sprite->tile_y) | 0x20);
+        create_map_position_object(tile_origin(sprite->tile_x) | TILE_SIZE / 2, tile_origin(sprite->tile_y) | TILE_SIZE / 2);
         type_values = &actor_event_values;
         actor->flags1C |= ACTOR_REFRESH_GROUND;
         do {

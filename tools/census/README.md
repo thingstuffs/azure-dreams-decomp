@@ -4,7 +4,7 @@ From the consolidated tree, run:
 
 ```sh
 python3 tools/census/regenerate.py --disc /path/to/Azure_Dreams.bin \
-  --output /tmp/azure-census --check
+  --output build/census --check
 ```
 
 Only Python 3's standard library and a user-owned US disc BIN/ISO are required.

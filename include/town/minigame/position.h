@@ -26,36 +26,23 @@ typedef struct SpinPhaseWork {
     /* 0x74 */ u16 stop_ticks;
 } SpinPhaseWork;
 
-/* Body of a minigame scene-tile object (the payload after its ObjectNodeHeader).  Creators allocate the node
- * with allocate_list_node(1, ...), install one of the fade_/show_ scene-tile update callbacks below and
- * register the node under build_menu_line_tile_packets, which draws every chained body as a TILE plus a
- * draw-mode packet from the embedded panel. The update callbacks step the state, count down
- * the delay, check the linked object's status and fade the color before marking the node for removal. */
-typedef struct SceneTileObject {
-    /* 0x00 */ s16 state; /* callback phase; stepped both as s16 and u16 in retail */
-    /* 0x02 */ s16 delay; /* frames before the tile is shown (state 0) */
-    /* 0x04 */ void *linked; /* object whose status bits end the current phase */
-    MenuLinePanel panel;
-    u8 pad_18[0x10]; /* create_menu_line_object copies all 0x28 bytes */
-} SceneTileObject;
-
 /* fade_delayed_scene_tile_on_completion.c */
-void fade_delayed_scene_tile_on_completion(SceneTileObject *effect);
+void fade_delayed_scene_tile_on_completion(MenuLineBody *effect);
 
 /* fade_scene_tile_across_terminal_phase.c */
-void fade_scene_tile_across_terminal_phase(SceneTileObject *effect);
+void fade_scene_tile_across_terminal_phase(MenuLineBody *effect);
 
 /* fade_scene_tile_after_completion_flag.c */
-void fade_scene_tile_after_completion_flag(struct SceneTileObject *tile, s32 unused_lower_color, s32 unused_saved_upper_color, s32 unused_upper_color);
+void fade_scene_tile_after_completion_flag(struct MenuLineBody *tile, s32 unused_lower_color, s32 unused_saved_upper_color, s32 unused_upper_color);
 
 /* fade_scene_tile_after_linked_flag.c */
-void fade_scene_tile_after_linked_flag(SceneTileObject *effect);
+void fade_scene_tile_after_linked_flag(MenuLineBody *effect);
 
 /* fade_scene_tile_when_linked_state_clears.c */
-void fade_scene_tile_when_linked_state_clears(SceneTileObject *tile);
+void fade_scene_tile_when_linked_state_clears(MenuLineBody *tile);
 
 /* show_delayed_scene_tile_until_complete.c */
-void show_delayed_scene_tile_until_complete(SceneTileObject *tile);
+void show_delayed_scene_tile_until_complete(MenuLineBody *tile);
 
 /* update_effect_position_spin_phases.c */
 void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition *position, LitMeshSprite *effect_arg);

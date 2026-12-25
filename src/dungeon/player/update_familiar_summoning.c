@@ -110,7 +110,7 @@ void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, Spri
             object_flags |= ACTOR_PLAYER_AWARE;
             object->flags1C = object_flags;
             replay_actor_status_slots(object);
-            play_sound_if_enabled(0x704);
+            play_sound_if_enabled(AUDIO_FAMILIAR_MAGIC);
             clear_slots_of_type(object, STATUS_BLIND);
             clear_slots_of_type(object, STATUS_SLEEP);
             if (object->mp == 0) {

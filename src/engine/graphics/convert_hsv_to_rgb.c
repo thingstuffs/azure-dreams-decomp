@@ -5,7 +5,7 @@
 #include "engine/graphics.h"
 
 /* Converts hue in six 256-step sectors and byte saturation/value to three RGB bytes; returns the output. */
-u8 *convert_hsv_to_rgb(u32 hue, s32 saturation, s32 value, u8 *out)
+SpriteColor *convert_hsv_to_rgb(u32 hue, s32 saturation, s32 value, SpriteColor *out)
 {
     s32 channel_min;
     s32 channel_fall;
@@ -18,9 +18,9 @@ u8 *convert_hsv_to_rgb(u32 hue, s32 saturation, s32 value, u8 *out)
     channel_max = value;
 
     if ((s16)saturation == 0) {
-        out[0] = channel_max;
-        out[1] = channel_max;
-        out[2] = channel_max;
+        out->c.r = channel_max;
+        out->c.g = channel_max;
+        out->c.b = channel_max;
     } else {
         channel_max = (0xFF) & (value);
         sat_byte = saturation & 0xFF;
@@ -33,34 +33,34 @@ u8 *convert_hsv_to_rgb(u32 hue, s32 saturation, s32 value, u8 *out)
 
         switch (sector) {
         case 0:
-            out[0] = channel_max;
-            out[1] = channel_rise;
-            out[2] = channel_min;
+            out->c.r = channel_max;
+            out->c.g = channel_rise;
+            out->c.b = channel_min;
             break;
         case 1:
-            out[0] = channel_fall;
-            out[1] = channel_max;
-            out[2] = channel_min;
+            out->c.r = channel_fall;
+            out->c.g = channel_max;
+            out->c.b = channel_min;
             break;
         case 2:
-            out[0] = channel_min;
-            out[1] = channel_max;
-            out[2] = channel_rise;
+            out->c.r = channel_min;
+            out->c.g = channel_max;
+            out->c.b = channel_rise;
             break;
         case 3:
-            out[0] = channel_min;
-            out[1] = channel_fall;
-            out[2] = channel_max;
+            out->c.r = channel_min;
+            out->c.g = channel_fall;
+            out->c.b = channel_max;
             break;
         case 4:
-            out[0] = channel_rise;
-            out[1] = channel_min;
-            out[2] = channel_max;
+            out->c.r = channel_rise;
+            out->c.g = channel_min;
+            out->c.b = channel_max;
             break;
         case 5:
-            out[0] = channel_max;
-            out[1] = channel_min;
-            out[2] = channel_fall;
+            out->c.r = channel_max;
+            out->c.g = channel_min;
+            out->c.b = channel_fall;
         }
     }
     return out;

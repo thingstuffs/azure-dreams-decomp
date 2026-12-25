@@ -13,7 +13,7 @@ struct SpriteFrameState;
 typedef struct TimedModelTintSpellBody {
     SpellEffectHeader spell;
     u8 pad_0C[0x8];
-    u16 unk_14;
+    u16 facing;
     u16 timer;
     s16 countdown;
 } TimedModelTintSpellBody;
@@ -25,7 +25,6 @@ void create_spiral_spawner(ObjectNodeHeader *, s16, s16, ActorRecord *);
 #include "dungeon/effect/screen.h"
 #include "sdk/libgte.h"
 #include "shared/sprite_part_command.h"
-#include "dungeon/effect/mesh/linked_mesh_processor.h"
 extern u8 directional_actor_effect_ellipse_parameters[];
 extern SpritePartCommand directional_effect_sprite_data[];
 extern s16 spiral_effect_stop_flag;

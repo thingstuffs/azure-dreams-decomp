@@ -24,7 +24,7 @@
 
 /* Advance the actor animation state and reset movement when it finishes. */
 void advance_tyrant_spell_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    u16 position[3];
+    SVECTOR position;
     u8 *animation;
     s16 reuse_target;
     s32 reuse_test;
@@ -102,13 +102,13 @@ void advance_tyrant_spell_action(ActorRecord *body, ObjectPosition *motion, Spri
                 actor->target_tile_x = abs_x;
                 actor->target_tile_y = abs_y;
             }
-            position[0] = motion->x.w.i;
-            position[1] = motion->y.w.i;
-            position[2] = motion->z.w.i;
+            position.vx = motion->x.w.i;
+            position.vy = motion->y.w.i;
+            position.vz = motion->z.w.i;
             if (create_actor_spell_effect(actor, animation, reuse_target, &body->action_state_flags) != 0) {
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
-                play_sound_if_enabled(0x703);
-                create_two_row_object_group(position, (*animation - 1) % 3);
+                play_sound_if_enabled(AUDIO_SPELL_CAST);
+                create_two_row_object_group(&position, (*animation - 1) % 3);
                 body->action_phase++;
                 return;
             }

@@ -8,7 +8,7 @@ void set_dungeon_menu_flag_if_idle(void) {
     DungeonMenuSetupBody *state;
 
     state = NODE_BODY(dungeon_menu_object);
-    if (state->unk_5C == 0) {
-        state->unk_54 |= 1;
+    if (state->switched_off == 0) {
+        state->target_display_flags |= 1;
     }
 }

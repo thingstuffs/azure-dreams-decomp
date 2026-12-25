@@ -144,7 +144,6 @@ s32 create_and_store_pending_actor_fade(void);
 /* Type 1 entries are found but never counted down, type 3 entries are; other types are ignored. */
 void decrement_monster_entry_count(s16 requested_id, s16 requested_type);
 
-extern u8 D_80083150[];
 extern u8 attack_decrease_message[];
 extern u8 attack_increase_message[];
 extern u8 attack_restore_message[38];
@@ -226,6 +225,7 @@ extern u8 small_heal_recovery_lead_text[];
 extern u8 speed_boost_message[24];
 extern u8 status_reset_lead_text[];
 extern u8 status_reset_suffix_text[24];
+extern u8 text_glyph_pairs[53 * 2]; /* the most used letters and signs, two bytes each */
 extern u8 *text_glyph_pair_table_pointer;
 extern u8 trap_hiding_fallback_message[];
 extern u8 trap_reveal_message[];

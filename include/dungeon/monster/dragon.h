@@ -44,10 +44,8 @@ struct SpriteFrameState;
 #include "dungeon/system/random.h"
 #include "shared/dungeon_height_query.h"
 #include "dungeon/item/get_actor_height_difference_api.h"
-void select_sprite_entry(void *object_data, s16 table_index, s16 entry_index);
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
 

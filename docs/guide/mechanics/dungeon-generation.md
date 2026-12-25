@@ -37,8 +37,8 @@ marked slot, random origin/size choices are tested against an expanded
 reservation rectangle. Accepted rectangles become rooms and receive a
 `random & 0x60` value. Rejected or unmarked slots retain waypoint-like
 coordinates for connection work. A separate rare branch bypasses ordinary
-room placement. If fewer than two rooms result, the code creates one large
-room at (2,2), with width/height equal to the map dimensions minus four.
+room placement; it and a layout with fewer than two rooms both give
+[one large room](#one-large-room).
 
 Room terrain is first filled, then patched with raised/lowered rectangles
 and surrounded by a border. The number of patch attempts is approximately
@@ -53,6 +53,48 @@ heights on a selected coordinate parity. These branch counts are not final
 floor probabilities because retries and the latch change which rolls survive.
 Special item/trap records can remain from failed terrain attempts:
 [B019](../../BUGS.md#items-and-traps-on-regenerated-floors).
+
+### One large room
+
+Verified by reading `generate_floor_layout` in
+[`generate.c`](../../../src/dungeon/level/generate.c) and
+[`generate_random_value`](../../../src/dungeon/system/util.c). The rare branch
+is `random_dungeon_range_16(0, 512) < 2`. The generator returns 0..32767, and
+128 of these values pass, so the branch has a chance of exactly 1/256 per
+attempt.
+
+Without the branch, the same room is made when fewer than two rooms were
+placed.
+
+The shares were measured by running the game's own floor builder for 16,777,216
+seeds, on floor 10 of the normal tower. The rare branch gave about 1 in 257
+attempts and about 1 in 249 finished floors, the fallback about 1 in 1,500
+floors, and both together about 1 in 214 floors. The share among finished floors
+is higher than among attempts, because an attempt with failed corridors is
+repeated and a single room has no corridors.
+
+The room starts at (2,2), and its width and height are the map dimensions minus
+four: 60 by 60 on the 64-tile map. Its item and trap limits differ from those of
+other floors; see [Item counts](#item-counts-and-trap-population).
+
+## Elevators
+
+Verified by reading `place_random_floor_elevators`, `load_dungeon_layout` and
+`build_dungeon_floor` in [`generate.c`](../../../src/dungeon/level/generate.c).
+On a floor without a loaded layout, the routine places one elevator on a free
+spawn tile. It then goes on only while `(random & 0x3f) == 0`, up to four
+elevators. Measured with the seeds named above: two elevators on about 1 in 66
+floors, three on about 1 in 4,000 and four on about 1 in 930,000 (18 floors, for
+example seed 1951290190). The routine tests nothing else except that it leaves
+out floor 40 outside the second tower. A loaded layout brings its own markers;
+how many each layout has was not counted here.
+
+Independent draws would give four elevators once in 262,144 floors. The draws are
+not independent. `select_dungeon_spawn_tile` takes three random numbers when its
+first tile is accepted, so successive tests are four numbers apart. The test
+depends on the low 22 bits of the generator state. Of these 4,194,304 states, 2
+pass three tests in a row at that distance, where 16 would be expected. When a
+tile is refused, the distance changes and the count is close to 16 again.
 
 ## Connecting rooms
 

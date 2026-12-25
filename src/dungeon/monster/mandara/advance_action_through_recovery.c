@@ -112,7 +112,7 @@ void advance_action_through_recovery(ActorRecord *body, ObjectPosition *transfor
                 return;
             }
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            play_sound_if_enabled(0x703);
+            play_sound_if_enabled(AUDIO_SPELL_CAST);
             create_two_effect_groups(transform, sprite, actor, 0x10);
             body->action_phase++;
             return;

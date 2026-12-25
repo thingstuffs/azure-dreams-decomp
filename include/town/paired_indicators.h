@@ -37,7 +37,7 @@ typedef struct IndicatorChild {
 
 struct ObjectPosition;
 struct SpriteFrameState;
-void copy_scene_position_and_display_flags(IndicatorChild *control, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void old_slots_update_pay_line_end(IndicatorChild *control, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 extern u8 paired_indicator_sprite_source[16];
 #endif

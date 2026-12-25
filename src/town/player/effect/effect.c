@@ -5,13 +5,11 @@
 #include "town/player/effect/random_spawns.h"
 
 
-
 /* Decrements an object's countdown and triggers a randomized update when it expires. */
 void tick_random_radial_spawns(TownObjectRecord *object, s32 target)
 {
-    RadialSpreadPair update_data;
+    RadialSpreadPair update_data = { { 32, 32, 0 }, { 0, 0, 0 } };
 
-    update_data = radial_spawn_spread_extents;
     object->timer--;
     if (object->timer <= 0) {
         object->timer = scale_random_by_limit(0xA) + 5;

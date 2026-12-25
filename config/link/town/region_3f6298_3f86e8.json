@@ -405,7 +405,7 @@
       "size": 84,
       "bindings": {
         "0x8001ACE8": "0x800197D8",
-        "0x80020000": "0x8001D848"
+        "0x8001C370": "0x80019BB8"
       },
       "evidence": "docs/evidence/r121w_s1_wave2.receipt.json: town/func_80477D8C; B10 re-homed from town/func_8028F414 (now an LL placement of town/func_8032F3C0): bindings translated through town/func_8028F414's object-screen resolution"
     },
@@ -418,7 +418,7 @@
       "size": 84,
       "bindings": {
         "0x8001ACE8": "0x80019850",
-        "0x80020000": "0x8001D848"
+        "0x8001C370": "0x80019BB8"
       },
       "evidence": "docs/evidence/r121w_s1_wave2.receipt.json: town/func_80477DE0; B10 re-homed from town/func_8028F414 (now an LL placement of town/func_8032F3C0): bindings translated through town/func_8028F414's object-screen resolution"
     },

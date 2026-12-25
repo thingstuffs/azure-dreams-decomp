@@ -28,7 +28,7 @@ void create_offset_half_scale_sprite(ObjectPosition *base_pos, s16 offset_x, s16
     ObjectPosition *position;
     s32 base_z;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != 0) {
         object->update_callback = &lower_sprite_until_animation_finishes;
         register_node(object, project_sprite_chain);

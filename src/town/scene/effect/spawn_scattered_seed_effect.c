@@ -9,7 +9,7 @@
 
 
 /* Spawn a 0x136 effect scattered +-20 around the seed, with a randomised vertical kick. */
-void spawn_scattered_seed_effect(ObjectPosition *source_motion) {
+void old_tako_create_brief_particle(ObjectPosition *source_motion) {
     SpriteFrameState *sprite;
     ObjectPosition *motion;
     ObjectNodeHeader *slot;
@@ -17,8 +17,8 @@ void spawn_scattered_seed_effect(ObjectPosition *source_motion) {
 
     slot = allocate_flagged_object_node_800373DC(0x136);
     if (slot != 0) {
-        slot->update_callback = advance_three_component_motion;
-        register_node_8003BC18(slot, score_sprite_draw_callback_address);
+        slot->update_callback = old_tako_advance_particle_until_timeout;
+        register_node_8003BC18(slot, project_sprite_chain_8003C558);
         motion = slot->position;
         sprite = slot->sprite;
         motion->x.w.i =

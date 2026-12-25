@@ -11,7 +11,7 @@
 
 
 /* Creates an object and initializes its position and sprite data. */
-void create_rising_score_sprite(const RisingEffectObject *init_data, s32 y_position, s32 unused)
+void old_tako_create_projectile(const RisingEffectObject *init_data, s32 y_position, s32 unused)
 {
     ObjectPosition *position;
     ObjectNodeHeader *object;
@@ -22,8 +22,8 @@ void create_rising_score_sprite(const RisingEffectObject *init_data, s32 y_posit
     if (object != NULL) {
         body = NODE_BODY(object);
         *body = *init_data;
-        object->update_callback = animate_rising_effect_object;
-        register_node_8003BC18(object, score_sprite_draw_callback_address);
+        object->update_callback = old_tako_update_projectile;
+        register_node_8003BC18(object, project_sprite_chain_8003C558);
         position = object->position;
         sprite = object->sprite;
         position->x.v = 0x05380000;

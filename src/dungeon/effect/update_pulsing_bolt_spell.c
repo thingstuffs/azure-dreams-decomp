@@ -138,8 +138,8 @@ void update_pulsing_bolt_spell(TravelingSpellBody *spell, ObjectPosition *positi
             break;
         }
         sprite->angle_z += 400;
-        if (sprite->angle_z > 0x1000) {
-            sprite->angle_z -= 0x1000;
+        if (sprite->angle_z > ANGLE_FULL_TURN) {
+            sprite->angle_z -= ANGLE_FULL_TURN;
         }
         if (!spell->shrinking) {
             sprite->scale_x += spell->pulse_step;

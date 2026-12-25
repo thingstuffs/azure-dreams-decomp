@@ -24,7 +24,7 @@ void create_action_sprite_effect(ObjectNodeHeader *parent) {
         effect_data->linked_position = parent->position;
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->color.word = COLOR_NEUTRAL;
-        sprite->clut -= 0x80;
+        sprite->clut -= CLUT_ROWS(2);
         sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         sprite->animation_resource = effect_data->source->animation_resource;
         select_sprite_entry(sprite, 0x44, 0);

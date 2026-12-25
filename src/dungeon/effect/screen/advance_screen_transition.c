@@ -111,14 +111,14 @@ void advance_screen_transition(ScreenTransitionSpellBody *body)
         break;
 
     case SCREEN_TRANSITION_RESTORE:
-        screen->view.tint.parts.tint_g += (0x80 - screen->view.tint.parts.tint_g) / body->timer_1A;
-        screen->view.tint.parts.tint_b += (0x80 - screen->view.tint.parts.tint_b) / body->timer_1A;
+        screen->view.tint.parts.g += (COLOR_NEUTRAL_LEVEL - screen->view.tint.parts.g) / body->timer_1A;
+        screen->view.tint.parts.b += (COLOR_NEUTRAL_LEVEL - screen->view.tint.parts.b) / body->timer_1A;
         body->timer_1A--;
         if (body->timer_1A > 0) {
             break;
         }
-        screen->view.tint.parts.tint_g = 0x80;
-        screen->view.tint.parts.tint_b = 0x80;
+        screen->view.tint.parts.g = COLOR_NEUTRAL_LEVEL;
+        screen->view.tint.parts.b = COLOR_NEUTRAL_LEVEL;
         body->spell.phase++;
         break;
 
@@ -137,8 +137,8 @@ void advance_screen_transition(ScreenTransitionSpellBody *body)
     }
 
     if (body->phase_20 < 0) {
-        screen->view.tint.parts.tint_g += (0x20 - screen->view.tint.parts.tint_g) / body->timer_22;
-        screen->view.tint.parts.tint_b += (0x20 - screen->view.tint.parts.tint_b) / body->timer_22;
+        screen->view.tint.parts.g += (0x20 - screen->view.tint.parts.g) / body->timer_22;
+        screen->view.tint.parts.b += (0x20 - screen->view.tint.parts.b) / body->timer_22;
         body->timer_22--;
         if (body->timer_22 <= 0) {
             body->phase_20 = 0;

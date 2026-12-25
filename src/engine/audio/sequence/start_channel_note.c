@@ -254,7 +254,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                 voice->pitch_bend_up = tone->pbmax;
                 voice->index = voice_idx;
                 voice->program_id = program_id;
-                voice->unk_08 = tone_idx;
+                voice->tone_index = tone_idx;
                 voice->note = start_note & 0x7F;
                 voice->base_note = start_note & 0x7F;
                 voice->channel = channel_key;

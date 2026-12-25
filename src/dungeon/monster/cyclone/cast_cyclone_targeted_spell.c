@@ -26,7 +26,6 @@
 #include "dungeon/actor.h"
 #include "dungeon/globals.h"
 
-extern s32 D_800814A0;
 
 
 /* ActorRecord.action_phase of ACTOR_STATE_SPELL. */
@@ -232,7 +231,7 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
         body->tail.scratch.cyclone.saved_color = sprite->color.word;
         body->tail.scratch.cyclone.saved_tpage = sprite->tpage_abr;
         body->tail.scratch.cyclone.saved_clut = sprite->clut;
-        sprite->clut -= 0x80;
+        sprite->clut -= CLUT_ROWS(2);
 
         body->tail.scratch.cyclone.timer = timer; body->action_phase++;
         return;
@@ -267,7 +266,7 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
             s32 pool_flags;
             u32 child_flags;
 
-            pool_flags = D_800814A0;
+            pool_flags = object_removal_flags;
             body->tail.scratch.cyclone.correction_count = 0;
             body->action_data.height = 0;
             body->height_offset.value = 0;
@@ -275,7 +274,7 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
             child_flags = ~active_child->flags;
             child_flags &= ~NODE_REMOVE;
             child_flags = ~child_flags;
-            D_800814A0 = pool_flags | OBJECT_REMOVE_PENDING;
+            object_removal_flags = pool_flags | OBJECT_REMOVE_PENDING;
             active_child->flags = child_flags;
             body->action_work.effect_node = 0;
         }

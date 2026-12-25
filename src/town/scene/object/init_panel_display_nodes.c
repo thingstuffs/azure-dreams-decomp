@@ -18,14 +18,14 @@
 
 
 
-/* Initializes the town display nodes, panel lines, and content entries. */
-s32 init_panel_display_nodes(void) {
+/* Starts the older snowball game: its controller, the actor, and the panel with its lines and texts. */
+s32 old_snowball_initialize(void) {
     char **content_ptr;
     s16 content_x;
     char *score_label;
     char *content;
-    TownCollectionText content_record;
-    SceneTileObject rect_record;
+    TextGlyphBody content_record;
+    MenuLineBody rect_record;
     s16 *clear_entry;
     s16 *offset_entry;
     s32 remaining;
@@ -44,15 +44,15 @@ s32 init_panel_display_nodes(void) {
     node = allocate_list_node_800374FC(1, &scene_object_factory_data);
     if (node != 0) {
         root = NODE_BODY(node);
-        node->update_callback = run_collection_round_sequence;
+        node->update_callback = old_snowball_update_controller;
     }
     node = allocate_list_node_800374FC(0x136, &scene_object_factory_data);
     /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null root part
      * here; the low 64 KB is mapped on the console, so the store does not fault. */
     root->owner = node;
     if (node != 0) {
-        node->update_callback = update_collection_actor;
-        register_node_8003BC18(node, score_sprite_draw_callback_address);
+        node->update_callback = old_snowball_update_actor;
+        register_node_8003BC18(node, project_sprite_chain_8003C558);
         render_state = node->sprite;
         node->position->x.v = 0x03A00000;
         node->position->y.v = 0x01E00000;
@@ -87,25 +87,25 @@ s32 init_panel_display_nodes(void) {
     rect_record.panel.height = 0x22;
     rect_record.panel.blend_mode = 2;
     rect_record.state = 0;
-    rect_record.delay = 0x10;
-    rect_record.linked = root;
+    rect_record.timer = 0x10;
+    rect_record.owner = root;
     color_or_flags |= 3;
     rect_record.panel.flags = color_or_flags;
-    create_payload_object(fade_panel_after_linked_flag, &rect_record);
+    old_snowball_create_panel_tile(old_snowball_fade_tile_on_completion, &rect_record);
 
     rect_record.panel.y = 0xA2;
     rect_record.panel.width = 1;
     rect_record.panel.height = 0x1E;
     rect_record.panel.blend_mode = 0;
-    rect_record.panel.color = 0x00808080;
+    rect_record.panel.color = COLOR_NEUTRAL;
     rect_record.state = 0;
-    rect_record.linked = root;
+    rect_record.owner = root;
     rect_record.panel.flags |= 0xFFFD;
     remaining = 8;
     line_x = 0xE0;
     while (remaining >= 0) {
         rect_record.panel.x = line_x;
-        create_payload_object(advance_delayed_panel_line, &rect_record);
+        old_snowball_create_panel_tile(old_snowball_show_tile_until_complete, &rect_record);
         remaining--;
         line_x -= 0x10;
     }
@@ -114,21 +114,21 @@ s32 init_panel_display_nodes(void) {
     rect_record.panel.y = 0xB0;
     rect_record.panel.width = 0xDC;
     rect_record.panel.height = 1;
-    create_payload_object(advance_delayed_panel_line, &rect_record);
+    old_snowball_create_panel_tile(old_snowball_show_tile_until_complete, &rect_record);
 
-    color_or_flags = 0x00808080;
+    color_or_flags = COLOR_NEUTRAL;
     content_record.color = color_or_flags;
     score_label = collection_score_label_pointer;
     content_record.x = 0x34;
     content_record.y = 0xB6;
-    content_record.style = 3;
+    content_record.blend_mode = 3;
     content_record.flags = 2;
-    content_record.clut = 0x7C80;
+    content_record.clut = CLUT_ID(0, 498);
     content_record.state = 0;
     content_record.timer = 0x10;
-    content_record.sequence = root;
+    content_record.owner = root;
     content_record.text = score_label;
-    create_record_with_three_data_blocks(retire_older_panel_text_on_completion, &content_record);
+    old_minigame_create_text(old_snowball_retire_text_on_completion, &content_record);
 
     content_record.y = 0xA4;
     remaining = 8;
@@ -137,11 +137,11 @@ s32 init_panel_display_nodes(void) {
     while (remaining >= 0) {
         TownCollectionTextUpdate entry_template;
 
-        entry_template = retire_older_panel_text_on_completion;
+        entry_template = old_snowball_retire_text_on_completion;
         content = *content_ptr;
         content_record.x = content_x;
         content_record.text = content;
-        create_record_with_three_data_blocks(entry_template, &content_record);
+        old_minigame_create_text(entry_template, &content_record);
         content_x -= 0x10;
         content_ptr--;
         remaining--;
@@ -150,6 +150,6 @@ s32 init_panel_display_nodes(void) {
     content_record.x = 0xF4;
     content_record.y = 0xB6;
     content_record.text = collection_total_score_text;
-    create_record_with_three_data_blocks(update_panel_aggregate_value, &content_record);
+    old_minigame_create_text(old_snowball_update_total_text, &content_record);
     return 0;
 }

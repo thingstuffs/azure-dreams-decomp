@@ -18,7 +18,6 @@ struct Dst;
 
 struct Elem;
 
-extern s32 town_radial_offset_callback;
 #include "town/data.h"
 
 /* Functions defined in this file. */

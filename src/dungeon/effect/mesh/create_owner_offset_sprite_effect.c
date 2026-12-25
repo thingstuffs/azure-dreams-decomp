@@ -30,7 +30,7 @@ void create_owner_offset_sprite_effect(PlacedEffectSpellBody *owner, ObjectPosit
         SpriteSourceEntry *sprite_data = shared_effect_sprite_entries;
 
         effect->update_callback = D_8002548C;
-        color = 0x80;
+        color = COLOR_NEUTRAL_LEVEL;
 
         sprite = effect->sprite;
 

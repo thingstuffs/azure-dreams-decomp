@@ -128,6 +128,7 @@ void retry_familiar_assignment(CachedFamiliarPrompt *prompt);
 s32 collect_familiar_actors(struct DungeonItemEntry **items, ActorRecord **actors);
 void move_familiar_prompt_selection(CachedFamiliarPrompt *prompt, s32 index);
 extern SpritePartCommand cached_available_slot_markers[2];
+extern SpritePartCommand cached_unavailable_slot_markers[2];
 
 SpritePartCommand *get_familiar_slot_marker(s32 slot);
 s32 find_familiar_assignment_actor(s32 slot, s32 fallback, s32 count, ActorRecord **actors);

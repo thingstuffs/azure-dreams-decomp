@@ -3,13 +3,11 @@
 #include "shared/town_root.h"
 #include "town/scene.h"
 
-
-/* Check whether the low six input bits match the town state value. */
-s32 match_input_low_bits_to_state(TownInput *input)
+/* Check whether the group of the object set equals the town state value. */
+s32 match_input_low_bits_to_state(TownObjectSet *set)
 {
     GameState *state = town_scene_root->town_state;
-    s32 value = input->value;
+    s32 group = (set->flags >> 24) & 0x3F;
 
-    value &= 0x3F;
-    return state->town_progress[0].progress.value == value;
+    return state->town_progress[0].progress.value == group;
 }

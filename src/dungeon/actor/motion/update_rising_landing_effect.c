@@ -26,8 +26,9 @@
 #include "dungeon/effect/sprite/rising_entries.h"
 #include "dungeon/effect/sprite/directional_entries.h"
 #include "dungeon/data.h"
+#include "shared/direction.h"
 
-void update_directional_actor_effect(TimedSpellBody *body, ObjectPosition *output);
+void update_rising_sparks_spell(TimedSpellBody *body, ObjectPosition *output);
 
 /* Converts the grid coordinate to units of 64 and adds random modulo 64. */
 static __inline__ s32 jitter_coordinate_64(s32 grid, s32 random)
@@ -49,7 +50,7 @@ static __inline__ s32 jitter_coordinate_32(s32 grid, s32 random)
 
 /* The module's entry pointer, the first word of its read-only data. The state table of the switch below
  * follows it, and then the code. */
-void (*const dungeon_199c800_entry)(TimedSpellBody *, ObjectPosition *) = update_directional_actor_effect;
+void (*const dungeon_199c800_entry)(TimedSpellBody *, ObjectPosition *) = update_rising_sparks_spell;
 
 /* spell.phase of the spell. */
 enum RisingSparksSpellPhase {
@@ -61,7 +62,7 @@ enum RisingSparksSpellPhase {
 };
 
 /* Updates a timed effect, spawns particles, and completes its owner's action. */
-void update_directional_actor_effect(TimedSpellBody *body, ObjectPosition *position)
+void update_rising_sparks_spell(TimedSpellBody *body, ObjectPosition *position)
 {
     SVECTOR offsets;
     ActorRecord *owner_data;
@@ -97,7 +98,7 @@ void update_directional_actor_effect(TimedSpellBody *body, ObjectPosition *posit
         body->ticks_left = 10;
         scene->action_data.halves.high--;
         scene->tail.player.attack_spell_id = body->effect.spell_id;
-        particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
+        particle = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (particle != 0) {
             if (resolve_record_orientation_or_fallback(owner->sprite->source,
                               owner->sprite, &offsets, 0) == 0) {
@@ -144,7 +145,7 @@ void update_directional_actor_effect(TimedSpellBody *body, ObjectPosition *posit
             height = sample_terrain_surface_height(view_reference_entity.x.w.i, view_reference_entity.y.w.i,
                 view_reference_entity.z.w.i - 0x80);
             for (remaining = 1; remaining >= 0; remaining--) {
-                particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
+                particle = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
                 if (particle != 0) {
                     ObjectPosition *position_x;
                     ObjectPosition *position_y;
@@ -157,10 +158,10 @@ void update_directional_actor_effect(TimedSpellBody *body, ObjectPosition *posit
                     particle_data = NODE_BODY(particle);
                     random_value = rand();
                     position_x = particle->position;
-                    position_x->x.w.i = jitter_coordinate_32(reference_tile_object.tile_x + dir_step_x[primary_actor_record->facing >> 9], random_value);
+                    position_x->x.w.i = jitter_coordinate_32(reference_tile_object.tile_x + dir_step_x[primary_actor_record->facing >> DIRECTION_SHIFT], random_value);
                     random_value = rand();
                     position_y = particle->position;
-                    position_y->y.w.i = jitter_coordinate_32(reference_tile_object.tile_y + dir_step_y[primary_actor_record->facing >> 9], random_value);
+                    position_y->y.w.i = jitter_coordinate_32(reference_tile_object.tile_y + dir_step_y[primary_actor_record->facing >> DIRECTION_SHIFT], random_value);
                     sprite_template = 0;
                     color = 0x00600000;
                     sprite_template = countdown_sprite_entries;
@@ -180,7 +181,7 @@ void update_directional_actor_effect(TimedSpellBody *body, ObjectPosition *posit
             }
 
             for (remaining = 9; remaining >= 0; remaining--) {
-                particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
+                particle = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
                 if (particle != 0) {
                     ObjectPosition *position_x;
                     ObjectPosition *position_y;
@@ -194,10 +195,10 @@ void update_directional_actor_effect(TimedSpellBody *body, ObjectPosition *posit
                     particle_data = NODE_BODY(particle);
                     random_value = rand();
                     position_x = particle->position;
-                    position_x->x.w.i = jitter_coordinate_64(reference_tile_object.tile_x + dir_step_x[primary_actor_record->facing >> 9], random_value);
+                    position_x->x.w.i = jitter_coordinate_64(reference_tile_object.tile_x + dir_step_x[primary_actor_record->facing >> DIRECTION_SHIFT], random_value);
                     random_value = rand();
                     position_y = particle->position;
-                    position_y->y.w.i = jitter_coordinate_64(reference_tile_object.tile_y + dir_step_y[primary_actor_record->facing >> 9], random_value);
+                    position_y->y.w.i = jitter_coordinate_64(reference_tile_object.tile_y + dir_step_y[primary_actor_record->facing >> DIRECTION_SHIFT], random_value);
                     particle->position->z.w.i = height - (rand() & 0x1F);
                     sprite_template = 0;
                     color = 0x00100000;
@@ -315,7 +316,7 @@ void update_homing_trail_particle(RisingLandingEffectBody *effect, ObjectPositio
         SpriteSourceEntry *particle_data = &secondary_sprite;
         do {
             ObjectNodeHeader *spawn;
-            spawn = allocate_list_node(0x312, &scene_object_list_anchor.next);
+            spawn = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (spawn != 0) {
                 s32 x_offset;
                 s32 z_jitter;
@@ -371,9 +372,8 @@ void update_homing_trail_particle(RisingLandingEffectBody *effect, ObjectPositio
 }
 
 /* Applies motion deltas, marks the primitive, and propagates status flags. */
-void move_sprite_until_animation_ends(void *render_entry, ObjectPosition *motion_data, SpriteFrameState *sprite)
+void move_sprite_until_animation_ends(RisingLandingEffectBody *particle, ObjectPosition *motion_data, SpriteFrameState *sprite)
 {
-    RisingLandingEffectBody *particle = render_entry;
     s32 delta_y;
     s32 delta_z;
     TimedSpellBody *primitive;
@@ -389,7 +389,7 @@ void move_sprite_until_animation_ends(void *render_entry, ObjectPosition *motion
 
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
-        NODE_MARK_REMOVE(render_entry);
+        NODE_MARK_REMOVE(particle);
     }
 }
 
@@ -472,14 +472,14 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
         fall_velocity = motion->velocity_z.v + 0x1C000;
         fall_velocity += fall_random >> 1;
         motion->velocity_z.v = fall_velocity;
-        if (sprite->color.c.r < 0x80) {
+        if (sprite->color.c.r < COLOR_NEUTRAL_LEVEL) {
             sprite->color.word += 0x40404;
         }
         ground_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
             view_reference_entity.z.w.i - 0x80);
         if (motion->z.w.i >= (ground_height - 0x20)) {
             for (particle_index = 4; particle_index >= 0; particle_index--) {
-                particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
+                particle = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
                 if (particle != NULL) {
                     particle->update_callback = move_sprite_until_animation_ends;
                     register_node(particle, project_sprite_chain);

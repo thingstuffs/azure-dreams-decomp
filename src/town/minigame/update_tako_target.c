@@ -50,7 +50,7 @@ void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFra
                 particle_x = motion->x.v;
                 particle_x += ((random_value & 0xff) - 128) << 14;
                 random_value = rand();
-                create_tinted_animated_particle(0x808080, particle_x, motion->y.v + 0x80000, (random_value & 0xf) << 16);
+                create_tinted_animated_particle(COLOR_NEUTRAL, particle_x, motion->y.v + 0x80000, (random_value & 0xf) << 16);
             }
             break;
         }
@@ -100,7 +100,7 @@ void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFra
                     particle_x <<= 14;
                     particle_x += 0x5600000;
                     random_value = rand();
-                    create_tinted_animated_particle(0x808080, particle_x, motion->y.v + 0x80000, (random_value & 0xf) << 16);
+                    create_tinted_animated_particle(COLOR_NEUTRAL, particle_x, motion->y.v + 0x80000, (random_value & 0xf) << 16);
                 }
             }
             break;

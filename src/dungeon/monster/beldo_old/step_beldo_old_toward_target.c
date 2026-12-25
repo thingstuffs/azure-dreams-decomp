@@ -11,6 +11,7 @@
 #include "dungeon/globals.h"
 #include "dungeon/monster/beldo.h"
 #include "dungeon/monster/beldo_old.h"
+#include "shared/direction.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
 /* Updates an actor's movement direction, position, and remaining path steps. */
@@ -82,7 +83,7 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
                 s32 target_y;
                 u16 *turn_state;
                 direction_offset =
-                    ((actor->approach_direction + (beldo_old_target_actor->facing >> 9)) & 7) << 1;
+                    ((actor->approach_direction + (beldo_old_target_actor->facing >> DIRECTION_SHIFT)) & DIRECTION_MASK) << 1;
                 target_x = beldo_old_reference_tile_object.tile_x + (u16)beldo_old_direction_tile_x_steps[direction_offset >> 1];
                 target_y = beldo_old_reference_tile_object.tile_y + (u16)beldo_old_direction_tile_y_steps[direction_offset >> 1];
 
@@ -122,7 +123,7 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
             (blocker->flags1C & ACTOR_PLAYER_SIDE) &&
             func_8009EF24(blocker, actor) < 0x81) {
             if (func_80099330(
-                    (actor->facing >> 9) & 0xFFFF,
+                    (actor->facing >> DIRECTION_SHIFT) & 0xFFFF,
                     sprite->tile_x, sprite->tile_y,
                     actor->ground_height - 0x20) != 0) {
                 actor->movement_queue_state &= PATH_LENGTH_MASK;
@@ -140,7 +141,7 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
                     target_position->tile_x, target_position->tile_y) != 0) {
                 if (func_8009EF24(beldo_old_target_actor, actor) < 0x81) {
                     if (func_80099330(
-                            (actor->facing >> 9) & 0xFFFF,
+                            (actor->facing >> DIRECTION_SHIFT) & 0xFFFF,
                             sprite->tile_x,
                                 sprite->tile_y,
                             actor->ground_height - 0x20) != 0) {
@@ -230,8 +231,8 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
     }
 
     turn_index = func_800BB784(
-        tile_origin(sprite->tile_x) | 0x20,
-        tile_origin(sprite->tile_y) | 0x20,
+        tile_origin(sprite->tile_x) | TILE_SIZE / 2,
+        tile_origin(sprite->tile_y) | TILE_SIZE / 2,
         actor->ground_height - 0x20);
     if (turn_index < 0x200) {
         actor->ground_height = turn_index;

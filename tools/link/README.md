@@ -1,8 +1,10 @@
-# Experimental declarative link graph
+# Link graph
 
-Production continues to read `config/link/` and `link/`. Neither the gate nor the
-census imports this package. `config/link_graph/graph.json` is a proposal snapshot
-of base `27ecdc47fe1fe15406e148c16605efea8f17cb80`.
+`config/link_graph/` holds the link lists as one graph: files, images, compiled pieces, placements and owners of
+addresses. The build reads it (`tools/build/mkbuild.py`). The [link lists](../../docs/LINK_LISTS.md) under
+`config/link/` stay the input that people edit; `graph.py` captures them into the graph, and the preflight step
+`link-graph` checks that both agree. The combined link of all images, described further down, is an experiment
+and no part of the build.
 
 The graph uses sorted-key JSONL records in shards smaller than 1,900,000 bytes.
 One record per line makes entry/identity changes reviewable; JSON preserves
@@ -81,9 +83,8 @@ spans use the per-window link address. The retained `--no-check-sections` policy
 is not proof of runtime phase separation. The negative test proves that GNU ld
 rejects a relocation between distinct members of one overlay group.
 
-The graph does not yet replace compiler configuration, the SLUS recipe generator,
-window dependency projection or the production gate. Those are still independent
-witnesses. No authority switch is implemented.
+The graph does not replace the compiler configuration, the recipes of the executable or the window gate.
+Those are checked independently.
 
 The OVMOVIE extension also consumes the existing separated-allocation module:
 its graph TU records the rodata/text/data section extents from the current module

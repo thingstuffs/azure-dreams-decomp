@@ -20,6 +20,7 @@
 
 struct DungeonItemEntry;
 #include "shared/dungeon_floor.h"
+#include "dungeon/level/movement_limits.h"
 
 struct DroppedObjectMotionBody;
 /* Applies an entity action to a target and updates the pending count. */
@@ -59,7 +60,7 @@ s32 apply_monster_equipment_item(ActorRecord *entity, DungeonItemEntry *item, s1
         }
         position = NODE_HEADER(entity)->position;
         entity->carried_item.flags &= ~ITEM_IN_USE;
-        place_item_at_valid_floor_position((u16) position->x.w.i >> 6, (u16) position->y.w.i >> 6, position->z.w.i,
+        place_item_at_valid_floor_position((u16) position->x.w.i >> TILE_SHIFT, (u16) position->y.w.i >> TILE_SHIFT, position->z.w.i,
             lookup_item_category_mapped_value(entity->carried_item.kind,
             entity->carried_item.subtype), &entity->carried_item);
         entity->carried_item.subtype = item->subtype;

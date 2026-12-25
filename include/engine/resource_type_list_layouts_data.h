@@ -3,12 +3,12 @@
 
 #include "common.h"
 
-#include "engine/scene/cd_read_request.h"
+#include "engine/scene/command_words.h"
 
 /* The loader uses the data pointer and count at +0 and +4. Adjusting the list's pointers after loading uses
  * the second count at +6 and four offsets, counted in words, at +8 through +E. */
 typedef struct ResourceTypeListLayout {
-    ResourceChunkRequest *data;
+    CdReadCommand *data;
     u16 packed_chunk_count;
     u16 relocation_count;
     u16 off8;

@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "shared/entity.h"
+#include "shared/sprite_frame_state.h"
 
 /* The attack spawner keeps the actor position as the depth reference for each particle. */
 typedef struct NoiseAttackParticleBody {
@@ -17,5 +18,7 @@ typedef struct NoiseAttackParticleBody {
     u8 pad_AC[8];
     s32 initial_value;
 } NoiseAttackParticleBody;
+
+void damp_and_fade_effect_sprite(NoiseAttackParticleBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
 #endif

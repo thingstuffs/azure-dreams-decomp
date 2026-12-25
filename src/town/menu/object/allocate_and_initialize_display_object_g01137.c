@@ -1,4 +1,5 @@
 #include "shared/sprite_frame_state.h"
+#include "slus.h"
 /* Allocate and initialize display object. */
 #include "town/menu/object/allocate_and_initialize_display_object_g01137.h"
 #include "shared/object_flags.h"
@@ -30,9 +31,9 @@ struct ObjectNodeHeader *allocate_and_initialize_display_object(struct TownObjec
     display->clut = 0;
     display->flags = 0;
     display->tpage_abr = 0;
-    display->color.c.r = g_game_work.view.tint.parts.tint_r;
-    display->color.c.g = g_game_work.view.tint.parts.tint_g;
-    display->color.c.b = g_game_work.view.tint.parts.tint_b;
+    display->color.c.r = g_game_work.view.tint.parts.r;
+    display->color.c.g = g_game_work.view.tint.parts.g;
+    display->color.c.b = g_game_work.view.tint.parts.b;
     display->flags = 0;
     return obj;
 }
@@ -69,7 +70,7 @@ void initialize_directional_object_state(DoorDisplayBody *door, ObjectPosition *
     mesh_sprite->frame_entry = 0;
     mesh_sprite->frame_index = 0;
     mesh_sprite->frame_ticks = 0;
-    register_node(NODE_HEADER(door), lit_mesh_renderer_address);
+    register_node(NODE_HEADER(door), draw_linked_lit_meshes);
     position->x.v = door->origin->x.v;
     position->y.v = door->origin->y.v;
     position->z.v = door->origin->z.v;

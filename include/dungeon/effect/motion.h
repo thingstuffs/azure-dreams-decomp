@@ -32,7 +32,7 @@ typedef struct ItemDropEffectBody {
 void animate_item_drop_effect(ItemDropEffectBody *body, ObjectPosition *motion, SpriteFrameState *display);
 
 /* Body allocated with flags 0x201 by the bank timed-visual sequence and its
- * relinks. create_cylindrical_effect decrements +0x48, advances +0x4C and
+ * relinks. update_blinking_light_beam decrements +0x48, advances +0x4C and
  * toggles +0x58. The spawner copies the attachment origin to +0x0C..+0x10. */
 typedef struct CylindricalEffectWork {
     /* PAD: Bytes 0x00-0x0B, 0x14-0x47, 0x4A-0x4B, 0x4E-0x57 keep the body layout. Nothing uses them after the node is cleared. */

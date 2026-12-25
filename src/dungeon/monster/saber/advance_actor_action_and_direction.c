@@ -22,7 +22,7 @@
 #include "dungeon/monster/saber.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
-#include "dungeon/monster/viper.h"
+#include "dungeon/monster/kewne.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
 
@@ -71,7 +71,7 @@ void advance_actor_action_and_direction(ActorRecord *body, ObjectPosition *posit
             }
             if (actor_flags & ACTOR_LIFTED) {
                 begin_actor_move_to_target_facing(body, position, sprite, actor);
-                update_timed_effect_size_and_position(body, position, sprite, actor);
+                update_carried_monster(body, position, sprite, actor);
                 return;
             }
             if (actor->pending_turn_updates == 0) {

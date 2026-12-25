@@ -8,7 +8,7 @@
 #include "engine/message.h"
 
 
-/* Opcode 0x1D: Play a voice / CD audio cue (two 32-bit words) and send SD_Call(0x300); waits while sound is busy. */
+/* Opcode 0x1D: Play a voice / CD audio cue (two 32-bit words) and send SD_Call(AUDIO_PLAY_CD_CUE); waits while sound is busy. */
 void script_play_voice_cue(MessageWindow *window)
 {
     s32 runtime_state;
@@ -48,6 +48,6 @@ void script_play_voice_cue(MessageWindow *window)
                   dispatch_entry_resource_values[script_command_resource_indices[table_index]],
                   command_word,
                   payload_word);
-    SD_Call(0x300);
+    SD_Call(AUDIO_PLAY_CD_CUE);
     window->message_handler = 0;
 }

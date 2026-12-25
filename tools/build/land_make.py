@@ -16,7 +16,7 @@ make. When AZURE_NATIVE_PORT names a native port checkout (kept outside this
 repository), the 'native-check' step runs its port/tools/natcheck.py against
 this root before configure; it reads the tree and writes nothing in it besides
 build/landing/native-check.{log,json}. Unset, the step records a SKIP. See
-docs/BUILD.md, "Optional native compile check". --native-port-patch FILE checks
+docs/maintainer/BUILD_INTERNALS.md, "Optional native compile check". --native-port-patch FILE checks
 against a temporary clone of that checkout (under build/landing/) with FILE
 applied, for a batch whose native consumers need the port's matching change;
 the port checkout itself is never written. Whether FILE applies is checked

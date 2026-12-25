@@ -17,6 +17,7 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/map_cell_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "shared/audio_commands.h"
 
 
 /* Fades and reshapes the sprite, then removes the entity when the effect ends. */
@@ -33,10 +34,10 @@ void fade_reshape_and_remove_entity(ActorRecord *body, ObjectPosition *position,
 
         body->action_phase = ACTOR_SHORT_DEFEAT_REMOVE;
         sprite->tpage_abr = BLEND_ADD;
-        sprite->clut -= 0x80;
+        sprite->clut -= CLUT_ROWS(2);
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         entity->flags1C |= ACTOR_NO_STATUS_TINT;
-        play_sound_if_enabled(0x805);
+        play_sound_if_enabled(AUDIO_DEFEAT);
         sprite->color.word = COLOR_NEUTRAL;
         body->action_timer = 0xC;
     /* fallthrough */

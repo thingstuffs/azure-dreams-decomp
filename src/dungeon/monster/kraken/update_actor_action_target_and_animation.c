@@ -139,7 +139,7 @@ void update_actor_action_target_and_animation(ActorRecord *body, ObjectPosition 
             }
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
             create_two_effect_groups(motion, sprite, actor, 0xA);
-            play_sound_if_enabled(0x703);
+            play_sound_if_enabled(AUDIO_SPELL_CAST);
             state = 6;
 
             body->action_timer = state; body->action_phase++;

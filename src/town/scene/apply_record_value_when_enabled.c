@@ -4,7 +4,7 @@
 #include "town/scene.h"
 
 s32 apply_record_value_when_enabled(TownObjectSet *set, s32 entry_index) {
-    if (get_town_state_count() != 0) {
+    if (get_deepest_floor() != 0) {
         set_script_flag_bit(set->entry_flag);
     }
     return apply_selected_entry_values(set, entry_index);

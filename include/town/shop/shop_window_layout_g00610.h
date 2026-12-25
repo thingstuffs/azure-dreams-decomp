@@ -15,7 +15,7 @@
  * The layout routine positions all five rows; the population routine stores
  * each row's lookup result, text handle and item handle through those pointers. */
 typedef struct ShopWindowWidgets {
-    /* 0x00 */ ItemMenuPart *unk_00;
+    /* 0x00 */ ItemMenuPart *window;
     /* 0x04 */ ItemMenuPart *record_widget;
     /* 0x08 */ ItemMenuPart *cursor;
     /* 0x0C */ ItemMenuPart *row_highlight;

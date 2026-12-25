@@ -61,17 +61,6 @@
       "map": "xfer_dungeon_2A3000",
       "evidence": "docs/evidence/dungeon_floor_spawns.imports.json"
     },
-    "D_80044BB0": {
-      "symbol": "D_80044BB0",
-      "kind": "data",
-      "vma": 2147765168,
-      "foff": 99248,
-      "view_bytes": 12,
-      "owner": "retail_asset:baserom/slus_006.14",
-      "asset": "baserom/slus_006.14",
-      "map": "slus_load",
-      "evidence": "docs/evidence/dungeon_floor_spawns.imports.json"
-    },
     "D_80073414": {
       "symbol": "D_80073414",
       "kind": "data",

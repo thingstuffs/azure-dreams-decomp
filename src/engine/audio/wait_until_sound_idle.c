@@ -22,7 +22,7 @@ void wait_until_sound_idle(void)
         if (frame_value == 0) {
             first_poll_done = 1;
             if (poll_state != 3) {
-                SD_Call(0xC1);
+                SD_Call(AUDIO_FADE_SEQUENCE);
             }
         }
 

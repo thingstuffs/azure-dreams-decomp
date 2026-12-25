@@ -63,7 +63,7 @@ void advance_timed_action_and_effects(ActorRecord *body, ObjectPosition *motion,
             body->action_phase++;
         }
         if (body->action_timer == 3) {
-            play_sound_if_enabled(0x804);
+            play_sound_if_enabled(AUDIO_MONSTER_STRIKE_2);
             return;
         }
         return;
@@ -82,7 +82,7 @@ void advance_timed_action_and_effects(ActorRecord *body, ObjectPosition *motion,
         body->action_timer++;
         if ((body->action_timer == 10) || (sprite->flags & SPRITE_OFFSCREEN)) {
             sprite->flags |= SPRITE_ANIM_PAUSED;
-            play_sound_if_enabled(0x804);
+            play_sound_if_enabled(AUDIO_MONSTER_STRIKE_2);
             create_targeted_motion_effect(body, motion, sprite, entity);
             create_actor_action_effect(body, motion, sprite, entity);
         }

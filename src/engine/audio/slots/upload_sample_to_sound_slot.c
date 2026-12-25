@@ -2,7 +2,7 @@
 #include "engine/audio/transfer_cursor_data.h"
 #include "engine/audio/slots.h"
 #include "engine/audio/spu.h"
-#include "engine/audio/sample_slot.h"
+#include "engine/audio/bank_table.h"
 
 /* Reserves a sound slot and transfers sample data to the requested sound RAM address. */
 s32 upload_sample_to_sound_slot(void *samples, s32 sound_addr, s32 size, s16 requested_slot)

@@ -50,9 +50,9 @@ void create_directional_child_effect(ActorRecord *parent_data, ObjectPosition *s
         parent_angle = parent_data->facing;
         setup_mode = 0;
         direction_index += parent_angle;
-        direction_index += 0x100;
-        direction_index >>= 9;
-        direction_index &= 7;
+        direction_index += ANGLE_STEP / 2;
+        direction_index >>= DIRECTION_SHIFT;
+        direction_index &= DIRECTION_MASK;
         sprite->depth_bias = view_direction_depth_biases[direction_index] * 4;
         parent_data->tail.scratch.ghosh.state++;
         create_tracked_effect(effect_object, setup_mode, &sprite->frameTable, &effect_data->facing);

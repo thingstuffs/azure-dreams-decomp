@@ -11,6 +11,5 @@ struct SpriteFrameState;
 int project_sprite_chain(void *group_data, struct ObjectPosition *position, struct SpriteFrameState *sprite, int unused);
 
 /* project_sprite_chain at 0x80045340. */
-int sprite_chain_projector_address(void *, struct ObjectPosition *, struct SpriteFrameState *, int);
 
 #endif

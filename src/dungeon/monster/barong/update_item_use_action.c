@@ -147,7 +147,7 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
             return;
         }
         body->action_phase++;
-        play_sound_if_enabled(0x703);
+        play_sound_if_enabled(AUDIO_SPELL_CAST);
 
     /* fallthrough */
     case ACTOR_HELD_SPELL_RELEASE:
@@ -219,7 +219,7 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
             particle_sprite = particle->sprite;
 
             particle_sprite->scale_x = particle_sprite->scale_y = 0x200;
-            initial_color = 0x80;
+            initial_color = COLOR_NEUTRAL_LEVEL;
             particle_sprite->color.c.r = particle_sprite->color.c.g = particle_sprite->color.c.b =
                 initial_color;
             ramp->sprite_source = barong_item_use_particle_sprite_source;

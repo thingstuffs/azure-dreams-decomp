@@ -32,7 +32,7 @@ void transform_sprite_attachment_point(SpriteFrameState *sprite, SpriteAttachmen
     scratch->input.vx = view_angle_x;
     scratch->input.vy = view_angle_y;
     scratch->input.vz = view_angle_z;
-    scratch->angles.vx = (sprite->angle_x - 0x400) - scratch->input.vx;
+    scratch->angles.vx = (sprite->angle_x - ANGLE_QUARTER_TURN) - scratch->input.vx;
     scratch->angles.vz = render_state->view.view_rotation_offset.vz + (sprite->angle_z - scratch->input.vy);
     scratch->angles.vy = sprite->angle_y;
     offset_x = sprite->offset_x;

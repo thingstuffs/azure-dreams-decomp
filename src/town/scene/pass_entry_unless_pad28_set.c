@@ -13,7 +13,7 @@ s32 pass_entry_unless_pad28_set(struct TownObjectSet *slot_index, s32 slot_value
         return 1;
     }
 
-    if (get_town_state_count() < 0x1A) {
+    if (get_deepest_floor() < 0x1A) {
         result = apply_selected_entry_values(slot_index, slot_value);
     } else {
         result = process_checked_entry(slot_index, slot_value);

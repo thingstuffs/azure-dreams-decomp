@@ -70,11 +70,11 @@ void animate_item_menu_cursor_transition(ItemMenuTransition *transition) {
         (((start_b_duration - transition->progress) << 5) / start_b_duration + 0x60);
     end_r_duration = transition->duration;
     transition->parts[ITEM_ROW_TEXT + transition->end_row]->position->color.c.r =
-        (0x80 - ((end_r_duration - transition->progress) * 0x18) / end_r_duration);
+        (COLOR_NEUTRAL_LEVEL - ((end_r_duration - transition->progress) * 0x18) / end_r_duration);
     end_g_duration = transition->duration;
     transition->parts[ITEM_ROW_TEXT + transition->end_row]->position->color.c.g =
-        (0x80 - ((end_g_duration - transition->progress) * 0x18) / end_g_duration);
+        (COLOR_NEUTRAL_LEVEL - ((end_g_duration - transition->progress) * 0x18) / end_g_duration);
     end_b_duration = transition->duration;
     transition->parts[ITEM_ROW_TEXT + transition->end_row]->position->color.c.b =
-        (0x80 - ((end_b_duration - transition->progress) << 5) / end_b_duration);
+        (COLOR_NEUTRAL_LEVEL - ((end_b_duration - transition->progress) << 5) / end_b_duration);
 }

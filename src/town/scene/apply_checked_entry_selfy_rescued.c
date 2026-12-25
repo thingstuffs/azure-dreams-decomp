@@ -9,8 +9,6 @@
 #include "town/scene/entry_requests.h"
 #include "town/scene/flags.h"
 
-extern void *is_pair_result_valid_b(SquareSceneEntry *, s32, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
-extern void *invoke_handler_with_code_798(SquareSceneEntry *, s32, s32);
 extern s32 return_zero_fn(void);
 
 s32 apply_checked_entry_selfi_rescued(TownObjectSet *set, s32 entry_index) {
@@ -29,7 +27,7 @@ TownSceneChoice square_flag_choices[17] = {
     { apply_entry_selfi_got_egg, get_shared_entry_buffer, town_map_default_spawn_entries, 3416, 0 },
     { forward_context_request_to_handler_b, dispatch_through_table_bb_74, town_map_square_flag_spawn_entries, 3417, 0 },
     { forward_context_request_to_handler_c, select_response_with_override, town_map_square_flag_spawn_entries, 3418, 0 },
-    { forward_context_request_to_handler_d, is_pair_result_valid_b, town_map_square_flag_spawn_entries, 3419, 0 },
+    { forward_context_request_to_handler_d, func_8001789C, town_map_square_flag_spawn_entries, 3419, 0 },
     { forward_context_request_to_handler_e, func_8001793C, town_map_square_flag_spawn_entries, 3420, 0 },
     { forward_context_request_to_handler_f, select_response_setting_slefy_talk, town_map_square_flag_spawn_entries, 3421, 0 },
     { apply_entry_selfi_all_talk, select_square_entry_or_fallback, town_map_square_flag_spawn_entries, 3422, 0 },
@@ -37,6 +35,6 @@ TownSceneChoice square_flag_choices[17] = {
     { forward_context_request_to_handler_g, func_80017C34, town_map_square_flag_spawn_entries, 3424, 0 },
     { forward_context_request_to_handler_c_68, select_square_entry_or_alternate, town_map_square_flag_spawn_entries, 3425, 0 },
     { func_80017D74, get_shared_entry_buffer, town_map_default_spawn_entries, 3505, 0 },
-    { apply_scene_entry_values, invoke_handler_with_code_798, town_map_square_flag_spawn_entries, 3426, 0 },
+    { apply_scene_entry_values, func_80017DB4, town_map_square_flag_spawn_entries, 3426, 0 },
     { return_zero_fn, dispatch_through_table_bbc_4, town_map_square_flag_spawn_entries, 0, 0 },
 };

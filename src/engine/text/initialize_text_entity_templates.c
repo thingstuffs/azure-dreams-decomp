@@ -10,14 +10,14 @@ void initialize_text_entity_templates(MenuDisplayNode *entity, MenuDisplayBlock 
     s32 *aux_first_word;
 
     main_data->words[0] = main_template->words[0];
-    aux_first_word = &aux_template->unk0;
+    aux_first_word = &aux_template->rotation_xy;
     main_data->words[1] = main_template->words[1];
     main_data->words[2] = main_template->words[2];
     main_data->words[3] = main_template->words[3];
 
-    aux_data->words.unk0 = *aux_first_word;
-    aux_data->words.unk4 = aux_template->unk4;
-    aux_data->words.unk8 = aux_template->unk8;
+    aux_data->words.rotation_xy = *aux_first_word;
+    aux_data->words.rotation_z_offset_x = aux_template->rotation_z_offset_x;
+    aux_data->words.offset_yz = aux_template->offset_yz;
 
     entity->block = main_data;
     entity->vector = aux_data;

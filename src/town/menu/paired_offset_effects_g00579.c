@@ -4,24 +4,27 @@
 #include "town/menu.h"
 #include "town/menu/effect_callbacks_api.h"
 #include "town/menu/object.h"
+#include "shared/direction.h"
+#include "town/scene/collision.h"
 
 /* Increases the step by four, adds it to a capped value, and creates paired effects when it reaches 0x400. */
 void advance_effect_ramp_and_spawn_pair(TownObjectRecord *object, ObjectPosition *position, IntVector3 *origin, SpriteFrameState *sprite) {
     object->unk_90 += 4;
     sprite->angle_x += object->unk_90;
-    if (sprite->angle_x >= 0x400) {
-        sprite->angle_x = 0x400;
+    if (sprite->angle_x >= ANGLE_QUARTER_TURN) {
+        sprite->angle_x = ANGLE_QUARTER_TURN;
     }
-    if (sprite->angle_x == 0x400) {
-        create_paired_offset_effects(object, (PairedEffectState *)object, origin, sprite);
+    if (sprite->angle_x == ANGLE_QUARTER_TURN) {
+        create_paired_offset_effects(object, object, origin, sprite);
     }
 }
 
-/* Creates two offset objects, adjusts their components, and initializes the owner and color. */
-void create_paired_offset_effects(TownObjectRecord *owner, PairedEffectState *spawn_state, IntVector3 *origin, SpriteFrameState *sprite) {
+/* Gives the object its bounds, starts one effect on each side of it and lets the object swell for ten ticks. The caller passes
+ * its own record twice. */
+void create_paired_offset_effects(TownObjectRecord *owner, TownObjectRecord *effect, IntVector3 *origin, SpriteFrameState *sprite) {
     ObjectPosition position;
-    PairedEffectOffsets *offset_data;
-    PairedEffectOffsets *second_offset_data;
+    CollisionBounds *bounds;
+    CollisionBounds *second_bounds;
     s32 y_component;
     s32 z_component;
     u32 offset_sum;
@@ -31,11 +34,11 @@ void create_paired_offset_effects(TownObjectRecord *owner, PairedEffectState *sp
     ObjectPosition *first_z_data;
     ObjectPosition *second_y_data;
 
-    spawn_state->offsets = &paired_effect_spawn_offsets;
-    offset_sum = paired_effect_spawn_offsets.first_component + paired_effect_spawn_offsets.second_component;
+    effect->collider.head.bounds = &raised_effect_object_bounds;
+    offset_sum = raised_effect_object_bounds.offset_y + raised_effect_object_bounds.size_y;
     position.x.v = origin->x + ((s32) (offset_sum + (offset_sum >> 0x1F)) >> 1);
-    offset_data = spawn_state->offsets;
-    position.y.v = origin->y + offset_data->first_component + offset_data->second_component;
+    bounds = effect->collider.head.bounds;
+    position.y.v = origin->y + bounds->offset_y + bounds->size_y;
     position.z.v = origin->z;
     first_object = create_preset_sprite_object(&position);
     first_object->position->velocity_x.v = 0x10000;
@@ -48,9 +51,9 @@ void create_paired_offset_effects(TownObjectRecord *owner, PairedEffectState *sp
     object_body = NODE_BODY(first_object);
     object_body->unk_90 = 0;
     spawn_person_radial_effects(&position);
-    second_offset_data = spawn_state->offsets;
-    position.x.v = origin->x - ((second_offset_data->first_component
-        + second_offset_data->second_component) / 3);
+    second_bounds = effect->collider.head.bounds;
+    position.x.v = origin->x - ((second_bounds->offset_y
+        + second_bounds->size_y) / 3);
     first_object = create_preset_sprite_object(&position);
     first_object->position->velocity_x.v = -0x8000;
     second_y_data = first_object->position;

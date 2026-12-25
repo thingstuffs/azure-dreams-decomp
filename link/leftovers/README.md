@@ -1,29 +1,56 @@
-# Disc leftovers
+# Leftovers of development on the disc
 
-These are metadata link lists: offsets, lengths, hashes, placement image IDs,
-positive reasons and evidence references. The payload remains on the user's disc.
-No source or directory moves are part of LL6. Each group's `placements.json` lists
-bounded slices; the referenced whole-image v1 map lives under `link/town/`.
+The disc holds pieces that the game does not use: drafts, test programs, tables and text of the developers' tools.
+The files here list where they are, with offsets, lengths, hashes and the reason. The bytes stay on your disc.
+[Unused content](../../docs/guide/unused-content.md) describes them for readers.
 
-- `town/scene_drafts/`: 25 scene-table records and three bounded zero-base prefixes.
-- `town/debug_npc/`: two independently hashed, identical 2048-byte slices.
-- `town/test_shop/`: two independently hashed, identical 2048-byte slices; the
-  report's broader four-copy family is held pending exact extents and TU proof.
-- `devkit/`: symbol dump, debug type tables, scenario paths, assembler source
-  fragment and link-line text, with format and extent limits recorded.
-- `stale_images/`: only the exact census ledger stale/prior intervals, with hashes;
-  no enclosing stale image is inferred.
+| Folder | What it lists |
+| --- | --- |
+| [town/scene_drafts](town/scene_drafts/placements.json) | Drafts of town scenes |
+| [town/debug_npc](town/debug_npc/placements.json) | A test character, stored twice |
+| [town/test_shop](town/test_shop/placements.json) | A test shop, stored twice |
+| [devkit](devkit/placements.json) | Tables and text of the developers' tools |
+| [stale_images](stale_images/intervals.json) | Old copies of game code inside other files |
 
-Evidence is preserved at `docs/evidence/r121w_ll6/LEFTOVERS_REPORT.md`. Its static
-reachability findings are not emulator observations. Hash identity establishes
-slice identity only, not a shared compiled TU or runtime deadness proof.
+That nothing loads a piece comes from reading the code, not from watching the console. Two equal slices show only that
+the bytes are equal. The groups overlap, so do not add their lengths. The [byte maps](../../docs/LINK_LISTS.md) count
+every byte once. Code inside a leftover keeps its class there and is left out of the totals for game code.
+`tools/leftover_audit.py` checks the extents against your disc and writes
+[evidence/audit.json](evidence/audit.json). The first study is in `docs/evidence/r121w_ll6/`.
 
-These groups overlap each other and some scene records overlap: use interval
-unions, never sum slice lengths. Existing code, data and unknown census classes
-are retained inside leftover footprints. Only exported padding/leftover bytes
-receive `kind: leftover` there. Public
-coverage shows both the disjoint census class and the full leftover footprint.
-Physical roots count each byte once, and game-code totals exclude code in that
-footprint. Bytes elsewhere remain unresolved unless existing evidence classifies
-them. Shipped-module Japanese text, shifted resident images and uncertain stale
-images are not admitted here merely because they look old.
+## Scene drafts
+
+A table of 25 records at TOWN offset 0x564A0 leads to drafts of dialogue scenes. Only `S_flgtst` reads the table, and
+no scene of the US or Japanese release calls it. The length of a draft is the top nine bits of its record's
+first word times 2,048 bytes. The code is in
+[cd_command_queue.c](../../src/engine/cd/cd_command_queue.c) (case 6). Records 7 and 8 share a sector.
+
+Three more programs, at 0x834800, 0x83A800 and 0x844000, are built for address zero. Only the part up to the last
+routine that has matched C is listed; their full length is not known.
+
+## Debug character
+
+TOWN 0x84E000 and 0x868000 hold the same 2,048 bytes: a character that offers a map choice and clears flags. A record
+in the executable at 0x54AC8 points to the second one and gives its length. No caller of the routines that would
+load it was found.
+
+## Test shop
+
+TOWN 0x80B800 and 0x84C000 hold the same 2,048 bytes: a general buy and sell program. The record at 0x54AD0 in the
+executable points to the first. No caller was found here either.
+
+## Developer data
+
+| Item | Place in the TOWN file | What is known |
+| --- | --- | --- |
+| Symbol list | 0x80C000 to 0x82B914 | 678 records, 168 bytes of unknown use, then 2,909 records; each has a 32-byte name and a number |
+| Scenario paths | 0x7F877C to 0x7F8894 | A table of file paths |
+| Debug types | 0x862B00 to 0x863900 | Type tables of the SDK |
+| Assembler source | from 0x82E800 | Text up to the first zero byte |
+| Linker command | from 0x832838 | Text up to the first zero byte |
+
+## Old copies
+
+`stale_images/intervals.json` lists ranges that hold old copies: town code and pieces of a disc formatter inside
+the dungeon file, and a piece of MAIN inside the town file. Four of its entries are compiled data of the scene images around
+them, listed for completeness and not counted as leftovers.

@@ -22,25 +22,25 @@ void update_scene_effect_controller(Controller *controller)
         if (controller->child0 != 0) {
             controller->child0->flags |= NODE_REMOVE;
             controller->child0 = 0;
-            D_800814A0 |= OBJECT_REMOVE_PENDING;
+            object_removal_flags |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }
         if (controller->child1 != 0) {
             controller->child1->flags |= NODE_REMOVE;
             controller->child1 = 0;
-            D_800814A0 |= OBJECT_REMOVE_PENDING;
+            object_removal_flags |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }
         if (controller->child2 != 0) {
             controller->child2->flags |= NODE_REMOVE;
             controller->child2 = 0;
-            D_800814A0 |= OBJECT_REMOVE_PENDING;
+            object_removal_flags |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }
         if (controller->child3 != 0) {
             controller->child3->flags |= NODE_REMOVE;
             controller->child3 = 0;
-            D_800814A0 |= OBJECT_REMOVE_PENDING;
+            object_removal_flags |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }
         if (controller->group != 0) {
@@ -106,31 +106,31 @@ void update_scene_effect_controller(Controller *controller)
             u16 *flags = &NODE_HEADER(controller)->flags;
             *flags |= NODE_REMOVE;
         }
-        D_800814A0 |= OBJECT_REMOVE_PENDING;
+        object_removal_flags |= OBJECT_REMOVE_PENDING;
         return;
     default:
         if (controller->child0 != 0) {
             controller->child0->flags |= NODE_REMOVE;
             controller->child0 = 0;
-            D_800814A0 |= OBJECT_REMOVE_PENDING;
+            object_removal_flags |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }
         if (controller->child1 != 0) {
             controller->child1->flags |= NODE_REMOVE;
             controller->child1 = 0;
-            D_800814A0 |= OBJECT_REMOVE_PENDING;
+            object_removal_flags |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }
         if (controller->child2 != 0) {
             controller->child2->flags |= NODE_REMOVE;
             controller->child2 = 0;
-            D_800814A0 |= OBJECT_REMOVE_PENDING;
+            object_removal_flags |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }
         if (controller->child3 != 0) {
             controller->child3->flags |= NODE_REMOVE;
             controller->child3 = 0;
-            D_800814A0 |= OBJECT_REMOVE_PENDING;
+            object_removal_flags |= OBJECT_REMOVE_PENDING;
             controller->finished++;
         }
         if (controller->group != 0) {
@@ -150,5 +150,5 @@ void update_scene_effect_controller(Controller *controller)
         u16 *flags = &NODE_HEADER(controller)->flags;
         *flags |= NODE_REMOVE;
     }
-    D_800814A0 |= OBJECT_REMOVE_PENDING;
+    object_removal_flags |= OBJECT_REMOVE_PENDING;
 }

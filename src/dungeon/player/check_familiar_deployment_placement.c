@@ -15,7 +15,7 @@
 
 
 /* Check the forward tile and selected slot, then clear the actor action flags on success. */
-s16 check_familiar_deployment_placement(PlayerRecord *actor, void *unused, struct SpriteFrameState *sprite, s16 *out_x, s16 *out_y, DungeonItemEntry *item) {
+s16 check_familiar_deployment_placement(PlayerRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *sprite, s16 *out_x, s16 *out_y, DungeonItemEntry *item) {
     s16 next_y;
     s16 saved_x;
     s16 saved_y;
@@ -40,7 +40,7 @@ s16 check_familiar_deployment_placement(PlayerRecord *actor, void *unused, struc
         next_y = sprite->tile_y + dir_step_y[direction_offset >> 1];
         if (((probe_result = find_valid_nearby_position(0, next_x, next_y, out_x, out_y)) == 0) ||
             ((actor->actor.flags1C & ACTOR_CARRYING) &&
-             (status = actor->unk_124, (status != NULL)) &&
+             (status = actor->carried_or_pushed_object, (status != NULL)) &&
              ((s8)status->species > 0) && /* carried kind byte: -1 on a dropped-item body, read signed */
              (saved_x = *out_x, saved_y = *out_y,
               cycle_map_cell_flags(saved_x, saved_y, TILE_BLOCKED),

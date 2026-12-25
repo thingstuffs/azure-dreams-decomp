@@ -10,6 +10,7 @@
 struct ObjectNodeHeader;
 
 typedef struct AttachedSpriteWithOffsetBody {
+    /* PAD: Bytes 0x00-0x29, 0x2C-0x93, 0x96-0xAB keep the body layout. Nothing uses them after the node is cleared. */
     u8 pad_00[0x2A];
     u16 facing;
     u8 pad_2C[0x68];

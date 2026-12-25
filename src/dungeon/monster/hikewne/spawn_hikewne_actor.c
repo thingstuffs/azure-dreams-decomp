@@ -37,7 +37,7 @@ ActorRecord *spawn_hikewne_actor(s16 mask, s16 tile_x, s16 tile_y, s16 spawn_hei
     ActorRecord *actor2;
 
     actor = 0;
-    object = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != 0) {
         actor = NODE_BODY(object);
         object->update_callback = update_entity_movement_and_ground;

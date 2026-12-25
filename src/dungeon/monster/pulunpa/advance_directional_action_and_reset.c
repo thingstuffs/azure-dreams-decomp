@@ -36,7 +36,7 @@ void advance_directional_action_and_reset(ActorRecord *body, ObjectPosition *mot
 
     case ACTOR_QUICK_ATTACK_STRIKE:
         if (anim->frame_index == 3 && (anim->flags & SPRITE_ANIM_STEPPED)) {
-            play_sound_if_enabled(0x808);
+            play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         }
         if (!((anim->frame_index == 6 && (anim->flags & SPRITE_ANIM_STEPPED)) ||
               (anim->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))) {

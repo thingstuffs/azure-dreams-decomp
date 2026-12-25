@@ -79,7 +79,7 @@ void handle_sequence_meta_event(SequenceTrack *track, s32 event_type)
         return;
     case 0x58:
         read_sequence_byte(track);
-        track->unk_34 = read_big_endian_word(track);
+        track->time_signature = read_big_endian_word(track);
         return;
     case 0x59:
         read_sequence_byte(track);

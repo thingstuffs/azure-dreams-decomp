@@ -17,8 +17,8 @@ void flag_inactive_object_or_run_callback(DoorDisplayBody *door, ObjectPosition 
         }
     }
 
-    mesh->color.c.r = g_game_work.view.tint.parts.tint_r;
-    mesh->color.c.g = g_game_work.view.tint.parts.tint_g;
-    mesh->color.c.b = g_game_work.view.tint.parts.tint_b;
+    mesh->color.c.r = g_game_work.view.tint.parts.r;
+    mesh->color.c.g = g_game_work.view.tint.parts.g;
+    mesh->color.c.b = g_game_work.view.tint.parts.b;
     door->callback(door, position, mesh);
 }

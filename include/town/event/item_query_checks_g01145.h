@@ -19,10 +19,6 @@ extern s8 town_query_item_types[];
 extern s32 town_query_sell_price_limits[];
 extern u8 takoyaki_item_response;
 extern u8 **item_query_group_response_tables[];
-extern struct {
-    ObjectNodeHeader *head;
-    int pad[2];
-} active_node_list_head;
 #include "town/map.h"
 extern u8 carried_object_response_script[];
 extern u8 person_slot_5_special_item_response_text[];

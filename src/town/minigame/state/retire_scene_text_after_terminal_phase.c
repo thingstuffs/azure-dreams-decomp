@@ -7,12 +7,12 @@
 
 
 /* Advances the context state and sets completion flags in response to entity fields. */
-void retire_scene_text_after_terminal_phase(TownCollectionText *text) {
+void retire_scene_text_after_terminal_phase(TextGlyphBody *text) {
     s16 state;
     TownCollectionSequence *entity;
 
     state = text->state;
-    entity = text->sequence;
+    entity = text->owner;
     switch (state) {
     case 0:
         if (entity->state == 0xFF) {

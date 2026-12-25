@@ -26,6 +26,7 @@
 #include "dungeon/system.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Updates a move action, spawning particles and resetting state when it ends. */
 /* Starts a targeted spell, emits batches of ten particles ahead during casting, then restores movement and
@@ -37,7 +38,7 @@ void advance_move_action_particles(ActorRecord *body, ObjectPosition *position, 
     s32 phase;
     s32 is_special;
     SVECTOR origin;
-    GteOffset attachment;
+    SVECTOR attachment;
     s32 direction_x;
     s32 direction_y;
     SpriteSourceEntry *effect_base;
@@ -142,7 +143,7 @@ void advance_move_action_particles(ActorRecord *body, ObjectPosition *position, 
                 return;
             }
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            play_sound_if_enabled(0x703);
+            play_sound_if_enabled(AUDIO_SPELL_CAST);
             body->tail.scratch.naplass.particle_ticks = -1;
             body->action_phase++;
             return;
@@ -175,8 +176,8 @@ void advance_move_action_particles(ActorRecord *body, ObjectPosition *position, 
         if (sprite->frame_index >= 1 && sprite->frame_index <= 2 &&
             sprite->frameTable != naplass_frame_set_1) {
             if (resolve_record_orientation_or_fallback(
-                    sprite->source, sprite, &attachment.orientation, 1) == 0) {
-                attachment.distance[0] = attachment.distance[1] = attachment.distance[2] = 0;
+                    sprite->source, sprite, &attachment, 1) == 0) {
+                attachment.vx = attachment.vy = attachment.vz = 0;
             }
             body->tail.scratch.naplass.particle_ticks--;
             if (body->tail.scratch.naplass.particle_ticks >= 0) {
@@ -186,9 +187,6 @@ void advance_move_action_particles(ActorRecord *body, ObjectPosition *position, 
                     SpriteFrameState *particle_data;
                     particle = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
                     if (particle != 0) {
-                        s32 random_x;
-                        s32 origin_x;
-                        s32 particle_x;
 
 
                         register_node(particle, project_sprite_chain);
@@ -196,31 +194,24 @@ void advance_move_action_particles(ActorRecord *body, ObjectPosition *position, 
 
                         particle->update_callback = particle_callback;
 
-                        random_x = generate_random_value() & 0x3F;
-                        origin_x = (u16) position->x.w.i;
-                        particle_x = attachment.distance[0];
-
-                        origin_x += particle_x;
-                        particle_x = direction_x << 6;
-                        origin_x += particle_x;
-                        origin_x += random_x;
                         particle->position->x.w.i =
-                            origin_x - 0x1F;
+                            position->x.w.i + attachment.vx +
+                            (direction_x << TILE_SHIFT) + (generate_random_value() & 0x3F) - 0x1F;
                         particle->position->y.w.i =
-                            position->y.w.i + attachment.distance[1] +
-                            (direction_y << 6) + (generate_random_value() & 0x3F) - 0x1F;
+                            position->y.w.i + attachment.vy +
+                            (direction_y << TILE_SHIFT) + (generate_random_value() & 0x3F) - 0x1F;
                         particle->position->z.v =
                             position->z.v;
                         source_x = position->x.w.i;
-                        offset_x = attachment.distance[0];
+                        offset_x = attachment.vx;
                         particle_fields = NODE_BODY(particle);
                         particle_fields->target_x = source_x + offset_x;
                         source_y = position->y.w.i;
-                        offset_y = attachment.distance[1];
+                        offset_y = attachment.vy;
                         color = 0x700000;
                         particle_fields->target_y = source_y + offset_y;
                         source_z = position->z.w.i;
-                        offset_z = attachment.distance[2];
+                        offset_z = attachment.vz;
                         particle_fields->frames_left = 4;
                         particle_fields->target_z = source_z + offset_z;
                         particle_data->scale_x = particle_data->scale_y = 0x600;

@@ -16,6 +16,9 @@ The [quality levels](PLAN.md) and
 | Assembler compatibility pass | Does genuine ASPSX produce this expansion, or is the pass compensating for source/compiler differences? |
 | Computed goto, inline assembly or `NON_MATCHING` | What behavior remains to be reconstructed in ordinary C? |
 
+An object that compiles to the right bytes can still be linked at the wrong place or refer to the wrong target.
+A change is therefore proven on the linked image, not on the object alone.
+
 Do not add unused computations or false prototypes just to influence register
 allocation. A successful scorer result does not prove the inferred signature
 or storage owner. Preserve measured limitations until a supported replacement
@@ -49,6 +52,15 @@ Genuine-assembler measurements require the contributor's own Psy-Q installation;
 the current module proof uses the pinned version documented in
 [TOOLCHAIN_PSYQ.md](TOOLCHAIN_PSYQ.md). Historical investigations of other
 assembler versions are evidence, not additional setup requirements.
+
+To work on a difference, first compile at the registered recipe and find out what differs: the choice or order of
+instructions, a relocation target, the owner of data, or a place in the image. If the assembler is in question,
+compare the compiler's output through both genuine ASPSX and the free one, each against the disc. Two assemblers
+that agree do not show that either agrees with the game. One function that matches says nothing about the others
+of its file.
+
+This work needs the tools that `tools/setup.sh` installs, your own disc for every comparison with the game, and
+the pinned assembler of [TOOLCHAIN_PSYQ.md](TOOLCHAIN_PSYQ.md) for the genuine comparison.
 
 ## Tail transfers and split audits
 

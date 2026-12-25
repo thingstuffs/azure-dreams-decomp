@@ -13,9 +13,9 @@ s32 load_menu_display_resource(ShopWindow *owner, s32 resource)
 
     owner->widgets = handle;
     if (handle != 0) {
-        owner->vector.words.unk0 = display_vector_defaults.unk0;
-        owner->vector.words.unk4 = display_vector_defaults.unk4;
-        owner->vector.words.unk8 = display_vector_defaults.unk8;
+        owner->vector.words.rotation_xy = display_vector_defaults.rotation_xy;
+        owner->vector.words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
+        owner->vector.words.offset_yz = display_vector_defaults.offset_yz;
         set_menu_part_vectors(handle, &owner->vector, 31);
         success = 1;
     }

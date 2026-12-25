@@ -1,12 +1,12 @@
 #include "town/scene/run_threshold_handler_at_thirty.h"
 #include "town/scene.h"
 #include "town/player.h"
-#include "town/scene/service.h"
 
-/* Runs the threshold handler when the queried value reaches 30, then forwards the arguments. */
-void run_threshold_handler_at_thirty(s32 value, s32 context) {
-    if (get_town_state_count() >= 30) {
+/* Runs func_80016A1C when the deepest floor is at least 30, then returns the result of processing the
+ * entry. */
+s32 run_threshold_handler_at_thirty(TownObjectSet *set, s32 entry_index) {
+    if (get_deepest_floor() >= 30) {
         func_80016A1C();
     }
-    run_service_callback_1(value, context);
+    return process_checked_entry(set, entry_index);
 }

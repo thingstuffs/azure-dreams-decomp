@@ -1,6 +1,7 @@
 #ifndef DUNGEON_OVL_1858800_H
 #define DUNGEON_OVL_1858800_H
 #include "engine/scene.h"
+#include "engine/node.h"
 #include "dungeon/level.h"
 #include "dungeon/effect/screen.h"
 #include "shared/dungeon_height_query.h"
@@ -11,9 +12,7 @@
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
-extern struct ObjectNodeHeader *allocate_list_node(s32, void *);
 #include "engine/node/registration.h"
-extern void unlink_node(void *);
 #include "engine/graphics/sprite_animation.h"
 #include "dungeon/effect/sprite/shared_entries.h"
 #include "dungeon/effect/sprite/timed_projectile_entries.h"

@@ -31,7 +31,6 @@ typedef struct S_8003E2D8 S_8003E2D8;
 /* Draw callbacks receive a registered node's body (after its 0x20-byte header), position and sprite slots. */
 typedef s32 (*Callback)();
 
-extern s32 D_800814A0;
 #include "shared/actor_status_flags.h"
 #include "shared/action_log_codes.h"
 #include "engine/scene.h"
@@ -41,10 +40,10 @@ extern s32 D_800814A0;
 void update_active_nodes_and_render_frame(void) {
     GameWork *work = &g_game_work;
     run_active_node_callbacks();
-    if (D_800814A0 & OBJECT_REMOVE_PENDING) {
+    if (object_flag_block.flags & OBJECT_REMOVE_PENDING) {
         remove_marked_active_nodes();
     }
-    D_800814A0 = 0;
+    object_flag_block.flags = 0;
     if (node_update_mode == 0) {
         integrate_active_node_vectors();
         if (system_update_flags & LOG_RESTORE) {

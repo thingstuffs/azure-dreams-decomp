@@ -6,6 +6,8 @@
 #include "shared/object_node.h"
 
 typedef struct SalamParticleBody {
+    /* PAD: Bytes 0x00-0x95, 0x98-0xAF keep the body layout.
+     * Nothing uses them after the node is cleared. Observed from creation to removal. */
     u8 pad_00[0x96];
     s16 lifetime;
     u8 pad_98[0x18];

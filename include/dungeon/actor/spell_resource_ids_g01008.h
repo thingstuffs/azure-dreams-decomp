@@ -29,6 +29,7 @@ struct ObjectPosition;
 
 
 #include "dungeon/actor/spell_resource_ids_data.h"
+#include "dungeon/actor/spell_effect_cache_data.h"
 extern u8 active_spell_parameters[];
 extern u8 spell_period[];
 extern u8 spell_mp_costs[];
@@ -38,10 +39,11 @@ extern u8 spell_cast_verb_text[12];
 #include "slus.h"
 extern u8 spell_resource_load_state;
 extern s32 spell_audio_cues[];
-extern s32 spell_effect_module_read_descriptor[];
+struct CdReadCommand;
+extern struct CdReadCommand spell_effect_module_read_descriptor;
 
 /* Functions defined in this file. */
 s16 resolve_spell_effect_resource_id(s16 index);
-s32 load_spell_effect_code(s16 selection_id, s16 alternate_table, s32 unused);
+SpellEffectUpdate load_spell_effect_code(s16 selection_id, s16 alternate_table, s32 unused);
 
 #endif

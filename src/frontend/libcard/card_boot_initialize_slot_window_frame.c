@@ -8,14 +8,14 @@ void card_boot_initialize_slot_window_frame(CardChoiceDisplayNode *node, MenuDis
     s32 *secondary_head;
 
     primary->words[0] = primary_template->words[0];
-    secondary_head = &secondary_template->unk0;
+    secondary_head = &secondary_template->rotation_xy;
     primary->words[1] = primary_template->words[1];
     primary->words[2] = primary_template->words[2];
     primary->words[3] = primary_template->words[3];
 
-    secondary->unk0 = *secondary_head;
-    secondary->unk4 = secondary_template->unk4;
-    secondary->unk8 = secondary_template->unk8;
+    secondary->rotation_xy = *secondary_head;
+    secondary->rotation_z_offset_x = secondary_template->rotation_z_offset_x;
+    secondary->offset_yz = secondary_template->offset_yz;
 
     node->block = primary;
     node->vector = secondary;

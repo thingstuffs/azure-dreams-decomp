@@ -211,9 +211,9 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
         motion->z.v = z_pos;
         create_effect_from_endpoints(motion, part);
 
-        coord = motion->x.w.i / 64;
+        coord = motion->x.w.i / TILE_SIZE;
         self->current_tile.tile.x = coord;
-        self->current_tile.tile.y = motion->y.w.i / 64;
+        self->current_tile.tile.y = motion->y.w.i / TILE_SIZE;
         if (self->previous_tile.packed == self->current_tile.packed) {
             break;
         }
@@ -350,18 +350,18 @@ void tint_effect_and_advance_motion(BrighteningFollowerEffectBody *effect, Objec
         sprite = NODE_HEADER(effect->target)->sprite;
 
         sprite->color.c.r -= 4;
-        if ((u32)(sprite->color.c.r & 0xFF) < 0x80U) {
-            sprite->color.c.r = 0x80;
+        if ((u32)(sprite->color.c.r & 0xFF) < COLOR_NEUTRAL_LEVEL) {
+            sprite->color.c.r = COLOR_NEUTRAL_LEVEL;
         }
 
         sprite->color.c.g += 4;
         if ((u32)(sprite->color.c.g & 0xFF) >= 0x81U) {
-            sprite->color.c.g = 0x80;
+            sprite->color.c.g = COLOR_NEUTRAL_LEVEL;
         }
 
         sprite->color.c.b += 4;
         if ((u32)(sprite->color.c.b & 0xFF) >= 0x81U) {
-            sprite->color.c.b = 0x80;
+            sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         }
 
         if (tint_effect_phase_counts == 0) {
@@ -518,7 +518,7 @@ void *spawn_ring_effects(ObjectPosition *source_pos, s16 effect_param) {
             component->color.word = 0;
             select_record_entry_and_value(component, tinted_travel_sprite_data, 0);
             body = NODE_BODY(effect);
-            component->angle_x = 0x400;
+            component->angle_x = ANGLE_QUARTER_TURN;
             component->angle_y = angle - 0x400;
             body->effect_value = effect_index;
             body->height_limit = effect_param;
@@ -580,7 +580,7 @@ void *create_tinted_travel_sprite(ObjectPosition *source_pos, s16 effect_param, 
         signed_size = size;
         render_state->angle_y = (signed_size << 8) - 0x400;
         render_state->tpage_abr = BLEND_ADD_QUARTER;
-        render_state->angle_x = 0x400;
+        render_state->angle_x = ANGLE_QUARTER_TURN;
         effect_state = NODE_BODY(object);
         effect_state->direction_index = size;
         effect_state->height_limit = effect_param;

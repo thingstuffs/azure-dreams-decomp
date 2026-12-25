@@ -17,7 +17,7 @@ static s32 directional_buttons_to_angle(s32 buttons) {
         if (right_flag != 0) {
             return 0x600;
         }
-        return 0x800;
+        return ANGLE_HALF_TURN;
     } else {
         s32 direction_flag;
 
@@ -29,14 +29,14 @@ static s32 directional_buttons_to_angle(s32 buttons) {
             }
             direction_flag = buttons & 0x2000;
             direction_flag = direction_flag != 0;
-            return direction_flag << 9;
+            return direction_flag << DIRECTION_SHIFT;
         } else {
             direction_flag = buttons & 0x8000;
             if (direction_flag != 0) {
-                return 0xC00;
+                return 3 * ANGLE_QUARTER_TURN;
             }
             if (buttons & 0x2000) {
-                return 0x400;
+                return ANGLE_QUARTER_TURN;
             }
             return -1;
         }
@@ -54,5 +54,5 @@ s32 input_angle_with_offset(s32 unused, s32 angle_offset) {
     if ((s16)base_angle == -1) {
         return -1;
     }
-    return (base_angle + angle_offset) & 0xFFF;
+    return (base_angle + angle_offset) & ANGLE_MASK;
 }

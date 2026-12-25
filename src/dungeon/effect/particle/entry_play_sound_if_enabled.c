@@ -108,7 +108,7 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
         effect->phase_timer++;
         if (effect->phase_timer & 1) {
 
-            node = allocate_flagged_object_node(0x12);
+            node = allocate_flagged_object_node(NODE_WITH_SPRITE);
             if (node != NULL) {
                 OctantStep *x_step;
                 OctantStep *y_step;

@@ -10,7 +10,7 @@ extern void func_80065770(void *, void *, void *, void *, void *, s32);
 
 /* Build line and draw-mode packets for each entry and link them into the ordering table. */
 s32 draw_translucent_gradient_line_list(TownCollectionLine *first_entry) {
-    TownGradientLinePacket *line_packet;
+    GradientLinePacket *line_packet;
     DR_MODE *mode_packet;
     ObjectNodeHeader *next;
     s32 texture_page;
@@ -39,12 +39,12 @@ s32 draw_translucent_gradient_line_list(TownCollectionLine *first_entry) {
         arena->packetCursor = mode_packet + 1;
         texture_page = GetTPage(0, 0, 0, 0);
         SetDrawMode(mode_packet, 0, 0, texture_page & 0xFFFF, 0);
-        line_packet->first_color = entry->colors[0].word;
-        line_packet->second_color = entry->colors[1].word;
+        line_packet->color0.word = entry->colors[0].word;
+        line_packet->color1.word = entry->colors[1].word;
         SetLineG2(line_packet);
         SetSemiTrans(line_packet, 1);
-        line_packet->first_xy = screen_xy[0];
-        line_packet->second_xy = screen_xy[1];
+        line_packet->xy0 = screen_xy[0];
+        line_packet->xy1 = screen_xy[1];
 
         min_depth = depths[0] < depths[1] ? depths[0] >> 3 : depths[1] >> 3;
         addPrim(&arena_ptr->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + min_depth], line_packet);

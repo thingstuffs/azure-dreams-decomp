@@ -55,7 +55,7 @@ void hop_monster_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *moti
         body->height_offset.value -= body->action_work.height;
         move_ticks = body->action_count;
         if (move_ticks != 0) {
-            target_delta = sprite->tile_x << 6;
+            target_delta = sprite->tile_x << TILE_SHIFT;
             axis_pos = motion->x.w.i - TILE_SIZE / 2;
             target_delta -= axis_pos;
             x_velocity = (target_delta << 16) / move_ticks;

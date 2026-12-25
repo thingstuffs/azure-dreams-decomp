@@ -34,10 +34,10 @@ void draw_textured_sprite_quad(DoorTransitionEffect *effect, struct ObjectPositi
     POLY_FT4 *textured_quad;
     FlatOverlayQuadPacket *overlay_quad;
     DR_MODE *draw_mode;
-    void *screen_xy0;
-    void *screen_xy1;
-    void *screen_xy2;
-    void *screen_xy3;
+    s32 *screen_xy0;
+    s32 *screen_xy1;
+    s32 *screen_xy2;
+    s32 *screen_xy3;
     void *depth_cue;
     void *transform_flags;
     void *vertex2;
@@ -55,7 +55,7 @@ void draw_textured_sprite_quad(DoorTransitionEffect *effect, struct ObjectPositi
     quad_packet = textured_quad;
     state->packetCursor = textured_quad + 1;
     /* BYTES: colour and code are stored as one word; separate members give four byte stores. */
-    *(s32 *)&textured_quad->r0 = 0x00808080;
+    *(s32 *)&textured_quad->r0 = COLOR_NEUTRAL;
     SetPolyFT4(quad_packet);
 
     texture_page = GetTPage(1, 0,
@@ -88,10 +88,10 @@ void draw_textured_sprite_quad(DoorTransitionEffect *effect, struct ObjectPositi
     copy_moving_position_to_menu_point(&scratch->vertices[2], &position->x);
     copy_menu_point(&scratch->vertices[3], &scratch->vertices[0]);
 
-    screen_xy0 = &scratch->screen[0];
-    screen_xy1 = &scratch->screen[1];
-    screen_xy2 = &scratch->screen[2];
-    screen_xy3 = &scratch->screen[3];
+    screen_xy0 = &scratch->screen[0].word;
+    screen_xy1 = &scratch->screen[1].word;
+    screen_xy2 = &scratch->screen[2].word;
+    screen_xy3 = &scratch->screen[3].word;
     depth_cue = &scratch->depth_cue;
     transform_flags = &scratch->gte_flag;
 
@@ -117,14 +117,14 @@ void draw_textured_sprite_quad(DoorTransitionEffect *effect, struct ObjectPositi
         vertex2, vertex3,
         screen_xy0, screen_xy1, screen_xy2, screen_xy3, depth_cue, transform_flags) - 8;
 
-    textured_quad->x0 = scratch->screen[0].x;
-    textured_quad->y0 = scratch->screen[0].y;
-    textured_quad->x1 = scratch->screen[1].x;
-    textured_quad->y1 = scratch->screen[1].y;
-    textured_quad->x2 = scratch->screen[2].x;
-    textured_quad->y2 = scratch->screen[2].y;
-    textured_quad->x3 = scratch->screen[3].x;
-    textured_quad->y3 = scratch->screen[3].y;
+    textured_quad->x0 = scratch->screen[0].point.x;
+    textured_quad->y0 = scratch->screen[0].point.y;
+    textured_quad->x1 = scratch->screen[1].point.x;
+    textured_quad->y1 = scratch->screen[1].point.y;
+    textured_quad->x2 = scratch->screen[2].point.x;
+    textured_quad->y2 = scratch->screen[2].point.y;
+    textured_quad->x3 = scratch->screen[3].point.x;
+    textured_quad->y3 = scratch->screen[3].point.y;
 
     render_state = g_game_work.draw_buffer;
     overlay_quad = render_state->packetCursor;
@@ -134,14 +134,14 @@ void draw_textured_sprite_quad(DoorTransitionEffect *effect, struct ObjectPositi
     overlay_quad->blue = effect->brightness;
     SetPolyF4(overlay_quad);
     SetSemiTrans(overlay_quad, 1);
-    overlay_quad->x0 = scratch->screen[0].x;
-    overlay_quad->y0 = scratch->screen[0].y;
-    overlay_quad->x1 = scratch->screen[1].x;
-    overlay_quad->y1 = scratch->screen[1].y;
-    overlay_quad->x2 = scratch->screen[2].x;
-    overlay_quad->y2 = scratch->screen[2].y;
-    overlay_quad->x3 = scratch->screen[3].x;
-    overlay_quad->y3 = scratch->screen[3].y;
+    overlay_quad->x0 = scratch->screen[0].point.x;
+    overlay_quad->y0 = scratch->screen[0].point.y;
+    overlay_quad->x1 = scratch->screen[1].point.x;
+    overlay_quad->y1 = scratch->screen[1].point.y;
+    overlay_quad->x2 = scratch->screen[2].point.x;
+    overlay_quad->y2 = scratch->screen[2].point.y;
+    overlay_quad->x3 = scratch->screen[3].point.x;
+    overlay_quad->y3 = scratch->screen[3].point.y;
 
     render_state = g_game_work.draw_buffer;
     scratch->ordering_table = &render_state->orderTag[GPU_ORDER_DEPTH_BASE];

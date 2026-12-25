@@ -4,6 +4,7 @@ struct ActorImpactEffectBody;
 
 #include "common.h"
 #include "sdk/libgte_matrix.h"
+#include "sdk/libgpu_types.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
@@ -29,6 +30,8 @@ typedef struct IfritStripEffectBody {
 void advance_effect_with_gravity(IfritStripEffectBody *body);
 
 /* Monster-owned imports; preserve their registered declaration contracts. */
+/* The texture rectangles of the defeat picture and of the flame strips. */
+extern const RECT ifrit_texture_rects[2];
 extern u8 ifrit_direction_frames[];
 
 

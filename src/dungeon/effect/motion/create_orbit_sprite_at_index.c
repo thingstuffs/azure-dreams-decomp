@@ -10,6 +10,7 @@
 #include "slus.h"
 
 #include "dungeon/effect/sprite/high_particle_entries.h"
+#include "shared/direction.h"
 
 /* Creates an effect at the origin with index-dependent color, scale, and position. */
 void * create_orbit_sprite_at_index(ObjectPosition *origin, s16 index) {
@@ -31,7 +32,7 @@ void * create_orbit_sprite_at_index(ObjectPosition *origin, s16 index) {
         state->center_y = origin->y.w.i;
         frame = index;
         state->center_z = origin->z.w.i;
-        state->orbit_angle = (frame << 8) % 0x1000;
+        state->orbit_angle = (frame << 8) % ANGLE_FULL_TURN;
         sprite = effect->sprite;
         color_index <<= 3;
         shade = ~color_index;

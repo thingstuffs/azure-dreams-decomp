@@ -41,6 +41,8 @@ enum ActorValuePopupLabel {
 
 /* Body created for the player tile actor's fading primitive callback. */
 typedef struct SourceLinkedFadeEffectBody {
+    /* PAD: Bytes 0x00-0x95, 0x98-0xA7, 0xAC-0xB3 keep the body layout.
+     * Nothing uses them after the node is cleared. Observed in a running object. */
     u8 pad_00[0x96];
     s16 fade_steps_left;
     u8 pad_98[0x10];
@@ -49,7 +51,7 @@ typedef struct SourceLinkedFadeEffectBody {
     s16 copy_position;
 } SourceLinkedFadeEffectBody;
 void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_target, ActorRecord *actor);
-void *create_actor_node_at_tile(s16 mode, s32 tile_x, s32 tile_y, s32 spawn_height, void *sprite_source);
+void *create_actor_node_at_tile(s16 mode, s32 tile_x, s32 tile_y, s32 spawn_height, struct SpritePartCommand *sprite_source);
 void create_record_with_effect_callback(void);
 struct ActorRecord;
 void *create_actor_value_popup(s32 flags, struct ActorRecord *actor, s16 value, u16 callback_mode);

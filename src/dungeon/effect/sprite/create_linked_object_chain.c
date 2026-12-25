@@ -7,11 +7,11 @@
 #include "shared/object_flags.h"
 #include "engine/node.h"
 #include "engine/scene.h"
+#include "shared/direction.h"
 
 
 
 
-extern int D_800814A0;
 
 /* Create 18 linked objects at the given position and angle, marking them for cleanup on failure. */
 void *create_linked_object_chain(s16 x, s16 y, s16 z, s16 angle)
@@ -35,8 +35,8 @@ void *create_linked_object_chain(s16 x, s16 y, s16 z, s16 angle)
             position->y.w.i = y;
             position->z.w.i = z;
             node = objects[i]->sprite;
-            node->angle_x = 0x400;
-            node->angle_z = angle + 0x400;
+            node->angle_x = ANGLE_QUARTER_TURN;
+            node->angle_z = angle + ANGLE_QUARTER_TURN;
             node->offset_x = 0x1000;
             node->scale_y = ONE;
             node->scale_x = ONE;
@@ -53,7 +53,7 @@ void *create_linked_object_chain(s16 x, s16 y, s16 z, s16 angle)
         } else {
             for (i--; i >= 0; i--) {
                 obj = objects[i];
-                D_800814A0 |= OBJECT_REMOVE_PENDING;
+                object_removal_flags |= OBJECT_REMOVE_PENDING;
                 obj->flags |= NODE_REMOVE;
             }
             return NULL;

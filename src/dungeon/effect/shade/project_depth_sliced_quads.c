@@ -47,7 +47,7 @@ void project_depth_sliced_quads(RadialEffectSegmentBody *geometry, ObjectPositio
 
     scratch->render_flags = render_state->flags;
     for (coord_index = 0; coord_index < 4; coord_index++) {
-        depth_edges[coord_index] = ((&geometry->unk_54)[coord_index]);
+        depth_edges[coord_index] = geometry->z[coord_index];
     }
 
     abs_depth_span = abs((s16)depth_edges[0] - (s16)depth_edges[2]);

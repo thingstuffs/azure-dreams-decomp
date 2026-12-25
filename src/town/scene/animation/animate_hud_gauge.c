@@ -2,9 +2,9 @@
 #include "town/scene/animation.h"
 #include "town/scene.h"
 
-/* Waits until the slot machine starts its reels (state 4), turns the mesh about X by 0x40 an update for ten
+/* Probably the lever. Waits until the slot machine starts its reels (state 4), turns the mesh about X by 0x40 an update for ten
  * updates, then turns it back to zero by 0x18 an update. */
-void animate_hud_gauge(SlotGaugeBody *gauge, ObjectPosition *position, LitMeshSprite *mesh) {
+void old_slots_update_start_lever(SlotGaugeBody *gauge, ObjectPosition *position, LitMeshSprite *mesh) {
     s32 state;
 
     state = gauge->state;

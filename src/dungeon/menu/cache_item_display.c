@@ -151,9 +151,9 @@ s32 prepare_item_parts(MenuPanelState *display, s32 count)
 
     display->parts = rebuild_pointer_pool(display->part_resources, count, 12);
     if (display->parts != 0) {
-        display->part_common.words.unk0 = display_vector_defaults.unk0;
-        display->part_common.words.unk4 = display_vector_defaults.unk4;
-        display->part_common.words.unk8 = display_vector_defaults.unk8;
+        display->part_common.words.rotation_xy = display_vector_defaults.rotation_xy;
+        display->part_common.words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
+        display->part_common.words.offset_yz = display_vector_defaults.offset_yz;
         set_menu_part_vectors(display->parts, &display->part_common, 40);
         ready = 1;
     }

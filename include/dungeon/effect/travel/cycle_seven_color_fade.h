@@ -34,7 +34,7 @@ typedef struct ReachableTileTravelBody {
 /* The two distance scans share a position-sized prefix and the orientation result. */
 typedef struct ReachableTileWork {
     ObjectPosition destination;
-    GteOffset offset;
+    SVECTOR offset;
 } ReachableTileWork;
 typedef struct TravelSpinBody {
     ReachableTileTravelBody *owner;

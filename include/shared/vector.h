@@ -9,6 +9,15 @@ typedef struct ScreenPoint16 {
     short vy;
 } ScreenPoint16;
 
+/* A signed screen point that is also moved as one word.
+ * UNION: build_elliptical_triangle_fan stores the halves of a fan's center and copies the word into its triangles;
+ * draw_layered_wavy_object_strips stores and compares the halves of its screen box and reads the upper one from the word;
+ * project_depth_strips_and_quads tests the halves of the projected points and copies the words into its packets. */
+typedef union PackedScreenPoint {
+    s32 word;
+    struct { s16 x; s16 y; } parts;
+} PackedScreenPoint;
+
 /* Three signed words used as coordinates or vectors in caller-owned storage.
  * This type supplies no allocation or common scale: read each producer for world/fixed-point units and lifetime. */
 typedef struct IntVector3 {

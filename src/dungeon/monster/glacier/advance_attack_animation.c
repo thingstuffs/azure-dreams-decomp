@@ -15,6 +15,7 @@
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "shared/audio_commands.h"
 
 
 /* Advances a timed actor animation sequence and resets its action on completion. */
@@ -41,7 +42,7 @@ void advance_attack_animation(ActorRecord *body, ObjectPosition *motion, SpriteF
         body->action_timer++;
         if ((body->action_timer == 4) || (animation->flags & SPRITE_OFFSCREEN)) {
             SELECT_VIEW_FRAMES(animation, glacier_attack_direction_frames, actor->facing);
-            play_sound_if_enabled(0x809);
+            play_sound_if_enabled(AUDIO_MONSTER_STRIKE_3);
             body->action_timer = 0;
             body->action_phase++;
             return;

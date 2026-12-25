@@ -25,7 +25,6 @@
 #include "shared/object_node.h"
 /* Timed target tinting, source-relative arcing motion, and linked effect setup. */
 
-extern u16 child_effects_alive_count[];
 
 
 
@@ -33,7 +32,7 @@ extern u16 child_effects_alive_count[];
 
 /* The module's entry pointer, the first word of its read-only data. The phase table of the switch below
  * follows it, and then the code. */
-void (*const dungeon_19ba800_entry)(TargetTintWork *) = update_directional_actor_effect;
+void (*const dungeon_19ba800_entry)(TargetTintWork *) = update_target_tint_spell;
 
 /* spell.phase of the spell. */
 enum TargetTintSpellPhase {
@@ -45,7 +44,7 @@ enum TargetTintSpellPhase {
 };
 
 /* Advances a timed effect sequence, updates the entry tint, and draws the animation. */
-void update_directional_actor_effect(TargetTintWork *state_data)
+void update_target_tint_spell(TargetTintWork *state_data)
 {
     GameWork *effect_flags;
     s32 phase;
@@ -113,7 +112,7 @@ void update_directional_actor_effect(TargetTintWork *state_data)
         entry = primary_actor_record->target;
         if (entry != 0) {
             u32 clear_effect_mask = ~ACTOR_NO_STATUS_TINT;
-            u32 tint = 0x00808080;
+            u32 tint = COLOR_NEUTRAL;
 
             child = NODE_HEADER(entry)->sprite;
             entry->flags1C &=

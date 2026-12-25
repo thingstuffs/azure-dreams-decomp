@@ -39,7 +39,7 @@ void create_ghosh_pulunpa_actor(u16 x, u16 y, s32 z) {
         sprite->tile_y = saved_y;
         sprite->depth_bias = -4;
         initialize_actor_sprite_and_animation(node, position, sprite, 0);
-        actor->facing = 0x200;
+        actor->facing = ANGLE_STEP;
         facing_frames = sprite->frameTable;
         select_sprite_entry(sprite, facing_frames[VIEW_DIRECTION(actor->facing)], 0);
         sprite->scale_x = sprite->scale_y = 0x1800;

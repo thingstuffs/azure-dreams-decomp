@@ -8,22 +8,19 @@
 
 /* Sum the weights selected by type flags for enabled records. */
 s32 sum_enabled_record_weights(void) {
-    TownBuildingTypeWeights weights;
+    s32 total_weight = 0;
+    TownBuildingRecord *type_table = town_scene_root->banks[0];
+    u8 weights[8] = { 1, 2, 2, 3, 3, 3, 3, 4 };
     s32 record_index;
-    s32 total_weight;
     u8 flags;
     GameState *game;
-    TownBuildingRecord *type_table;
 
-    total_weight = 0;
-    type_table = town_scene_root->banks[0];
-    weights = enabled_record_type_weights;
     record_index = total_weight;
     do {
         game = town_scene_root->town_state;
         flags = type_table[game->building_slots[record_index][0]].type_flags;
         if (flags & 1) {
-            total_weight += weights.by_type[(flags >> 3) & 7];
+            total_weight += weights[(flags >> 3) & 7];
         }
         record_index++;
     } while (record_index < 0x22);

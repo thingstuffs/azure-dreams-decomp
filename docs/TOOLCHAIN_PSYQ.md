@@ -1,9 +1,12 @@
-# Psy-Q requirement for complete overlay proof
+# Sony's assembler (Psy-Q)
+
+You can build the game and compare it with your disc without this. The assembler from Sony's SDK adds a second
+comparison: that the free assembler and the genuine one give the same code.
 
 Most build tools are free: `tools/setup.sh` provisions the stock gcc drops,
 vendored `maspsx`, splat and mkpsxiso; your system supplies GNU `as` and the host
-build tools. Complete native-overlay
-proof additionally uses the proprietary SN Systems / Sony **ASPSX** assembler
+build tools. The genuine comparison
+additionally uses the proprietary SN Systems / Sony **ASPSX** assembler
 from the PlayStation Psy-Q SDK. The repository does not supply or download it.
 If you own the SDK, setup can copy the pinned file from your installation.
 The retail disc is a separate required input for retail-byte gates.
@@ -45,7 +48,7 @@ for module in manifest['modules']:
 EOF
 ```
 
-The gate computes affected windows, including destinations listed in
+The gate computes the affected windows, including destinations listed in
 `config/overlays/module_placements.json`; listing home sources alone is not that
 complete dependency calculation.
 
@@ -106,16 +109,14 @@ How setup handles the files:
 * It checks the sha256 of the copy, and of anything already there, on every run.
 * A file with any other hash is refused. Install the one from the SDK listed above.
 
-After disc extraction and provisioning, build the executable first so that its
-assembly/assets exist for overlay consumers, then create the overlay view and
-run the windows. **This full sequence requires the disc and the pinned Psy-Q
-assembler/loader for module windows.**
+Then build and compare:
 
 ```sh
-bash tools/build/build_slus.sh -j 4
-bash tools/build/mk_ovl_root.sh
-python3 tools/build/gate_all.py --workers 4
+make configure
+make -j4
+make check
+make genuine-check
 ```
 
-Inspect the individual failures if any window refuses; the existence of a
-generated view or an old receipt is not a successful gate.
+`make check` compares the images with your disc. `make genuine-check` compares every C object with the output of
+the genuine assembler; see [BUILD.md](BUILD.md#optional-genuine-assembler-comparison).

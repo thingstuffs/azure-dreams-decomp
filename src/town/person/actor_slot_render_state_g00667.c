@@ -28,6 +28,6 @@ void init_gambler_person(TownObjectRecord *object, ObjectPosition *unused_positi
 void configure_actor_slot_28_and_render_state(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     register_object_slot_with_tables(object, 0x1C, town_slots_28_49_53_55_state_handlers, town_slots_28_49_53_55_indexed_handlers, town_slots_28_49_53_55_animation_tables,
                   town_slots_28_49_53_55_descriptor);
-    sprite->clut = 0x240;
+    sprite->clut = CLUT_ROWS(9);
     sprite->flags &= ~SPRITE_OWN_CLUT;
 }

@@ -1,6 +1,6 @@
 {
   "tu_boundary": "not observable (section-grouping link, no static duplicates, no recipe change)",
-  "tu_boundary_decision": "docs/evidence/r97_decisions.md decisions 37-38; decision 38 supersedes the original-TU inference in 37.",
+  "tu_boundary_decision": "docs/history/decisions.md decisions 37-38; decision 38 supersedes the original-TU inference in 37.",
   "module": "dungeon_ovl_188e800",
   "ledger_group": {
     "container": "dungeon",

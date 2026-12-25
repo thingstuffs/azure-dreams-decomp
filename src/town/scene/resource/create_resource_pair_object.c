@@ -6,7 +6,7 @@
 
 
 /* Initialize the resource pair and assign data to the created object. */
-s32 create_resource_pair_object(void) {
+s32 old_gym_initialize(void) {
     ObjectNodeHeader *object;
 
     func_8003B0B8(gym_test_string_format, gym_test_format_argument);
@@ -14,6 +14,6 @@ s32 create_resource_pair_object(void) {
     if (object == 0) {
         return 0;
     }
-    object->update_callback = increment_counter_and_load_resource;
+    object->update_callback = old_gym_count_up;
     return 0;
 }

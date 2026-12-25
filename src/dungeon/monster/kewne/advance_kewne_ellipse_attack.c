@@ -70,7 +70,7 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *motion, Spr
         if (body->action_phase == KEWNE_ELLIPSE_ATTACK_BEGIN) {
             return;
         }
-        play_sound_if_enabled(0x808);
+        play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         body->action_phase++;
         create_ellipse_ring_effect(NODE_HEADER(body), &actor->facing,
                       &body->action_phase);

@@ -16,7 +16,6 @@ struct TownObjectRecord;
 #include "town/menu/window.h"
 struct ObjectNodeHeader;
 
-#include "engine/graphics/lit_mesh_callback_data.h"
 
 /* Shared import declarations; data casts preserve each measured view. */
 

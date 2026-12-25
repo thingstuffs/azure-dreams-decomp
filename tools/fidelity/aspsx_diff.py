@@ -111,7 +111,7 @@ def old_aspsx_unavailable(ver: str | None = None) -> str | None:
         why.append(f"dosemu not found ({DOSEMU!r}; install dosemu2 or set AZURE_DOSEMU)")
     for v in ([ver] if ver else OLD_VERSIONS):
         if not old_aspsx_exe(v).is_file():
-            why.append(f"ASPSX {v} binary missing: {old_aspsx_exe(v)} (see docs/TOOLCHAIN_FIDELITY_PLAN.md, genuine ASPSX 2.34)")
+            why.append(f"ASPSX {v} binary missing: {old_aspsx_exe(v)} (see docs/TOOLCHAIN_PSYQ.md)")
     return "; ".join(why) or None
 
 

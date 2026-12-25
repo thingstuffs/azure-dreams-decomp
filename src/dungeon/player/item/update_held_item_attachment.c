@@ -36,7 +36,7 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
     case 1:
         /* The orientation helper reads the resident tile sprite's display prefix. */
         source_sprite = effect->source_sprite;
-        if (resolve_record_orientation_or_fallback(source_sprite->source, source_sprite, &offsets, 0) != 0 && ((PlayerRecord *)dungeon_actor_ring_anchor)->unk_124 != 0) {
+        if (resolve_record_orientation_or_fallback(source_sprite->source, source_sprite, &offsets, 0) != 0 && ((PlayerRecord *)dungeon_actor_ring_anchor)->carried_or_pushed_object != 0) {
             visual->scale_x = ONE;
             steps_left = --effect->approach_ticks;
             if (steps_left > 0) {
@@ -97,10 +97,10 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
             if (spawn_handle != 0) {
                 entity = NODE_BODY(spawn_handle);
                 target = (PlayerRecord *)dungeon_actor_ring_anchor;
-                target->unk_124 = (ActorRecord *)entity; /* a dropped-item body: the carry code tells the two by their flags */
+                target->carried_or_pushed_object = (ActorRecord *)entity; /* a dropped-item body: the carry code tells the two by their flags */
                 entity->item = &held_item_record;
                 entity->state_flags |= 0x80000;
-                target->unk_124->target = &target->actor; /* the carrier backlink of a lifted record */
+                target->carried_or_pushed_object->target = &target->actor; /* the carrier backlink of a lifted record */
                 target->actor.flags1C |= ACTOR_CARRYING;
                 NODE_MARK_REMOVE(effect);
             }

@@ -46,7 +46,7 @@ void update_player_push(PlayerRecord *player, ObjectPosition *motion, SpriteFram
             if ((heading_or_coord >> 0x10) == 0xFFF) {
                 return;
             }
-            if (FACING_DIRECTION(actor->facing) == ((heading_or_coord >> 0x19) & 7)) {
+            if (FACING_DIRECTION(actor->facing) == ((heading_or_coord >> 0x19) & DIRECTION_MASK)) {
                 return;
             }
             if (has_action_input_without_modifier(heading_or_coord) == 0) {
@@ -64,11 +64,11 @@ void update_player_push(PlayerRecord *player, ObjectPosition *motion, SpriteFram
         }
         sprite->frameTable = player_push_frames;
         set_sprite_animation_frame(sprite, player_push_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
-        attachment = player->unk_124;
+        attachment = player->carried_or_pushed_object;
         attachment->flags1C |= ACTOR_PUSH_PENDING;
-        attachment = player->unk_124;
+        attachment = player->carried_or_pushed_object;
         attachment->movement_facing = actor->facing;
-        pushed = player->unk_124;
+        pushed = player->carried_or_pushed_object;
         pushed->target = actor;
         player->actor.action_phase++;
         return;
@@ -90,7 +90,7 @@ void update_player_push(PlayerRecord *player, ObjectPosition *motion, SpriteFram
             heading_or_coord = motion->x.w.i;
             x_delta = tile_origin(sprite->tile_x);
             x_offset = dir_step_x[FACING_DIRECTION(actor->facing)] * 0x10;
-            x_offset += 0x20;
+            x_offset += TILE_SIZE / 2;
             x_delta += x_offset;
             x_delta -= heading_or_coord;
             motion->velocity_x.v = (x_delta
@@ -98,7 +98,7 @@ void update_player_push(PlayerRecord *player, ObjectPosition *motion, SpriteFram
             heading_or_coord = motion->y.w.i;
             delta_3 = tile_origin(sprite->tile_y);
             y_offset = dir_step_y[FACING_DIRECTION(actor->facing)] * 0x10;
-            y_offset += 0x20;
+            y_offset += TILE_SIZE / 2;
             delta_3 += y_offset;
             delta_3 -= heading_or_coord;
             motion->velocity_y.v = (delta_3

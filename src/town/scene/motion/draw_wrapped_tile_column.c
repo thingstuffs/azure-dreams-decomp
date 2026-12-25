@@ -6,7 +6,7 @@
 
 
 /* Draws a wrapped tile column with vertical scrolling and top-edge clipping. */
-void draw_wrapped_tile_column(s16 column, s16 row, s16 scroll_y)
+void old_slots_draw_reel(s16 column, s16 row, s16 scroll_y)
 {
     RECT rect;
     s32 row_offset;

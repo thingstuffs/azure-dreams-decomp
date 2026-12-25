@@ -2,8 +2,7 @@
 #define SHARED_SPRITE_FRAME_STATE_H
 /* Sprite/frame subrecord passed to func_80047784: the "sprite part" an object node points at through
  * ObjectNodeHeader.unk_0C (allocate_list_node puts it at node+0xF4 / +0x100 / +0x10C by flags). The
- * constructor and minigame selector both replace/read +2C frame tables. Thus the pointer at +2C is NOT
- * evidence for a union at EntityRec+2C. Byte +24/+25 and word +28 retain offset names until their roles are
+ * constructor and minigame selector both replace/read +2C frame tables. Byte +24/+25 and word +28 retain offset names until their roles are
  * proven. Named fields: color high: the whole word is copied into the primitive's rgb+code word and +0F
  * receives the primitive code (engine/graphics/sprite_projection.c); r/g/b written 0x80 (neutral) by 123
  * sites. tpage_abr high: when nonzero it replaces the semi-transparency bits of the command's tpage
@@ -32,6 +31,12 @@ struct SpriteBundle;
 /* SpriteColor: a texture is drawn unchanged when every channel is 0x80. */
 #define COLOR_NEUTRAL 0x808080
 #define COLOR_NEUTRAL_LEVEL 0x80
+
+/* A palette id: the palette's first pixel is at x (a multiple of 16) and y of video memory. */
+#define CLUT_ID(x, y) (((y) << 6) | ((x) >> 4))
+/* The difference between a palette id and the one n rows below it. A sprite's own id is added to that of each of its parts, so it can be such a difference;
+ * two rows above a character's palette is the one it is drawn with while translucent. */
+#define CLUT_ROWS(n) ((n) << 6)
 
 /* SpriteFrameState.flags. */
 #define SPRITE_FLIP_X 0x1 /* mirrored left to right; combined with the same bit of each sprite part */

@@ -26,19 +26,6 @@ struct ShopWindow;
 struct ShopWindowWidgets;
 
 
-typedef struct ShopRecordResetObject {
-    void *owner_body;
-    u8 pad_04[4];
-    s32 ramp_step;
-    u8 pad_0C[0xC];
-    ObjectNodeHeader *owner_node;
-    FrameState stream_state;
-    u8 pad_28[0x74];
-    ItemMenuDisplayBlock *step_resources;
-    u8 pad_A0[8];
-    ItemMenuPart **record_resources;
-} ShopRecordResetObject;
-
 /* Functions and data declared for other files. */
 s32 is_map_state_in_special_range(void);
 
@@ -48,7 +35,7 @@ struct ObjectNodeHeader *create_item_menu_object(struct ObjectNodeHeader **list_
 s32 count_free_item_slots(void);
 
 #include "shared/entity.h"
-void advance_five_step_fixed_point_ramp(ShopRecordResetObject *menu);
+void advance_five_step_fixed_point_ramp(ItemMenuObject *menu);
 void *build_encoded_display_sequence(s32 source, u8 *outputBuffer);
 void collect_selected_record_values(DungeonItemEntry **output, ActorRecord *actor);
 void close_twin_shop(ObjectNodeHeader *shop);
@@ -90,7 +77,7 @@ struct ObjectPosition;
 struct TownActor;
 struct TownObjectRecord;
 struct SpriteFrameState;
-void move_toward_view_reference(struct TownObjectRecord *actor, struct TownObjectRecord *context, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
+void move_toward_view_reference(struct TownObjectRecord *actor, struct MovingCollider *collider, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
 void update_entity_until_countdown_ends(struct TownObjectRecord *object, struct MovingCollider *update_ctx, struct ObjectPosition *position, s32 finish_ctx);
 
 void advance_item_menu_object_animation(struct ItemMenuTransition *transition);
@@ -115,7 +102,7 @@ void close_item_move_menu(struct ItemMenuInputObject *menu);
 void setup_shop_window(struct ShopWindow *window, ObjectNodeHeader *owner, s32 setup_value_2, s32 setup_value_3, s32 setup_value_4, s32 setup_value_5, DungeonItemEntry *items, s32 setup_value_7);
 s32 get_mode_value_or_default(s32 mode);
 void close_shop(struct ShopMenu *shop);
-void fade_menu_side_indicators(struct ShopRecordResetObject *menu);
+void fade_menu_side_indicators(struct ItemMenuObject *menu);
 
 void decrement_entry_and_notify_handlers(struct ItemMenuInputObject *menu);
 s32 move_item_to_list(struct ItemMenuInputObject *menu);
@@ -135,8 +122,6 @@ extern DungeonItemEntry shop_scene_entry_bytes[];
 
 struct ObjectNodeHeader *open_shop_with_goods_entries(void);
 
-extern u8 town_monster_capacity_building_ids[];
-extern s8 home_rank_storage_capacities[];
 extern char player_name_title_separator[];
 extern const char *shop_confirm_limit_reject_script;
 extern const char *shop_confirm_locked_item_script;
@@ -155,7 +140,7 @@ void update_storage_page_indicators(StorageOwner *control);
 void forward_record_fields_to_page_loader(ItemMenuPart **outputs, StorageOwner *storage);
 
 /* Functions defined in this file. */
-void *format_gauge_text(void *output, void *stats);
+void *format_gauge_text(void *output, ActorRecord *actor);
 
 void spawn_queued_item_object(struct ObjectPosition *position);
 

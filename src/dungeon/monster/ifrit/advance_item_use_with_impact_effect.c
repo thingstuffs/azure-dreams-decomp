@@ -33,7 +33,7 @@
  * restores idle. */
 void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    u16 pos[3];
+    SVECTOR pos;
     SVECTOR delta;
     u32 anim_id;
     u32 action_kind;
@@ -125,13 +125,13 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
                 }
             }
 
-            pos[0] = motion->x.w.i;
-            pos[1] = motion->y.w.i;
-            pos[2] = motion->z.w.i;
+            pos.vx = motion->x.w.i;
+            pos.vy = motion->y.w.i;
+            pos.vz = motion->z.w.i;
             if (create_actor_spell_effect(actor, anim, special_mode, &body->action_state_flags) != 0) {
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
-                play_sound_if_enabled(0x703);
-                create_two_row_object_group(pos, (*anim - 1) % 3);
+                play_sound_if_enabled(AUDIO_SPELL_CAST);
+                create_two_row_object_group(&pos, (*anim - 1) % 3);
                 body->action_timer = 30000; body->action_phase++;
                 return;
             }
@@ -226,7 +226,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
                     target_sprite->animation_resource = sprite->animation_resource;
                     target_sprite->scale_x = target_sprite->scale_y = ONE;
                     target_sprite->flags = sprite->flags;
-                    target_sprite->clut = sprite->clut - 0x80;
+                    target_sprite->clut = sprite->clut - CLUT_ROWS(2);
                     target_sprite->tpage_abr = BLEND_ADD_QUARTER;
                     target_sprite->color.word = COLOR_NEUTRAL;
                     target_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;

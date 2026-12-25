@@ -13,7 +13,7 @@ void *resolve_entry_with_count_zero_overrides(TownObjectSet *set, s32 unused, s3
     if (resolve_entry_flag(monster_shop_count_zero_response_entries, set, selection) && selection == 0x26) {
         result = monster_shop_count_zero_entry_38_response;
     }
-    if (get_town_state_count() == 0) {
+    if (get_deepest_floor() == 0) {
         if (selection == 0x34) {
             result = monster_shop_count_zero_52_response;
         } else if (selection == 0x35) {

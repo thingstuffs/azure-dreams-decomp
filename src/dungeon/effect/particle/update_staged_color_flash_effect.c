@@ -23,8 +23,8 @@ void (*const dungeon_1864800_entry)(FadingProjectileSpellBody *, ObjectPosition 
  */
 static __inline__ s16 delta_axis(s8 target_coord, u16 start) {
     s32 t = target_coord;
-    t <<= 6;
-    start -= 32;
+    t <<= TILE_SHIFT;
+    start -= TILE_SIZE / 2;
     return t - start;
 }
 
@@ -297,7 +297,7 @@ void update_staged_color_flash_effect(StagedColorFlashBody *effect) {
     case 0:
         elapsed = 7 - effect->ticks;
         if (elapsed < 5) {
-            effect->colors[elapsed] = 0x808080;
+            effect->colors[elapsed] = COLOR_NEUTRAL;
         } else {
             for (i = 4; i >= 0; i--) {
                 effect->colors[i] -= 0x202020;
@@ -360,7 +360,7 @@ s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *node)
             prim = work->draw_buffer->packetCursor;
             reservation = work->draw_buffer->packetCursor;
             work->draw_buffer->packetCursor = reservation + 1;
-            *(u32 *)&prim->r0 = 0x00808080;
+            *(u32 *)&prim->r0 = COLOR_NEUTRAL;
             SetPolyFT4(prim);
             SetSemiTrans(prim, 1);
             prim->tpage = GetTPage(0, 0, 0x2C0, 0x100);

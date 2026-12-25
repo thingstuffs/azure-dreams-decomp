@@ -20,9 +20,9 @@ void compute_pulsing_tint_offsets(const CVECTOR *src, SpriteColor *color)
     red = (0x80 - src->r) * weight / 16;
     green = (0x80 - src->g) * weight / 16;
     blue = (0x80 - src->b) * weight / 16;
-    color->c.r = 0x80 - red;
-    color->c.g = 0x80 - green;
-    color->c.b = 0x80 - blue;
+    color->c.r = COLOR_NEUTRAL_LEVEL - red;
+    color->c.g = COLOR_NEUTRAL_LEVEL - green;
+    color->c.b = COLOR_NEUTRAL_LEVEL - blue;
 }
 
 /* Tints the sprite colour for the first active status, unless an effect owns the colour. */

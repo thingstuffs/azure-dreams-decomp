@@ -5680,17 +5680,6 @@
           "declaration": "include/shared/dungeon_status.h"
         },
         {
-          "symbol": "D_800CEEFC",
-          "kind": "data",
-          "vma": 2148331260,
-          "foff": 956316,
-          "view_bytes": 4,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "dungeon_resident",
-          "evidence": "docs/evidence/dungeon_ovl_18a6800.imports.json"
-        },
-        {
           "symbol": "D_800DDC40",
           "kind": "data",
           "vma": 2148392000,
@@ -5861,6 +5850,11 @@
           "symbol": "func_800B835C",
           "kind": "function",
           "vma": 2148238172
+        },
+        {
+          "symbol": "func_800CEEFC",
+          "kind": "function",
+          "vma": 2148331260
         }
       ],
       "membership_evidence": "docs/evidence/dungeon_ovl_18a6800.membership.json",
@@ -6399,17 +6393,6 @@
           "declaration": "include/shared/dungeon_status.h"
         },
         {
-          "symbol": "D_800CEEFC",
-          "kind": "data",
-          "vma": 2148331260,
-          "foff": 956316,
-          "view_bytes": 1,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "dungeon_resident",
-          "evidence": "docs/evidence/dungeon_ovl_197281c.imports.json"
-        },
-        {
           "symbol": "D_800DF334",
           "kind": "data",
           "vma": 2148397876,
@@ -6470,6 +6453,11 @@
           "symbol": "func_800BCB04",
           "kind": "function",
           "vma": 2148256516
+        },
+        {
+          "symbol": "func_800CEEFC",
+          "kind": "function",
+          "vma": 2148331260
         }
       ],
       "review": {
@@ -11241,15 +11229,6 @@
           "evidence": "docs/evidence/dungeon_ovl_7ce800.imports.json"
         },
         {
-          "symbol": "D_80083150",
-          "vma": 2148020560,
-          "view_bytes": 20,
-          "owner": "resident_runtime:slus",
-          "declaration": "src/dungeon/item/create_positioned_view_marker.c",
-          "kind": "runtime_data",
-          "evidence": "docs/evidence/dungeon_ovl_7ce800.imports.json"
-        },
-        {
           "symbol": "D_80083160",
           "vma": 2148020576,
           "view_bytes": 512,
@@ -12848,7 +12827,6 @@
           "vma": 2147631108,
           "size": 8,
           "kind": "rectangle_records",
-          "symbol": "D_80024004",
           "rectangles": [
             [
               832,
@@ -12868,7 +12846,6 @@
           "vma": 2147631116,
           "size": 8,
           "kind": "rectangle_records",
-          "symbol": "D_8002400C",
           "rectangles": [
             [
               832,
@@ -12887,7 +12864,6 @@
           "vma": 2147631124,
           "size": 32,
           "kind": "direction_offsets",
-          "symbol": "D_80024014",
           "pairs": [
             [
               32,
@@ -12921,6 +12897,9 @@
               32,
               65504
             ]
+          ],
+          "consumers": [
+            "func_800257D0"
           ]
         },
         {
@@ -14710,17 +14689,6 @@
           "declaration": "include/shared/entity_objects.h"
         },
         {
-          "symbol": "D_800CEEFC",
-          "kind": "data",
-          "vma": 2148331260,
-          "foff": 956316,
-          "view_bytes": 1,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "dungeon_resident",
-          "evidence": "docs/evidence/dungeon_ovl_7e6a5800.imports.json"
-        },
-        {
           "symbol": "D_800DF334",
           "kind": "data",
           "vma": 2148397876,
@@ -14921,6 +14889,11 @@
           "symbol": "rand",
           "kind": "function",
           "vma": 2147917560
+        },
+        {
+          "symbol": "func_800CEEFC",
+          "kind": "function",
+          "vma": 2148331260
         }
       ],
       "review": {
@@ -18804,6 +18777,7 @@
         "reviewer": "orchestrator-r120"
       },
       "review_inputs": [
+        "src/dungeon/effect/screen/change.c",
         "docs/evidence/dungeon_engine_transition_effects.md",
         "docs/evidence/dungeon_engine_transition_effects.membership.json",
         "docs/evidence/dungeon_engine_transition_effects.imports.json",
@@ -18814,7 +18788,51 @@
           "-0"
         ],
         "evidence": "docs/evidence/dungeon_engine_transition_effects.recipe.json"
-      }
+      },
+      "allocation_model": "separated-literal-allocations-v1",
+      "allocations": [
+        {
+          "section": ".rodata",
+          "foff": 669008,
+          "vma": 2148043952,
+          "size": 8,
+          "link_alignment": 4,
+          "slots": [
+            {
+              "kind": "local_constants",
+              "offset": 0,
+              "size": 8,
+              "consumers": [
+                "func_8009D3B0",
+                "func_8009D8A4"
+              ],
+              "source": "src/dungeon/effect/screen/change.c"
+            }
+          ]
+        },
+        {
+          "section": ".text.*",
+          "foff": 747212,
+          "vma": 2148122156,
+          "size": 7236,
+          "link_alignment": 4
+        }
+      ],
+      "section_order": [
+        ".text.func_8009BE2C",
+        ".text.func_8009BF7C",
+        ".text.func_8009BFF8",
+        ".text.func_8009C12C",
+        ".text.func_8009C93C",
+        ".text.func_8009CD58",
+        ".text.func_8009CE1C",
+        ".text.func_8009D218",
+        ".text.func_8009D380",
+        ".rodata",
+        ".text.func_8009D3B0",
+        ".text.func_8009D6F4",
+        ".text.func_8009D8A4"
+      ]
     },
     {
       "key": "dungeon_engine_entity_effects",
@@ -24955,15 +24973,6 @@
       "owned_data": [],
       "imports": [
         {
-          "symbol": "D_80046398",
-          "kind": "runtime_data",
-          "vma": 2147771288,
-          "view_bytes": 4,
-          "owner": "resident_runtime:slus",
-          "declaration": "include/town/menu/window.h",
-          "evidence": "docs/evidence/town_town_windows_1f5b8.imports.json"
-        },
-        {
           "symbol": "D_8006ADBC",
           "kind": "runtime_data",
           "vma": 2147921340,
@@ -26318,6 +26327,11 @@
           "symbol": "func_800CF6D8",
           "kind": "function",
           "vma": 2148333272
+        },
+        {
+          "symbol": "func_80046398",
+          "kind": "function",
+          "vma": 2147771288
         }
       ],
       "review": {
@@ -26860,17 +26874,6 @@
       "owned_data": [],
       "imports": [
         {
-          "symbol": "D_80033D54",
-          "kind": "data",
-          "vma": 2147695956,
-          "foff": 30036,
-          "view_bytes": 1,
-          "owner": "retail_asset:baserom/slus_006.14",
-          "asset": "baserom/slus_006.14",
-          "map": "slus_load",
-          "evidence": "docs/evidence/dungeon_town_map.imports.json"
-        },
-        {
           "symbol": "D_80072210",
           "kind": "data",
           "vma": 2147951120,
@@ -26949,17 +26952,6 @@
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/dungeon_town_map.imports.json",
           "declaration": "include/shared/entity_objects.h"
-        },
-        {
-          "symbol": "D_800CF838",
-          "kind": "data",
-          "vma": 2148333624,
-          "foff": 958680,
-          "view_bytes": 872,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "xfer_dungeon_A3000",
-          "evidence": "docs/evidence/dungeon_town_map.imports.json"
         },
         {
           "symbol": "D_800CF874",
@@ -27155,6 +27147,22 @@
           "symbol": "DrawSync",
           "kind": "function",
           "vma": 2147905556
+        },
+        {
+          "symbol": "func_80033D54",
+          "kind": "function",
+          "vma": 2147695956
+        },
+        {
+          "symbol": "D_800CF878",
+          "kind": "data",
+          "vma": 2148333688,
+          "foff": 958744,
+          "view_bytes": 808,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "xfer_dungeon_A3000",
+          "evidence": "docs/evidence/dungeon_town_map.imports.json"
         }
       ],
       "membership_evidence": "docs/evidence/dungeon_town_map.membership.json",
@@ -27949,6 +27957,17 @@
           "vma": 2148392060,
           "foff": 1017116,
           "view_bytes": 1,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "xfer_dungeon_A3000",
+          "evidence": "docs/evidence/dungeon_dungeon_setup.imports.json"
+        },
+        {
+          "symbol": "D_800E03EC",
+          "kind": "data",
+          "vma": 2148402156,
+          "foff": 1027212,
+          "view_bytes": 106,
           "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
           "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
           "map": "xfer_dungeon_A3000",
@@ -29736,17 +29755,6 @@
       "owned_data": [],
       "imports": [
         {
-          "symbol": "D_80025034",
-          "kind": "data",
-          "vma": 2147635252,
-          "foff": 25362484,
-          "view_bytes": 16,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "xfer_dungeon_1830000",
-          "evidence": "docs/evidence/dungeon_ovl_1831cd8.imports.json"
-        },
-        {
           "symbol": "D_8002503C",
           "kind": "data",
           "vma": 2147635260,
@@ -30106,6 +30114,7 @@
         "reviewer": "pending"
       },
       "review_inputs": [
+        "src/dungeon/menu/entries.c",
         "docs/evidence/dungeon_ovl_1831cd8.membership.json",
         "docs/evidence/dungeon_ovl_1831cd8.recipe.json",
         "docs/evidence/dungeon_ovl_1831cd8.placement.json",
@@ -30116,7 +30125,88 @@
           "-0"
         ],
         "evidence": "docs/evidence/dungeon_ovl_1831cd8.recipe.json"
-      }
+      },
+      "allocation_model": "separated-literal-allocations-v1",
+      "allocations": [
+        {
+          "section": ".rodata",
+          "foff": 25362484,
+          "vma": 2147635252,
+          "size": 8,
+          "link_alignment": 4,
+          "slots": [
+            {
+              "kind": "local_constants",
+              "offset": 0,
+              "size": 8,
+              "consumers": [
+                "func_80027AD0"
+              ],
+              "source": "src/dungeon/menu/entries.c"
+            }
+          ]
+        },
+        {
+          "section": ".text.*",
+          "foff": 25369816,
+          "vma": 2147642584,
+          "size": 6932,
+          "link_alignment": 4
+        }
+      ],
+      "section_order": [
+        ".text.func_80026CD8",
+        ".text.func_80026CF0",
+        ".text.func_80026D0C",
+        ".text.func_80026DE0",
+        ".text.func_80026E30",
+        ".text.func_80026E70",
+        ".text.func_80026EC0",
+        ".text.func_80026F04",
+        ".text.func_80026F54",
+        ".text.func_80026FA8",
+        ".text.func_80027008",
+        ".text.func_80027110",
+        ".text.func_8002714C",
+        ".text.func_80027328",
+        ".text.func_80027384",
+        ".text.func_800273E4",
+        ".text.func_80027454",
+        ".text.func_800274A8",
+        ".text.func_800274F0",
+        ".text.func_800277A8",
+        ".text.func_80027A20",
+        ".text.func_80027A68",
+        ".text.func_80027A88",
+        ".rodata",
+        ".text.func_80027AD0",
+        ".text.func_80027B44",
+        ".text.func_80027B6C",
+        ".text.func_80027BBC",
+        ".text.func_80027C94",
+        ".text.func_80027D08",
+        ".text.func_80027D7C",
+        ".text.func_80027E10",
+        ".text.func_80027E84",
+        ".text.func_80027F34",
+        ".text.func_80027FA4",
+        ".text.func_80027FCC",
+        ".text.func_80027FF4",
+        ".text.func_80028050",
+        ".text.func_800280FC",
+        ".text.func_80028210",
+        ".text.func_8002823C",
+        ".text.func_80028284",
+        ".text.func_80028320",
+        ".text.func_800283B4",
+        ".text.func_8002845C",
+        ".text.func_80028534",
+        ".text.func_800285B0",
+        ".text.func_80028620",
+        ".text.func_80028648",
+        ".text.func_80028654",
+        ".text.func_80028774"
+      ]
     },
     {
       "key": "dungeon_ovl_1830850",
@@ -33550,17 +33640,6 @@
           "evidence": "docs/evidence/dungeon_floor_spawns.imports.json"
         },
         {
-          "symbol": "D_80044BB0",
-          "kind": "data",
-          "vma": 2147765168,
-          "foff": 99248,
-          "view_bytes": 12,
-          "owner": "retail_asset:baserom/slus_006.14",
-          "asset": "baserom/slus_006.14",
-          "map": "slus_load",
-          "evidence": "docs/evidence/dungeon_floor_spawns.imports.json"
-        },
-        {
           "symbol": "D_80073414",
           "kind": "data",
           "vma": 2147955732,
@@ -33837,6 +33916,11 @@
           "symbol": "func_800BCB04",
           "kind": "function",
           "vma": 2148256516
+        },
+        {
+          "symbol": "func_80044BB0",
+          "kind": "function",
+          "vma": 2147765168
         }
       ],
       "membership_evidence": "docs/evidence/dungeon_floor_spawns.membership.json",
@@ -34334,15 +34418,6 @@
           "kind": "runtime_data",
           "vma": 2147557520,
           "view_bytes": 12,
-          "owner": "resident_runtime:slus",
-          "declaration": "include/dungeon/level/generate.h",
-          "evidence": "docs/evidence/dungeon_floor_generate.imports.json"
-        },
-        {
-          "symbol": "D_80012D52",
-          "kind": "runtime_data",
-          "vma": 2147560786,
-          "view_bytes": 1,
           "owner": "resident_runtime:slus",
           "declaration": "include/dungeon/level/generate.h",
           "evidence": "docs/evidence/dungeon_floor_generate.imports.json"
@@ -35581,17 +35656,6 @@
           "evidence": "docs/evidence/dungeon_ovl_12c50ac.imports.json"
         },
         {
-          "symbol": "D_80170804",
-          "kind": "data",
-          "vma": 2148993028,
-          "foff": 19681284,
-          "view_bytes": 16,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "w4d1_12c5000_bank",
-          "evidence": "docs/evidence/dungeon_ovl_12c50ac.imports.json"
-        },
-        {
           "symbol": "func_80171FA4",
           "kind": "function",
           "vma": 2148999076,
@@ -35718,10 +35782,44 @@
         "reviewer": "orchestrator-r120"
       },
       "review_inputs": [
+        "src/dungeon/monster/kewne_uncached/create_entity_at_tile_center.c",
         "docs/evidence/dungeon_ovl_12c50ac.membership.json",
         "docs/evidence/dungeon_ovl_12c50ac.imports.json",
         "docs/evidence/dungeon_ovl_12c50ac.base.json",
         "config/overlays/dungeon_deep_12c6000_truebase_80171800.overlay.yaml"
+      ],
+      "allocation_model": "separated-literal-allocations-v1",
+      "allocations": [
+        {
+          "section": ".rodata",
+          "foff": 19681284,
+          "vma": 2148993028,
+          "size": 16,
+          "link_alignment": 4,
+          "slots": [
+            {
+              "kind": "local_constants",
+              "offset": 0,
+              "size": 16,
+              "consumers": [
+                "func_80170A4C"
+              ],
+              "source": "src/dungeon/monster/kewne_uncached/create_entity_at_tile_center.c"
+            }
+          ]
+        },
+        {
+          "section": ".text.*",
+          "foff": 19681452,
+          "vma": 2148993196,
+          "size": 5880,
+          "link_alignment": 4
+        }
+      ],
+      "section_order": [
+        ".text.func_801708AC",
+        ".rodata",
+        ".text.func_80170A4C"
       ]
     },
     {
@@ -44668,17 +44766,6 @@
       "owned_data": [],
       "imports": [
         {
-          "symbol": "D_80024004",
-          "kind": "data",
-          "vma": 2147631108,
-          "foff": 26241028,
-          "view_bytes": 1,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "native_bank_row_1906800_80024000",
-          "evidence": "docs/evidence/dungeon_ovl_7e71d800.imports.json"
-        },
-        {
           "symbol": "D_800814A0",
           "kind": "runtime_data",
           "vma": 2148013216,
@@ -44740,6 +44827,7 @@
         "reviewer": "orchestrator-r120"
       },
       "review_inputs": [
+        "src/dungeon/effect/motion/target.c",
         "docs/evidence/dungeon_ovl_7e71d800.membership.json",
         "docs/evidence/dungeon_ovl_7e71d800.selector.json",
         "docs/evidence/dungeon_ovl_7e71d800.imports.json",
@@ -44751,7 +44839,42 @@
           "-0"
         ],
         "evidence": "docs/evidence/dungeon_ovl_7e71d800.recipe.json"
-      }
+      },
+      "allocation_model": "separated-literal-allocations-v1",
+      "allocations": [
+        {
+          "section": ".rodata",
+          "foff": 26241028,
+          "vma": 2147631108,
+          "size": 24,
+          "link_alignment": 4,
+          "slots": [
+            {
+              "kind": "local_constants",
+              "offset": 0,
+              "size": 24,
+              "consumers": [
+                "func_8002506C"
+              ],
+              "source": "src/dungeon/effect/motion/target.c"
+            }
+          ]
+        },
+        {
+          "section": ".text.*",
+          "foff": 26243548,
+          "vma": 2147633628,
+          "size": 1868,
+          "link_alignment": 4
+        }
+      ],
+      "section_order": [
+        ".text.func_800249DC",
+        ".text.func_80024B60",
+        ".text.func_80024C7C",
+        ".rodata",
+        ".text.func_8002506C"
+      ]
     },
     {
       "key": "dungeon_ovl_193c848",
@@ -44843,17 +44966,6 @@
           "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
           "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
           "map": "native_bank_native_switch_193c800_map",
-          "evidence": "docs/evidence/dungeon_ovl_193c848.imports.json"
-        },
-        {
-          "symbol": "D_80045C34",
-          "kind": "data",
-          "vma": 2147769396,
-          "foff": 103476,
-          "view_bytes": 1,
-          "owner": "retail_asset:baserom/slus_006.14",
-          "asset": "baserom/slus_006.14",
-          "map": "slus_load",
           "evidence": "docs/evidence/dungeon_ovl_193c848.imports.json"
         },
         {
@@ -44997,6 +45109,11 @@
           "symbol": "rand",
           "kind": "function",
           "vma": 2147917560
+        },
+        {
+          "symbol": "func_80045C34",
+          "kind": "function",
+          "vma": 2147769396
         }
       ],
       "membership_evidence": "docs/evidence/dungeon_ovl_193c848.membership.json",
@@ -48298,6 +48415,17 @@
           "kind": "data",
           "vma": 2147638912,
           "foff": 26347136,
+          "view_bytes": 1,
+          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+          "map": "native_bank_native_selector_40_external_1920628",
+          "evidence": "docs/evidence/dungeon_ovl_191eef8.imports.json"
+        },
+        {
+          "symbol": "D_80025EE8",
+          "kind": "data",
+          "vma": 2147639016,
+          "foff": 26347240,
           "view_bytes": 1,
           "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
           "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
@@ -68449,8 +68577,9 @@
         },
         {
           "kind": "function",
-          "symbol": "func_80016AC4",
-          "vma": 2147576516
+          "symbol": "func_80019C68",
+          "vma": 2147576516,
+          "basis": "same-image copy of process_checked_entry: home func_80019C68, original import func_80016AC4 at 0x80016AC4; whole-module recertification preserves this address"
         }
       ],
       "key": "town_ovl_64d298",
@@ -69394,17 +69523,6 @@
           "evidence": "docs/evidence/dungeon_ovl_7f43f800_p06.imports.json"
         },
         {
-          "symbol": "D_80170838",
-          "kind": "data",
-          "vma": 2148993080,
-          "foff": 13832248,
-          "view_bytes": 24520,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "native_bank",
-          "evidence": "docs/evidence/dungeon_ovl_7f43f800_p06.imports.json"
-        },
-        {
           "symbol": "D_80174E90",
           "kind": "data",
           "vma": 2149011088,
@@ -69498,9 +69616,10 @@
           "vma": 2148996960
         },
         {
-          "symbol": "func_80170874",
+          "symbol": "func_8016A874",
           "kind": "function",
-          "vma": 2148993140
+          "vma": 2148993140,
+          "basis": "same-image copy of damp_and_fade_effect_sprite: home func_8016A874, original import func_80170874 at 0x80170874; whole-module recertification preserves this address"
         }
       ],
       "membership_evidence": "docs/evidence/dungeon_ovl_7f43f800_p06.membership.json",
@@ -69511,6 +69630,7 @@
         "reviewer": "orchestrator-r120"
       },
       "review_inputs": [
+        "src/dungeon/monster/noise/advance_action_and_spawn_random_effects.c",
         "docs/evidence/dungeon_ovl_7f43f800_p06.membership.json",
         "docs/evidence/dungeon_ovl_7f43f800_p06.imports.json",
         "docs/evidence/dungeon_ovl_7f43f800_p06.recipe.json",
@@ -69523,7 +69643,39 @@
           "-0"
         ],
         "evidence": "docs/evidence/dungeon_ovl_7f43f800_p06.recipe.json"
-      }
+      },
+      "allocation_model": "separated-literal-allocations-v1",
+      "allocations": [
+        {
+          "section": ".rodata",
+          "foff": 13832248,
+          "vma": 2148993080,
+          "size": 32,
+          "link_alignment": 4,
+          "slots": [
+            {
+              "kind": "local_constants",
+              "offset": 0,
+              "size": 32,
+              "consumers": [
+                "func_80172FFC"
+              ],
+              "source": "src/dungeon/monster/noise/advance_action_and_spawn_random_effects.c"
+            }
+          ]
+        },
+        {
+          "section": ".text.*",
+          "foff": 13842428,
+          "vma": 2149003260,
+          "size": 1616,
+          "link_alignment": 4
+        }
+      ],
+      "section_order": [
+        ".rodata",
+        ".text.func_80172FFC"
+      ]
     },
     {
       "key": "dungeon_ovl_7f43f800_p08",
@@ -70026,17 +70178,6 @@
           "vma": 2147643680,
           "foff": 25344288,
           "view_bytes": 54,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "native_bank",
-          "evidence": "docs/evidence/dungeon_ovl_1829800.imports.json"
-        },
-        {
-          "symbol": "D_8002713A",
-          "kind": "data",
-          "vma": 2147643706,
-          "foff": 25344314,
-          "view_bytes": 2,
           "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
           "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
           "map": "native_bank",
@@ -74394,15 +74535,6 @@
       "owned_data": [],
       "imports": [
         {
-          "symbol": "D_8001029C",
-          "kind": "runtime_data",
-          "vma": 2147549852,
-          "view_bytes": 4,
-          "owner": "resident_runtime:slus",
-          "evidence": "docs/evidence/town_shop_state_entry_processing_g00562.imports.json",
-          "declaration": "include/town/shop/state_entry_processing_g00562.h"
-        },
-        {
           "symbol": "D_800D0728",
           "kind": "data",
           "vma": 2148337448,
@@ -76921,13 +77053,9 @@
       "owned_data": [],
       "imports": [
         {
-          "symbol": "D_80053A88",
-          "kind": "runtime_data",
-          "vma": 2147826312,
-          "view_bytes": 4,
-          "owner": "resident_runtime:slus",
-          "evidence": "docs/evidence/town_map_display_fade_g00643.imports.json",
-          "declaration": "include/town/map/display_fade_g00643.h"
+          "symbol": "func_80053A88",
+          "kind": "function",
+          "vma": 2147826312
         },
         {
           "symbol": "D_800782EC",
@@ -76946,14 +77074,6 @@
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_map_display_fade_g00643.imports.json",
           "declaration": "include/town/map/display_fade_g00643.h"
-        },
-        {
-          "symbol": "D_8008961C",
-          "kind": "data",
-          "vma": 2148046364,
-          "foff": 48828,
-          "view_bytes": 8,
-          "owner": "retail_asset:town:xfer_town_B000"
         },
         {
           "symbol": "D_80111FB0",
@@ -77001,6 +77121,7 @@
         "reviewer": "r121w_tub3"
       },
       "review_inputs": [
+        "src/town/map/display_fade_g00643.c",
         "docs/evidence/town_map_display_fade_g00643.md",
         "docs/evidence/town_map_display_fade_g00643.membership.json",
         "docs/evidence/town_map_display_fade_g00643.recipe.json",
@@ -77012,7 +77133,41 @@
           "-0"
         ],
         "evidence": "docs/evidence/town_map_display_fade_g00643.recipe.json"
-      }
+      },
+      "allocation_model": "separated-literal-allocations-v1",
+      "allocations": [
+        {
+          "section": ".rodata",
+          "foff": 48828,
+          "vma": 2148046364,
+          "size": 8,
+          "link_alignment": 4,
+          "slots": [
+            {
+              "kind": "local_constants",
+              "offset": 0,
+              "size": 8,
+              "consumers": [
+                "func_800BC45C"
+              ],
+              "source": "src/town/map/display_fade_g00643.c"
+            }
+          ]
+        },
+        {
+          "section": ".text.*",
+          "foff": 256816,
+          "vma": 2148254352,
+          "size": 740,
+          "link_alignment": 4
+        }
+      ],
+      "section_order": [
+        ".text.func_800BC290",
+        ".text.func_800BC390",
+        ".rodata",
+        ".text.func_800BC45C"
+      ]
     },
     {
       "key": "town_map_directional_sprite_effect_g00644",
@@ -80598,15 +80753,6 @@
           "declaration": "include/dungeon/menu/object_table_initialization_g00375.h"
         },
         {
-          "symbol": "D_8004CAA0",
-          "kind": "runtime_data",
-          "vma": 2147797664,
-          "view_bytes": 4,
-          "owner": "resident_runtime:slus",
-          "evidence": "docs/evidence/dungeon_menu_object_table_initialization_g00375.imports.json",
-          "declaration": "include/dungeon/menu/object_table_initialization_g00375.h"
-        },
-        {
           "symbol": "D_800814A0",
           "kind": "runtime_data",
           "vma": 2148013216,
@@ -80676,6 +80822,11 @@
           "symbol": "func_800DCBE4",
           "kind": "function",
           "vma": 2148387812
+        },
+        {
+          "symbol": "func_8004CAA0",
+          "kind": "function",
+          "vma": 2147797664
         }
       ],
       "review": {
@@ -80825,15 +80976,6 @@
           "declaration": "include/town/shop/floating_number_widget_g00612.h"
         },
         {
-          "symbol": "D_8004CAA0",
-          "kind": "runtime_data",
-          "vma": 2147797664,
-          "view_bytes": 4,
-          "owner": "resident_runtime:slus",
-          "evidence": "docs/evidence/town_shop_floating_number_widget_g00612.imports.json",
-          "declaration": "include/town/shop/floating_number_widget_g00612.h"
-        },
-        {
           "symbol": "D_80078D6C",
           "kind": "runtime_data",
           "vma": 2147978604,
@@ -80909,6 +81051,11 @@
           "symbol": "func_800B1960",
           "kind": "function",
           "vma": 2148211040
+        },
+        {
+          "symbol": "func_8004CAA0",
+          "kind": "function",
+          "vma": 2147797664
         }
       ],
       "review": {
@@ -86607,13 +86754,13 @@
           "declaration": "include/town/player/pending_record_values_g00577.h"
         },
         {
-          "symbol": "D_80082EA8",
+          "symbol": "D_80082E80",
           "kind": "runtime_data",
-          "vma": 2148019880,
-          "view_bytes": 12,
+          "vma": 2148019840,
+          "view_bytes": 64,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_pending_record_values_g00577.imports.json",
-          "declaration": "include/town/player/pending_record_values_g00577.h"
+          "declaration": "include/shared/tile_object.h"
         },
         {
           "symbol": "D_80100E2C",
@@ -87610,14 +87757,6 @@
           "owner": "retail_asset:town:link_ll34_3e5000_80016000"
         },
         {
-          "symbol": "D_80019164",
-          "kind": "data",
-          "vma": 2147586404,
-          "foff": 4096356,
-          "view_bytes": 8,
-          "owner": "retail_asset:town:link_ll34_3e5000_80016000"
-        },
-        {
           "symbol": "D_8001E950",
           "kind": "data",
           "vma": 2147608912,
@@ -87675,6 +87814,7 @@
         "reviewer": "project review"
       },
       "review_inputs": [
+        "src/town/scene/event_selection_g00721.c",
         "docs/evidence/town_scene_event_selection_g00721.md",
         "docs/evidence/town_scene_event_selection_g00721.membership.json",
         "docs/evidence/town_scene_event_selection_g00721.recipe.json"
@@ -87685,7 +87825,41 @@
           "-0"
         ],
         "evidence": "docs/evidence/town_scene_event_selection_g00721.recipe.json"
-      }
+      },
+      "allocation_model": "separated-literal-allocations-v1",
+      "allocations": [
+        {
+          "section": ".rodata",
+          "foff": 4096356,
+          "vma": 2147586404,
+          "size": 8,
+          "link_alignment": 4,
+          "slots": [
+            {
+              "kind": "local_constants",
+              "offset": 0,
+              "size": 8,
+              "consumers": [
+                "func_8001BD20"
+              ],
+              "source": "src/town/scene/event_selection_g00721.c"
+            }
+          ]
+        },
+        {
+          "section": ".text.*",
+          "foff": 4107360,
+          "vma": 2147597408,
+          "size": 624,
+          "link_alignment": 4
+        }
+      ],
+      "section_order": [
+        ".text.func_8001BC60",
+        ".text.func_8001BC98",
+        ".rodata",
+        ".text.func_8001BD20"
+      ]
     },
     {
       "key": "town_scene_flagged_entry_followup_g00725",
@@ -87722,7 +87896,7 @@
       "owned_data": [],
       "imports": [
         {
-          "symbol": "func_80017100",
+          "symbol": "func_8001922C",
           "kind": "function",
           "vma": 2147578112
         }
@@ -90364,22 +90538,6 @@
       "owned_data": [],
       "imports": [
         {
-          "symbol": "D_80017B94",
-          "kind": "data",
-          "vma": 2147580820,
-          "foff": 4090772,
-          "view_bytes": 4,
-          "owner": "retail_asset:town:link_ll34_3e5000_80016000"
-        },
-        {
-          "symbol": "D_80017BA4",
-          "kind": "data",
-          "vma": 2147580836,
-          "foff": 4090788,
-          "view_bytes": 4,
-          "owner": "retail_asset:town:link_ll34_3e5000_80016000"
-        },
-        {
           "symbol": "func_80019CE0",
           "kind": "function",
           "vma": 2147589344
@@ -90398,6 +90556,22 @@
           "symbol": "func_80019E7C",
           "kind": "function",
           "vma": 2147589756
+        },
+        {
+          "symbol": "D_80017B90",
+          "kind": "data",
+          "vma": 2147580816,
+          "foff": 4090768,
+          "view_bytes": 16,
+          "owner": "retail_asset:town:link_ll34_3e5000_80016000"
+        },
+        {
+          "symbol": "D_80017BA0",
+          "kind": "data",
+          "vma": 2147580832,
+          "foff": 4090784,
+          "view_bytes": 16,
+          "owner": "retail_asset:town:link_ll34_3e5000_80016000"
         }
       ],
       "review": {
@@ -90470,22 +90644,6 @@
       "owned_data": [],
       "imports": [
         {
-          "symbol": "D_80017B98",
-          "kind": "data",
-          "vma": 2147580824,
-          "foff": 4090776,
-          "view_bytes": 4,
-          "owner": "retail_asset:town:link_ll34_3e5000_80016000"
-        },
-        {
-          "symbol": "D_80017BA8",
-          "kind": "data",
-          "vma": 2147580840,
-          "foff": 4090792,
-          "view_bytes": 4,
-          "owner": "retail_asset:town:link_ll34_3e5000_80016000"
-        },
-        {
           "symbol": "func_80019CE0",
           "kind": "function",
           "vma": 2147589344
@@ -90504,6 +90662,22 @@
           "symbol": "func_80019E7C",
           "kind": "function",
           "vma": 2147589756
+        },
+        {
+          "symbol": "D_80017B90",
+          "kind": "data",
+          "vma": 2147580816,
+          "foff": 4090768,
+          "view_bytes": 16,
+          "owner": "retail_asset:town:link_ll34_3e5000_80016000"
+        },
+        {
+          "symbol": "D_80017BA0",
+          "kind": "data",
+          "vma": 2147580832,
+          "foff": 4090784,
+          "view_bytes": 16,
+          "owner": "retail_asset:town:link_ll34_3e5000_80016000"
         }
       ],
       "review": {
@@ -90576,22 +90750,6 @@
       "owned_data": [],
       "imports": [
         {
-          "symbol": "D_80017B9C",
-          "kind": "data",
-          "vma": 2147580828,
-          "foff": 4090780,
-          "view_bytes": 4,
-          "owner": "retail_asset:town:link_ll34_3e5000_80016000"
-        },
-        {
-          "symbol": "D_80017BAC",
-          "kind": "data",
-          "vma": 2147580844,
-          "foff": 4090796,
-          "view_bytes": 4,
-          "owner": "retail_asset:town:link_ll34_3e5000_80016000"
-        },
-        {
           "symbol": "func_80019CE0",
           "kind": "function",
           "vma": 2147589344
@@ -90610,6 +90768,22 @@
           "symbol": "func_80019E7C",
           "kind": "function",
           "vma": 2147589756
+        },
+        {
+          "symbol": "D_80017B90",
+          "kind": "data",
+          "vma": 2147580816,
+          "foff": 4090768,
+          "view_bytes": 16,
+          "owner": "retail_asset:town:link_ll34_3e5000_80016000"
+        },
+        {
+          "symbol": "D_80017BA0",
+          "kind": "data",
+          "vma": 2147580832,
+          "foff": 4090784,
+          "view_bytes": 16,
+          "owner": "retail_asset:town:link_ll34_3e5000_80016000"
         }
       ],
       "review": {
@@ -91270,15 +91444,6 @@
       "owned_data": [],
       "imports": [
         {
-          "symbol": "D_80033D54",
-          "kind": "runtime_data",
-          "vma": 2147695956,
-          "view_bytes": 4,
-          "owner": "resident_runtime:slus",
-          "evidence": "docs/evidence/town_town_map_set_g01113.imports.json",
-          "declaration": "include/town/map/town_map_set_g01113.h"
-        },
-        {
           "symbol": "D_800794AC",
           "kind": "runtime_data",
           "vma": 2147980460,
@@ -91401,6 +91566,11 @@
           "symbol": "func_8008BA00",
           "kind": "function",
           "vma": 2148055552
+        },
+        {
+          "symbol": "func_80033D54",
+          "kind": "function",
+          "vma": 2147695956
         }
       ],
       "review": {
@@ -92070,15 +92240,6 @@
       "owned_data": [],
       "imports": [
         {
-          "symbol": "D_80046398",
-          "kind": "runtime_data",
-          "vma": 2147771288,
-          "view_bytes": 4,
-          "owner": "resident_runtime:slus",
-          "evidence": "docs/evidence/town_allocate_and_initialize_display_object_g01137.imports.json",
-          "declaration": "include/town/menu/object/allocate_and_initialize_display_object_g01137.h"
-        },
-        {
           "symbol": "D_800814A0",
           "kind": "runtime_data",
           "vma": 2148013216,
@@ -92115,6 +92276,11 @@
           "symbol": "func_800A23D0",
           "kind": "function",
           "vma": 2148148176
+        },
+        {
+          "symbol": "func_80046398",
+          "kind": "function",
+          "vma": 2147771288
         }
       ],
       "review": {
@@ -92187,15 +92353,6 @@
       ],
       "owned_data": [],
       "imports": [
-        {
-          "symbol": "D_80045C34",
-          "kind": "runtime_data",
-          "vma": 2147769396,
-          "view_bytes": 16,
-          "owner": "resident_runtime:slus",
-          "evidence": "docs/evidence/dungeon_begin_familiar_restoration_effects_g01015.imports.json",
-          "declaration": "include/dungeon/item/begin_familiar_restoration_effects_g01015.h"
-        },
         {
           "symbol": "D_800814A0",
           "kind": "runtime_data",
@@ -92355,6 +92512,11 @@
           "symbol": "func_800BC0A8",
           "kind": "function",
           "vma": 2148253864
+        },
+        {
+          "symbol": "func_80045C34",
+          "kind": "function",
+          "vma": 2147769396
         }
       ],
       "review": {
@@ -92620,14 +92782,6 @@
           "declaration": "include/town/event/state/spawn_and_flag_object_parts_g01128.h"
         },
         {
-          "symbol": "D_80088D78",
-          "kind": "data",
-          "vma": 2148044152,
-          "foff": 46616,
-          "view_bytes": 8,
-          "owner": "retail_asset:town:xfer_town_B000"
-        },
-        {
           "symbol": "D_800D06C8",
           "kind": "data",
           "vma": 2148337352,
@@ -92703,6 +92857,7 @@
         "reviewer": "automated review"
       },
       "review_inputs": [
+        "src/town/event/state/spawn_and_flag_object_parts_g01128.c",
         "docs/evidence/town_spawn_and_flag_object_parts_g01128.md",
         "docs/evidence/town_spawn_and_flag_object_parts_g01128.membership.json",
         "docs/evidence/town_spawn_and_flag_object_parts_g01128.recipe.json",
@@ -92714,7 +92869,46 @@
           "-0"
         ],
         "evidence": "docs/evidence/town_spawn_and_flag_object_parts_g01128.recipe.json"
-      }
+      },
+      "allocation_model": "separated-literal-allocations-v1",
+      "allocations": [
+        {
+          "section": ".rodata",
+          "foff": 46616,
+          "vma": 2148044152,
+          "size": 6,
+          "link_alignment": 4,
+          "slots": [
+            {
+              "kind": "local_constants",
+              "offset": 0,
+              "size": 6,
+              "consumers": [
+                "func_8009C648"
+              ],
+              "source": "src/town/event/state/spawn_and_flag_object_parts_g01128.c"
+            }
+          ]
+        },
+        {
+          "section": ".text.*",
+          "foff": 125800,
+          "vma": 2148123336,
+          "size": 1248,
+          "link_alignment": 4
+        }
+      ],
+      "section_order": [
+        ".text.func_8009C2C8",
+        ".text.func_8009C340",
+        ".text.func_8009C390",
+        ".text.func_8009C46C",
+        ".text.func_8009C494",
+        ".text.func_8009C4E8",
+        ".text.func_8009C5D8",
+        ".rodata",
+        ".text.func_8009C648"
+      ]
     },
     {
       "key": "town_build_selected_entry_output_g01237",
@@ -95814,14 +96008,6 @@
           "owner": "retail_asset:town:xfer_town_B000"
         },
         {
-          "symbol": "D_800AFD00",
-          "kind": "data",
-          "vma": 2148203776,
-          "foff": 206240,
-          "view_bytes": 6,
-          "owner": "retail_asset:town:xfer_town_B000"
-        },
-        {
           "symbol": "func_80049490",
           "kind": "function",
           "vma": 2147783824
@@ -97880,14 +98066,6 @@
           "owner": "retail_asset:town:link_ll34_5db800_80016000"
         },
         {
-          "symbol": "D_80016020",
-          "kind": "data",
-          "vma": 2147573792,
-          "foff": 6141984,
-          "view_bytes": 3,
-          "owner": "retail_asset:town:link_ll34_5db800_80016000"
-        },
-        {
           "symbol": "D_80018340",
           "kind": "data",
           "vma": 2147582784,
@@ -97911,6 +98089,7 @@
         "reviewer": "project review"
       },
       "review_inputs": [
+        "src/town/scene/handler_commands.c",
         "docs/evidence/town_handler_commands.md",
         "docs/evidence/town_handler_commands.membership.json",
         "docs/evidence/town_handler_commands.recipe.json"
@@ -97921,7 +98100,40 @@
           "-0"
         ],
         "evidence": "docs/evidence/town_handler_commands.recipe.json"
-      }
+      },
+      "allocation_model": "separated-literal-allocations-v1",
+      "allocations": [
+        {
+          "section": ".rodata",
+          "foff": 6141984,
+          "vma": 2147573792,
+          "size": 4,
+          "link_alignment": 4,
+          "slots": [
+            {
+              "kind": "local_constants",
+              "offset": 0,
+              "size": 4,
+              "consumers": [
+                "func_80016B4C"
+              ],
+              "source": "src/town/scene/handler_commands.c"
+            }
+          ]
+        },
+        {
+          "section": ".text.*",
+          "foff": 6144844,
+          "vma": 2147576652,
+          "size": 176,
+          "link_alignment": 4
+        }
+      ],
+      "section_order": [
+        ".rodata",
+        ".text.func_80016B4C",
+        ".text.func_80016BAC"
+      ]
     },
     {
       "key": "town_square_gate_choices",

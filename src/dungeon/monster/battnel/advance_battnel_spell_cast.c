@@ -28,7 +28,7 @@
 
 /* Advances an actor motion through setup, playback, and completion. */
 void advance_battnel_spell_cast(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    u16 effect_pos[4];
+    SVECTOR effect_pos;
     u8 *motion;
     s16 special_motion;
     ActorRecord *target;
@@ -102,16 +102,16 @@ void advance_battnel_spell_cast(ActorRecord *body, ObjectPosition *position, Spr
                 actor->target_tile_x = abs(actor->target_tile_x);
                 actor->target_tile_y = abs(actor->target_tile_y);
             }
-            effect_pos[0] = position->x.w.i;
-            effect_pos[1] = position->y.w.i;
-            effect_pos[2] = position->z.w.i;
+            effect_pos.vx = position->x.w.i;
+            effect_pos.vy = position->y.w.i;
+            effect_pos.vz = position->z.w.i;
             position = create_actor_spell_effect(actor, motion, special_motion, &body->action_state_flags);
             if (position == 0) {
                 return;
             }
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            play_sound_if_enabled(0x703);
-            create_two_row_object_group(effect_pos, (*motion - 1) % 3);
+            play_sound_if_enabled(AUDIO_SPELL_CAST);
+            create_two_row_object_group(&effect_pos, (*motion - 1) % 3);
             body->action_phase++;
             return;
         }

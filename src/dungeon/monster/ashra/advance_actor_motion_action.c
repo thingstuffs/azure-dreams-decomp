@@ -30,7 +30,7 @@
 
 /* Advances an actor motion through selection, playback, and completion cleanup. */
 void advance_actor_motion_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
-    u16 saved_position[4];
+    SVECTOR saved_position;
     u8 *motion;
     s16 use_player;
     ActorRecord *target;
@@ -108,16 +108,16 @@ void advance_actor_motion_action(ActorRecord *body, ObjectPosition *position, Sp
                 actor->target_tile_x = offset_x;
                 actor->target_tile_y = offset_y;
             }
-            saved_position[0] = position->x.w.i;
-            saved_position[1] = position->y.w.i;
-            saved_position[2] = position->z.w.i;
+            saved_position.vx = position->x.w.i;
+            saved_position.vy = position->y.w.i;
+            saved_position.vz = position->z.w.i;
             position = create_actor_spell_effect(actor, motion, use_player, &body->action_state_flags);
             if (position == 0) {
                 return;
             }
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            play_sound_if_enabled(0x703);
-            create_two_row_object_group(saved_position, (*motion - 1) % 3);
+            play_sound_if_enabled(AUDIO_SPELL_CAST);
+            create_two_row_object_group(&saved_position, (*motion - 1) % 3);
             body->action_phase++;
             return;
         }

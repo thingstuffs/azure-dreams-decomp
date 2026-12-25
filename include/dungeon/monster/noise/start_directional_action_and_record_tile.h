@@ -34,7 +34,6 @@ typedef struct TimedActorVisualEffectBody {
     ObjectPosition *reference_position;
 } TimedActorVisualEffectBody;
 
-extern void select_sprite_entry(void *object, s16 table_index, s16 entry_index);
 
 extern ActorRecord *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 height);
 

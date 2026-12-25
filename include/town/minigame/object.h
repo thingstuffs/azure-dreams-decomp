@@ -1,6 +1,7 @@
 #ifndef TOWN_MINIGAME_OBJECT_H
 #define TOWN_MINIGAME_OBJECT_H
 #include "shared/sprite_part_command.h"
+#include "engine/text/glyph_body.h"
 /* Prototypes of the functions defined in src/town/minigame/object/. */
 
 #include "common.h"
@@ -11,7 +12,7 @@
 #include "shared/sprite_frame_state.h"
 #include "town/scene/collection.h"
 
-struct SceneTileObject;
+struct MenuLineBody;
 struct GymScoreObject;
 struct GymState;
 
@@ -80,18 +81,6 @@ typedef struct MinigameTransitionObject {
     /* 0x54 */ s16 index; /* selects the digit's mesh and screen column */
 } MinigameTransitionObject;
 
-/* Body for the minigame text value and its initialized display fields. */
-typedef struct MinigameTextValueObject {
-    /* 0x00 */ u8 pad_00[4];
-    /* 0x04 */ char *text;
-    /* 0x08 */ u8 pad_08[8];
-    /* 0x10 */ s32 color;
-    /* 0x14 */ s16 x;
-    /* 0x16 */ s16 y;
-    /* 0x18 */ s16 scale_y;
-    /* 0x1A */ s16 scale_x;
-} MinigameTextValueObject;
-
 /* Body of the object advanced through bounded horizontal and vertical phases. */
 typedef struct BoundedMovementObject {
     /* PAD: Bytes 0x00-0x67, 0x6A-0x9F keep the body layout. Nothing uses them after the node is cleared. */
@@ -100,45 +89,6 @@ typedef struct BoundedMovementObject {
     /* 0x6A */ u8 pad_6A[0x36];
     /* 0xA0 */ void *linked_object;
 } BoundedMovementObject;
-
-/* Body for timed text displays with overlapping coordinate and timer views. */
-typedef struct SpawnDisplayObject {
-    /* 0x00 */ u8 pad_00[2];
-    /* 0x02 */ s16 timer;
-    /* 0x04 */ void *unk_04;
-    /* 0x08 */ s32 tile_color;
-    /* 0x0C */ s16 unk_0C;
-    /* 0x0E */ s16 unk_0E;
-    /* 0x10 */ union {
-        struct { s32 v; } at00;
-        struct { s16 v; } at00u;
-        struct { u8 pad[2]; s16 v; } at02;
-    } unk_10;
-    /* 0x14 */ s16 text_x;
-    /* 0x16 */ s16 unk_16;
-    /* 0x18 */ u8 pad_18[2];
-    /* 0x1A */ s16 text_clut;
-    /* 0x1C */ s16 unk_1C;
-    /* 0x1E */ s16 unk_1E;
-} SpawnDisplayObject;
-
-/* Both score rows and the finish banner are retired when the gym controller
- * returns to state zero. Only the score rows use the value pointer. */
-typedef struct GymSpriteObject {
-    /* 0x00 */ u8 pad_00[4];
-    /* 0x04 */ char *text;
-    /* 0x08 */ s16 *value;
-    /* 0x0C */ struct GymState *controller;
-    /* 0x10 */ s32 color;
-    /* 0x14 */ s16 x;
-    /* 0x16 */ s16 y;
-    /* 0x18 */ s16 blend_mode;
-    /* 0x1A */ s16 clut;
-    /* 0x1C */ u8 pad_1C[0x34];
-    /* 0x50 */ s16 field_50;
-    /* 0x52 */ s16 field_52;
-    /* 0x54 */ s16 field_54;
-} GymSpriteObject;
 
 /* advance_object_bounded_movement_phases.c */
 void advance_object_bounded_movement_phases(BoundedMovementObject *object, ObjectPosition *position);
@@ -150,40 +100,22 @@ void update_spawn_controller(MoleGameController *controller);
 void apply_minigame_object_tint(struct IndicatorChild *indicator, ObjectPosition *position, SpriteFrameState *render_state);
 
 /* create_gym_mesh_object.c */
-void create_gym_mesh_object(ObjectPosition *position, s32 mesh_index, void *update, struct GymState *parent);
-
-/* The 48-byte block create_text_sprite_object copies into a new text sprite object: its two update
- * callers (the snowball scoreboard and the collection cutscene's round score) fill one on the stack. */
-typedef struct TownTextSpriteInit {
-    s16 state;
-    s16 delay;
-    void *text;
-    s16 *value_source;
-    void *owner;
-    u32 color;
-    s16 x;
-    s16 y;
-    s16 blend_mode;
-    s16 clut;
-    s16 flags;
-    s16 unk_1E;
-    u8 pad_20[0x10];
-} TownTextSpriteInit;
+void create_gym_mesh_object(ObjectPosition *position, s32 mesh_index, void (*update)(), struct GymState *parent);
 
 /* create_scene_object_with_byte_payload.c */
-void create_text_sprite_object(TownCollectionTextUpdate update_callback, TownTextSpriteInit *init_data);
+void create_text_sprite_object(TownCollectionTextUpdate update_callback, TextGlyphBody *init_data);
 
 /* create_menu_line_object.c */
-void create_menu_line_object(TownCollectionPanelUpdate update, const struct SceneTileObject *template_tile);
+void create_menu_line_object(TownCollectionPanelUpdate update, const struct MenuLineBody *template_tile);
 
 /* refresh_mogura_counter_text.c */
-void refresh_mogura_counter_text(TownTextSpriteInit *counter_text);
+void refresh_mogura_counter_text(TextGlyphBody *counter_text);
 
 /* fade_linked_object_color.c */
-void fade_linked_object_color(struct SceneTileObject *fade);
+void fade_linked_object_color(struct MenuLineBody *fade);
 
 /* retire_node_when_value_clears.c */
-void retire_node_when_value_clears(GymSpriteObject *sprite_object);
+void retire_node_when_value_clears(TextGlyphBody *sprite_object);
 
 /* update_gym_score_object.c */
 void update_gym_score_object(struct GymScoreObject *obj, ObjectPosition *motion);

@@ -25,7 +25,6 @@
 #include "dungeon/actor/state.h"
 
 #include "dungeon/item/get_actor_height_difference_api.h"
-extern s16 check_directional_move_and_terrain(s16 move_flags, struct SpriteFrameState *sprite, struct ActorRecord *body, u16 height_offset);
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/item/actor_target.h"
 #include "dungeon/level/tile.h"
@@ -96,9 +95,9 @@ void choose_hovering_monster_move(ActorRecord *body, ObjectPosition *position, S
                 s32 target_y;
                 u16 *turn_data;
                 target_x = reference_tile_object.tile_x +
-                    (u16)dir_step_x[(((actor_data->approach_direction + (primary_actor_record->facing >> 9)) & 7) << 1) >> 1];
+                    (u16)dir_step_x[(((actor_data->approach_direction + (primary_actor_record->facing >> DIRECTION_SHIFT)) & DIRECTION_MASK) << 1) >> 1];
                 target_y = reference_tile_object.tile_y +
-                    (u16)dir_step_y[(((actor_data->approach_direction + (primary_actor_record->facing >> 9)) & 7) << 1) >> 1];
+                    (u16)dir_step_y[(((actor_data->approach_direction + (primary_actor_record->facing >> DIRECTION_SHIFT)) & DIRECTION_MASK) << 1) >> 1];
 
                 if (sprite->tile_x == (u16)target_x &&
                     sprite->tile_y == (u16)target_y) {
@@ -136,7 +135,7 @@ void choose_hovering_monster_move(ActorRecord *body, ObjectPosition *position, S
             (blocker->flags1C & ACTOR_PLAYER_SIDE) &&
             get_actor_height_difference(blocker, actor_data) < 0x81) {
             if (check_diagonal_side_height(
-                    (actor_data->facing >> 9) & 0xFFFF,
+                    (actor_data->facing >> DIRECTION_SHIFT) & 0xFFFF,
                     sprite->tile_x, sprite->tile_y,
                     actor_data->ground_height - HEIGHT_STEP) != 0) {
                 actor_data->movement_queue_state &= PATH_LENGTH_MASK;
@@ -154,7 +153,7 @@ void choose_hovering_monster_move(ActorRecord *body, ObjectPosition *position, S
                     target_position->tile_x, target_position->tile_y) != 0) {
                 if (get_actor_height_difference(primary_actor_record, actor_data) < 0x81) {
                     if (check_diagonal_side_height(
-                            (actor_data->facing >> 9) & 0xFFFF,
+                            (actor_data->facing >> DIRECTION_SHIFT) & 0xFFFF,
                             sprite->tile_x,
                                 sprite->tile_y,
                             actor_data->ground_height - HEIGHT_STEP) != 0) {

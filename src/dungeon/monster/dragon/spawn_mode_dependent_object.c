@@ -49,7 +49,7 @@ ActorRecord *spawn_dragon_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spa
     work = 0;
     saved_tile_x = tile_x;
     saved_tile_y = tile_y;
-    obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    obj = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (obj != 0) {
         work = NODE_BODY(obj);
         obj->update_callback = update_monster_motion_and_facing;
@@ -545,9 +545,9 @@ void choose_dragon_move(ActorRecord *body, ObjectPosition *position, SpriteFrame
                 u16 target_x;
                 u16 target_y;
                 target_x = reference_tile_object.tile_x +
-                    dir_step_x[(actor_data->approach_direction + (primary_actor_record->facing >> 9)) & 7];
+                    dir_step_x[(actor_data->approach_direction + (primary_actor_record->facing >> DIRECTION_SHIFT)) & DIRECTION_MASK];
                 target_y = reference_tile_object.tile_y +
-                    dir_step_y[(actor_data->approach_direction + (primary_actor_record->facing >> 9)) & 7];
+                    dir_step_y[(actor_data->approach_direction + (primary_actor_record->facing >> DIRECTION_SHIFT)) & DIRECTION_MASK];
 
                 if (sprite->tile_x == target_x &&
                     sprite->tile_y == target_y) {
@@ -585,7 +585,7 @@ void choose_dragon_move(ActorRecord *body, ObjectPosition *position, SpriteFrame
             (blocker->flags1C & ACTOR_PLAYER_SIDE) &&
             get_actor_height_difference(blocker, actor_data) < 0x81) {
             if (check_diagonal_side_height(
-                    (actor_data->facing >> 9) & 0xFFFF, sprite->tile_x, sprite->tile_y,
+                    (actor_data->facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x, sprite->tile_y,
                         actor_data->ground_height - HEIGHT_STEP) != 0) {
                 actor_data->movement_queue_state &= PATH_LENGTH_MASK;
                 return;
@@ -601,7 +601,7 @@ void choose_dragon_move(ActorRecord *body, ObjectPosition *position, SpriteFrame
                     target_position->tile_x, target_position->tile_y) != 0) {
                 if (get_actor_height_difference(primary_actor_record, actor_data) < 0x81) {
                     if (check_diagonal_side_height(
-                            (actor_data->facing >> 9) & 0xFFFF, sprite->tile_x, sprite->tile_y,
+                            (actor_data->facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x, sprite->tile_y,
                                 actor_data->ground_height - HEIGHT_STEP) != 0) {
                         actor_data->movement_queue_state &= PATH_LENGTH_MASK;
                         return;
@@ -992,7 +992,7 @@ void advance_dragon_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
     case DRAGON_ATTACK_CREATE_EFFECT:
         if ((sprite->frame_index == 2) &&
             (sprite->flags & SPRITE_ANIM_STEPPED)) {
-            allocated_effect = (SentinelSpriteNode *)allocate_list_node(0x112, &scene_object_list_anchor.next);
+            allocated_effect = (SentinelSpriteNode *)allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
             body->action_data.address = allocated_effect;
             effect = allocated_effect;
             if (effect != 0) {
@@ -1046,7 +1046,7 @@ void advance_dragon_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         if (((sprite->frame_index == 2) &&
              (sprite->flags & SPRITE_ANIM_STEPPED)) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
-            play_sound_if_enabled(0x808);
+            play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             body->action_phase = DRAGON_ATTACK_FINISH;
         }
@@ -1074,7 +1074,7 @@ void advance_dragon_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
 /* Starts a targeted spell with a two-row effect, then restores movement and status after the animation. */
 void cast_dragon_targeted_spell(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    u16 position[4];
+    SVECTOR position;
     u8 *motion;
     s16 use_player_target;
     ActorRecord *target;
@@ -1146,16 +1146,16 @@ void cast_dragon_targeted_spell(ActorRecord *body, ObjectPosition *transform, Sp
                 actor->target_tile_x = abs(actor->target_tile_x);
                 actor->target_tile_y = abs(actor->target_tile_y);
             }
-            position[0] = transform->x.w.i;
-            position[1] = transform->y.w.i;
-            position[2] = transform->z.w.i;
+            position.vx = transform->x.w.i;
+            position.vy = transform->y.w.i;
+            position.vz = transform->z.w.i;
             transform = create_actor_spell_effect(actor, motion, use_player_target, &body->action_state_flags);
             if (transform == 0) {
                 return;
             }
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            play_sound_if_enabled(0x703);
-            create_two_row_object_group(position, (*motion - 1) % 3);
+            play_sound_if_enabled(AUDIO_SPELL_CAST);
+            create_two_row_object_group(&position, (*motion - 1) % 3);
             body->action_phase++;
             return;
         }

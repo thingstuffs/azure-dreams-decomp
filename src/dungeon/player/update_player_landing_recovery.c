@@ -32,7 +32,7 @@ void update_player_landing_recovery(PlayerRecord *player, ObjectPosition *motion
         if ((entity->ground_height - entity->action_param) >= 0x41) {
             initialize_timed_motion_step(8, 0x10);
             if (entity->flags1C & ACTOR_CARRYING) {
-                linked_object = player->unk_124;
+                linked_object = player->carried_or_pushed_object;
                 saved_status = *(s32 *)&held_item_record;
                 object_flags = linked_object->flags1C;
                 *(s32 *)&held_item_record = 0;

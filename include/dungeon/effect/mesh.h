@@ -82,12 +82,14 @@ typedef struct ProjectileEffect {
 
 /* State used by the expanding fade callback and its angle/height creator. */
 typedef struct ExpandingFadeEffectBody {
+    /* PAD: Bytes 0x00-0x03, 0x0C-0xC7 keep the body layout.
+     * Nothing uses them after the node is cleared. Observed from creation to removal. */
     u8 pad_00[0x4];
     s16 age;
     s16 radius;
     s16 angle;
     u16 height_offset;
-    u8 pad_0C[0xF8];
+    u8 pad_0C[0xBC];
 } ExpandingFadeEffectBody;
 
 /* Three 23-entry coordinate arrays followed by the point-cloud lifetime data. */
@@ -158,7 +160,7 @@ typedef struct TargetTintWork {
     s16 timer;
 } TargetTintWork;
 
-void update_directional_actor_effect(TargetTintWork *body);
+void update_target_tint_spell(TargetTintWork *body);
 
 s16 mark_tiles_beside_direction(s16 direction, s16 origin_x, s16 origin_y);
 void mark_tiles_in_view_direction(void);
@@ -257,6 +259,8 @@ typedef struct ScreenOverlayFadeBody {
 
 /* Upper strip displayed while its countdown is active. */
 typedef struct StripCountdownBody {
+    /* PAD: Bytes 0x00-0x01, 0x04-0x09 keep the body layout.
+     * Nothing uses them after the node is cleared. Observed from creation to removal. */
     u16 pad_00;
     u16 counter;
     u8 pad_04[0x6];
@@ -294,7 +298,7 @@ typedef struct StripScreenPoint {
  * angle and height per strip point (the strip loop reads entries n+1 and n+7, its opening quad entries 0, 5
  * and 6). */
 typedef struct ShadedVertexStripRecord {
-    PlacedEffectSpellBody *unk_00; /* update_timed_particle_arrays increments the spell's line_activity */
+    PlacedEffectSpellBody *spell; /* update_timed_particle_arrays increments the spell's line_activity */
     s16 type;
     s16 index;
     s16 add;
@@ -304,13 +308,6 @@ typedef struct ShadedVertexStripRecord {
 } ShadedVertexStripRecord;
 
 /* Per-update attachment, clipping and directional step work. */
-typedef struct TravelingStripWorkspace {
-    SVECTOR attachment;
-    RECT clip;
-    StripScreenPoint destination;
-    u8 pad_14[4];
-    SignedPair16 direction_steps[8];
-} TravelingStripWorkspace;
 
 extern s32 random_angle_sprite_sources[];
 extern s32 wind_protect_text;

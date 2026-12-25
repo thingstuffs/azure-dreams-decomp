@@ -68,8 +68,8 @@ void update_manoeva_actor_callbacks_and_floor_motion(ActorRecord *body, ObjectPo
         s32 direction_sector;
 
         direction_sector =
-            (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-        direction = direction_sector & 7;
+            (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        direction = direction_sector & DIRECTION_MASK;
         direction_index = direction;
 
         if (body->sprite_direction != direction_index) {

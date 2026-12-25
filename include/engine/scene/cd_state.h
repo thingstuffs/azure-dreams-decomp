@@ -21,6 +21,4 @@ extern u32 *cd_read_tail_word_address;
 extern u8 cd_command_read_index;
 extern u8 cd_command_mode_byte;
 extern u8 cd_command_phase[2];
-extern s32 cd_queue_buffered_argument_word_0;
-extern s32 cd_queue_buffered_argument_word_1;
 #endif

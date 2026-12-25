@@ -65,7 +65,7 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
         case 0:
             motion->z.v += -0x10000;
             brightness = sprite->color.c.r;
-            next_brightness = brightness + ((0x80 - brightness) / effect_in->ticks_left);
+            next_brightness = brightness + ((COLOR_NEUTRAL_LEVEL - brightness) / effect_in->ticks_left);
             sprite->color.c.r = next_brightness;
             sprite->color.c.b = next_brightness;
             sprite->color.c.g = next_brightness;
@@ -116,8 +116,8 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
             if (effect_in->ticks_left == 0) {
                 probe_y = effect_in->tile_y;
                 tile_component = tile_center(effect_in->tile_x) & 0xFFE0;
-                if (check_layer_offset_height(tile_component, (probe_y << 6) + 0x20,
-                    effect_in->ground_height - 0x20, effect_in->direction << 9) != 0
+                if (check_layer_offset_height(tile_component, tile_center(probe_y),
+                    effect_in->ground_height - 0x20, effect_in->direction << DIRECTION_SHIFT) != 0
                     || (steps_left = effect_in->steps_left - 1,
                         effect_in->steps_left = steps_left, steps_left <= 0)) {
                     effect_in->phase = 0x10;
@@ -138,7 +138,7 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
             delta_x = motion->x.w.i - TILE_SIZE / 2;
             motion->x.w.i += (target_x - delta_x) / effect_in->ticks_left;
             tile_component = effect_in->tile_y;
-            tile_component <<= 6;
+            tile_component <<= TILE_SHIFT;
             delta_y = motion->y.w.i - TILE_SIZE / 2;
             tile_component -= delta_y;
             tile_component /= effect_in->ticks_left;
@@ -155,7 +155,7 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
                     (u16) effect_in->tile_y);
                 if (target_actor != 0) {
                     apply_attack_power_and_element_effects(target_actor, 0xC, linked_effect_chain_attack_option, 9,
-                        effect_in->direction << 9, linked_effect_chain_attack_event[0], 5);
+                        effect_in->direction << DIRECTION_SHIFT, linked_effect_chain_attack_event[0], 5);
                 }
             }
             spawn_paired_random_effects(NODE_HEADER(effect_in), effect_in->direction, 0xF0);

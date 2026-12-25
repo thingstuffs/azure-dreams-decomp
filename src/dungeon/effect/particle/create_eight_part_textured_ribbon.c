@@ -16,16 +16,17 @@
 void create_eight_part_textured_ribbon(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *unused_sprite, ObjectPosition *effect_position)
 {
     ActorRecord *owner = actor;
-    s16 directions[8][2];
+    s16 directions[8][2] = {
+        { 10, 0 }, { 7, 7 }, { 0, 10 }, { -7, 7 }, { -10, 0 }, { -7, -7 }, { 0, -10 }, { 7, -7 }
+    };
     ObjectNodeHeader *object;
     EightPartTexturedRibbonBody *effect;
     SpriteFrameState *sprite;
     ObjectPosition *position;
     s32 segment;
 
-    memcpy(directions, eight_part_ribbon_direction_offsets, sizeof(directions));
     for (segment = 0; segment < 8; segment++) {
-        object = allocate_flagged_object_node(0x12);
+        object = allocate_flagged_object_node(NODE_WITH_SPRITE);
         effect = NODE_BODY(object);
         if (object != 0) {
             effect->ticks_remaining = 14;
@@ -51,25 +52,25 @@ void create_eight_part_textured_ribbon(ActorRecord *actor, ObjectPosition *origi
             position->x.v = origin->x.v;
             position->y.v = origin->y.v;
             position->z.v = origin->z.v - 0x380000;
-            effect->unk_8A = 0;
-            effect->unk_84 = 0;
-            effect->unk_7E = 0;
-            effect->unk_82 = effect->unk_88 = effect->unk_78 = 0;
-            effect->unk_80 = effect->unk_86 = 0;
-            effect->unk_74 = directions[FACING_DIRECTION(owner->facing)][0] * 15;
-            effect->unk_7A = directions[FACING_DIRECTION(owner->facing)][0] * 15;
-            effect->unk_76 = directions[FACING_DIRECTION(owner->facing)][1] * 15;
-            effect->unk_7C = directions[FACING_DIRECTION(owner->facing)][1] * 15;
-            effect->side_step_x = directions[((owner->facing >> 9) + 6) & 7][0] * 0x3333;
-            effect->side_step_y = directions[((owner->facing >> 9) + 6) & 7][1] * 0x3333;
-            effect->unk_7A += effect->side_step_x * (segment - 1) / 0x10000;
-            effect->unk_86 += effect->side_step_x * (segment - 1) / 0x10000;
-            effect->unk_7C += effect->side_step_y * (segment - 1) / 0x10000;
-            effect->unk_88 += effect->side_step_y * (segment - 1) / 0x10000;
-            effect->unk_74 += effect->side_step_x * segment / 0x10000;
-            effect->unk_80 += effect->side_step_x * segment / 0x10000;
-            effect->unk_76 += effect->side_step_y * segment / 0x10000;
-            effect->unk_82 += effect->side_step_y * segment / 0x10000;
+            effect->vertices[3][2] = 0;
+            effect->vertices[2][2] = 0;
+            effect->vertices[1][2] = 0;
+            effect->vertices[2][1] = effect->vertices[3][1] = effect->vertices[0][2] = 0;
+            effect->vertices[2][0] = effect->vertices[3][0] = 0;
+            effect->vertices[0][0] = directions[FACING_DIRECTION(owner->facing)][0] * 15;
+            effect->vertices[1][0] = directions[FACING_DIRECTION(owner->facing)][0] * 15;
+            effect->vertices[0][1] = directions[FACING_DIRECTION(owner->facing)][1] * 15;
+            effect->vertices[1][1] = directions[FACING_DIRECTION(owner->facing)][1] * 15;
+            effect->side_step_x = directions[((owner->facing >> DIRECTION_SHIFT) + 6) & DIRECTION_MASK][0] * 0x3333;
+            effect->side_step_y = directions[((owner->facing >> DIRECTION_SHIFT) + 6) & DIRECTION_MASK][1] * 0x3333;
+            effect->vertices[1][0] += effect->side_step_x * (segment - 1) / 0x10000;
+            effect->vertices[3][0] += effect->side_step_x * (segment - 1) / 0x10000;
+            effect->vertices[1][1] += effect->side_step_y * (segment - 1) / 0x10000;
+            effect->vertices[3][1] += effect->side_step_y * (segment - 1) / 0x10000;
+            effect->vertices[0][0] += effect->side_step_x * segment / 0x10000;
+            effect->vertices[2][0] += effect->side_step_x * segment / 0x10000;
+            effect->vertices[0][1] += effect->side_step_y * segment / 0x10000;
+            effect->vertices[2][1] += effect->side_step_y * segment / 0x10000;
             sprite = object->sprite;
             sprite->scale_x = sprite->scale_y = ONE;
             sprite->color.c.g = 0x60;
@@ -79,18 +80,18 @@ void create_eight_part_textured_ribbon(ActorRecord *actor, ObjectPosition *origi
             effect->base_green = sprite->color.c.g;
             effect->base_blue = sprite->color.c.b;
             select_record_entry_and_value(sprite, &ribbon_sprite_entries, 0);
-            ribbon_vertices[effect->segment_index][0][0][0] = effect->unk_80;
-            ribbon_vertices[effect->segment_index][0][0][1] = effect->unk_82;
-            ribbon_vertices[effect->segment_index][0][0][2] = effect->unk_84;
-            ribbon_vertices[effect->segment_index][0][1][0] = effect->unk_86;
-            ribbon_vertices[effect->segment_index][0][1][1] = effect->unk_88;
-            ribbon_vertices[effect->segment_index][0][1][2] = effect->unk_8A;
-            ribbon_vertices[effect->segment_index][7][0][0] = effect->unk_74;
-            ribbon_vertices[effect->segment_index][7][0][1] = effect->unk_76;
-            ribbon_vertices[effect->segment_index][7][0][2] = effect->unk_78;
-            ribbon_vertices[effect->segment_index][7][1][0] = effect->unk_7A;
-            ribbon_vertices[effect->segment_index][7][1][1] = effect->unk_7C;
-            ribbon_vertices[effect->segment_index][7][1][2] = effect->unk_7E;
+            ribbon_vertices[effect->segment_index][0][0][0] = effect->vertices[2][0];
+            ribbon_vertices[effect->segment_index][0][0][1] = effect->vertices[2][1];
+            ribbon_vertices[effect->segment_index][0][0][2] = effect->vertices[2][2];
+            ribbon_vertices[effect->segment_index][0][1][0] = effect->vertices[3][0];
+            ribbon_vertices[effect->segment_index][0][1][1] = effect->vertices[3][1];
+            ribbon_vertices[effect->segment_index][0][1][2] = effect->vertices[3][2];
+            ribbon_vertices[effect->segment_index][7][0][0] = effect->vertices[0][0];
+            ribbon_vertices[effect->segment_index][7][0][1] = effect->vertices[0][1];
+            ribbon_vertices[effect->segment_index][7][0][2] = effect->vertices[0][2];
+            ribbon_vertices[effect->segment_index][7][1][0] = effect->vertices[1][0];
+            ribbon_vertices[effect->segment_index][7][1][1] = effect->vertices[1][1];
+            ribbon_vertices[effect->segment_index][7][1][2] = effect->vertices[1][2];
         }
     }
 }

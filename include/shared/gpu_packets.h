@@ -68,9 +68,9 @@ typedef struct PacketColorWords {
 /* Three-word auxiliary display template and its caller-owned copies.
  * initialize_text_entity_templates and initialize_menu_backdrop_display_nodes copy display_vector_defaults into it. */
 typedef struct DisplayPositionWords {
-    int unk0;
-    int unk4;
-    int unk8;
+    int rotation_xy;
+    int rotation_z_offset_x;
+    int offset_yz;
 } DisplayPositionWords;
 
 /* UNION: begin_map_marker_draw fills the rectangle as two words and passes it to draw_textured_ellipse, which reads

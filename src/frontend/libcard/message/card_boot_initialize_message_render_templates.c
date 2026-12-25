@@ -11,14 +11,14 @@ void card_boot_initialize_message_render_templates(MenuDisplayNode *entity, Menu
     s32 *secondary_head;
 
     primary_data->words[0] = primary_template->words[0];
-    secondary_head = &secondary_template->unk0;
+    secondary_head = &secondary_template->rotation_xy;
     primary_data->words[1] = primary_template->words[1];
     primary_data->words[2] = primary_template->words[2];
     primary_data->words[3] = primary_template->words[3];
 
-    secondary_data->words.unk0 = *secondary_head;
-    secondary_data->words.unk4 = secondary_template->unk4;
-    secondary_data->words.unk8 = secondary_template->unk8;
+    secondary_data->words.rotation_xy = *secondary_head;
+    secondary_data->words.rotation_z_offset_x = secondary_template->rotation_z_offset_x;
+    secondary_data->words.offset_yz = secondary_template->offset_yz;
 
     entity->block = primary_data;
     entity->vector = secondary_data;

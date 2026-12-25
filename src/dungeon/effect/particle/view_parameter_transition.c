@@ -268,7 +268,7 @@ void advance_rotating_fading_effect(RotatingFadeBody *anim, ObjectPosition *posi
         shrink_angle = anim->angle - anim->angular_step;
         anim->angle = shrink_angle;
         if (shrink_angle < 0) {
-            anim->angle = shrink_angle + 0x1000;
+            anim->angle = shrink_angle + ANGLE_FULL_TURN;
         }
         if (anim->angular_step < 0x7F8) {
             anim->angular_step += 8;
@@ -299,7 +299,7 @@ void advance_rotating_fading_effect(RotatingFadeBody *anim, ObjectPosition *posi
         fade_angle = anim->angle - anim->angular_step;
         anim->angle = fade_angle;
         if (fade_angle < 0) {
-            anim->angle = fade_angle + 0x1000;
+            anim->angle = fade_angle + ANGLE_FULL_TURN;
         }
         if (anim->angular_step < 0x100) {
             anim->angular_step += 8;
@@ -574,7 +574,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
             effect_data->sprite_data.u0 -= 0x18;
         }
 
-        source = allocate_flagged_object_node(0x212);
+        source = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (source != 0) {
             u16 spawn_count;
             s32 spawn_counter;

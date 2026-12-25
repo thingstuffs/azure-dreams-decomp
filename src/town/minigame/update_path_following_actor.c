@@ -90,7 +90,7 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
         actor->state = old_state + 1;
         return;
     case 1:
-        actor->facing = 0x800;
+        actor->facing = ANGLE_HALF_TURN;
         sprite_config = loaded_town_resource_attributes[0];
         directions = path_actor_direction_frames;
         sprite->frameTable = directions;
@@ -120,10 +120,10 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
         angle_delta = heading - path_heading;
         turn_step = 0;
         while (angle_delta >= 0x801) {
-            angle_delta -= 0x1000;
+            angle_delta -= ANGLE_FULL_TURN;
         }
-        while (angle_delta < -0x800) {
-            angle_delta += 0x1000;
+        while (angle_delta < -ANGLE_HALF_TURN) {
+            angle_delta += ANGLE_FULL_TURN;
         }
         heading_error = angle_delta;
         path_flags = waypoint->flags;

@@ -69,7 +69,7 @@ void advance_actor_death_transition(ActorRecord *body, ObjectPosition *unused_po
     case PLAYER_DEATH_REVIVE:
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             entity->hp = entity->max_hp;
-            entity->facing = ANGLE_QUARTER_TURN - ((work->view.camera_rotation.parts.viewAngle + 0x100) & 0xE00);
+            entity->facing = ANGLE_QUARTER_TURN - ((work->view.camera_rotation.parts.viewAngle + ANGLE_STEP / 2) & 0xE00);
             body->action_callback.player_handler = handle_player_input;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
         }

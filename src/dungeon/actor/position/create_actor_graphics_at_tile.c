@@ -56,7 +56,7 @@ void *create_actor_graphics_at_tile(s16 object_kind, s16 tile_x, s16 tile_y, s16
         graphics->tile_x = saved_x;
         graphics->tile_y = saved_y;
         select_record_entry_and_value(graphics, ice_wall_sprite_source, 0);
-        graphics->clut = 0x7E02;
+        graphics->clut = CLUT_ID(32, 504);
         graphics->scale_x = 0x1800;
         graphics->scale_y = ONE * 2;
         graphics->flags = graphics->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);

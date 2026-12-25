@@ -69,9 +69,9 @@ void initialize_person_projection(void) {
     render_data->view.clip_y = -0x88;
     render_data->view.clip_width = 0x172;
     render_data->view.clip_height = 0x19A;
-    view_state->tint.parts.tint_r = 0x80;
-    view_state->tint.parts.tint_g = 0x80;
-    view_state->tint.parts.tint_b = 0x80;
+    view_state->tint.parts.r = COLOR_NEUTRAL_LEVEL;
+    view_state->tint.parts.g = COLOR_NEUTRAL_LEVEL;
+    view_state->tint.parts.b = COLOR_NEUTRAL_LEVEL;
     upper_draw_context[0].draw.r0 = 0;
     upper_draw_context[0].draw.g0 = 0;
     upper_draw_context[0].draw.b0 = 0;

@@ -148,7 +148,7 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         }
         action_sprite->flags &= ~SPRITE_ANIM_PAUSED;
         body->action_phase++;
-        play_sound_if_enabled(0x703);
+        play_sound_if_enabled(AUDIO_SPELL_CAST);
 
     /* fallthrough */
     case ACTOR_HELD_SPELL_RELEASE:
@@ -189,24 +189,24 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
 
                 color_bits = rand() & 7;
                 if (color_bits & 1) {
-                    sprite->color.c.r = 0x80;
+                    sprite->color.c.r = COLOR_NEUTRAL_LEVEL;
                 } else {
                     sprite->color.c.r = dim_channel;
                 }
                 if (color_bits & 2) {
-                    sprite->color.c.g = 0x80;
+                    sprite->color.c.g = COLOR_NEUTRAL_LEVEL;
                 } else {
                     sprite->color.c.g = dim_channel;
                 }
                 if (color_bits & 4) {
-                    sprite->color.c.b = 0x80;
+                    sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                 } else {
                     sprite->color.c.b = dim_channel;
                 }
                 effect_data->initial_red = sprite->color.c.r;
                 effect_data->initial_green = sprite->color.c.g;
                 effect_data->initial_blue = sprite->color.c.b;
-                sprite->clut = 0x7DCF;
+                sprite->clut = CLUT_ID(240, 503);
                 sprite->flags |= SPRITE_OWN_CLUT;
                 effect_data->sprite_part = blume_spell_effect_commands;
                 sprite->source = &effect_data->sprite_part;

@@ -60,7 +60,7 @@ ActorRecord *spawn_flame_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spaw
     s32 entry_index;
 
     work = 0;
-    obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    obj = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (obj != 0) {
         work = NODE_BODY(obj);
         obj->update_callback = update_flame_motion_and_facing;
@@ -109,7 +109,7 @@ ActorRecord *spawn_flame_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spaw
         slot_base->height_offset.parts.high = -24;
         slot_base->action_count = 3;
         for (child_index = 0; child_index < slot_base->action_count; child_index++) {
-            ObjectNodeHeader *child_obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
+            ObjectNodeHeader *child_obj = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
 
             slot_base->action_data.child_nodes[child_index] = child_obj;
             if (child_obj != 0) {
@@ -131,7 +131,7 @@ ActorRecord *spawn_flame_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spaw
                     select_sprite_entry(entry, (s16)(child_index + 0x19), 0);
 
                     entry->tpage_abr = BLEND_ADD_QUARTER;
-                    entry->clut = part_b->clut - 128;
+                    entry->clut = part_b->clut - CLUT_ROWS(2);
                     child_work->source_id = child_index + 1;
                     set_animation_child_source(part_b, draw_sprite_effect_quads, child_work->source_id);
                     child_work->owner_flags = &obj->flags;
@@ -243,7 +243,7 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
                     }
                 }
             } else {
-                if (sprite_data[0].color.c.r >= 0x80) {
+                if (sprite_data[0].color.c.r >= COLOR_NEUTRAL_LEVEL) {
                     sprite_data[0].color.word = sprite_data[1].color.word = COLOR_NEUTRAL;
                 } else {
                     sprite_data[1].color.word += 0x00080808;
@@ -755,9 +755,9 @@ void choose_flame_move(ActorRecord *body, ObjectPosition *position, SpriteFrameS
                 u16 target_x;
                 u16 target_y;
                 target_x = reference_tile_object.tile_x +
-                    dir_step_x[(actor_data->approach_direction + (primary_actor_record->facing >> 9)) & 7];
+                    dir_step_x[(actor_data->approach_direction + (primary_actor_record->facing >> DIRECTION_SHIFT)) & DIRECTION_MASK];
                 target_y = reference_tile_object.tile_y +
-                    dir_step_y[(actor_data->approach_direction + (primary_actor_record->facing >> 9)) & 7];
+                    dir_step_y[(actor_data->approach_direction + (primary_actor_record->facing >> DIRECTION_SHIFT)) & DIRECTION_MASK];
 
                 if (sprite->tile_x == target_x &&
                     sprite->tile_y == target_y) {
@@ -795,7 +795,7 @@ void choose_flame_move(ActorRecord *body, ObjectPosition *position, SpriteFrameS
             (blocker->flags1C & ACTOR_PLAYER_SIDE) &&
             get_actor_height_difference(blocker, actor_data) < 0x81) {
             if (check_diagonal_side_height(
-                    (actor_data->facing >> 9) & 0xFFFF, sprite->tile_x, sprite->tile_y,
+                    (actor_data->facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x, sprite->tile_y,
                         actor_data->ground_height - HEIGHT_STEP) != 0) {
                 actor_data->movement_queue_state &= PATH_LENGTH_MASK;
                 return;
@@ -811,7 +811,7 @@ void choose_flame_move(ActorRecord *body, ObjectPosition *position, SpriteFrameS
                     target_position->tile_x, target_position->tile_y) != 0) {
                 if (get_actor_height_difference(primary_actor_record, actor_data) < 0x81) {
                     if (check_diagonal_side_height(
-                            (actor_data->facing >> 9) & 0xFFFF, sprite->tile_x, sprite->tile_y,
+                            (actor_data->facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x, sprite->tile_y,
                                 actor_data->ground_height - HEIGHT_STEP) != 0) {
                         actor_data->movement_queue_state &= PATH_LENGTH_MASK;
                         return;
@@ -1068,7 +1068,7 @@ void complete_flame_attack_animation(ActorRecord *body, ObjectPosition *motion, 
         if (body->action_timer > 0) {
             return;
         }
-        play_sound_if_enabled(0x804);
+        play_sound_if_enabled(AUDIO_MONSTER_STRIKE_2);
         resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
         body->action_phase++;
         return;
@@ -1184,7 +1184,7 @@ void cast_flame_targeted_spell(ActorRecord *body, ObjectPosition *position, Spri
                 return;
             }
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            play_sound_if_enabled(0x703);
+            play_sound_if_enabled(AUDIO_SPELL_CAST);
             body->action_timer = 0xE;
             body->action_phase++;
             return;
@@ -1368,7 +1368,7 @@ void fade_sprites_and_remove_entity(ActorRecord *actor, ObjectPosition *unused_p
                 announce_familiar_defeat(entity);
             }
         }
-        play_sound_if_enabled(0x805);
+        play_sound_if_enabled(AUDIO_DEFEAT);
 
         sprite->tpage_abr = BLEND_ADD_QUARTER;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -1837,7 +1837,7 @@ void spawn_jittered_shaded_point(
     ObjectPosition *y_dest;
     ObjectPosition *z_dest;
 
-    object_fields = allocate_list_node(0x211, &source_obj->next);
+    object_fields = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &source_obj->next);
     if (object_fields != NULL) {
         object_fields->update_callback = advance_randomized_motion_and_complete;
         x_jitter = rand() & 0x1F;
@@ -1878,7 +1878,7 @@ void project_and_queue_textured_quad(FlameStripPiece *quad, ObjectPosition *posi
 {
     GpuContext *packet_context;
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
-    R06_80174334_S_80174334_5 *packet;
+    ShadedSpriteQuadPacket *packet;
     void *packet_data;
     SpritePartTexture *texture;
     s32 ot_index;
@@ -1933,20 +1933,20 @@ void project_and_queue_textured_quad(FlameStripPiece *quad, ObjectPosition *posi
 
     ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
                              &scratch->vertices[2], &scratch->vertices[3],
-                             &packet->xy0.word, &packet->xy1.word,
-                             &packet->xy2.word, &packet->xy3.word,
+                             (s32 *)&packet->x0, (s32 *)&packet->x1,
+                             (s32 *)&packet->x2, (s32 *)&packet->x3,
                              &scratch->depth_cue, &scratch->gte_flag) - depth_bias - 6;
     scratch->ot_index = ot_index;
 
     if ((u32)ot_index < 0x1E0) {
-        if ((((u16)(packet->xy0.parts.x + 0x20) < 0x181) &&
-             ((u16)(packet->xy0.parts.y + 0x20) < 0x121)) |
-            (((u16)(packet->xy1.parts.x + 0x20) < 0x181) &&
-             ((u16)(packet->xy1.parts.y + 0x20) < 0x121)) |
-            (((u16)(packet->xy2.parts.x + 0x20) < 0x181) &&
-             ((u16)(packet->xy2.parts.y + 0x20) < 0x121)) |
-            (((u16)(packet->xy3.parts.x + 0x20) < 0x181) &&
-             ((u16)(packet->xy3.parts.y + 0x20) < 0x121))) {
+        if ((((u16)(packet->x0 + 0x20) < 0x181) &&
+             ((u16)(packet->y0 + 0x20) < 0x121)) |
+            (((u16)(packet->x1 + 0x20) < 0x181) &&
+             ((u16)(packet->y1 + 0x20) < 0x121)) |
+            (((u16)(packet->x2 + 0x20) < 0x181) &&
+             ((u16)(packet->y2 + 0x20) < 0x121)) |
+            (((u16)(packet->x3 + 0x20) < 0x181) &&
+             ((u16)(packet->y3 + 0x20) < 0x121))) {
             sprite->flags &= ~SPRITE_OFFSCREEN;
 
             scratch->uv_u_extent += scratch->uv_u_start;
@@ -1962,45 +1962,45 @@ void project_and_queue_textured_quad(FlameStripPiece *quad, ObjectPosition *posi
 
             if (sprite->clut) {
                 if (scratch->render_flags & 0x100) {
-                    packet->unk_0E = sprite->clut;
+                    packet->tex0.halves.attr = sprite->clut;
                 } else {
-                    packet->unk_0E = sprite->clut +
+                    packet->tex0.halves.attr = sprite->clut +
                                               texture->clut;
                 }
             } else {
-                packet->unk_0E = texture->clut;
+                packet->tex0.halves.attr = texture->clut;
             }
 
-            packet->unk_0C = scratch->uv_v_start +
+            packet->tex0.halves.uv = scratch->uv_v_start +
                                       scratch->uv_u_start;
-            packet->unk_18.u16 = scratch->uv_v_start +
+            packet->tex1.halves.uv = scratch->uv_v_start +
                                        scratch->uv_u_extent;
 
             if (sprite->tpage_abr) {
-                packet->unk_1A = sprite->tpage_abr +
+                packet->tex1.halves.attr = sprite->tpage_abr +
                                            (texture->tpage & 0xFF9F);
             } else {
-                packet->unk_1A = texture->tpage;
+                packet->tex1.halves.attr = texture->tpage;
             }
 
-            packet->unk_24.at00.v = scratch->uv_v_extent +
+            packet->tex2.halves.uv = scratch->uv_v_extent +
                                        scratch->uv_u_start;
-            packet->unk_30.at00.v = scratch->uv_v_extent +
+            packet->tex3.halves.uv = scratch->uv_v_extent +
                                        scratch->uv_u_extent;
 
-            if (packet->xy0.parts.x > packet->xy3.parts.x) {
-                packet->unk_18.u8--;
-                packet->unk_30.at00u.v--;
+            if (packet->x0 > packet->x3) {
+                packet->tex1.bytes.u--;
+                packet->tex3.bytes.u--;
             }
-            if (packet->xy0.parts.y > packet->xy3.parts.y) {
-                packet->unk_24.at01.v--;
-                packet->unk_30.at01.v--;
+            if (packet->y0 > packet->y3) {
+                packet->tex2.bytes.v--;
+                packet->tex3.bytes.v--;
             }
 
-            packet->unk_04.at00.v = quad->colors[0].word;
-            packet->unk_10 = quad->colors[1].word;
-            packet->unk_1C = quad->colors[2].word;
-            packet->unk_28 = quad->colors[3].word;
+            packet->color0.word = quad->colors[0].word;
+            packet->color1.word = quad->colors[1].word;
+            packet->color2.word = quad->colors[2].word;
+            packet->color3.word = quad->colors[3].word;
 
             SetPolyGT4(packet);
 
@@ -2012,7 +2012,7 @@ void project_and_queue_textured_quad(FlameStripPiece *quad, ObjectPosition *posi
                     (tex_flags | 2) : (tex_flags & 0xFD);
             }
 
-            packet->unk_04.at03.v |= sprite->color.c.code;
+            packet->color0.c.code |= sprite->color.c.code;
 
             addPrim(&scratch->ordering_table[scratch->ot_index], packet);
         }
@@ -2123,7 +2123,7 @@ void update_fading_four_strip_effect(FlameRingSegment *effect, ObjectPosition *o
 
     effect->texture_tick++;
     for (strip_index = 0; strip_index < 4; strip_index++) {
-        strip_obj = allocate_flagged_object_node(0x12);
+        strip_obj = allocate_flagged_object_node(NODE_WITH_SPRITE);
         if (strip_obj != 0) {
             init_obj = strip_obj;
             callback = project_textured_quad_chain;
@@ -2222,7 +2222,7 @@ void create_sixteen_segment_ring(ActorRecord *actor, ObjectPosition *center, Spr
         s32 trig_angle;
         s32 trig_value;
 
-        entity = allocate_flagged_object_node(18);
+        entity = allocate_flagged_object_node(NODE_WITH_SPRITE);
         if (entity == 0) {
             continue;
         }
@@ -2280,7 +2280,7 @@ void create_sixteen_segment_ring(ActorRecord *actor, ObjectPosition *center, Spr
         sub->vertices[1][1] = radial_offset;
 
         prim = entity->sprite;
-        prim->color.c.r = 128;
+        prim->color.c.r = COLOR_NEUTRAL_LEVEL;
         prim->scale_x = prim->scale_y = ONE;
         prim->color.c.g = base_level;
         prim->color.c.b = base_level;
@@ -2332,9 +2332,9 @@ void fade_flame_transition_tint(MonsterTintTransition *entity, ObjectPosition *u
             return;
         }
     } else {
-        colors->view.tint.parts.tint_r += (0x80 - colors->view.tint.parts.tint_r) / entity->ticks;
-        colors->view.tint.parts.tint_g += (0x80 - colors->view.tint.parts.tint_g) / entity->ticks;
-        colors->view.tint.parts.tint_b += (0x80 - colors->view.tint.parts.tint_b) / entity->ticks;
+        colors->view.tint.parts.r += (COLOR_NEUTRAL_LEVEL - colors->view.tint.parts.r) / entity->ticks;
+        colors->view.tint.parts.g += (COLOR_NEUTRAL_LEVEL - colors->view.tint.parts.g) / entity->ticks;
+        colors->view.tint.parts.b += (COLOR_NEUTRAL_LEVEL - colors->view.tint.parts.b) / entity->ticks;
 
         entity->ticks--;
         if (entity->ticks <= 0) {
@@ -2399,12 +2399,12 @@ void advance_flame_transition(ActorRecord *body, ObjectPosition *position, Sprit
             return;
         }
         target_color = actor_effect_color_targets[lookup_masked_byte_table(actor)];
-        scene_color->view.tint.parts.tint_r +=
-            (target_color->r - scene_color->view.tint.parts.tint_r) / body->action_timer;
-        scene_color->view.tint.parts.tint_g +=
-            (target_color->g - scene_color->view.tint.parts.tint_g) / body->action_timer;
-        scene_color->view.tint.parts.tint_b +=
-            (target_color->b - scene_color->view.tint.parts.tint_b) / body->action_timer;
+        scene_color->view.tint.parts.r +=
+            (target_color->r - scene_color->view.tint.parts.r) / body->action_timer;
+        scene_color->view.tint.parts.g +=
+            (target_color->g - scene_color->view.tint.parts.g) / body->action_timer;
+        scene_color->view.tint.parts.b +=
+            (target_color->b - scene_color->view.tint.parts.b) / body->action_timer;
         return;
     case ACTOR_REPLACE_CREATE_OVERLAY:
     {
@@ -2412,7 +2412,7 @@ void advance_flame_transition(ActorRecord *body, ObjectPosition *position, Sprit
         ObjectPosition *effect_position;
         s32 position_z;
 
-        node = allocate_flagged_object_node(0x12);
+        node = allocate_flagged_object_node(NODE_WITH_SPRITE);
         if (node == NULL) {
             return;
         }

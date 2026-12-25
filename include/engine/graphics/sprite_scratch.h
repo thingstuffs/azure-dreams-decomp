@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "shared/vector.h"
+#include "shared/sprite_frame_state.h"
 #include "sdk/libgte_matrix.h"
 
 /* The projection inputs receive XY as one word and Z as a short. */
@@ -51,7 +52,7 @@ typedef struct SpriteQuadScratch {
     /* 0x10A */ u16 extent_y;
     /* 0x10C */ u8 pad_10C[8];
     /* 0x114 */ s32 winding; /* NormalClip result of the projected quad */
-    /* 0x118 */ void *texture_entries; /* 12-byte texture entry table of the strip projectors */
+    /* 0x118 */ struct SpritePartCommand *texture_entries; /* texture commands of the strip projector */
     /* 0x11C */ MATRIX view_matrix; /* ReadRotMatrix copy composed with the rotation */
     /* 0x13C */ u32 vertex_y_offset; /* set by the callers of project_sprite_commands before the call */
 } SpriteQuadScratch;
@@ -75,6 +76,12 @@ typedef struct SpriteLinkedScreenPoint {
     u16 y;
     u32 pad;
 } SpriteLinkedScreenPoint;
+
+/* A projected corner. */
+typedef union SpriteLinkedCorner {
+    s32 word; /* UNION: RotTransPers writes both halves at once; the ring builder keeps and tests the word, the quad builders read x and y */
+    SpriteScratchScreenPoint point;
+} SpriteLinkedCorner;
 
 /* The linked renderer's scratch slots are displaced by four bytes from the
  * other quad renderers: vertices begin at +0x74 and projected XY at +0x9C. The town menu and map
@@ -103,11 +110,15 @@ typedef struct SpriteLinkedScratch {
     /* 0x0C0 */ u8 pad_0C0[4];
     /* 0x0C4 */ s32 ordering_depth;
     /* 0x0C8 */ MATRIX work_matrix;
-    /* 0x0E8 */ SpriteScratchScreenPoint screen[4]; /* RotTransPers4 outputs of the menu and map builders */
+    /* 0x0E8 */ SpriteLinkedCorner screen[4]; /* RotTransPers4 outputs of the menu and map builders; in the ring builder the inner and middle point of this step, then of the step before */
     /* 0x0F8 */ SVECTOR work_angles; /* RotMatrix angles for work_matrix in draw_sprites_with_dimmed_copies */
     /* 0x100 */ SVECTOR angles;
     /* 0x108 */ u8 pad_108[0xC];
-    /* 0x114 */ u8 pad_114[0x18]; /* slots only the town ring builder uses; its record is TownRingProjection */
+    /* 0x114 */ SpriteColor ring_color; /* from here on only the town ring builder: this step and the step before */
+    /* 0x118 */ SpriteColor previous_ring_color;
+    /* 0x11C */ u8 pad_11C[8];
+    /* 0x124 */ SpriteLinkedCorner outer;
+    /* 0x128 */ SpriteLinkedCorner previous_outer;
 } SpriteLinkedScratch;
 #define LINKED_SPRITE_SCRATCH ((SpriteLinkedScratch *)0x1F800000)
 

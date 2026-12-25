@@ -5,7 +5,7 @@
 /* Run the optional pre-step when the guard passes, then the main step. */
 void process_entry_after_nonzero_level_step(TownObjectSet *set, s32 entry_index)
 {
-    if (get_town_state_count() != 0) {
+    if (get_deepest_floor() != 0) {
         func_80016A78();
     }
     process_checked_entry(set, entry_index);

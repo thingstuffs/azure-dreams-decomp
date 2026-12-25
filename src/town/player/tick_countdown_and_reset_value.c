@@ -3,6 +3,7 @@
 #include "town/player.h"
 #include "shared/sprite_frame_state.h"
 #include "town/player/record.h"
+#include "shared/direction.h"
 
 
 
@@ -13,6 +14,6 @@ void tick_countdown_and_reset_value(TownPlayerRecord *player, ObjectPosition *po
     player->timer--;
     if (player->timer <= 0) {
         initialize_record_with_handler_table(player, position, sprite);
-        player->facing = 0x400;
+        player->facing = ANGLE_QUARTER_TURN;
     }
 }

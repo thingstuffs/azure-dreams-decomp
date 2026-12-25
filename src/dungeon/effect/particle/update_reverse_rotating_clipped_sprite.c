@@ -6,17 +6,17 @@
 #include "dungeon/effect/screen.h"
 
 #include "dungeon/effect/particle/display_copy_records.h"
+#include "shared/direction.h"
 
 /* Updates effect rotation and rectangle, then flags timer expiration. */
 void update_reverse_rotating_clipped_sprite(RotatingClippedSpriteBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
-    Rect rect;
+    Rect rect = { 896, 320, 64, 64 };
     SignedPair16 center;
     u16 angle;
     u16 next_angle;
     s32 angle_sign;
 
-    rect = reverse_rotating_sprite_clip_rect;
     center.x = rect.x + (rect.w >> 1);
     center.y = rect.y + (rect.h >> 1);
 
@@ -25,7 +25,7 @@ void update_reverse_rotating_clipped_sprite(RotatingClippedSpriteBody *effect, O
     angle_sign = next_angle << 16;
     angle = next_angle;
     if (angle_sign <= 0) {
-        angle += 0x1000;
+        angle += ANGLE_FULL_TURN;
     }
     sprite->angle_z = angle;
 

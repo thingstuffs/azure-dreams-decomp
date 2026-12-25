@@ -12,24 +12,23 @@
 #include "sdk/libgte.h"
 #include "frontend/card.h"
 
-typedef struct SettingsVisualLookup {
-    void *sources[10];
-    s16 radii[10];
-    u8 pad_3C[4];
-    s32 masks[10];
-} SettingsVisualLookup;
-
 static inline s32 grayscale_step(s32 step) {
     return step + ((step << 8) + (step << 16));
 }
 
 /* Updates effect brightness and rotation and spawns ten visual elements. */
 void update_settings_effect(SettingsVisualEffectBody *effect) {
-    SettingsVisualLookup effect_tables;
-    void **source;
-    void **source_dst;
-    s32 *mask;
-    s32 *mask_dst;
+    SettingsMenuBody *owner = effect->owner;
+    SpritePartCommand *sources[10] = {
+        &settings_effect_sprite_entries[0], &settings_effect_sprite_entries[10], &settings_effect_sprite_entries[7],
+        &settings_effect_sprite_entries[8], &settings_effect_sprite_entries[9], &settings_effect_sprite_entries[14],
+        &settings_effect_sprite_entries[13], &settings_effect_sprite_entries[12], &settings_effect_sprite_entries[17],
+        &settings_effect_sprite_entries[16]
+    };
+    s16 radii[10] = { 100, 100, 60, 50, 20, -15, -40, -50, -80, -100 };
+    s32 masks[10] = {
+        0xFFFFFF, 0xFF, 0xFF0000, 0xFF0000, 0xFF0000, 0xFF, 0xFF, 0xFF, 0xFF00, 0xFF00
+    };
     s16 phase_frame;
     s32 color_step_or_index;
     s32 brighten_rgb;
@@ -40,27 +39,8 @@ void update_settings_effect(SettingsVisualEffectBody *effect) {
     ObjectNodeHeader *element;
     SettingsElementBody *element_state;
     SpriteFrameState *sprite;
-    SettingsMenuBody *owner;
     void (*callback)(unsigned short *);
 
-    source_dst = effect_tables.sources;
-    source = settings_effect_element_sprite_sources;
-    owner = effect->owner;
-    do {
-        __builtin_memcpy(source_dst, source, 4 * sizeof(*source));
-        source += 4;
-        source_dst += 4;
-    } while (source != &settings_effect_element_sprite_sources[8]);
-    __builtin_memcpy(source_dst, source, 2 * sizeof(*source));
-    __builtin_memcpy(effect_tables.radii, settings_effect_element_radii, sizeof(effect_tables.radii));
-    mask_dst = effect_tables.masks;
-    mask = settings_effect_color_masks;
-    do {
-        __builtin_memcpy(mask_dst, mask, 4 * sizeof(*mask));
-        mask += 4;
-        mask_dst += 4;
-    } while (mask != &settings_effect_color_masks[8]);
-    __builtin_memcpy(mask_dst, mask, 2 * sizeof(*mask));
     if (owner->flags & 1) {
         effect->phase = 0xFF;
     }
@@ -106,17 +86,17 @@ void update_settings_effect(SettingsVisualEffectBody *effect) {
     color_step_or_index = 9;
     callback = mark_node_for_removal;
     while (color_step_or_index >= 0) {
-        element = allocate_flagged_object_node(0x111);
+        element = allocate_flagged_object_node(NODE_WITH_PLAIN_SPRITE | NODE_ANIMATION);
         if (element != NULL) {
             sprite = element->sprite;
             element->update_callback = callback;
             register_node(element, draw_linked_sprites);
-            x_product = rcos(effect->angle) * effect_tables.radii[color_step_or_index];
+            x_product = rcos(effect->angle) * radii[color_step_or_index];
             axis_offset = x_product >> 0xC;
             element->position->x.w.i =
                 ((axis_offset - (x_product >> 0xD)) + 0xA0);
             element_state = NODE_BODY(element);
-            y_product = rsin(effect->angle) * effect_tables.radii[color_step_or_index];
+            y_product = rsin(effect->angle) * radii[color_step_or_index];
             axis_offset = y_product >> 0xC;
             element->position->y.w.i =
                 ((axis_offset + (y_product >> 0xE)) + 0x78);
@@ -128,11 +108,11 @@ void update_settings_effect(SettingsVisualEffectBody *effect) {
             }
             sprite->tpage_abr = BLEND_ADD_QUARTER;
             sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
-            sprite->source = effect_tables.sources[color_step_or_index];
+            sprite->source = sources[color_step_or_index];
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
             sprite->color.word =
-                effect->color & effect_tables.masks[color_step_or_index];
+                effect->color & masks[color_step_or_index];
             element_state->index = color_step_or_index;
         }
         color_step_or_index -= 1;

@@ -22,7 +22,7 @@
 #include "dungeon/monster/blume.h"
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
-#include "dungeon/monster/glacier.h"
+#include "dungeon/modules.h"
 #include "dungeon/actor/motion.h"
 #include "dungeon/actor/state.h"
 #include "shared/actor_action_flags.h"
@@ -117,7 +117,7 @@ void dispatch_monster_actions_with_special(ActorRecord *body, ObjectPosition *po
             return;
         }
         if ((sprite->tile_x == reference_tile_object.tile_x && sprite->tile_y == reference_tile_object.tile_y)) {
-            set_action_sprite_frame(body, position, sprite, actor);
+            choose_monster_move(body, position, sprite, actor);
             return;
         }
         action_flags = actor->action_flags;
@@ -134,7 +134,7 @@ void dispatch_monster_actions_with_special(ActorRecord *body, ObjectPosition *po
             action_flags = actor->action_flags | ACTOR_ACTION_AUTOMATIC;
             actor->action_flags = action_flags;
             if ((action_flags & ACTOR_ACTION_PENDING) == 0) {
-                set_action_sprite_frame(body, position, sprite, actor);
+                choose_monster_move(body, position, sprite, actor);
                 return;
             }
         }
@@ -171,7 +171,7 @@ void dispatch_monster_actions_with_special(ActorRecord *body, ObjectPosition *po
             begin_actor_spell_action(body, position, sprite, blume_spell_direction_frames, dispatch_monster_actions_with_special);
             return;
         default:
-            set_action_sprite_frame(body, position, sprite, actor);
+            choose_monster_move(body, position, sprite, actor);
             return;
         }
     }

@@ -17,11 +17,11 @@ void load_scene_data_block(s32 scene, s32 mode)
     scale_stored_value_and_base();
 
     if (mode == 2) {
-        devkit_scene_list_owner[0]->rows = devkit_block_override_scene_rows;
+        devkit_scene_overlay_work.list_owner->rows = devkit_block_override_scene_rows;
     } else {
-        devkit_scene_list_owner[0]->rows = devkit_block_scene_row_tables[scene];
+        devkit_scene_overlay_work.list_owner->rows = devkit_block_scene_row_tables[scene];
     }
-    for (row = devkit_scene_list_owner[0]->rows; row->tag != 0x80; row++) {
-        row->key = devkit_block_row_index_lookup[0][row->key];
+    for (row = devkit_scene_overlay_work.list_owner->rows; row->tag != 0x80; row++) {
+        row->key = devkit_scene_overlay_work.row_key_lookup[row->key];
     }
 }

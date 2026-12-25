@@ -12,7 +12,7 @@ void create_rotating_clipped_sprite(ObjectPosition *source_pos, s16 variant) {
     RotatingClippedSpriteBody *state;
     ObjectNodeHeader *object;
 
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != 0) {
         state = NODE_BODY(object);
         state->ticks_remaining = 0x1E;

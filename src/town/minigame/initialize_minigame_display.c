@@ -1,4 +1,5 @@
 #include "town/minigame/object_setup.h"
+#include "engine/graphics.h"
 #include "shared/object_node.h"
 #include "engine/menu.h"
 #include "common.h"
@@ -10,23 +11,21 @@
 #include "main/data.h"
 
 
-
 /* Initializes display resources and creates rectangle and image objects. */
 void initialize_minigame_display(SpritePartTexture *glyphs)
 {
-    TownBannerPositions setup_words;
+    TownBannerPositions setup_words = { { 316, 152 }, { 240, 16 } };
     ObjectNodeHeader *rect_obj;
     MenuLineBody *rect_data;
     ObjectNodeHeader *image_obj;
-    MinigameTextValueObject *image_data;
+    TextGlyphBody *label;
     void *image_resource;
 
-    setup_words = minigame_banner_entry_positions;
     create_positioned_callback_object(&setup_words.text, noop_minigame_display_callback,
                   decode_fullwidth_text(glyphs, minigame_display_banner_message_address, 0));
     create_positioned_callback_object(&setup_words.sprite, noop_minigame_display_callback, banner_sprite_commands);
 
-    rect_obj = allocate_flagged_object_node(1);
+    rect_obj = allocate_flagged_object_node(NODE_PLAIN_SPRITE);
     if (rect_obj != NULL) {
         rect_data = NODE_BODY(rect_obj);
         rect_obj->update_callback = D_800223E0;
@@ -39,17 +38,17 @@ void initialize_minigame_display(SpritePartTexture *glyphs)
         rect_data->panel.color = 0x402020;
     }
 
-    image_obj = allocate_flagged_object_node(1);
+    image_obj = allocate_flagged_object_node(NODE_PLAIN_SPRITE);
     if (image_obj != NULL) {
-        image_data = NODE_BODY(image_obj);
+        label = NODE_BODY(image_obj);
         image_obj->update_callback = update_minigame_text_value;
-        register_node(image_obj, text_sprite_builder_address);
-        image_data->x = 0xF0;
-        image_data->y = 0x20;
-        image_data->scale_y = 3;
+        register_node(image_obj, build_text_glyph_sprites);
+        label->x = 0xF0;
+        label->y = 0x20;
+        label->blend_mode = 3;
         image_resource = minigame_reward_total_text;
-        image_data->scale_x = 0x7C80;
-        image_data->color = 0x808080;
-        image_data->text = image_resource;
+        label->clut = CLUT_ID(0, 498);
+        label->color = COLOR_NEUTRAL;
+        label->text = image_resource;
     }
 }

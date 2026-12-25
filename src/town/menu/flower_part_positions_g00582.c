@@ -8,6 +8,7 @@
 #include "town/menu.h"
 
 #include "shared/object_node.h"/* present_flower_set: create a flower gift object and initialize its state and callback data. */
+#include "shared/direction.h"
 /*
  * Creates a town effect with update_linked_part_position, saves the supplied state value, selects
  * category 0xB/index two sprite data, and registers and invokes its part update.
@@ -49,8 +50,8 @@ void update_linked_part_position(TownObjectRecord *part, ObjectPosition *positio
         if (anchor != 0) {
             anchor_body = NODE_BODY(anchor);
             anchor_position = anchor->position;
-            position->x.w.i = anchor_position->x.w.i + rsin(anchor_body->heading + 0x200) / 170;
-            position->y.w.i = anchor_position->y.w.i + rcos(anchor_body->heading + 0x200) / 170;
+            position->x.w.i = anchor_position->x.w.i + rsin(anchor_body->heading + ANGLE_STEP) / 170;
+            position->y.w.i = anchor_position->y.w.i + rcos(anchor_body->heading + ANGLE_STEP) / 170;
             position->z.w.i = anchor_position->z.w.i - 46;
         }
     }

@@ -10,7 +10,7 @@
 
 /* Fade both linked actor entries using the two selection states. */
 const u8 cached_party_shade_keys[2][2] = {{0, 1}, {1, 0}};
-const SpriteColor cached_party_shade_colors[2] = {{0x00808080}, {0x00282828}};
+const SpriteColor cached_party_shade_colors[2] = {{COLOR_NEUTRAL}, {0x00282828}};
 
 /* Focus positions at the end of each of the two movement steps. */
 const s16 cached_party_focus_positions[2][2] = {{212, 68}, {-236, -92}};

@@ -6,6 +6,7 @@
 #include "shared/slus_callbacks.h"
 #include "engine/node.h"
 #include "shared/direction.h"
+#include "dungeon/level/movement_limits.h"
 
 
 
@@ -55,8 +56,8 @@ void spawn_ghosh_item(void)
         owner_state->tail.scratch.ghosh.unk_AA = 0x4D;
 
         x = source_pos->x.w.i;
-        object_state->tile_x = x / 64;
-        object_state->tile_y = source_pos->y.w.i / 64;
+        object_state->tile_x = x / TILE_SIZE;
+        object_state->tile_y = source_pos->y.w.i / TILE_SIZE;
         render_part->color.c.r = render_part->color.c.g = render_part->color.c.b = COLOR_NEUTRAL_LEVEL;
         render_part->source = &ghosh_dropped_item_sprite_source;
         object_state->item_subtype = 0xF;

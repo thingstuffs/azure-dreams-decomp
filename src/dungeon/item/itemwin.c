@@ -241,14 +241,14 @@ void init_item_window_display_defaults(ItemWindowBody *unused, MenuPartsDrawRoot
     s32 *state_first_word;
 
     patch->words[0] = patch_defaults->words[0];
-    state_first_word = &state_defaults->unk0;
+    state_first_word = &state_defaults->rotation_xy;
     patch->words[1] = patch_defaults->words[1];
     patch->words[2] = patch_defaults->words[2];
     patch->words[3] = patch_defaults->words[3];
 
-    position->words.unk0 = *state_first_word;
-    position->words.unk4 = state_defaults->unk4;
-    position->words.unk8 = state_defaults->unk8;
+    position->words.rotation_xy = *state_first_word;
+    position->words.rotation_z_offset_x = state_defaults->rotation_z_offset_x;
+    position->words.offset_yz = state_defaults->offset_yz;
 
     owner->block = patch;
     owner->vector = position;
@@ -336,9 +336,9 @@ s32 allocate_item_window_buffers(ItemWindowBody *window, s32 entry_count)
         call_result = append_allocated_node_body(buffer, 6);
         window->commands = call_result;
         if (call_result != 0) {
-            window->part_vector.words.unk0 = display_vector_defaults.unk0;
-            window->part_vector.words.unk4 = display_vector_defaults.unk4;
-            window->part_vector.words.unk8 = display_vector_defaults.unk8;
+            window->part_vector.words.rotation_xy = display_vector_defaults.rotation_xy;
+            window->part_vector.words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
+            window->part_vector.words.offset_yz = display_vector_defaults.offset_yz;
             set_menu_part_vectors(window->parts, &window->part_vector, 13);
             success = 1;
         }

@@ -178,7 +178,7 @@ void audio_disable_reverb(void)
 /* Returns the indexed audio_channel_controls word at offset 4. */
 int audio_get_channel_pan(int unused, short index)
 {
-    return audio_channel_controls[index].unk_04;
+    return audio_channel_controls[index].pan;
 }
 
 /* Returns the indexed audio_channel_controls pitch-bend word at offset 0x1C. */

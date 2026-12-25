@@ -33,9 +33,9 @@ extern s16 radial_sequence_frame_activity_count;
 extern s16 radial_emitter_ring_ready_flag;
 extern s16 radial_glow_quad_count;
 #include "dungeon/data.h"
-extern SpriteColor D_80026474; /* the second colour of the radial effect */
+extern SpriteColor radial_effect_secondary_color; /* the second colour of the radial effect */
 
-/* Body of the node create_object_ring_effect allocates for its target: create_radial_effect_from_source runs it
+/* Body of the node create_object_ring_effect allocates for its target: update_radial_color_effect runs it
  * through colour buildup, flicker and fade. */
 typedef struct RadialColorEffectBody {
     ActorRecord *target;
@@ -45,7 +45,7 @@ typedef struct RadialColorEffectBody {
     s16 timer;
     u16 ticks;
 } RadialColorEffectBody;
-void create_radial_effect_from_source(RadialColorEffectBody *, ObjectPosition *);
+void update_radial_color_effect(RadialColorEffectBody *, ObjectPosition *);
 s32 queue_glow_grid_quads(void);
 
 /* World points of the glow grid: rows of sixteen. */

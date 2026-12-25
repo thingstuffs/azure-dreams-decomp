@@ -6,6 +6,7 @@
 #include "engine/window.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/direction.h"
 
 /* Registers a window node, attaches it to its owner, and initializes its model, transform and appearance. */
 void create_window_object(ObjectNodeHeader *object_addr, WindowModel *model, ScriptController *config) {
@@ -25,7 +26,7 @@ void create_window_object(ObjectNodeHeader *object_addr, WindowModel *model, Scr
     state->render.model = model;
     model->ordering_depth = 6;
     state->render.model->offset_x = 0;
-    state->render.model->rotation_x = 0x400;
+    state->render.model->rotation_x = ANGLE_QUARTER_TURN;
     state->render.image = 0;
     state->render.draw_callback = 0;
     prepend_embedded_object_node(config, state);

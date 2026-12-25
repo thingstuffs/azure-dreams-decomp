@@ -183,26 +183,26 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
                             screen = (s32 *)scratch->screen;
                             RotTransPers4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3], &screen[0],
                                 &screen[1], &screen[2], &screen[3], &scratch->depth_cue, &scratch->gte_flag);
-                            screen_coord = scratch->screen[0].x;
+                            screen_coord = scratch->screen[0].point.x;
                             screen_coord += scratch->screen_origin.x;
                             prim->x0 = screen_coord;
-                            screen_coord = scratch->screen[0].y;
+                            screen_coord = scratch->screen[0].point.y;
                             screen_coord += scratch->screen_origin.y;
                             prim->y0 = screen_coord;
-                            screen_coord = scratch->screen[1].x;
+                            screen_coord = scratch->screen[1].point.x;
                             screen_coord += scratch->screen_origin.x;
                             prim->x1 = screen_coord;
-                            screen_coord = scratch->screen[1].y;
+                            screen_coord = scratch->screen[1].point.y;
                             screen_coord += scratch->screen_origin.y;
                             prim->y1 = screen_coord;
-                            screen_coord = scratch->screen[2].x;
+                            screen_coord = scratch->screen[2].point.x;
                             screen_coord += scratch->screen_origin.x;
                             prim->x2 = screen_coord;
-                            screen_coord = scratch->screen[2].y;
+                            screen_coord = scratch->screen[2].point.y;
                             screen_coord += scratch->screen_origin.y;
                             prim->y2 = screen_coord;
-                            prim->x3 = (scratch->screen[3].x) + scratch->screen_origin.x;
-                            prim->y3 = (scratch->screen[3].y) + scratch->screen_origin.y;
+                            prim->x3 = (scratch->screen[3].point.x) + scratch->screen_origin.x;
+                            prim->y3 = (scratch->screen[3].point.y) + scratch->screen_origin.y;
                             if (SPRITE_ON_SCREEN(prim->x0, prim->y0) |
                                 SPRITE_ON_SCREEN(prim->x1, prim->y1) |
                                 SPRITE_ON_SCREEN(prim->x2, prim->y2) |

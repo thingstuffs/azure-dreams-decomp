@@ -32,7 +32,6 @@ struct SpriteFrameState;
 #include "shared/action_log_codes.h"
 
 
-extern void (*actor_command_handlers[])();
 
 /* Handles actor commands, turns toward the requested direction, and updates the sprite. */
 void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_data)
@@ -65,8 +64,7 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
     if (player->actor.action_id != idle_state) {
         sprite->frameTable = actor_default_frames;
         select_record_entry_and_value(sprite,
-            actor_default_frames[((input->view.camera_rotation.parts.viewAngle +
-                                   actor_data->facing + 0x100) >> 9) & 7], 0);
+            actor_default_frames[NEAREST_DIRECTION(input->view.camera_rotation.parts.viewAngle + actor_data->facing)], 0);
         player->actor.action_id = idle_state;
         player->actor.action_work.player.input_flags &= ~PLAYER_WAKE_DUE;
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
@@ -92,7 +90,7 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
 
     actor_flags = player->actor.action_work.player.input_flags;
     if (!(actor_flags & PLAYER_ON_GROUND)) {
-        reset_record_to_state_34(&player->actor, motion, sprite, actor_data);
+        begin_player_frog_landing_state(&player->actor, motion, sprite, actor_data);
         return;
     }
 
@@ -125,11 +123,11 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
                 direction &= 0xFF;
                 turn_angle = direction << 9;
                 target_angle.value = turn_angle;
-                angle = old_angle & 0xFFF;
+                angle = old_angle & ANGLE_MASK;
                 actor_data->facing = angle;
 
                 if (angle != target_angle.value) {
-                    wrapped_angle = old_angle & 0x800;
+                    wrapped_angle = old_angle & ANGLE_HALF_TURN;
                     if (!wrapped_angle) {
                         wrapped_angle = old_angle & 0x7FF;
                     } else {
@@ -137,7 +135,7 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
                     }
                     actor_data->facing = wrapped_angle;
 
-                    wrapped_angle = turn_angle & 0x800;
+                    wrapped_angle = turn_angle & ANGLE_HALF_TURN;
                     if (!wrapped_angle) {
                         wrapped_angle = turn_angle & 0x7FF;
                     } else {
@@ -152,9 +150,9 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
                     if (angle_distance < 0) {
                         angle_distance = 0 - angle_distance;
                     }
-                    if (angle_distance >= 0x801) {
+                    if (angle_distance > ANGLE_HALF_TURN) {
                         actor_data->facing =
-                        ((turn_angle & ~0xFFF) | (angle & 0xFFF));
+                        ((turn_angle & ~ANGLE_MASK) | (angle & ANGLE_MASK));
                     }
                     signed_angle = actor_data->facing;
                     facing = (u16)actor_data->facing;

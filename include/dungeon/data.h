@@ -44,7 +44,8 @@ extern u8 *item_type_text_suffixes[ ];
 
 extern u8 confusion_cure_text[ ];
 extern u16 magic_ball_delay[ ];
-extern u8 monster_module_read_descriptor[ ];
+struct CdReadCommand;
+extern struct CdReadCommand monster_module_read_descriptor;
 extern u8 poison_cure_text[ 25 ];
 
 extern s16 bounded_runtime_counter;
@@ -195,7 +196,6 @@ extern u8 unicorn_frame_set_1[ ];
 struct TownObjectRecord;
 struct MovingCollider;
 void actor_surface_callback_address(struct TownObjectRecord *actor, struct MovingCollider *subject, struct ObjectPosition *motion, struct SpriteFrameState *context);
-s32 linked_object_draw_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern u8 player_move_frames[ ];
 
 /* Effect-bank data that no C file defines. */
@@ -340,8 +340,6 @@ extern char attack_loss_unnamed_text[];
 extern u8 strength_increased_ability_text[];
 extern u8 player_facing_camera_direction_frames[];
 extern u8 return_effect_sprite_source[];
-s32 actor_fade_draw_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-s32 attached_fade_draw_address(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern void *floor_exit_screen_rectangle;
 extern u8 fusion_period[];
 s32 ghosh_object_callback_2(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
@@ -370,6 +368,8 @@ extern ActorActionHandler gravity_motion_callbacks[];
 extern u8 zu_frame_set_3[];
 
 extern s16 particle_quad_count;
+/* [0] counts the live children of an effect; the packet data drawn with them starts at [2]. */
+extern u16 child_effects_alive_count[];
 extern ActorActionHandler floor_contact_callbacks[];
 extern ActorActionHandler actor_gravity_callbacks[];
 extern SpritePartTexture attached_effect_sprite_source;
@@ -380,10 +380,10 @@ extern const u8 zu_slot_f_roar_suffix_text[20];
 extern struct ActionLogEntry *beldo_reset_log_data_pointer[];
 extern struct ActionLogEntry view_marker_transition_log_script[];
 extern u8 monster_slot_g_module_base[];
-extern u8 mandara_wavy_strip_texture_rect[];
 extern u8 manoeva_transform_refused_lead_text[];
 extern s32 nyuel_cd_effect_resource_offsets;
 extern void *nyuel_transition_sprite_source[];
+extern s16 nyuel_transition_initial_state[]; /* the state the transition effect starts in */
 
 extern SpritePartCommand circular_segment_sprite_source[];
 extern s16 familiar_deployment_slots;
@@ -410,7 +410,7 @@ extern u8 garuda_abduct_flight_frames[];
 extern u8 garuda_abduct_launch_frames[];
 extern u8 glacier_hop_start_frames[];
 extern u8 golem_charge_direction_frames[];
-extern u8 ifrit_strip_texture_rect_alias[];
+extern RECT ifrit_strip_texture_rect_alias;
 extern u8 kewne_reset_direction_frames[];
 extern u8 kewne_slot_d_reset_direction_frames[];
 extern u8 kewne_slot_f_reset_direction_frames[];
@@ -469,6 +469,7 @@ extern SpritePartCommand salam_particle_sprite_source;
 extern SpritePartCommand linked_effect_segment_sprite_commands[];
 extern SpritePartCommand pulsing_effect_ellipse_commands[];
 extern char dungeon_familiar_command_direction_prompt_message[];
+extern char dungeon_familiar_command_directional_button_message[];
 extern char dungeon_familiar_command_collar_buttons_label_message[];
 extern const u8 no_effect_target_prefix[48];
 extern const u8 no_effect_target_period[4];

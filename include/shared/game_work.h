@@ -69,16 +69,11 @@ typedef struct GameView {
     /* 0x08C */ short unk_08C;
     /* 0x08E */ unsigned char pad_08E[0x2];
     /* UNION: initialize_floor_generation_state stores the whole tint word of g_game_work.view, and
-     * advance_paired_object_sequence steps its red byte (parts.tint_r) and copies it to the green and
+     * advance_paired_object_sequence steps its red byte (parts.r) and copies it to the green and
      * blue bytes. */
     /* 0x090 */ union ViewTint {
         unsigned int word;
-        struct {
-            unsigned char tint_r; /* view red modulation byte; gray-level updates use 0, 0x40 or 0x80 */
-            unsigned char tint_g; /* view green modulation byte; gray-level updates use 0, 0x40 or 0x80 */
-            unsigned char tint_b; /* view blue modulation byte; gray-level updates use 0, 0x40 or 0x80 */
-            unsigned char unk_93;
-        } parts;
+        CVECTOR parts; /* modulation of the view by channel; gray-level updates use 0, 0x40 or 0x80 */
     } tint;
     /* UNION: reset_camera_transition_fields stores both words of g_game_work.view.view_offset from the
      * default pair and update_current_and_saved_coordinates compares the first word with a saved coordinate
@@ -118,7 +113,7 @@ typedef struct MapVertex {
  * y). Cells are 6 bytes and cell (x, y) is cells + (x + (y << shiftX)) * 6;
  * count_unblocked_cells_in_generation_region counts free cells (the cell's flags word is at +4).
  * is_map_coordinate_out_of_bounds checks x < 1 << shiftX and y < 1 << shiftY. World coordinates are 64 units
- * per cell (EntityRec: tile * 64 + 32), so span is the map size in world units. */
+ * per cell (ObjectPosition: tile * 64 + 32), so span is the map size in world units. */
 /* Current map descriptor embedded in GameWork; scene setup binds its borrowed cell/geometry data.
  * Width/height shifts give cell bounds; cells span 64 world units and use a six-byte stride. */
 typedef struct MapGrid {

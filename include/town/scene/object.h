@@ -59,10 +59,10 @@ typedef struct TownObjectSet {
 
 extern PackedResourceEntry scene_object_image_data[];
 
-struct TownCollectionText;
+struct TextGlyphBody;
 
 /* tick_timed_object_and_mark_complete.c */
-void tick_timed_object_and_mark_complete(struct TownCollectionText *text);
+void old_snowball_update_round_text(struct TextGlyphBody *text);
 
 void initialize_scene_slot_thirteen(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
@@ -73,12 +73,12 @@ void initialize_scene_slot_ten(TownObjectRecord *object, ObjectPosition *positio
 void init_lit_mesh_sprite(TownObjectRecord *object, ObjectPosition *position, LitMeshSprite *mesh);
 
 /* Callback entry points. */
-void update_panel_aggregate_value(struct TownCollectionText *text);
+void old_snowball_update_total_text(struct TextGlyphBody *text);
 
 /* Functions and data declared for other files. */
 void unlink_scene_list_node(void *node_record);
 
-void create_value_object(s16 object_value);
+void old_tako_create_timed_sound(s16 object_value);
 
 void build_object_set_and_select_lists(struct TownObjectSet *records, TownSpawnEntry *ost_w, TownSpawnEntry **osel_w);
 void build_object_set_and_select_lists_rev_b(struct TownObjectSet *entries, TownSpawnEntry *ost_w, TownSpawnEntry **osel_w);
@@ -99,10 +99,8 @@ extern u8 collection_center_collision_bounds[];
 extern u8 town_hud_gauge_collision_bounds[];
 extern s32 falling_object_settled_sprite_sources[4];
 
-extern s16 collection_round_best_score;
-extern u8 D_802430A8[12];
-extern u8 D_80243200[12];
-extern u8 D_802434B0[12];
+extern s16 old_snowball_best_score; /* save data +0x33A0; the released game keeps the display style of the tower screen there and its
+                                       * own snowball record at +0x35C0 */
 extern u8 colored_object_sprite_frames[];
 extern void *colored_object_sprite_frames_source_alias[];
 extern u8 kind_table_target_initial_frames[];
@@ -140,20 +138,20 @@ extern u8 town_map_cache_buffer;
 struct TownCollectionActor;
 struct ObjectPosition;
 struct SpriteFrameState;
-void update_collection_actor(struct TownCollectionActor *in0, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
+void old_snowball_update_actor(struct TownCollectionActor *in0, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
 struct BettingGame;
-void update_betting_game(struct BettingGame *game);
+void old_wheel_update_controller(struct BettingGame *game);
 struct BettingPanel;
 struct LitMeshSprite;
-void update_item_panel_selection(struct BettingPanel *control_data, struct ObjectPosition *position, struct LitMeshSprite *output_data);
+void old_wheel_update_choice_panel(struct BettingPanel *control_data, struct ObjectPosition *position, struct LitMeshSprite *output_data);
 struct FallingSceneController;
-struct FallingScenePanel;
+struct MenuLineBody;
 struct SlotReelBody;
-void step_tile_column_animation(struct SlotReelBody *reel);
+void old_slots_update_reel_scroll(struct SlotReelBody *reel);
 struct SlotGaugeBody;
-void animate_hud_gauge(struct SlotGaugeBody *, ObjectPosition *, LitMeshSprite *);
+void old_slots_update_start_lever(struct SlotGaugeBody *, ObjectPosition *, LitMeshSprite *);
 struct PairedIndicators;
-void animate_paired_threshold_indicators(struct PairedIndicators *hud, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void old_slots_update_pay_line(struct PairedIndicators *hud, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 extern TownSpawnEntry scene_object_set_work_buffer[];
 extern u8 cdhd_count_second_label[0x10];
@@ -161,6 +159,6 @@ extern u8 object_count_trace_second_format[0x10];
 extern u8 object_select_count_expression_second_label[0x10];
 extern u8 object_set_count_expression_second_label[0x10];
 
-void create_colored_object_at_position(s32 color, s32 x, s32 y, s32 z);
+void old_tako_create_tinted_particle(s32 color, s32 x, s32 y, s32 z);
 
 #endif

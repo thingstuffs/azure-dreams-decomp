@@ -48,7 +48,7 @@ void create_colored_effect_with_sound(ObjectNodeHeader *anchor, s32 color, unsig
         render_data->scale_x = render_data->scale_y = ONE;
         render_data->color.word = packed_color;
         effect_data->color = packed_color;
-        render_data->clut = 0x7DCE;
+        render_data->clut = CLUT_ID(224, 503);
         sprite_data = fading_sprite_entries;
         render_data->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(render_data, sprite_data, 0);

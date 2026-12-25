@@ -10,15 +10,15 @@
 
 
 /* Advance a delayed fade after the linked object signals, then flag completion. */
-void fade_delayed_scene_tile_on_completion(SceneTileObject *effect) {
+void fade_delayed_scene_tile_on_completion(MenuLineBody *effect) {
     TownCollectionSequence *linked_object;
     u16 flags;
 
-    linked_object = effect->linked;
+    linked_object = effect->owner;
     switch (effect->state) {
     case 0:
-        effect->delay--;
-        if (effect->delay <= 0) {
+        effect->timer--;
+        if (effect->timer <= 0) {
             flags = effect->panel.flags;
             flags &= 0xFFFD;
             effect->panel.flags = flags; effect->state++;

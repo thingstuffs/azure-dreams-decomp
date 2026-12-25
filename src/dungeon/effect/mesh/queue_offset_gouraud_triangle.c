@@ -35,7 +35,7 @@ s32 queue_offset_gouraud_triangle(s32 vertex_color0, s32 vertex_color1, s32 vert
     screen_xy2 = &scratch->screen[2].word;
     depth_cue = &scratch->depth_cue;
     transform_flags = scratch;
-    packet->clut = 0x7DCF;
+    packet->clut = CLUT_ID(240, 503);
     packet->u0 = 0xC0;
     packet->v0 = 0x7F;
     packet->u1 = 0xFF;

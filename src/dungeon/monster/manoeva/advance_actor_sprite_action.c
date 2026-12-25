@@ -46,7 +46,7 @@ void advance_actor_sprite_action(ActorRecord *body, ObjectPosition *motion, Spri
             create_action_sprite_effect(NODE_HEADER(body));
             body->action_timer = 0;
             body->action_phase++;
-            play_sound_if_enabled(0x804);
+            play_sound_if_enabled(AUDIO_MONSTER_STRIKE_2);
             return;
         }
         break;

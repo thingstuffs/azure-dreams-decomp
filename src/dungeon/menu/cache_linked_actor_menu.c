@@ -307,9 +307,9 @@ s32 prepare_actor_command_parts(CachedLinkedActorPanel *panel, s32 count)
         if (vectors != 0) {
             panel->panel_packets = append_allocated_node_body(resources, 12);
             if (panel->panel_packets != 0) {
-                panel->part_vectors.words.unk0 = display_vector_defaults.unk0;
-                panel->part_vectors.words.unk4 = display_vector_defaults.unk4;
-                panel->part_vectors.words.unk8 = display_vector_defaults.unk8;
+                panel->part_vectors.words.rotation_xy = display_vector_defaults.rotation_xy;
+                panel->part_vectors.words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
+                panel->part_vectors.words.offset_yz = display_vector_defaults.offset_yz;
                 bind_actor_command_part_vectors(panel->parts, vectors, &panel->part_vectors);
                 ready = 1;
             }
@@ -327,14 +327,14 @@ void initialize_actor_command_background(CachedLinkedActorPanel *panel, ItemMenu
     display->words[0] = display_block_defaults.words[0];
     display->words[1] = display_block_defaults.words[1];
     display->words[2] = display_block_defaults.words[2];
-    first_position_word = display_vector_defaults.unk0;
+    first_position_word = display_vector_defaults.rotation_xy;
     display->words[3] = display_block_defaults.words[3];
-    position->words.unk0 = first_position_word;
-    position->words.unk4 = vector_defaults->unk4;
-    position->words.unk8 = vector_defaults->unk8;
+    position->words.rotation_xy = first_position_word;
+    position->words.rotation_z_offset_x = vector_defaults->rotation_z_offset_x;
+    position->words.offset_yz = vector_defaults->offset_yz;
     links->display = &display->display;
     links->position = position;
-    links->unk_00 = 0;
+    links->draw_commands = 0;
     links->display->x = 2;
     links->display->y = -104;
     links->display->depth = 512;
@@ -645,7 +645,7 @@ void initialize_actor_command_row_layout(CachedLinkedActorPanel *panel)
             panel->parts[row + 26]->position->y = 10 + offset;
             panel->parts[row + 26]->vector->position.offset_y = 8 + offset;
             transform = panel->parts[row + 26]->vector;
-            transform->position.rotation_x = 1024;
+            transform->position.rotation_x = ANGLE_QUARTER_TURN;
             row++;
         } while (row < panel->action_count);
     }

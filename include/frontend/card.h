@@ -68,6 +68,12 @@ typedef struct CardBackgroundBody {
     MenuDisplayBlock primitives[7];
 } CardBackgroundBody;
 
+/* The static node of the card background and its body. */
+typedef struct CardBackgroundObject {
+    ObjectNodeHeader node;
+    CardBackgroundBody body;
+} CardBackgroundObject;
+
 /* bind_dialog_template.c */
 MenuDisplayNode *bind_dialog_template(CardChoiceDisplayNode **entries);
 
@@ -589,8 +595,8 @@ void card_boot_init_server(void);
 void card_boot_close_events(void);
 
 /* Functions and data declared for other files. */
-struct SettingsSyncObjectBody;
-void sync_settings_object_with_child(struct SettingsSyncObjectBody *body);
+struct MenuLineBody;
+void sync_settings_object_with_child(struct MenuLineBody *body);
 
 extern s32 card_dev_saved_slot_marker_commands[];
 

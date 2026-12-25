@@ -119,10 +119,10 @@ typedef struct GameState {
     u8 card_header[0x200];        /* 0x0000 card file header: magic word, title +0x04, CLUT +0x60, 3 icon frames +0x80 */
     u8 unk_0200[4];
     s32 checksum;                 /* 0x0204 XOR of 0x177E words from +0x208 */
-    s16 dungeon_save_marker;      /* 0x0208 1 when the save mode is 2 (card title "D" or "T"); cleared after a load */
+    s16 dungeon_save_marker;      /* 0x0208 1 when the save mode is 2 (card title "D" or "T"); a load clears it in the card file */
     s16 resume_in_dungeon;        /* 0x020A same (mode == 2) value; picks scene mode 5 or 6 on load */
     char player_name[16];         /* 0x020C default "Koh" */
-    u32 ticks;                    /* 0x021C main() adds animation_tick_scale once per frame; no reader found */
+    u32 ticks;                    /* 0x021C main() adds animation_tick_scale once per frame; the card screen shows it as play time (1/60 second) */
     u8 unk_0220[4];
     s32 saved_money;              /* 0x0224 town_money at save time */
     s32 saved_building_total;     /* 0x0228 */
@@ -160,8 +160,9 @@ typedef struct GameState {
     GameOptions options;          /* 0x3180 */
     TownProgressEntry town_progress[66]; /* 0x3188 one entry per scene entry index; fixed slots 13, 22 and 34 */
     u8 unk_3398[4];
-    s16 best_score_339C, best_score_339E; /* 0x339C */
-    u8 unk_33A0[4];               /* held: the town reads an s16, the dungeon a word */
+    s16 old_mole_best_score;      /* 0x339C: only the older town games use this and the next, the released game does not */
+    s16 old_tako_best_score;      /* 0x339E */
+    u8 unk_33A0[4];               /* 0x33A0 a word: the display style of the tower screen, 0 to 2 (Triangle + R2). The older town games keep the snowball record here as an s16 */
     u8 building_slots[34][2];     /* 0x33A4 */
     ItemDataSlotRecord item_data[20]; /* 0x33E8 */
     ResourceCategoryPair item_data_keys[20]; /* 0x3564 */
@@ -196,11 +197,5 @@ typedef struct GameState {
 
 /* The newest entry of this goods group picks the town's map entry lists and texture sets (0xB, 0xC or 0xD). */
 #define TOWN_MAP_GOODS_GROUP 10
-
-/* The card file is this block plus the unused tail. */
-typedef struct GameStateSaveFile {
-    GameState state;
-    u8 tail[0x37C];
-} GameStateSaveFile;                              /* 0x6000 */
 
 #endif

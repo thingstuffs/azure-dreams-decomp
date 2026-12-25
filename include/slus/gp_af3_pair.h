@@ -10,7 +10,6 @@
  * bits = category, low 23 bits = an id taken from the ADDRESS of one of two
  * marker tables D_801C4640 / D_801BEE40, mirroring the func_8003F6D4 pack
  * idiom: (cat<<23) | (id & 0x7FFFFF)). */
-typedef SoundStreamResourceEntry S_8006E704;
 
 /* A single byte, kept a plain scalar and not wrapped in a struct because the code only reads the byte itself. */
 /* sound_stream_buffer_entries: a 2-entry array of pointers into the entries of sound_stream_resource_entries,
@@ -18,7 +17,6 @@ typedef SoundStreamResourceEntry S_8006E704;
  * matters; a larger or unsized declaration does not match. */
 #include "slus/data.h"
 
-extern void drain_audio_commands_and_service_channels(void);
 #include "engine/audio.h"
 
 /* Selects a buffered entry, registering it with the slot marker and applying the requested mode. */

@@ -9,23 +9,22 @@
 extern s16 scene_selection_index;
 
 
-/* Current row in the 0x18-byte scene table, assigned by both lookup and charge selection. */
-extern s32 selected_scene_row_index;
+/* The dish the player has ordered, assigned by both lookup and charge selection. */
+extern s32 selected_dish_index;
 
-/* One 0x18-byte row of the town scene table; selected_scene_row_index picks the current row and the scene
- * readers return its words, its halfword or index the lookup values by its byte. */
-typedef struct SceneRow {
-    /* 0x00 */ s32 cue; /* returned by get_cue_table_entry the first time the row's cue flag is set */
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08;
-    /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ s32 unk_10;
-    /* 0x14 */ s16 unk_14; /* compared with 0x5C; copied into the player position destination */
-    /* 0x16 */ u8 lookup_index; /* index into the scene lookup values; tested against 2 */
-    /* 0x17 */ u8 pad_17;
-} SceneRow;
+/* A dish of the restaurant. The texts are addresses of script text; the scene readers hand them to the script that asks. */
+typedef struct RestaurantDish {
+    /* 0x00 */ s32 description; /* told at the first order of the dish */
+    /* 0x04 */ s32 order_text; /* repeats the order */
+    /* 0x08 */ s32 name; /* 0 for the dishes that no script names */
+    /* 0x0C */ s32 bill_lead_in; /* said before the total of the bill; an empty text for every dish */
+    /* 0x10 */ s32 price_lead_in; /* said before the price; an empty text for every dish */
+    /* 0x14 */ s16 dish_number; /* handed to the script in variable 0; 0x5C are the fried prawns */
+    /* 0x16 */ u8 remark_index; /* which of restaurant_dish_remarks the dish earns; tested against 2 */
+    /* 0x17 */ u8 unk_17; /* 1 in the last three rows, which name a dish of the menu a second time; nothing reads it */
+} RestaurantDish;
 
-extern SceneRow scene_rows[];
+extern RestaurantDish restaurant_dishes[19]; /* row 0 is empty */
 
 /* Current scene update state at 0x80019BB0. */
 extern s32 scene_update_state;

@@ -12,6 +12,7 @@
 #include "town/person.h"
 #include "town/player/input.h"
 #include "town/scene/motion.h"
+#include "shared/direction.h"
 
 /* Test the object status, reversing the result when the linked record has bit 3 set. */
 s32 check_door_status_inverted(TownObjectRecord *door) {
@@ -93,8 +94,8 @@ void check_door_entry_and_open(TownObjectRecord *entity, TownObjectRecord *colli
 // Increase the object's ramp value, then finalize and change state at the limit.
 void open_door_to_target(TownObjectRecord *object, TownObjectRecord *collision_body) {
     object->origin_heading += 0x40;
-    if ((s16) object->origin_heading >= 0x400) {
-        object->origin_heading = 0x400;
+    if ((s16) object->origin_heading >= ANGLE_QUARTER_TURN) {
+        object->origin_heading = ANGLE_QUARTER_TURN;
         change_door_map(object, collision_body->creation_argument);
         object->state_callback = &door_no_op;
     }
@@ -107,8 +108,8 @@ void door_no_op(void) {
 /* Increase the door opening angle and switch handlers when fully open. */
 void advance_door_open_angle(TownObjectRecord *door) {
     door->origin_heading += 0x40;
-    if ((s16) door->origin_heading >= 0x400) {
-        door->origin_heading = 0x400;
+    if ((s16) door->origin_heading >= ANGLE_QUARTER_TURN) {
+        door->origin_heading = ANGLE_QUARTER_TURN;
         door->state_callback = &tick_door_open_countdown;
     }
 }
@@ -138,7 +139,7 @@ void *find_door_keyed_node(s32 requested_value)
     TownObjectRecord *node_data;
     void *result;
 
-    node = active_node_list_head.head;
+    node = active_node_list_head;
     if (node != 0) {
         do {
             next_node = node->next;
@@ -279,7 +280,7 @@ void start_door_transition_effect(TownObjectRecord *door, TownObjectRecord *unus
         door->state_callback = update_door_transition_spin;
         load_indexed_resource_package(0);
         sound_set_cd_cue_parameters(0, cd_cue_base, 0x0600065E, 0x030008B6);
-        SD_Call(0x300);
+        SD_Call(AUDIO_PLAY_CD_CUE);
     }
 }
 
@@ -319,8 +320,8 @@ void into_dn_door_jobs(void) {
 s32 check_door_input_and_angle(TownObjectRecord *object, TownObjectRecord *collision_body) {
     if (get_box_overlap_axis(&collision_body->collider.head, &town_actor_control.collider) != 0) {
         TownPlayerRecord *player = &scene_object_payload_alias;
-        s32 global_angle = player->facing & 0xFFF;
-        s32 object_angle = object->heading & 0xFFF;
+        s32 global_angle = player->facing & ANGLE_MASK;
+        s32 object_angle = object->heading & ANGLE_MASK;
 
         if (object_angle - global_angle >= -0x3FF && object_angle - global_angle <= 0x3FF) {
             if ((scene_object_payload_alias.action_callback == dispatch_actor_input_actions) || (scene_object_payload_alias.action_callback == update_actor_input_and_interaction)) {

@@ -12,8 +12,6 @@
  * bytes (zeroed via zero_words(node, 0x49) on allocation). */
 
 
-extern ObjectNodeHeader *free_node_list_head;   /* freelist head */
-extern ObjectNodeHeader *active_node_list_head;   /* active list head */
 
 /* Allocates and initializes an active node, reclaiming an eligible active node if needed and allowed. */
 ObjectNodeHeader *allocate_flagged_object_node(s32 flags)

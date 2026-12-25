@@ -1,6 +1,8 @@
 #ifndef MODULE_DUNGEON_OVL_CCB000_H
 #define MODULE_DUNGEON_OVL_CCB000_H
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "shared/dungeon_height_query.h"
+#include "engine/node.h"
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
@@ -303,19 +305,14 @@ extern SpritePartTexture block_slot_c_spell_sprite_source;
 extern u8 block_slot_c_image_load_done;
 extern u8 block_slot_c_effect_load_done;
 extern void *block_slot_c_replacement_source_word;
-extern ObjectNodeHeader *allocate_list_node(s32, void *);
 #include "engine/graphics.h"
 #include "dungeon/monster/action_entries.h"
 #include "engine/node/registration.h"
-extern void unlink_node(void *node);
-extern void select_sprite_entry(void *, s16, s16);
 #include "dungeon/level/unlink_entity_node_api.h"
-extern s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/item.h"
 #include "dungeon/item/position.h"
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
-extern s16 try_claim_dungeon_action_slot(ActorRecord *actor);
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/item/actor_target.h"
 struct ObjectNodeHeader;

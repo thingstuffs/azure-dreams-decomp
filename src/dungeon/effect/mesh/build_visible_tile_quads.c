@@ -68,7 +68,7 @@ void build_visible_tile_quads(MeshEffectObjectBody *tiles)
 
                 if ((u32)depth < 0x1E0) {
                     gte_stsxy(&prim->xy3);
-                    NormalColorCol(&scratch->rotation, (CVECTOR *)&globals->view.tint, (CVECTOR *)&prim->color);
+                    NormalColorCol(&scratch->rotation, &globals->view.tint.parts, (CVECTOR *)&prim->color);
                     prim->uv_clut.word = style->uv_clut;
                     prim->uv_page.word = style->uv_page;
                     prim->uv2 = style->uv2;

@@ -7,15 +7,15 @@
 #include "town/devkit/old_minigame_imports.h"
 
 
-/* Build the title-screen menu: the cursor object plus the two rows of three entries, linked to the shared anchor. */
-s32 create_title_menu_cursor(void)
+/* Starts the older mole game: its controller, the panel tiles and the text labels. */
+s32 old_mole_initialize(void)
 {
     FallingSceneController *anchor = 0;
     FallingSceneLabelTexts header_texts = falling_scene_header_label_texts;
     FallingSceneLabelTexts counter_texts = falling_scene_counter_label_texts;
     ObjectNodeHeader *object;
-    FallingSceneLabel *label;
-    FallingScenePanel *panel;
+    TextGlyphBody *label;
+    MenuLineBody *panel;
     s32 i;
 
     set_resident_bit_80050BFC(0x552);
@@ -26,7 +26,7 @@ s32 create_title_menu_cursor(void)
     i = 2;
     if (object != 0) {
         anchor = NODE_BODY(object);
-        object->update_callback = run_menu_entry_animation;
+        object->update_callback = old_mole_update_controller;
         anchor->count = 0x1E;
         anchor->phase = rand_80071494() & 3;
         anchor->flags |= 4;
@@ -36,13 +36,13 @@ s32 create_title_menu_cursor(void)
         object = allocate_list_node_800374FC(1, &scene_object_factory_data);
         if (object != 0) {
             label = NODE_BODY(object);
-            object->update_callback = raise_object_flag_when_linked_flag_2;
-            register_node_8003BC18(object, menu_entry_draw_callback_address);
+            object->update_callback = old_mole_retire_label_on_completion;
+            register_node_8003BC18(object, build_text_glyph_sprites_8005860C);
             label->y = 0xB4;
             label->blend_mode = 3;
-            label->clut = 0x7C80;
+            label->clut = CLUT_ID(0, 498);
             label->x = 0x20 + i * 0x58;
-            label->color = 0x00808080;
+            label->color = COLOR_NEUTRAL;
             label->text = header_texts.text[i];
             label->owner = anchor;
         }
@@ -54,24 +54,24 @@ s32 create_title_menu_cursor(void)
         object = allocate_list_node_800374FC(1, &scene_object_factory_data);
         if (object != 0) {
             label = NODE_BODY(object);
-            object->update_callback = process_entry_and_raise_object_flag;
-            register_node_8003BC18(object, menu_entry_draw_callback_address);
+            object->update_callback = old_mole_update_counter_text;
+            register_node_8003BC18(object, build_text_glyph_sprites_8005860C);
             label->y = 0xC4;
             label->blend_mode = 3;
-            label->clut = 0x7C80;
+            label->clut = CLUT_ID(0, 498);
             label->x = 0x28 + i * 0x58;
-            label->color = 0x00808080;
+            label->color = COLOR_NEUTRAL;
             label->text = counter_texts.text[i];
 
             switch (i) {
             case 0:
-                label->value_source = &anchor->value;
+                label->value = &anchor->value;
                 break;
             case 2:
-                label->value_source = &anchor->count;
+                label->value = &anchor->count;
                 break;
             case 1:
-                label->value_source = &anchor->level;
+                label->value = &anchor->level;
                 break;
             }
             label->owner = anchor;
@@ -84,16 +84,16 @@ s32 create_title_menu_cursor(void)
         object = allocate_list_node_800374FC(1, &scene_object_factory_data);
         if (object != 0) {
             panel = NODE_BODY(object);
-            object->update_callback = fade_scene_color_after_linked_flag;
-            register_node_8003BC18(object, menu_cursor_object_template);
-            panel->y = 0xB0;
-            panel->width = 0x50;
-            panel->height = 0x20;
-            panel->x = 0x1C + i * 0x58;
-            panel->mode = 2;
-            panel->color = 0x00404040;
+            object->update_callback = old_mole_fade_tile_on_completion;
+            register_node_8003BC18(object, build_menu_line_tile_packets_8005888C);
+            panel->panel.y = 0xB0;
+            panel->panel.width = 0x50;
+            panel->panel.height = 0x20;
+            panel->panel.x = 0x1C + i * 0x58;
+            panel->panel.blend_mode = 2;
+            panel->panel.color = 0x00404040;
             panel->owner = anchor;
-            panel->flags |= 1;
+            panel->panel.flags |= 1;
         }
         i--;
     }

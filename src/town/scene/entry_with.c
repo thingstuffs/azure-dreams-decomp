@@ -3,38 +3,35 @@
 #include "shared/town_scene_image.h"
 #include "modules/town_ovl_6510c0.h"
 
-extern const u8 D_80017420[];
-extern const u8 D_80017478[];
-
 /* Initialized data at the end of a scene image (room 0x1D). Words [31..35] are the image's exit descriptor
- * (area 0xB, room 0x1D, record D_80017478 = words [53..54], the town map module's CD record {0x09816000,
- * 0x115C}); words [194..198] spawn the exit door actor with that descriptor (D_80017420), further spawn
+ * (area 0xB, room 0x1D, record = words [53..54], the town map module's CD record {0x09816000,
+ * 0x115C}); words [194..198] spawn the exit door actor with that descriptor, further spawn
  * records follow.
- * Address words name places in this image. */
+ * Address words name places in this image: elements of this table, or routines and data before it. */
 const TownStoredWord D_800173A4[279] __attribute__((aligned(4))) = {
     { .value = 0x08A908A8 },
     { .value = 0x00000000 },
     { .value = 0x00000000 },
     { .value = 0x00000000 },
     { .value = 0x0000000B },
-    { .address = D_8001746C },
+    { .address = &D_800173A4[50] },
     { .address = D_800160F8 },
     { .address = apply_selected_scene_entry },
-    { .address = D_80017724 },
+    { .address = &D_800173A4[224] },
     { .value = 0x00000000 },
     { .value = 0x1D800000 },
     { .value = 0x00000000 },
     { .value = 0x00000000 },
     { .value = 0x00000000 },
-    { .address = D_800176AC },
+    { .address = &D_800173A4[194] },
     { .value = 0x00000000 },
     { .value = 0x00000000 },
     { .value = 0x1D800000 },
     { .value = 0x00000000 },
-    { .address = D_80017434 },
-    { .address = D_800176B0 },
-    { .address = D_800173BC },
-    { .address = D_800173AC },
+    { .address = &D_800173A4[36] },
+    { .address = &D_800173A4[195] },
+    { .address = &D_800173A4[6] },
+    { .address = &D_800173A4[2] },
     { .value = 0x000108AA },
     { .value = 0x00000000 },
     { .value = 0x00000000 },
@@ -45,7 +42,7 @@ const TownStoredWord D_800173A4[279] __attribute__((aligned(4))) = {
     { .value = 0x00000000 },
     { .value = 0x001D000B },
     { .value = 0x03200180 },
-    { .address = D_80017478 },
+    { .address = &D_800173A4[53] },
     { .value = 0x00000000 },
     { .value = 0x00000001 },
     { .value = 0x00000000 },
@@ -208,7 +205,7 @@ const TownStoredWord D_800173A4[279] __attribute__((aligned(4))) = {
     { .value = 0x00000007 },
     { .value = 0x00014000 },
     { .value = 0x00000001 },
-    { .address = D_80017420 },
+    { .address = &D_800173A4[31] },
     { .value = 0x00000050 },
     { .value = 0x024001E0 },
     { .value = 0x00014000 },

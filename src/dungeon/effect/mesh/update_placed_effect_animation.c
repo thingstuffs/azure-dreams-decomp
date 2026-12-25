@@ -112,9 +112,9 @@ void update_placed_effect_animation(PlacedEffectSpellBody *spell, ObjectPosition
 
                 step_player = primary_actor_record;
                 step_x = dir_step_x[FACING_DIRECTION(step_player->facing)];
-                target_pos->x.w.i += step_x << 6;
+                target_pos->x.w.i += step_x << TILE_SHIFT;
                 step_y = dir_step_y[FACING_DIRECTION(step_player->facing)];
-                target_pos->y.w.i += step_y << 6;
+                target_pos->y.w.i += step_y << TILE_SHIFT;
                 target_pos->z.w.i = step_player->ground_height;
                 target_pos->z.w.i = get_surface_height_at_record(target_pos);
                 if (target_pos->z.w.i >= 0x201) {
@@ -129,9 +129,9 @@ void update_placed_effect_animation(PlacedEffectSpellBody *spell, ObjectPosition
 
                     player = primary_actor_record;
                     tile_step_3 = dir_step_x[FACING_DIRECTION(player->facing)];
-                    target_pos->x.w.i -= tile_step_3 << 6;
+                    target_pos->x.w.i -= tile_step_3 << TILE_SHIFT;
                     tile_step_4 = dir_step_y[FACING_DIRECTION(player->facing)];
-                    target_pos->y.w.i -= tile_step_4 << 6;
+                    target_pos->y.w.i -= tile_step_4 << TILE_SHIFT;
                     target_pos->z.w.i = player->ground_height;
                     target_pos->z.w.i = get_surface_height_at_record(target_pos);
                     if (target_pos->z.w.i >= 0x201) {
@@ -184,8 +184,8 @@ void update_placed_effect_animation(PlacedEffectSpellBody *spell, ObjectPosition
             } else {
                 u8 blue = tint_data->color.c.b - 8;
                 tint_data->color.c.b = blue;
-                if (blue < 0x80) {
-                    tint_data->color.c.b = 0x80;
+                if (blue < COLOR_NEUTRAL_LEVEL) {
+                    tint_data->color.c.b = COLOR_NEUTRAL_LEVEL;
                 }
             }
         }
@@ -202,7 +202,7 @@ void update_placed_effect_animation(PlacedEffectSpellBody *spell, ObjectPosition
             u32 neutral_color;
             ActorRecord *reset_object;
             apply_attack_power_and_element_effects(spell->object, 10, spell->spell.variant, 10,
-                          (spell->angle << 9) + 0x800, spell->spell.caster, 1);
+                          (spell->angle << 9) + ANGLE_HALF_TURN, spell->spell.caster, 1);
             clear_tint_mask = ~ACTOR_NO_STATUS_TINT;
             neutral_color = COLOR_NEUTRAL;
             reset_object = spell->object;

@@ -3,24 +3,23 @@
 #include "engine/node.h"
 #include "slus.h"
 
-extern ObjectNodeHeader *active_node_list_head;
 
-/* Removes the first eligible active node other than excluded_node, then retries allocation. */
-ObjectNodeHeader *evict_node_and_allocate(s32 flags, void *excluded_node)
+/* Removes the first eligible active node other than the owner of list_head, then retries allocation. */
+ObjectNodeHeader *evict_node_and_allocate(s32 flags, ObjectNodeHeader **list_head)
 {
     ObjectNodeHeader *node;
 
     node = active_node_list_head;
     if (node != 0) {
         do {
-            if ((node->flags & NODE_EVICTABLE) && excluded_node != node) {
+            if ((node->flags & NODE_EVICTABLE) && list_head != &node->next) {
                 unlink_node(node);
                 unlink_active_node(node);
                 if (!(node->flags & NODE_KEEP_STORAGE)) {
                     push_node_onto_free_list(node);
                 }
-                if (excluded_node != 0) {
-                    node = allocate_list_node(flags, excluded_node);
+                if (list_head != 0) {
+                    node = allocate_list_node(flags, list_head);
                 } else {
                     node = allocate_flagged_object_node(flags);
                 }

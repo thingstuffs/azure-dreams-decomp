@@ -24,7 +24,6 @@
 #include "dungeon/actor/state.h"
 
 #include "dungeon/item/get_actor_height_difference_api.h"
-extern s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/item/actor_target.h"
 #include "dungeon/level/tile.h"
@@ -97,9 +96,9 @@ void advance_actor_turn_path(ActorRecord *body, ObjectPosition *position, Sprite
                 s32 target_y;
                 u16 *turn_data;
                 target_x = reference_tile_object.tile_x +
-                    (u16)dir_step_x[(actor->approach_direction + (primary_actor_record->facing >> 9)) & 7];
+                    (u16)dir_step_x[(actor->approach_direction + (primary_actor_record->facing >> DIRECTION_SHIFT)) & DIRECTION_MASK];
                 target_y = reference_tile_object.tile_y +
-                    (u16)dir_step_y[(actor->approach_direction + (primary_actor_record->facing >> 9)) & 7];
+                    (u16)dir_step_y[(actor->approach_direction + (primary_actor_record->facing >> DIRECTION_SHIFT)) & DIRECTION_MASK];
 
                 if (sprite->tile_x == (u16)target_x &&
                     sprite->tile_y == (u16)target_y) {
@@ -140,7 +139,7 @@ void advance_actor_turn_path(ActorRecord *body, ObjectPosition *position, Sprite
                 (blocker->flags1C & ACTOR_PLAYER_SIDE) &&
                 get_actor_height_difference(blocker, actor) < 0x81) {
                 if (check_diagonal_side_height(
-                        (actor->facing >> 9) & 0xFFFF,
+                        (actor->facing >> DIRECTION_SHIFT) & 0xFFFF,
                         sprite->tile_x, sprite->tile_y,
                         actor->ground_height - HEIGHT_STEP) != 0) {
                     actor->movement_queue_state &= PATH_LENGTH_MASK;
@@ -157,7 +156,7 @@ void advance_actor_turn_path(ActorRecord *body, ObjectPosition *position, Sprite
                         sprite->tile_x, sprite->tile_y,
                         origin->tile_x, origin->tile_y) != 0) {
                     if (check_diagonal_side_height(
-                            (actor->facing >> 9) & 0xFFFF,
+                            (actor->facing >> DIRECTION_SHIFT) & 0xFFFF,
                             sprite->tile_x, sprite->tile_y,
                             actor->ground_height - HEIGHT_STEP) != 0) {
                         actor->movement_queue_state &= PATH_LENGTH_MASK;

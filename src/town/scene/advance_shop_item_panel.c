@@ -10,8 +10,8 @@
 #include "town/devkit/old_minigame_imports.h"
 #include "shared/object_node_flags.h"
 
-/* Per-frame shop-panel step: advance the panel's mode machine and spawn its sparkle particles. */
-void advance_shop_item_panel(RisingScorePanel *panel, ObjectPosition *position, SpriteFrameState *sprite)
+/* A target of the older tako game: runs its modes and creates its particles. */
+void old_tako_update_target(RisingScorePanel *panel, ObjectPosition *position, SpriteFrameState *sprite)
 {
     TownScoreCounterBody *base;
     RisingEffectObject local;
@@ -74,7 +74,7 @@ void advance_shop_item_panel(RisingScorePanel *panel, ObjectPosition *position, 
                 random = rand_80071494();
                 height0 = position->y.v;
                 height0 += case_0_height;
-                create_colored_object_at_position(0x00808080, x, height0,
+                old_tako_create_tinted_particle(COLOR_NEUTRAL, x, height0,
                               (random & 0xF) << 16);
             }
             break;
@@ -96,7 +96,7 @@ void advance_shop_item_panel(RisingScorePanel *panel, ObjectPosition *position, 
         local.mode = 0;
         local.flags = 0;
         local.root = panel;
-        create_rising_score_sprite(&local, position->y.v, 0);
+        old_tako_create_projectile(&local, position->y.v, 0);
         break;
 
     case 2:
@@ -105,7 +105,7 @@ void advance_shop_item_panel(RisingScorePanel *panel, ObjectPosition *position, 
             break;
         }
         if (panel->column == 0) {
-            create_value_object(0x5A);
+            old_tako_create_timed_sound(0x5A);
         }
         position->velocity_z.v = 0x40000;
         panel->mode = 3;
@@ -130,11 +130,11 @@ void advance_shop_item_panel(RisingScorePanel *panel, ObjectPosition *position, 
                     x <<= 14;
                     x += position_base;
                     random = rand_80071494();
-                    colour = 0x00808080;
+                    colour = COLOR_NEUTRAL;
                     pos_x = x;
                     spin = (random & 0xF) << 16;
                     height_raw = position->y.v;
-                    create_colored_object_at_position(colour, pos_x, height_raw + case_3_height, spin);
+                    old_tako_create_tinted_particle(colour, pos_x, height_raw + case_3_height, spin);
                 }
             }
         } else {

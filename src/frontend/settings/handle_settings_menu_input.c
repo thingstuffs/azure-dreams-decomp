@@ -6,6 +6,7 @@
 #include "frontend/settings.h"
 #include "engine/audio.h"
 #include "main/data.h"
+#include "slus/data.h"
 #include "slus.h"
 #include "slus/runtime_saved_state_data.h"
 #include "slus/animation_tick_data.h"

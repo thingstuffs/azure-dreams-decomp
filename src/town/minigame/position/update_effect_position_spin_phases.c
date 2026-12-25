@@ -8,6 +8,7 @@
 #include "slus.h"
 #include "town/minigame/position.h"
 #include "town/minigame/effect.h"
+#include "shared/direction.h"
 
 
 /* Update the effect position, spin phases, animated icons, and rotation sound. */
@@ -102,7 +103,7 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
 
     case 0:
         value_idle = effect_arg->color.c.b;
-        value_idle += (128 - value_idle) >> 1;
+        value_idle += (COLOR_NEUTRAL_LEVEL - value_idle) >> 1;
         effect_arg->color.c.r = effect_arg->color.c.g = effect_arg->color.c.b = value_idle;
         state_arg->target.velocity_z.v = 0x00080000;
         break;
@@ -197,7 +198,7 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
 
     }
 
-    value_wrap = effect_arg->rotation[2] & 0xFFF;
+    value_wrap = effect_arg->rotation[2] & ANGLE_MASK;
     effect_arg->rotation[2] = value_wrap;
     if ((prev_angle >> 8) != (value_wrap >> 8)) {
         SD_Call(0x701);

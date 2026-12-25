@@ -18,6 +18,7 @@
 #include "shared/dir_step.h"
 #include "dungeon/system.h"
 #include "shared/dungeon_height_query.h"
+#include "dungeon/level/movement_limits.h"
 
 /* The module's entry pointer, the first word of its read-only data. The state table of the switch below
  * follows it, and then the code. */
@@ -66,7 +67,7 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
     record = base->position;
     switch (state) {
     case BLOCKABLE_SPELL_BEGIN:
-        color = 0x00808080;
+        color = COLOR_NEUTRAL;
         init_flags = 0x01000340;
         init_size = 0x00200020;
         effect_params = &glow_texture_ellipse_parameters.x2;
@@ -206,14 +207,14 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
         create_effect_from_endpoints(motion, part);
         x_2 = motion->x.w.i;
         if (x_2 < 0) {
-            x_2 += 63;
+            x_2 += TILE_SIZE - 1;
         }
-        self->current_tile.tile.x = x_2 >> 6;
+        self->current_tile.tile.x = x_2 >> TILE_SHIFT;
         y_2 = motion->y.w.i;
         if (y_2 < 0) {
-            y_2 += 63;
+            y_2 += TILE_SIZE - 1;
         }
-        self->current_tile.tile.y = y_2 >> 6;
+        self->current_tile.tile.y = y_2 >> TILE_SHIFT;
         if (self->previous_tile.tile.x == self->current_tile.tile.x && self->previous_tile.tile.y == self->current_tile.tile.y) {
             break;
         }
@@ -224,12 +225,12 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
                 u16 height;
                 s32 snap_x = owner->target_tile_x;
                 s32 snap_y;
-                snap_x <<= 6;
-                snap_x += 32;
+                snap_x <<= TILE_SHIFT;
+                snap_x += TILE_SIZE / 2;
                 motion->x.w.i = snap_x;
                 snap_y = owner->target_tile_y;
-                snap_y <<= 6;
-                snap_y += 32;
+                snap_y <<= TILE_SHIFT;
+                snap_y += TILE_SIZE / 2;
                 motion->y.w.i = snap_y;
                 motion->z.w.i = self->target_z;
                 create_effect_from_endpoints(motion, part);

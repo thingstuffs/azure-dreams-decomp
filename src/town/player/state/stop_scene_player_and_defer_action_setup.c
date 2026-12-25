@@ -28,6 +28,6 @@ void stop_scene_player_and_defer_action_setup(void) {
     sprite = object_header->sprite;
     clear_object_velocity(object_header->position);
     dispatch_selected_entry_if_nonzero(standing_direction_frames, object, sprite);
-    scene_object_payload_alias.action_callback = noop_at_8008_ffc_0;
+    scene_object_payload_alias.action_callback = no_op_town_player_update;
     town_player_action_callback = initialize_scene_action_record;
 }

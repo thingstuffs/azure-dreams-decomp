@@ -15,14 +15,9 @@ struct ItemViewBody;
 typedef struct MenuTextPageState {
     s32 target_value;
     s32 entry_count;
-    s32 text_page;
+    char *text_page; /* 0x91 bytes, eight 18-byte names */
 } MenuTextPageState;
 
-/* The resource name combines a shared prefix and a row-specific suffix. */
-typedef struct MenuRowName {
-    s32 prefix;
-    char suffix[0x1C];
-} MenuRowName;
 /* Slots of the panel's fifteen-part table. */
 enum {
     MENU_PART_PRIMARY_LABEL = 0,
@@ -91,9 +86,7 @@ typedef struct {
     PackedMenuLine lines[2];
 } MenuLineTemplate;
 char *copy_indexed_menu_string(char *resource, s32 index, s32 unused_data, s32 unused_size);
-extern void strncpy();
 extern u8 name_entry_preset_names[];
-char * func_80069E88();
 void reset_object_to_default_data(ObjectNodeHeader *object);
 #include "shared/audio_commands.h"
 extern void set_item_state_from_object(ObjectNodeHeader *object);
@@ -104,8 +97,6 @@ extern MenuProgressCallback menu_countdown_callbacks[2];
 extern MenuProgressCallback menu_page_countdown_callbacks[2];
 union SpriteColor;
 struct ColorCommand *func_800499E8(struct ColorCommand *command, const RECT *rect, const union SpriteColor *tint);
-extern RECT menu_progress_bar_rect[2];
-extern char *strncat(void *, void *, s32);
 extern void *func_8004DC14(const char *text, s32 glyph_style);
 extern s32 menu_entry_name_prefix;
 extern u8 menu_context_chain_indices[16];
@@ -136,7 +127,7 @@ s32 find_menu_entry_from_index(s32 target_value, s32 start_index);
 s32 find_menu_entry_pair_occurrence(s32 target_value, s32 prefix_value, s32 target_occurrence);
 s32 find_menu_entry_by_pair_from_index(s32 match_byte_2, s32 match_byte_1, s32 start_index);
 char *pack_selected_menu_entries(s32 held_entry_set, s32 position, s32 entry_count);
-s32 build_menu_text_page(s32 context, s32 scroll_y, s32 entry_count, s32 list_type);
+char *build_menu_text_page(s32 context, s32 position, s32 entry_count, s32 list_type);
 void *refresh_menu_record_resource(MenuPanelResource *resource, s32 resource_arg);
 void *rebuild_menu_resource(MenuPanelResource *resource, s32 resource_arg);
 void *refresh_menu_derived_value(MenuTextPageState *resource, s32 replacementInput, s32 calculationInput);

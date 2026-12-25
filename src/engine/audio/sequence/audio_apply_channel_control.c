@@ -92,7 +92,7 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value)
 
     case 7:
         {
-            settings->unk_0C = control_value & 0xFF;
+            settings->volume = control_value & 0xFF;
             pending_voices = 1;
             refresh_notes = pending_voices;
             noop_channel_control_notification(3, channel, control_value & 0xFF);
@@ -101,16 +101,16 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value)
 
     case 10:
         {
-            settings->unk_04 = ((control_value & 0xFF) == 0) ? (1) : (control_value & 0xFF);
+            settings->pan = ((control_value & 0xFF) == 0) ? (1) : (control_value & 0xFF);
             pending_voices = 1;
             refresh_notes = pending_voices;
-            noop_channel_control_notification(2, channel, settings->unk_04);
+            noop_channel_control_notification(2, channel, settings->pan);
             break;
         }
 
     case 11:
         {
-            settings->unk_14 = control_value & 0xFF;
+            settings->expression = control_value & 0xFF;
             pending_voices = 1;
             refresh_notes = pending_voices;
             noop_channel_control_notification(5, channel, control_value & 0xFF);
@@ -119,7 +119,7 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value)
 
     case 12:
         {
-            settings->unk_2C = control_value & 0xFF;
+            settings->volume_squaring = control_value & 0xFF;
             pending_voices = 1;
             refresh_notes = pending_voices;
             break;

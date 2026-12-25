@@ -12,20 +12,26 @@
 
 struct SceneFlagTestCall;
 
-/* The loaded image as flgtst calls it: its first word is the address of the routine that takes the packet. */
-typedef struct SceneFlagTestImage {
+/* A draft scene program: its first word is the address of its routine that takes the packet. Five of the 25 disc
+ * records in draft_scene_records begin like this; the other 20 hold script only. The programs are linked at
+ * 0x80700000, above the memory of the console, but the CD queue reads each record to LOADED_IMAGE_BASE and nowhere
+ * else. initialize_town_resource_context then stores the town state over the first word. So the call cannot work in
+ * the released game, and no shipped script makes it. This is read from the code and the disc, not seen in a run. */
+typedef struct FlagTestProgram {
     void (*run)(struct SceneFlagTestCall *call);
-} SceneFlagTestImage;
+} FlagTestProgram;
+
+#define FLAG_TEST_PROGRAM ((FlagTestProgram *)LOADED_IMAGE_BASE)
 
 typedef struct SceneFlagTestCall {
-    SceneFlagTestImage *image;
-    s32 descriptor;
+    FlagTestProgram *program;
+    u32 *event_flags;
     s32 pad8;
     s32 padC;
     s32 mode;
     s32 pad14;
-    s32 data0;
-    s32 data1;
+    CdReadCommand *draft_records; /* 25, one for each draft scene */
+    TownObjectCallback *object_callbacks;
     ScriptNative *service_handlers;
     void **variable_addresses;
     s32 *variables;
@@ -40,17 +46,17 @@ void flgtst(s32 handler_arg0, s32 handler_arg1, s32 handler_arg2, s32 handler_ar
     SceneFlagTestCall packet;
     ScriptController *controller = &runtime_script_state;
 
-    packet.image = (SceneFlagTestImage *)LOADED_IMAGE_BASE;
-    packet.descriptor = (unsigned long)GAME_STATE->event_flags;
+    packet.program = FLAG_TEST_PROGRAM;
+    packet.event_flags = GAME_STATE->event_flags;
     packet.variables = controller->variables;
-    packet.data0 = (s32)scene_flag_test_packet_data;
+    packet.draft_records = draft_scene_records;
     packet.handler_arg0 = handler_arg0;
     packet.handler_arg1 = handler_arg1;
     packet.handler_arg2 = handler_arg2;
     packet.handler_arg3 = handler_arg3;
     packet.mode = town_map_variant;
-    packet.data1 = (s32)town_object_callbacks;
+    packet.object_callbacks = town_object_callbacks;
     packet.service_handlers = controller->service_handlers;
     packet.variable_addresses = controller->variable_addresses;
-    packet.image->run(&packet);
+    packet.program->run(&packet);
 }

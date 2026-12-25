@@ -4,6 +4,7 @@
 #include "dungeon/level.h"
 #include "shared/game_work.h"
 #include "shared/gpu_packets.h"
+#include "engine/graphics/sprite_packet.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "sdk/libgpu_packets.h"
 #include "sdk/libgpu_types.h"
@@ -49,7 +50,7 @@ void render_projected_sprite_with_depth_bias(ObjectPosition *position, SpriteFra
     GpuContext **root_ptr;
     MATRIX *matrix;
     POLY_FT4 *packet;
-    DR_PRIO *priority;
+    PriorityAndQuad *change;
     SpritePartCommand *part;
     GpuContext *root;
     u32 projected_depth;
@@ -134,10 +135,10 @@ void render_projected_sprite_with_depth_bias(ObjectPosition *position, SpriteFra
                 scratch_view->uv_v_start = part->data.texture.v0;
                 scratch_view->uv_u_extent = part->data.texture.width;
                 scratch_view->uv_v_extent = part->data.texture.height;
-                priority = (DR_PRIO *)packet;
-                SetPriority(priority, 0, 0);
-                AddPrim(scratch_view->ordering_table + scratch_view->sort_depth, priority);
-                packet = (POLY_FT4 *)(priority + 1);
+                change = (PriorityAndQuad *)packet;
+                SetPriority(&change->priority, 0, 0);
+                AddPrim(scratch_view->ordering_table + scratch_view->sort_depth, &change->priority);
+                packet = &change->quad;
 
                 if ((part->flags ^ scratch_view->sprite_flags) & 1) {
                     coord_x = -part->offset_x;
@@ -245,10 +246,10 @@ void render_projected_sprite_with_depth_bias(ObjectPosition *position, SpriteFra
                 packet->code = 0x2E;
                 AddPrim(scratch_view->ordering_table + scratch_view->sort_depth, packet);
                 packet++;
-                priority = (DR_PRIO *)packet;
-                SetPriority(priority, 1, 0);
-                AddPrim(scratch_view->ordering_table + scratch_view->sort_depth, priority);
-                packet = (POLY_FT4 *)(priority + 1);
+                change = (PriorityAndQuad *)packet;
+                SetPriority(&change->priority, 1, 0);
+                AddPrim(scratch_view->ordering_table + scratch_view->sort_depth, &change->priority);
+                packet = &change->quad;
             }
 
             if ((s8)part->flags >= 0) {

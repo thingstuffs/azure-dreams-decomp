@@ -747,7 +747,7 @@
       "flags": "-G0",
       "placement": "set_object_and_global_removal_flag",
       "bindings": {
-        "object_flag_block": "0x800814a0"
+        "object_removal_flags": "0x800814a0"
       },
       "functions": [
         {
@@ -3259,7 +3259,7 @@
     "menu_leaf_template_1": "0x80077e48",
     "item_menu_slot_handler_address": "0x80078cdc",
     "shop_cursor_template": "0x800792dc",
-    "score_sprite_initial_value": "0x80077c68",
+    "cached_unavailable_slot_markers": "0x80077c68",
     "dungeon_actor_ring_anchor": "0x800e3d7c",
     "initialize_scaled_entry_cursor": "0x8004cbfc",
     "set_linked_actor_code_and_mirror": "0x8009458c",

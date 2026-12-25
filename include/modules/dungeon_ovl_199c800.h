@@ -7,6 +7,6 @@
 #include "shared/record_ptrs.h"
 struct RisingLandingEffectBody;
 void update_homing_trail_particle(struct RisingLandingEffectBody *, ObjectPosition *, SpriteFrameState *);
-void move_sprite_until_animation_ends(void *, ObjectPosition *, SpriteFrameState *);
+void move_sprite_until_animation_ends(struct RisingLandingEffectBody *, ObjectPosition *, SpriteFrameState *);
 
 #endif

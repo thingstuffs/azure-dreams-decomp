@@ -8,7 +8,6 @@
 #include "dungeon/data.h"
 #include "dungeon/player/camera_depth_presets_data.h"
 #include "dungeon/player/camera_pitch_presets_data.h"
-#include "dungeon/player/camera_pitch_index_data.h"
 #include "slus/animation_tick_data.h"
 
 

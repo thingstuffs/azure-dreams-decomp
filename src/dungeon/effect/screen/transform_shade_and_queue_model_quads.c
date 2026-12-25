@@ -14,7 +14,7 @@
 #include "dungeon/effect/sprite/render_rotated_effect_quads.h"
 
 /* Transform, shade, and enqueue visible textured quads for the model. */
-void transform_shade_and_queue_model_quads(void *parent_matrix, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
+void transform_shade_and_queue_model_quads(MATRIX *parent_matrix, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
 {
     SpriteQuadScratch *scratch;
     ShadedModelQuad *face;

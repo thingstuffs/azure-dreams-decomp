@@ -8,12 +8,6 @@
 #include "town/map/surface_queries.h"
 #include "shared/game_work.h"
 
-/* Cell index used to look up the query tile. */
-typedef struct MapSurfaceCell {
-    s16 index;
-    u8 pad_02[0x12];
-} MapSurfaceCell;
-
 /* Coordinates, steps, counters and offsets for a two-by-two surface search. */
 typedef struct MapSurfaceScan {
     /* 0x000 */ u16 start_column;
@@ -60,7 +54,8 @@ typedef struct MapSurfaceXQuery {
 
 typedef struct MapSurfacePlaneScratch {
     TownMapVector *result;
-    MapSurfaceCell lookup;
+    s16 cell_index; /* index of the map cell looked up */
+    u8 pad_06[0x12];
     TownMapVector *planes;
     s16 x;
     s16 y;
@@ -95,7 +90,8 @@ typedef struct MapSurfaceYZOffset {
 
 typedef struct MapSurfaceXScratch {
     u8 pad00[4];
-    MapSurfaceCell lookup;
+    s16 cell_index; /* index of the map cell looked up */
+    u8 pad_06[0x12];
     TownMapVector *planes;
     MapSurfaceXQuery query;
     MapSurfaceScan scan;
@@ -104,7 +100,8 @@ typedef struct MapSurfaceXScratch {
 
 typedef struct MapSurfaceHeightScratch {
     u8 pad00[4];
-    MapSurfaceCell lookup;
+    s16 cell_index; /* index of the map cell looked up */
+    u8 pad_06[0x12];
     TownMapVector *planes;
     s16 query_x;
     s16 candidate_height;

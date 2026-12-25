@@ -38,11 +38,11 @@ enum BlumeBrainwashPhase {
 void spawn_directional_particles_and_reset_actor(ActorRecord *body, ObjectPosition *source_pos, SpriteFrameState *sprite, ActorRecord *actor)
 {
     SVECTOR map_offset;
-    SignedPair16 velocity_table[8];
+    SignedPair16 velocity_table[8] = {
+        { 1, 0 }, { 2, 2 }, { 0, 1 }, { -2, 2 }, { -1, 0 }, { -2, -2 }, { 0, -1 }, { 2, -2 }
+    };
     s16 frame;
     s16 timer;
-
-    __builtin_memcpy(velocity_table, blume_slot_g_direction_steps, sizeof(velocity_table));
 
     switch (body->action_phase) {
     case BLUME_BRAINWASH_BEGIN:
@@ -75,7 +75,7 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *body, ObjectPositi
                 SpriteFrameState *map;
                 ObjectNodeHeader *particle;
 
-                particle = allocate_list_node(0x112, &scene_object_list_anchor.next);
+                particle = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
                 if (particle == 0)
                     continue;
 
@@ -133,7 +133,7 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *body, ObjectPositi
                     SpriteFrameState *map;
                     ObjectNodeHeader *particle;
 
-                    particle = allocate_flagged_object_node(0x212);
+                    particle = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                     if (particle == 0)
                         continue;
 
@@ -174,9 +174,9 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *body, ObjectPositi
                     motion->acceleration_z = 0x400;
                     render->scale_x = ONE / 2;
                     render->scale_y = ONE / 2;
-                    render->color.c.r = render->color.c.g = 0x80;
+                    render->color.c.r = render->color.c.g = COLOR_NEUTRAL_LEVEL;
                     render->color.c.b = 0;
-                    render->clut = 0x7DCF;
+                    render->clut = CLUT_ID(240, 503);
                     render->flags |= SPRITE_OWN_CLUT;
                     select_record_entry_and_value(render, effect_sprite_sources, 0);
                 }
@@ -206,9 +206,9 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *body, ObjectPositi
 
                 sprite->frameTable = blume_direction_frames;
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
-                direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
+                direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
                 facing_frames = sprite->frameTable;
-                select_sprite_entry(sprite, facing_frames[direction_index & 7], 0);
+                select_sprite_entry(sprite, facing_frames[direction_index & DIRECTION_MASK], 0);
                 body->action_timer = 0x14;
                 body->action_phase++;
             }

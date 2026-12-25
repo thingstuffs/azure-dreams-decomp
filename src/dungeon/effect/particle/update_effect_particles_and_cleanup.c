@@ -22,7 +22,6 @@
 #include "dungeon/effect/particle/particle_update_flag.h"
 
 
-
 #include "dungeon/effect/particle.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/actor.h"
@@ -51,9 +50,12 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
     SpritePartTexture *source_part;
     s32 part_tpage;
     SVECTOR offset;
-    RECT texture_rect;
+    ActorRecord *parent = effect->spell.caster;
+    RECT texture_rect = tiled_fade_sprite_clip_rect;
     SignedPair16 center;
-    Packed32 direction_steps;
+    SignedPair16 direction_steps[8] = {
+        { 32, 0 }, { 32, 32 }, { 0, 32 }, { -32, 32 }, { -32, 0 }, { -32, -32 }, { 0, -32 }, { 32, -32 }
+    };
     s32 state;
     ActorRecord *follow_target;
     s32 red_tick;
@@ -82,7 +84,6 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
     SpriteFrameState *second_sprite;
     ParticleCleanupEffectBody *child_effect;
     ObjectPosition *parent_position;
-    ActorRecord *parent;
     ObjectNodeHeader *third_object;
     ObjectNodeHeader *fourth_object;
     ObjectNodeHeader *first_object;
@@ -95,9 +96,6 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
     ActorRecord *flight_target;
     ActorRecord *impact_target;
 
-    parent = effect->spell.caster;
-    texture_rect = tiled_fade_sprite_clip_rect;
-    direction_steps = particle_cleanup_direction_steps;
     state = effect->spell.phase;
     parent_object = NODE_HEADER(parent);
     parent_position = parent_object->position;
@@ -161,8 +159,8 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             effect->target_height = parent->ground_height - 0x50;
             effect->flight_ticks = 0x20;
         }
-        motion->velocity_x.v = (direction_steps.pair[effect->direction].first << 0x10);
-        motion->velocity_y.v = (direction_steps.pair[effect->direction].second
+        motion->velocity_x.v = (direction_steps[effect->direction].x << 0x10);
+        motion->velocity_y.v = (direction_steps[effect->direction].y
             << 0x10);
         motion->velocity_z.v = (((effect->target_height << 0x10)
             - motion->z.v) / effect->flight_ticks);
@@ -181,8 +179,8 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         old_flight_angle = sprite->angle_z;
         flight_angle = old_flight_angle + 0x190;
         sprite->angle_z = flight_angle;
-        if (flight_angle >= 0x1001) {
-            sprite->angle_z = old_flight_angle - 0xE70;
+        if (flight_angle > ANGLE_FULL_TURN) {
+            sprite->angle_z = old_flight_angle + 0x190 - ANGLE_FULL_TURN;
         }
         red_tick = (effect->initial_ticks - effect->flight_ticks) + 1;
         sprite->color.c.r =
@@ -240,8 +238,8 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         old_hit_angle = sprite->angle_z;
         hit_angle = old_hit_angle + 0x190;
         sprite->angle_z = hit_angle;
-        if (hit_angle >= 0x1001) {
-            sprite->angle_z = old_hit_angle - 0xE70;
+        if (hit_angle > ANGLE_FULL_TURN) {
+            sprite->angle_z = old_hit_angle + 0x190 - ANGLE_FULL_TURN;
         }
         create_owner_linked_mirrored_sprite(&effect->spell, motion, sprite);
         hit_tick = ++effect->timer;
@@ -270,7 +268,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         if (effect->timer != 4) {
             return;
         }
-        first_object = allocate_flagged_object_node(0x212);
+        first_object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         child_effect = NODE_BODY(first_object);
         if (first_object != NULL) {
             child_effect->timer = 0x78;
@@ -300,7 +298,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             source_part = first_sprite->source;
             source_part->tpage = part_tpage;
         }
-        second_object = allocate_flagged_object_node(0x212);
+        second_object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         child_effect = NODE_BODY(second_object);
         if (second_object != NULL) {
             child_effect->timer = 0x78;
@@ -331,7 +329,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             source_part = second_sprite->source;
             source_part->tpage = part_tpage;
         }
-        third_object = allocate_flagged_object_node(0x212);
+        third_object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         child_effect = NODE_BODY(third_object);
         if (third_object != NULL) {
             child_effect->timer = 0x78;
@@ -356,7 +354,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             child_effect->part = particle_cleanup_animated_child_command;
             second_sprite->source = &child_effect->part;
         }
-        fourth_object = allocate_flagged_object_node(0x212);
+        fourth_object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         child_effect = NODE_BODY(fourth_object);
         if (fourth_object != NULL) {
             child_effect->owner = parent;
@@ -403,8 +401,8 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         old_impact_angle = sprite->angle_z;
         impact_angle = old_impact_angle + 0x190;
         sprite->angle_z = impact_angle;
-        if (impact_angle >= 0x1001) {
-            sprite->angle_z = old_impact_angle - 0xE70;
+        if (impact_angle > ANGLE_FULL_TURN) {
+            sprite->angle_z = old_impact_angle + 0x190 - ANGLE_FULL_TURN;
         }
         if (effect->timer >= 0x51) {
             sprite->color.c.r = ((0x64 - effect->timer) << 7) / 20;

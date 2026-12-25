@@ -7,6 +7,7 @@
 #include "town/person/state.h"
 #include "town/data.h"
 #include "town/person/object.h"
+#include "shared/direction.h"
 extern s16 get_clamped_transform_coordinate(void *position, s32 step_x, s32 step_y);
 
 
@@ -35,7 +36,7 @@ void advance_bounded_motion(TownObjectRecord *entity, ObjectPosition *motion, Sp
     motion->y.v = speed;
     motion->z.w.i = get_clamped_transform_coordinate(motion, max_speed, step_y);
 
-    angle = 0x400 - entity->heading;
+    angle = ANGLE_QUARTER_TURN - entity->heading;
     quadrant = (angle / 0x400) & 3;
 
     switch (quadrant) {

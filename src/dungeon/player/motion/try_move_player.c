@@ -64,8 +64,7 @@ void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameSt
                     sprite->frameTable = player_move_frames;
                     set_sprite_animation_frame(
                         sprite,
-                        player_move_frames[((dungeon_state->view.camera_rotation.parts.viewAngle +
-                                          actor->facing + 0x100) >> 9) & 7],
+                        player_move_frames[NEAREST_DIRECTION(dungeon_state->view.camera_rotation.parts.viewAngle + actor->facing)],
                         0, 1);
                 }
             }
@@ -138,8 +137,7 @@ void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameSt
         idle_sprite->frameTable = player_wait_frames;
         set_sprite_animation_frame(
             idle_sprite,
-            player_wait_frames[((dungeon_state->view.camera_rotation.parts.viewAngle +
-                              actor->facing + 0x100) >> 9) & 7],
+            player_wait_frames[NEAREST_DIRECTION(dungeon_state->view.camera_rotation.parts.viewAngle + actor->facing)],
             0, 1);
         player->actor.action_callback.player_handler = handle_player_input;
         return;

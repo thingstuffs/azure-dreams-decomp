@@ -59,7 +59,7 @@ void advance_timed_sprite_flashing_sequence(ActorRecord *body, ObjectPosition *m
             body->action_timer = 0;
             body->action_phase++;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            play_sound_if_enabled(0x804);
+            play_sound_if_enabled(AUDIO_MONSTER_STRIKE_2);
             return;
         }
         return;

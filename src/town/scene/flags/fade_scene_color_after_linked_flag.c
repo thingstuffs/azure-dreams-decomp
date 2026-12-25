@@ -6,7 +6,7 @@
 #include "shared/object_node_flags.h"
 
 /* After linked flag 2 is set, subtracts 0x080808 per update and retires the node at <= 0x080808. */
-void fade_scene_color_after_linked_flag(FallingScenePanel *panel)
+void old_mole_fade_tile_on_completion(MenuLineBody *panel)
 {
     s16 state;
     FallingSceneController *owner;
@@ -20,8 +20,8 @@ void fade_scene_color_after_linked_flag(FallingScenePanel *panel)
         }
         break;
     case 1:
-        panel->color -= 0x80808;
-        if (panel->color <= 0x80808) {
+        panel->panel.color -= 0x80808;
+        if (panel->panel.color <= 0x80808) {
             u16 *flags = &NODE_HEADER(panel)->flags;
             *flags |= NODE_REMOVE;
             scene_object_flags |= 0x8000;

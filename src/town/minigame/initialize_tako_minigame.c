@@ -1,4 +1,5 @@
 #include "town/minigame/image_labels.h"
+#include "engine/graphics.h"
 #include "town/minigame/tako.h"
 #include "common.h"
 #include "engine/menu.h"
@@ -27,9 +28,9 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
     u8 *right_data[2] = { tako_shot_count_text_buffer, tako_score_text_buffer };
     ObjectNodeHeader *object;
     TakoChildBody *child_state;
-    TakoLabelBody *left_state;
-    TextEntryObject *right_state;
-    SceneTileObject *final_state;
+    TextGlyphBody *left_state;
+    TextGlyphBody *right_state;
+    MenuLineBody *final_state;
     SpriteFrameState *draw_state;
     ObjectPosition *packet;
     u8 *initial_data = tako_counter_text_template;
@@ -77,14 +78,14 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
         left_state = NODE_BODY(object);
         if (object != NULL) {
             object->update_callback = retire_scene_label_after_exit_flag;
-            register_node(object, text_sprite_builder_address);
+            register_node(object, build_text_glyph_sprites);
             left_state->x = 0x20;
             left_state->blend_mode = 3;
-            left_state->clut = 0x7C80;
+            left_state->clut = CLUT_ID(0, 498);
             left_state->y = index * 0xC + 0x20;
-            left_state->color = 0x00808080;
+            left_state->color = COLOR_NEUTRAL;
             left_state->text = left_data[index];
-            left_state->parent = parent_state;
+            left_state->owner = parent_state;
         }
     }
 
@@ -97,12 +98,12 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
         right_state = NODE_BODY(object);
         if (object != NULL) {
             object->update_callback = update_value_text_entry;
-            register_node(object, text_sprite_builder_address);
+            register_node(object, build_text_glyph_sprites);
             right_state->x = 0x50;
             right_state->blend_mode = 3;
-            right_state->clut = 0x7C80;
+            right_state->clut = CLUT_ID(0, 498);
             right_state->y = index * 0xC + 0x20;
-            right_state->color = 0x00808080;
+            right_state->color = COLOR_NEUTRAL;
             right_state->text = right_data[index];
             switch (index) {
             case 0:
@@ -112,7 +113,7 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
                 right_state->value = &parent_state->threshold;
                 break;
             }
-            right_state->configuration = parent_state;
+            right_state->owner = parent_state;
         }
     }
 
@@ -129,7 +130,7 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
         final_state->panel.blend_mode = 2;
         final_state->panel.flags |= 1;
         final_state->panel.color = 0x00404040;
-        final_state->linked = parent_state;
+        final_state->owner = parent_state;
     }
 
     return 0;

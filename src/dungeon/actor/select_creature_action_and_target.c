@@ -412,7 +412,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
                     } while (scan_index < 2);
                 }
                 if (creature->flags1C & ACTOR_PLAYER_AWARE) {
-                    if (check_active_object_state_567() == 0) {
+                    if (has_familiar_with_combined_action() == 0) {
                         ActorRecord *player = primary_actor_record;
                         if (player->action_id == ACTOR_STATE_ATTACK) {
                             ActorRecord *player_target = player->target;
@@ -631,7 +631,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
                     if (check_entity_eligibility(scan_target) != 0) {
                         target_pos = NODE_HEADER(scan_target)->sprite;
                         if ((s16)get_tile_chebyshev_distance(target_pos, sprite) == 1) {
-                            if (check_global_or_linked_flag_20000(scan_target) == 0) {
+                            if (is_actor_abduct_proof(scan_target) == 0) {
                                 creature->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_SPECIAL;
                                 creature->tail.scratch.garuda.target = scan_target;
                                 creature->facing = get_rounded_facing_and_rounding_flag(
@@ -765,7 +765,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
             if ((s16)get_tile_chebyshev_distance(sprite, flee_player_pos) == 1) {
                 creature->facing = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x, sprite->tile_y,
-                    flee_player_pos->tile_x, flee_player_pos->tile_y, &creature->action_state_flags) + 0x800;
+                    flee_player_pos->tile_x, flee_player_pos->tile_y, &creature->action_state_flags) + ANGLE_HALF_TURN;
             }
         }
         creature->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_MOVE;
@@ -867,7 +867,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
         }
         height = creature->ground_height;
         scan_index = 0;
-        direction = ((u32)get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, player_pos->tile_x, player_pos->tile_y, &action_or_flags) >> 9) & 7;
+        direction = ((u32)get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, player_pos->tile_x, player_pos->tile_y, &action_or_flags) >> DIRECTION_SHIFT) & DIRECTION_MASK;
         tile_x = sprite->tile_x;
         tile_y = sprite->tile_y;
         if ((s16)distance > 0) {
@@ -904,7 +904,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
         }
         facing_4 = direction;
         creature->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_SPECIAL;
-        creature->facing = facing_4 << 9;
+        creature->facing = facing_4 << DIRECTION_SHIFT;
         return 5;
 
     case MONSTER_BLUME:
@@ -980,7 +980,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
         }
         tile_flags_out = &action_or_flags;
         player_pos_2 = &reference_tile_object;
-        player_direction = ((u32)get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, player_pos_2->tile_x, player_pos_2->tile_y, tile_flags_out) >> 9) & 7;
+        player_direction = ((u32)get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, player_pos_2->tile_x, player_pos_2->tile_y, tile_flags_out) >> DIRECTION_SHIFT) & DIRECTION_MASK;
         direction = player_direction;
         if (get_offset_map_cell_value_and_flags(sprite->tile_x, sprite->tile_y, player_direction, tile_flags_out) == 0) {
             break;
@@ -993,7 +993,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFra
         }
         facing_3 = direction;
         creature->action_flags = ACTOR_ACTION_PENDING | TURN_ACTION_SPECIAL;
-        creature->facing = facing_3 << 9;
+        creature->facing = facing_3 << DIRECTION_SHIFT;
         return 5;
 
     case MONSTER_CYCLONE:

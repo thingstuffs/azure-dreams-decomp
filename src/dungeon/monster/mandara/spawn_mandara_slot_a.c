@@ -47,7 +47,7 @@ ActorRecord *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 s
     s32 entry_index;
 
     actor_state = 0;
-    created = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    created = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (created != 0) {
         actor = NODE_BODY(created);
         actor_state = actor;

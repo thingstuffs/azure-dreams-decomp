@@ -15,8 +15,8 @@
 #include "shared/object_node_flags.h"
 
 
-/* Per-frame step for the town scene object: dispatch its mode and update the sprite it draws. */
-void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state_held, SpriteFrameState *incoming) {
+/* A projectile of the older tako game: runs its modes, counts a hit and updates its sprite. */
+void old_tako_update_projectile(RisingEffectObject *obj, ObjectPosition *state_held, SpriteFrameState *incoming) {
     ObjectNodeHeader *child;
     RisingScoreChild *payload;
     s16 timer;
@@ -50,13 +50,13 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
             case 0:
                 incoming->color.c.r = 0xFF;
                 for (count = 3; count >= 0; count--) {
-                    spawn_offset_seed_effect(state_held);
+                    old_tako_create_trail_particle(state_held);
                 }
                 break;
             case 1:
                 incoming->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 for (count = 2; count >= 0; count--) {
-                    spawn_scattered_seed_effect(state_held);
+                    old_tako_create_brief_particle(state_held);
                 }
                 break;
             case 2:
@@ -141,8 +141,8 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
         do {
             child = allocate_flagged_object_node_800373DC(0x136);
             if (child != NULL) {
-                child->update_callback = advance_effect_and_reduce_scale;
-                register_node_8003BC18(child, score_sprite_draw_callback_address);
+                child->update_callback = old_tako_drift_and_shrink_effect;
+                register_node_8003BC18(child, project_sprite_chain_8003C558);
                 position = child->position;
                 child_sprite = child->sprite;
                 position->x.v = state_held->x.v;
@@ -173,7 +173,7 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
         for (count = 7; count >= 0; count--) {
             x = (((rand_80071494() & 0xFF) - 0x80) << 14) + state_held->x.v;
             rnd = rand_80071494();
-            create_colored_object_at_position(0, x, state_held->y.v + 0x80000,
+            old_tako_create_tinted_particle(0, x, state_held->y.v + 0x80000,
                           ((rnd % 80) << 16) + 0xFFB00000);
         }
         obj->timer--;
@@ -198,7 +198,7 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
         for (count = 7; count >= 0; count--) {
             x4 = (((rand_80071494() & 0xFF) - 0x80) << 14) + 0x05600000;
             color = ((rand_80071494() & 0x3F) << 16) | 0xFFC00000;
-            create_colored_object_at_position(0, x4, state_held->y.v + 0x80000, color);
+            old_tako_create_tinted_particle(0, x4, state_held->y.v + 0x80000, color);
         }
 
         obj->timer--;

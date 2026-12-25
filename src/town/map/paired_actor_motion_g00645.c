@@ -382,7 +382,7 @@ s32 event_tori_in(MotionSource *source) {
     source_data = source;
     child_slot = NULL;
     pair_body = NULL;
-    object = allocate_list_node(0x202, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
     if (object != NULL) {
         pair_body = NODE_BODY(object);
         child_slot = pair_body->child_positions;
@@ -394,7 +394,7 @@ s32 event_tori_in(MotionSource *source) {
     child_handler = update_tori_child_sprite;
     x_step = 0x300000;
     do {
-        object = allocate_list_node(0x312, &scene_object_list_anchor.next);
+        object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (object != NULL) {
             s32 motion_base = 0;
             s32 color;

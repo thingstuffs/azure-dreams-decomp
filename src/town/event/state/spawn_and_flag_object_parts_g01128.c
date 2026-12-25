@@ -23,7 +23,7 @@ void spawn_and_flag_object_parts(TownObjectRecord *object, s32 unused, ObjectPos
         u16 *flags = &NODE_HEADER(object)->flags;
 
         *flags |= NODE_REMOVE;
-        D_800814A0 |= OBJECT_REMOVE_PENDING;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
     spawn_queued_item_object(position);
 }
@@ -36,7 +36,7 @@ void unlink_and_remove_scene_object(TownObjectRecord *object, struct MovingColli
         u16 *flags = &NODE_HEADER(object)->flags;
 
         *flags |= NODE_REMOVE;
-        D_800814A0 |= OBJECT_REMOVE_PENDING;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
 
@@ -48,10 +48,10 @@ ObjectNodeHeader *create_town_effect_object(ObjectNodeHeader *parent, ObjectPosi
     ObjectNodeHeader *object;
 
     if (parent != 0) {
-        object = allocate_list_node(0x116, &parent->next);
+        object = allocate_list_node(NODE_WITH_ANIMATION | NODE_SPRITE_4, &parent->next);
         state = NODE_BODY(object);
     } else {
-        object = allocate_flagged_object_node(0x116);
+        object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_SPRITE_4);
         state = NODE_BODY(object);
     }
     if (object == NULL) {
@@ -134,7 +134,7 @@ void fade_object_primitive(TownObjectRecord *object, ObjectPosition *unused_posi
 
 /* Spawns up to six parts with source-selected data and randomized motion. */
 void spawn_randomized_effect_parts(TownObjectRecord *source_data, ObjectPosition *origin) {
-    s8 part_indices[6];
+    s8 part_indices[6] = { 0, 1, 2, 2, 2, 2 };
     s32 velocity_bias;
     EffectPartCallbacks *part_params;
     s32 part_index;
@@ -144,7 +144,6 @@ void spawn_randomized_effect_parts(TownObjectRecord *source_data, ObjectPosition
     s32 random_z;
     ObjectPosition *motion;
 
-    memcpy(part_indices, randomized_effect_part_source_indices, 6);
     part_index = 0;
     velocity_bias = -0x40000;
     part_params = randomized_effect_part_callbacks;

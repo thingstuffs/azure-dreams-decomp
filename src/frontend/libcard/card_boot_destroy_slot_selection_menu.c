@@ -3,7 +3,6 @@
 #include "engine/menu.h"
 #include "frontend/libcard.h"
 
-extern int D_800814A0;
 
 /* Releases the backdrop, the panels and the five slots of the menu and asks for its removal, if there is one. */
 void card_boot_destroy_slot_selection_menu(ObjectNodeHeader *object)
@@ -20,6 +19,6 @@ void card_boot_destroy_slot_selection_menu(ObjectNodeHeader *object)
             func_80024184(state->slots[handle_count]);
         }
         object->flags |= NODE_REMOVE;
-        D_800814A0 |= OBJECT_REMOVE_PENDING;
+        object_removal_flags |= OBJECT_REMOVE_PENDING;
     }
 }

@@ -1,4 +1,5 @@
 #include "town/scene/object.h"
+#include "slus.h"
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
@@ -11,7 +12,7 @@
 
 void init_lit_mesh_sprite(TownObjectRecord *object, ObjectPosition *position, LitMeshSprite *mesh) {
     NODE_HEADER(object)->update_callback = update_player_spun_object;
-    register_node(NODE_HEADER(object), lit_mesh_renderer_address);
+    register_node(NODE_HEADER(object), draw_linked_lit_meshes);
     object->unk_66 = 0;
     mesh->scale[0] = ONE;
     mesh->scale[1] = ONE;
@@ -25,9 +26,9 @@ void init_lit_mesh_sprite(TownObjectRecord *object, ObjectPosition *position, Li
     mesh->frame_entry = 0;
     mesh->frame_index = 0;
     mesh->frame_ticks = 0;
-    mesh->color.c.r = g_game_work.view.tint.parts.tint_r;
-    mesh->color.c.g = g_game_work.view.tint.parts.tint_g;
-    mesh->color.c.b = g_game_work.view.tint.parts.tint_b;
+    mesh->color.c.r = g_game_work.view.tint.parts.r;
+    mesh->color.c.g = g_game_work.view.tint.parts.g;
+    mesh->color.c.b = g_game_work.view.tint.parts.b;
     mesh->mesh_index = 6;
     position->z.v = -0xA00000;
 }

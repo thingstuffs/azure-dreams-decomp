@@ -163,7 +163,7 @@ void update_actor_targeted_action(ActorRecord *body, ObjectPosition *motion, Spr
         }
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
         body->action_phase++;
-        play_sound_if_enabled(0x703);
+        play_sound_if_enabled(AUDIO_SPELL_CAST);
 
     /* fallthrough */
     case WEADOG_SPELL_RELEASE:

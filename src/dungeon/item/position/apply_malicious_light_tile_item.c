@@ -44,7 +44,7 @@ s32 apply_malicious_light_tile_item(struct ActorRecord *actor, DungeonItemEntry 
         entry_index = place_floor_trap_at_tile(sprite->tile_x, sprite->tile_y,
                                     actor->ground_height, 5, object_addr);
         entries = dungeon_floor_object_positions;
-        placed_effect->item_position_index = entry_index;
+        placed_effect->slot_index = entry_index;
         entries[entry_index].sprite_source_word = 0;
         message_handle = get_unused_text_buffer();
         saved_handle = message_handle;

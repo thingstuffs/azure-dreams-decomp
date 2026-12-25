@@ -29,7 +29,7 @@
 void update_sleeping_hovering_monster_with_landing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
 
     switch (body->action_phase) {
-    case HIKEWNE_SLEEP_BEGIN:
+    case HOVERING_SLEEP_BEGIN:
     {
         if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
             return;
@@ -41,7 +41,7 @@ void update_sleeping_hovering_monster_with_landing(ActorRecord *body, ObjectPosi
         return;
     }
 
-    case HIKEWNE_SLEEP_SINK:
+    case HOVERING_SLEEP_SINK:
     {
         if (body->height_offset.parts.high != 0) {
             return;
@@ -53,7 +53,7 @@ void update_sleeping_hovering_monster_with_landing(ActorRecord *body, ObjectPosi
         return;
     }
 
-    case HIKEWNE_SLEEP_LIE_DOWN:
+    case HOVERING_SLEEP_LIE_DOWN:
     {
         if (body->action_timer++ < 2) {
             return;
@@ -65,7 +65,7 @@ void update_sleeping_hovering_monster_with_landing(ActorRecord *body, ObjectPosi
         return;
     }
 
-    case HIKEWNE_SLEEP_WAIT:
+    case HOVERING_SLEEP_WAIT:
     {
         if (get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
             DungeonGlobalStatus *dungeon_state = &g_dungeon_status;
@@ -146,7 +146,7 @@ void update_sleeping_hovering_monster_with_landing(ActorRecord *body, ObjectPosi
         return;
     }
 
-    case HIKEWNE_SLEEP_WAKE:
+    case HOVERING_SLEEP_WAKE:
     {
 
         if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) == 0) {
@@ -160,7 +160,7 @@ void update_sleeping_hovering_monster_with_landing(ActorRecord *body, ObjectPosi
         return;
     }
 
-    case HIKEWNE_SLEEP_END:
+    case HOVERING_SLEEP_END:
     {
         if (body->action_timer++ < 4) {
             return;

@@ -78,8 +78,8 @@ void advance_pulunpa_hit_recoil(ActorRecord *body, ObjectPosition *motion, Sprit
 
     case ACTOR_RECOIL_SETTLE:
         if (body->action_timer > 0) {
-            motion->velocity_x.v = ((sprite->tile_x * 64 + TILE_SIZE / 2 - motion->x.w.i) << 16) / body->action_timer;
-            motion->velocity_y.v = ((sprite->tile_y * 64 + TILE_SIZE / 2 - motion->y.w.i) << 16) / body->action_timer;
+            motion->velocity_x.v = ((sprite->tile_x * TILE_SIZE + TILE_SIZE / 2 - motion->x.w.i) << 16) / body->action_timer;
+            motion->velocity_y.v = ((sprite->tile_y * TILE_SIZE + TILE_SIZE / 2 - motion->y.w.i) << 16) / body->action_timer;
         }
 
         body->action_timer--;

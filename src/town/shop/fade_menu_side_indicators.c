@@ -6,8 +6,8 @@
 
 
 /* Resets the object substate and its two referenced resources. */
-void fade_menu_side_indicators(ShopRecordResetObject *menu) {
-    advance_timed_tagged_stream(&menu->stream_state);
-    fade_color_to_gray(menu->record_resources[38], 0);
-    fade_color_to_gray(menu->record_resources[39], 0);
+void fade_menu_side_indicators(ItemMenuObject *menu) {
+    advance_timed_tagged_stream(&menu->cursor);
+    fade_color_to_gray(menu->parts[38], 0);
+    fade_color_to_gray(menu->parts[39], 0);
 }

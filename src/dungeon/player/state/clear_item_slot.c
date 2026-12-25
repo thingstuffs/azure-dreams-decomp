@@ -24,7 +24,7 @@ void clear_item_slot(DungeonItemEntry *item) {
         }
         if (item == &held_item_record) {
             ActorRecord *state = dungeon_actor_ring_anchor;
-            ((PlayerRecord *)state)->unk_124 = 0;
+            ((PlayerRecord *)state)->carried_or_pushed_object = 0;
             state->flags1C &= ~ACTOR_CARRYING;
             return;
         }

@@ -112,9 +112,9 @@ void update_glacier_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrame
                 s32 monster_state = monster->frame_index;
                 s32 shade;
                 if (monster_state == 0) {
-                    monster->color.c.b = 0x80;
-                    monster->color.c.g = 0x80;
-                    monster->color.c.r = 0x80;
+                    monster->color.c.b = COLOR_NEUTRAL_LEVEL;
+                    monster->color.c.g = COLOR_NEUTRAL_LEVEL;
+                    monster->color.c.r = COLOR_NEUTRAL_LEVEL;
                 } else {
                     if (monster_state == 1) {
                         shade = 0x64;

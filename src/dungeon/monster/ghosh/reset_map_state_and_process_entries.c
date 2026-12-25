@@ -10,6 +10,7 @@
 #include "dungeon/data.h"
 #include "dungeon/actor/spell_effect_cache_data.h"
 #include "shared/action_log_codes.h"
+#include "shared/direction.h"
 
 
 /* Reset map state, update coordinate lookup values, and process both active entries. */
@@ -46,7 +47,7 @@ void reset_map_state_and_process_entries(s32 unused_0, s32 unused_1, s32 unused_
                            reference_tile_object.tile_x, reference_tile_object.tile_y, &coord_aux);
     map_data->facing = coord_result;
     ghosh_script_repeat_count = 0;
-    ghosh_script_cursor = ghosh_direction_action_scripts[(coord_result >> 9) & 7];
+    ghosh_script_cursor = ghosh_direction_action_scripts[(coord_result >> DIRECTION_SHIFT) & DIRECTION_MASK];
 
     for (entry_slot = 0; entry_slot < 2; entry_slot++) {
         ActorRecord *actor = dungeon_actor_ring_anchor->tail.player.familiars[entry_slot];

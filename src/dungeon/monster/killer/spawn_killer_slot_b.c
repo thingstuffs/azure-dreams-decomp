@@ -28,8 +28,6 @@ ActorRecord *spawn_killer_slot_b(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 sp
     s16 saved_tile_y;
     ActorRecord *work;
     ActorRecord *actor;
-    s32 alloc_kind;
-    void *alloc_desc;
     s32 random_bits;
     s32 extra_flags;
     s32 kind;
@@ -40,12 +38,10 @@ ActorRecord *spawn_killer_slot_b(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 sp
     ObjectNodeHeader *obj;
 
     work = NULL;
-    alloc_kind = 0x112;
     saved_tile_x = tile_x;
-    alloc_desc = &scene_object_list_anchor.next;
     saved_tile_y = tile_y;
     random_bits = *(s8 *)0x4A64;
-    obj = allocate_list_node(alloc_kind, alloc_desc);
+    obj = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (obj != NULL) {
         actor = NODE_BODY(obj);
         work = actor;

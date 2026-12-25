@@ -5,13 +5,12 @@
 /* The shop treats each nonzero byte as a subtype and stops at the first free item slot. */
 DungeonItemEntry *copy_packed_text_to_entries(DungeonItemEntry *entries)
 {
-    DialogueTextWord subtypes;
+    u8 subtypes[4] = { 6, 7, 9, 0 };
     s32 index;
 
-    subtypes = dialogue_packed_text_word;
     index = 0;
-    while (subtypes.characters[index] != 0) {
-        entries[index].subtype = subtypes.characters[index];
+    while (subtypes[index] != 0) {
+        entries[index].subtype = subtypes[index];
         entries[index].kind = 0x19;
         entries[index].flags = 0;
         entries[index].amount = 0;

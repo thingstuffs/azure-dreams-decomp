@@ -50,7 +50,7 @@ ActorRecord *spawn_grineut_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 sp
     work = 0;
     saved_tile_x = tile_x;
     saved_tile_y = tile_y;
-    obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    obj = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (obj != 0) {
         work = NODE_BODY(obj);
         obj->update_callback = update_grineut_motion_and_facing;
@@ -445,7 +445,7 @@ void dispatch_grineut_actions(ActorRecord *body, ObjectPosition *position, Sprit
         return;
     }
 
-    created = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    created = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     /* The null check reuses the sprite register. */
     sprite = body->action_work.effect_node = created;
     effect_node = created;
@@ -608,9 +608,9 @@ void choose_grineut_move(ActorRecord *body, ObjectPosition *position, SpriteFram
                 u16 target_x;
                 u16 target_y;
                 target_x = reference_tile_object.tile_x +
-                    dir_step_x[(actor_data->approach_direction + (primary_actor_record->facing >> 9)) & 7];
+                    dir_step_x[(actor_data->approach_direction + (primary_actor_record->facing >> DIRECTION_SHIFT)) & DIRECTION_MASK];
                 target_y = reference_tile_object.tile_y +
-                    dir_step_y[(actor_data->approach_direction + (primary_actor_record->facing >> 9)) & 7];
+                    dir_step_y[(actor_data->approach_direction + (primary_actor_record->facing >> DIRECTION_SHIFT)) & DIRECTION_MASK];
 
                 if (sprite->tile_x == target_x &&
                     sprite->tile_y == target_y) {
@@ -648,7 +648,7 @@ void choose_grineut_move(ActorRecord *body, ObjectPosition *position, SpriteFram
             (blocker->flags1C & ACTOR_PLAYER_SIDE) &&
             get_actor_height_difference(blocker, actor_data) < 0x81) {
             if (check_diagonal_side_height(
-                    (actor_data->facing >> 9) & 0xFFFF, sprite->tile_x, sprite->tile_y,
+                    (actor_data->facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x, sprite->tile_y,
                         actor_data->ground_height - HEIGHT_STEP) != 0) {
                 actor_data->movement_queue_state &= PATH_LENGTH_MASK;
                 return;
@@ -664,7 +664,7 @@ void choose_grineut_move(ActorRecord *body, ObjectPosition *position, SpriteFram
                     target_position->tile_x, target_position->tile_y) != 0) {
                 if (get_actor_height_difference(primary_actor_record, actor_data) < 0x81) {
                     if (check_diagonal_side_height(
-                            (actor_data->facing >> 9) & 0xFFFF, sprite->tile_x, sprite->tile_y,
+                            (actor_data->facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x, sprite->tile_y,
                                 actor_data->ground_height - HEIGHT_STEP) != 0) {
                         actor_data->movement_queue_state &= PATH_LENGTH_MASK;
                         return;
@@ -928,7 +928,7 @@ void hop_grineut_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         if (move_ticks != 0) {
             target_x = sprite->tile_x;
             pos_x = motion->x.w.i;
-            target_x <<= 6;
+            target_x <<= TILE_SHIFT;
             pos_x -= TILE_SIZE / 2;
 
             motion->velocity_x.v = ((target_x - pos_x) << 16) / move_ticks;
@@ -1080,7 +1080,7 @@ void advance_grineut_attack_step(ActorRecord *body, ObjectPosition *motion, Spri
         body->height_offset.value += z_velocity;
 
         if (body->action_timer == 0x11) {
-            play_sound_if_enabled(0x808);
+            play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
             direction = FACING_DIRECTION(actor->facing);
             speed_component = dir_step_x[direction] * 0x30000;
             motion->velocity_x.v = speed_component + (speed_component >> 2);
@@ -1133,7 +1133,7 @@ void advance_grineut_attack_step(ActorRecord *body, ObjectPosition *motion, Spri
 
 /* Starts a targeted spell with a two-row effect, waits for its animation, and restores actor movement. */
 void cast_grineut_targeted_spell(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
-    u16 pos[3];
+    SVECTOR pos;
     s16 is_special;
     u8 *item;
     void *node;
@@ -1228,13 +1228,13 @@ copy_existing:
                 actor->target_tile_y = y;
             }
 
-            pos[0] = motion->x.w.i;
-            pos[1] = motion->y.w.i;
-            pos[2] = motion->z.w.i;
+            pos.vx = motion->x.w.i;
+            pos.vy = motion->y.w.i;
+            pos.vz = motion->z.w.i;
             if (create_actor_spell_effect(actor, item, is_special, &body->action_state_flags)) {
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
-                play_sound_if_enabled(0x703);
-                create_two_row_object_group(pos, (*item - 1) % 3);
+                play_sound_if_enabled(AUDIO_SPELL_CAST);
+                create_two_row_object_group(&pos, (*item - 1) % 3);
                 body->action_phase++;
                 return;
             }

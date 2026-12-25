@@ -20,16 +20,10 @@ ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head)
         return 0;
     }
 
-    {
-        extern ObjectNodeHeader *free_node_list_head;
-        free_node = free_node_list_head;
-    }
+    free_node = free_node_list_head;
     if (free_node != 0) {
         node = free_node;
-        {
-            extern ObjectNodeHeader *free_node_list_head;
-            free_node_list_head = node->next;
-        }
+        free_node_list_head = node->next;
         zero_words(node, 0x49);
 
         node->next = *list_head;

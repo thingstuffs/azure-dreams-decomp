@@ -22,9 +22,9 @@ static void populate_paged_entries_with_brightness(ItemMenuPart **entries, Stora
             entries[i]->position->color.c.g = 0x40;
             entries[i]->position->color.c.b = 0x40;
         } else {
-            entries[i]->position->color.c.r = 0x80;
-            entries[i]->position->color.c.g = 0x80;
-            entries[i]->position->color.c.b = 0x80;
+            entries[i]->position->color.c.r = COLOR_NEUTRAL_LEVEL;
+            entries[i]->position->color.c.g = COLOR_NEUTRAL_LEVEL;
+            entries[i]->position->color.c.b = COLOR_NEUTRAL_LEVEL;
         }
     }
 }

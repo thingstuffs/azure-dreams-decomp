@@ -26,11 +26,9 @@ typedef struct EffectPartCallbacks {
     TownStateHandler state_callback;
 } EffectPartCallbacks;
 
-extern u8 randomized_effect_part_source_indices[8];
 extern EffectPartCallbacks randomized_effect_part_callbacks[6];
 
 /* Shared import declarations; data casts preserve each measured view. */
-extern s32 D_800814A0;
 
 void initialize_timed_fade_object(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
 

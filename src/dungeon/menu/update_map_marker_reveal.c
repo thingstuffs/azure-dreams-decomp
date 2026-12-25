@@ -10,7 +10,6 @@
 #include "dungeon/level/floor_flags.h"
 
 /* object_flag_block's first word, declared as a scalar: the struct member lets the stores change order. */
-extern int D_800814A0;
 
 /* Interpolate target values after a delay, then reduce its counter to zero and update flags. */
 void update_map_marker_reveal(MapMarkerRevealBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
@@ -48,7 +47,7 @@ void update_map_marker_reveal(MapMarkerRevealBody *body, ObjectPosition *unused_
             dungeon_floor_flags = merged_flags;
             node_flags = &NODE_HEADER(body)->flags;
             *node_flags |= NODE_REMOVE;
-            D_800814A0 |= OBJECT_REMOVE_PENDING;
+            object_removal_flags |= OBJECT_REMOVE_PENDING;
             if (body->mode == 0) {
                 dungeon_floor_flags = merged_flags & ~FLOOR_CAMERA_LOCKED;
             }

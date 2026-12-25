@@ -87,7 +87,7 @@ void initialize_interaction_fallback_action(TownPlayerRecord *player, ObjectPosi
  * update_actor_with_interaction_state with count 6.
  */
 void initialize_action_object_with_counter(TownPlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    SD_Call(0x511);
+    SD_Call(AUDIO_PICK_UP);
     dispatch_selected_entry_if_nonzero(pick_up_direction_frames, player, sprite);
     player->action_callback = update_actor_with_interaction_state;
     player->timer = 6;

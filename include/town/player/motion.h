@@ -17,7 +17,7 @@ struct Position;
 void clear_blocked_motion(ObjectPosition *motion);
 
 /* clear_player_motion_entry.c */
-void clear_player_motion_entry(TownPlayerRecord *player, ObjectPosition *value);
+void clear_player_motion_entry(TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* copy_motion_parameters_and_reset_flag.c */
 void copy_motion_parameters_and_reset_flag(struct TownPlayerRecord *player, ObjectPosition *position);

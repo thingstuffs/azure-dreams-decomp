@@ -9,6 +9,7 @@
 #include "engine/graphics.h"
 #include "dungeon/monster/cyclone/bobbing_motion.h"
 #include "dungeon/monster/cyclone.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Create a render object and initialize its position and motion toward a directional target. */
 void *create_directional_target_object(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite)
@@ -26,8 +27,8 @@ void *create_directional_target_object(ActorRecord *actor, ObjectPosition *posit
     target_position = *position;
     direction_index = FACING_DIRECTION(direction_flags);
     target_position.x.w.i += (dir_step_x[direction_index]
-        * actor->tail.scratch.cyclone.offset) * 0x40;
-    target_position.y.w.i += (dir_step_y[direction_index] * actor->tail.scratch.cyclone.offset) * 0x40;
+        * actor->tail.scratch.cyclone.offset) * TILE_SIZE;
+    target_position.y.w.i += (dir_step_y[direction_index] * actor->tail.scratch.cyclone.offset) * TILE_SIZE;
     object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_EVICTABLE);
     if (object != 0) {
         object->update_callback = advance_cyclone_bobbing_effect;

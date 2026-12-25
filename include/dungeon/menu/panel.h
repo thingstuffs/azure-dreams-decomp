@@ -32,6 +32,8 @@ void advance_timed_panel_motion(TimedPanelMotionBody *animation, ObjectPosition 
 
 /* Countdown initialized by create_sprite_chain_effect. */
 typedef struct SpriteChainEffectBody {
+    /* PAD: Bytes 0x00-0x05 keep the body layout.
+     * Nothing uses them after the node is cleared. Observed from creation to removal, made by a direct call. */
     u8 pad_00[6];
     s16 ticks_left;
 } SpriteChainEffectBody;

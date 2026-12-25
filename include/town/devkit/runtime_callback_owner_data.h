@@ -24,8 +24,6 @@ typedef struct DevSlot {
     s32 unk_04;
 } DevSlot;
 
-typedef TownLookupList WordBytes;
-
 extern TownLookupList devkit_callback_lookup_bytes;
 
 #endif

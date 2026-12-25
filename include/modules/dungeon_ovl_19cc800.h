@@ -10,6 +10,8 @@
 #include "sdk/rand.h"
 #include "dungeon/effect/sprite.h"
 typedef struct FollowerRecord {
+    /* PAD: Bytes 0x00-0x07, 0x0C-0x35 keep the body layout.
+     * Nothing uses them after the node is cleared. Observed in a running object, made by a direct call. */
     u8 pad_00[8];
     ObjectNodeHeader *owner;
     u8 pad_0C[42];

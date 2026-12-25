@@ -1,15 +1,6 @@
 {
   "module": "town_allocate_and_initialize_display_object_g01137",
   "runtime_views": {
-    "D_80046398": {
-      "symbol": "D_80046398",
-      "kind": "runtime_data",
-      "vma": 2147771288,
-      "view_bytes": 4,
-      "owner": "resident_runtime:slus",
-      "evidence": "docs/evidence/town_allocate_and_initialize_display_object_g01137.imports.json",
-      "declaration": "include/town/menu/object/allocate_and_initialize_display_object_g01137.h"
-    },
     "D_800814A0": {
       "symbol": "D_800814A0",
       "kind": "runtime_data",

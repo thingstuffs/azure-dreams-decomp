@@ -192,7 +192,7 @@ void choose_troll_move(ActorRecord *body, ObjectPosition *position, SpriteFrameS
 
                 target = &reference_tile_object;
                 direction = (actor->approach_direction +
-                             (primary_actor_record->facing >> 9)) & 7;
+                             (primary_actor_record->facing >> DIRECTION_SHIFT)) & DIRECTION_MASK;
                 target_x = target->tile_x +
                            dir_step_x[direction];
                 target_y = target->tile_y +
@@ -230,7 +230,7 @@ void choose_troll_move(ActorRecord *body, ObjectPosition *position, SpriteFrameS
                                   actor->facing);
             if ((found_target != NULL) && (found_target->flags1C & ACTOR_PLAYER_SIDE) &&
                 (get_actor_height_difference(found_target, actor) < 0x81) &&
-                (check_diagonal_side_height((actor->facing >> 9) & 0xFFFF, sprite->tile_x, sprite->tile_y,
+                (check_diagonal_side_height((actor->facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x, sprite->tile_y,
                     actor->ground_height - HEIGHT_STEP) != 0)) {
                 actor->movement_queue_state &= PATH_LENGTH_MASK;
                 return;
@@ -243,7 +243,7 @@ void choose_troll_move(ActorRecord *body, ObjectPosition *position, SpriteFrameS
                 if (test_neighbor_position_relation(sprite->tile_x, sprite->tile_y, target->tile_x,
                     target->tile_y) != 0) {
                     if (get_actor_height_difference(primary_actor_record, actor) < 0x81) {
-                        if (check_diagonal_side_height((actor->facing >> 9) & 0xFFFF, sprite->tile_x,
+                        if (check_diagonal_side_height((actor->facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x,
                             sprite->tile_y,
                                 actor->ground_height - HEIGHT_STEP) != 0) {
                             actor->movement_queue_state &= PATH_LENGTH_MASK;
@@ -481,9 +481,9 @@ loop:
         setup_object_within_planar_range(
             NODE_HEADER(actor),
             tile_origin(sprite->tile_x) +
-                ((s16)direction_x_offsets[direction] >> 1) + 0x20,
+                ((s16)direction_x_offsets[direction] >> 1) + TILE_SIZE / 2,
             tile_origin(sprite->tile_y) +
-                ((s16)direction_y_offsets[direction] >> 1) + 0x20,
+                ((s16)direction_y_offsets[direction] >> 1) + TILE_SIZE / 2,
             actor->ground_height, 8, 0x300);
     } else {
         prepare_directional_attack(actor, sprite, actor->facing, 1, 0);
@@ -585,9 +585,9 @@ loop:
         setup_object_within_planar_range(
             NODE_HEADER(actor),
             tile_origin(sprite->tile_x) +
-                ((s16)direction_x_offsets[direction] >> 1) + 0x20,
+                ((s16)direction_x_offsets[direction] >> 1) + TILE_SIZE / 2,
             tile_origin(sprite->tile_y) +
-                ((s16)direction_y_offsets[direction] >> 1) + 0x20,
+                ((s16)direction_y_offsets[direction] >> 1) + TILE_SIZE / 2,
             actor->ground_height, 8, 0x300);
     } else {
         prepare_directional_attack(actor, sprite, actor->facing, 1, 0);

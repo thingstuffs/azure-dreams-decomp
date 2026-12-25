@@ -18,127 +18,82 @@
 /* Initializes a randomly oriented effect and its child sprites at the supplied position. */
 void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPosition *position, struct SpriteFrameState *sprite_unused)
 {
-    void *part_callback;
-    GameWork *work;
-    ObjectNodeHeader *node;
-    ObjectPosition *obj;
-    TownObjectRecord *entity;
-    void *sprite_callback;
-    void *sprite_texture;
-    s32 brightness;
-    s32 initial_angle;
-    s32 angle_sector;
+    s32 child_index;
     TownSpawnEntry *spawn_entry;
-    s32 scale;
-    s32 angle_offset;
-    s32 depth;
-    s32 palette_blue;
-    s32 position_y;
-    s32 sprite_angle;
-    s32 offset_y;
-    s32 palette_red;
-    s32 palette_green;
-    s32 angle_random;
-    s32 variation_random;
-    s32 angle;
-    s32 blue;
-    s32 quadrant;
-    s32 part_index;
-    CollisionBounds **part_params;
-    SpriteFrameState *sprite;
-    LitMeshSprite *mesh;
+    s32 particle_y;
+    s32 overlay_y;
+    s32 center_y;
+    u8 particle_blue;
+    s8 quadrant;
+    ObjectNodeHeader *node;
+    TownObjectRecord *child;
     ObjectNodeHeader **child_list;
+    LitMeshSprite *mesh;
+    SpriteFrameState *sprite;
+    ObjectPosition *child_pos;
 
     NODE_HEADER(parent)->update_callback = spin_object_until_outside_bounds;
-    angle_random = rand();
-    parent->unk_66 = angle_random % 0x1000;
-    variation_random = rand();
-    initial_angle = parent->unk_66;
-    parent->work_97 = (variation_random % 9) + 12;
-    if (initial_angle < 0) {
-        initial_angle += 511;
-    }
-    angle_sector = initial_angle >> 9;
-    angle_sector %= 4;
-    quadrant = angle_sector;
+    parent->unk_66 = rand() % 0x1000;
+    parent->work_97 = rand() % 9 + 12;
+    quadrant = parent->unk_66 / 512 % 4;
 
-    part_index = 0;
-    part_callback = update_angle_driven_offset;
-    work = &g_game_work;
-    part_params = map_particle_part_parameters;
-    while (part_index < 4) {
+    for (child_index = 0; child_index < 4; child_index++) {
         node = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &NODE_HEADER(parent)->next);
         if (node != 0) {
-            node->update_callback = part_callback;
+            node->update_callback = update_angle_driven_offset;
             register_node(node, draw_linked_lit_meshes);
             spawn_entry = parent->spawn_entry;
-            entity = NODE_BODY(node);
-            entity->parent = parent;
-            entity->unk_66 = 0;
-            entity->work_97 = part_index;
-            entity->spawn_entry = spawn_entry;
-            sprite = node->sprite;
-            sprite->scale_x = ONE;
-            sprite->scale_y = ONE;
-            sprite->offset_x = 0xAAA;
-            sprite->color.c.r = work->view.tint.parts.tint_r;
-            sprite->color.c.g = work->view.tint.parts.tint_g;
-            blue = work->view.tint.parts.tint_b;
-            ((LitMeshSprite *)sprite)->mesh_index = part_index + 0x1A;
-            sprite->color.c.b = blue;
-            obj = node->position;
-            obj->x.v = position->x.v;
-            obj->y.v = position->y.v;
-            angle = (s8)quadrant;
-            if (entity->work_97 == angle) {
-                angle = entity->parent->unk_66;
-                obj->z.v = -((rsin(((angle % 0x200) << 16) >> 15) >> 4) * 0x1E00);
-                entity->unk_66 = 0x1E;
+            child = NODE_BODY(node);
+            child->parent = parent;
+            child->unk_66 = 0;
+            child->work_97 = child_index;
+            child->spawn_entry = spawn_entry;
+            mesh = (LitMeshSprite *)node->sprite;
+            mesh->scale[0] = ONE;
+            mesh->scale[1] = ONE;
+            mesh->scale[2] = 0xAAA;
+            mesh->color.c.r = g_game_work.view.tint.parts.r;
+            mesh->color.c.g = g_game_work.view.tint.parts.g;
+            particle_blue = g_game_work.view.tint.parts.b;
+            mesh->mesh_index = child_index + 0x1A;
+            mesh->color.c.b = particle_blue;
+            child_pos = node->position;
+            child_pos->x.v = position->x.v;
+            child_pos->y.v = position->y.v;
+            if (child->work_97 == quadrant) {
+                child_pos->z.v = -((rsin((s16)(child->parent->unk_66 % 0x200) * 2) >> 4) * 0x1E00);
+                child->unk_66 = 0x1E;
             } else {
-                obj->z.v = 0;
+                child_pos->z.v = 0;
             }
-            init_scene_node_mode_3(&entity->collider.head, obj, *part_params);
+            init_scene_node_mode_3(&child->collider.head, child_pos, map_particle_part_parameters[child_index]);
         }
-        part_index++;
-        part_params++;
     }
 
-    part_index = 0;
-    sprite_callback = spin_object_until_flag_clears;
-    sprite_texture = map_particle_first_sprite_entries;
-    brightness = 0x80;
-    while (part_index < 4) {
+    for (child_index = 0; child_index < 4; child_index++) {
         node = allocate_list_node(NODE_WITH_SPRITE | NODE_TOWN_OBJECT, &NODE_HEADER(parent)->next);
         if (node != 0) {
-            node->update_callback = sprite_callback;
+            node->update_callback = spin_object_until_flag_clears;
             register_node(node, draw_linked_sprites_clipped);
             spawn_entry = parent->spawn_entry;
-            entity = NODE_BODY(node);
-            entity->parent = parent;
-            entity->work_97 = part_index;
-            entity->spawn_entry = spawn_entry;
+            child = NODE_BODY(node);
+            child->parent = parent;
+            child->work_97 = child_index;
+            child->spawn_entry = spawn_entry;
             sprite = node->sprite;
-            sprite->source = sprite_texture;
-            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
+            sprite->source = map_particle_first_sprite_entries;
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             sprite->angle_x = 0x370;
             sprite->angle_y = 0;
-            sprite_angle = (u16)parent->unk_66;
-            scale = ONE;
-            sprite->scale_x = sprite->scale_y = scale;
-            angle_offset = part_index << 10;
-            sprite_angle += angle_offset;
-            sprite->angle_z = sprite_angle;
-            obj = node->position;
-            depth = position->x.v;
-            obj->x.v = depth;
-            offset_y = position->y.v;
-            depth = -0xD40000;
-            obj->z.v = depth;
-            depth = 0x200000;
-            offset_y += depth;
-            obj->y.v = offset_y;
+            sprite->angle_z = parent->unk_66 + (child_index << 10);
+            sprite->scale_x = sprite->scale_y = ONE;
+            child_pos = node->position;
+            child_pos->x.v = position->x.v;
+            particle_y = position->y.v;
+            child_pos->z.v = -0xD40000;
+            particle_y += 0x200000;
+            child_pos->y.v = particle_y;
         }
-        part_index++;
     }
 
     child_list = &NODE_HEADER(parent)->next;
@@ -147,27 +102,22 @@ void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPositi
         node->update_callback = spin_object_until_flag_clears;
         register_node(node, draw_linked_sprites_clipped);
         spawn_entry = parent->spawn_entry;
-        entity = NODE_BODY(node);
-        entity->parent = parent;
-        entity->spawn_entry = spawn_entry;
+        child = NODE_BODY(node);
+        child->parent = parent;
+        child->spawn_entry = spawn_entry;
         sprite = node->sprite;
         sprite->source = map_particle_second_sprite_entries;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->angle_x = 0x370;
         sprite->angle_y = 0;
-        sprite_angle = (u16)parent->unk_66;
-        scale = 0x1000;
-        sprite->scale_x = sprite->scale_y = scale;
-        sprite->angle_z = sprite_angle;
-        obj = node->position;
-        depth = position->x.v;
-        obj->x.v = depth;
-        offset_y = position->y.v;
-        depth = -0xD40000;
-        obj->z.v = depth;
-        depth = 0x200000;
-        offset_y += depth;
-        obj->y.v = offset_y;
+        sprite->angle_z = parent->unk_66;
+        sprite->scale_x = sprite->scale_y = ONE;
+        child_pos = node->position;
+        child_pos->x.v = position->x.v;
+        overlay_y = position->y.v;
+        child_pos->z.v = -0xD40000;
+        overlay_y += 0x200000;
+        child_pos->y.v = overlay_y;
     }
 
     node = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, child_list);
@@ -175,25 +125,22 @@ void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPositi
         node->update_callback = map_particle_child_update_address;
         register_node(node, draw_linked_lit_meshes);
         spawn_entry = parent->spawn_entry;
-        entity = NODE_BODY(node);
-        entity->parent = parent;
-        entity->spawn_entry = spawn_entry;
+        child = NODE_BODY(node);
+        child->parent = parent;
+        child->spawn_entry = spawn_entry;
         mesh = (LitMeshSprite *)node->sprite;
         mesh->scale[0] = ONE;
         mesh->scale[1] = ONE;
         mesh->scale[2] = ONE;
         mesh->rotation[2] = parent->unk_66;
-        palette_red = g_game_work.view.tint.parts.tint_r;
-        mesh->color.c.r = palette_red;
-        palette_green = g_game_work.view.tint.parts.tint_g;
-        mesh->color.c.g = palette_green;
-        palette_blue = g_game_work.view.tint.parts.tint_b;
-        mesh->color.c.b = palette_blue;
-        obj = node->position;
+        mesh->color.c.r = g_game_work.view.tint.parts.r;
+        mesh->color.c.g = g_game_work.view.tint.parts.g;
+        mesh->color.c.b = g_game_work.view.tint.parts.b;
+        child_pos = node->position;
         mesh->mesh_index = 0x19;
-        obj->x.v = position->x.v;
-        position_y = position->y.v;
-        obj->z.v = 0;
-        obj->y.v = position_y;
+        child_pos->x.v = position->x.v;
+        center_y = position->y.v;
+        child_pos->z.v = 0;
+        child_pos->y.v = center_y;
     }
 }

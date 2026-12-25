@@ -74,12 +74,12 @@ void update_player_jump(PlayerRecord *action, ObjectPosition *motion, SpriteFram
                 if (effect_id != 0) {
                     s32 saved_state;
 
-                    child = action->unk_124;
+                    child = action->carried_or_pushed_object;
                     child->flags1C |= ACTOR_THROW_ACTIVE;
                     entity->flags1C |= ACTOR_THROW_ACTIVE;
-                    action->unk_124->action_param = effect_id;
-                    action->unk_124->accuracy = 0x78;
-                    action->unk_124->attack_bonus = 2;
+                    action->carried_or_pushed_object->action_param = effect_id;
+                    action->carried_or_pushed_object->accuracy = 0x78;
+                    action->carried_or_pushed_object->attack_bonus = 2;
                     append_packed_action_record(entity, LOG_ACTION_JUMP_OR_THROW, action->actor.action_timer, 0);
 
                     entity->flags1C &= ~ACTOR_CARRYING;

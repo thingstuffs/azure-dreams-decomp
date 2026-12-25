@@ -26,7 +26,7 @@ void update_player_sleep_action(ActorRecord *body, ObjectPosition *unused_positi
     case PLAYER_SLEEP_BEGIN:
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             animation->frameTable = &player_sleep_frames;
-            set_sprite_animation_frame(animation, (&player_sleep_frames)[((scene->view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0,
+            set_sprite_animation_frame(animation, (&player_sleep_frames)[NEAREST_DIRECTION(scene->view.camera_rotation.parts.viewAngle + actor->facing)], 0,
                 1);
             body->action_callback.player_handler = handle_sleeping_player_input;
             body->action_phase++;

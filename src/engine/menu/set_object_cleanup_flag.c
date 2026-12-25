@@ -10,8 +10,8 @@ void set_object_cleanup_flag(ObjectNodeHeader *object)
 {
     if (object != 0) {
         u16 flags = object->flags;
-        int global_flags = D_800814A0;
+        int global_flags = object_flag_block.flags;
         object->flags = flags | NODE_REMOVE;
-        D_800814A0 = global_flags | OBJECT_REMOVE_PENDING;
+        object_flag_block.flags = global_flags | OBJECT_REMOVE_PENDING;
     }
 }

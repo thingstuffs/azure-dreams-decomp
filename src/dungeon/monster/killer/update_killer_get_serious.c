@@ -33,7 +33,7 @@ void update_killer_get_serious(ActorRecord *body, ObjectPosition *motion_data, S
     switch (body->action_phase) {
     case ACTOR_STAGED_ATTACK_WIND_UP:
         saved = get_unused_text_buffer();
-        if ((entity_data->facing >> 9) & 1) {
+        if ((entity_data->facing >> DIRECTION_SHIFT) & 1) {
             clear_byte_and_advance(expand_text_control_codes(
                 dungeon_killer_psyched_up_tail_message, append_entity_display_text(entity_data, saved)));
         } else {
@@ -50,8 +50,8 @@ void update_killer_get_serious(ActorRecord *body, ObjectPosition *motion_data, S
             break;
         }
         sprite->frameTable = killer_get_serious_leap_direction_frames;
-        index = (g_game_work.view.camera_rotation.parts.viewAngle + entity_data->facing + 0x100) >> 9;
-        select_sprite_entry(sprite, killer_get_serious_leap_direction_frames[index & 7], 0);
+        index = (g_game_work.view.camera_rotation.parts.viewAngle + entity_data->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(sprite, killer_get_serious_leap_direction_frames[index & DIRECTION_MASK], 0);
         body->height_offset.value = 0;
         body->action_state_flags |= ACTION_NO_GRAVITY;
         motion_data->velocity_z.v = -0x100000;
@@ -65,8 +65,8 @@ void update_killer_get_serious(ActorRecord *body, ObjectPosition *motion_data, S
             break;
         }
         sprite->frameTable = killer_get_serious_strike_direction_frames;
-        index = (g_game_work.view.camera_rotation.parts.viewAngle + entity_data->facing + 0x100) >> 9;
-        select_sprite_entry(sprite, killer_get_serious_strike_direction_frames[index & 7], 0);
+        index = (g_game_work.view.camera_rotation.parts.viewAngle + entity_data->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(sprite, killer_get_serious_strike_direction_frames[index & DIRECTION_MASK], 0);
         body->action_timer = 8;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         body->action_phase++;
@@ -80,8 +80,8 @@ void update_killer_get_serious(ActorRecord *body, ObjectPosition *motion_data, S
             break;
         }
         sprite->frameTable = killer_get_serious_recover_direction_frames;
-        index = (g_game_work.view.camera_rotation.parts.viewAngle + entity_data->facing + 0x100) >> 9;
-        select_sprite_entry(sprite, killer_get_serious_recover_direction_frames[index & 7], 0);
+        index = (g_game_work.view.camera_rotation.parts.viewAngle + entity_data->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(sprite, killer_get_serious_recover_direction_frames[index & DIRECTION_MASK], 0);
 
         body->action_phase++;
         break;

@@ -9,6 +9,7 @@
 #include "engine/node/allocation.h"
 #include "engine/node.h"
 #include "shared/direction.h"
+#include "dungeon/level/movement_limits.h"
 
 
 
@@ -49,23 +50,23 @@ void create_action_offset_object(void) {
         sprite = object->sprite;
         sprite->scale_x = sprite->scale_y = ONE;
         owner_x = owner_pos->x.w.i;
-        tile_x = owner_x - 0x20;
+        tile_x = owner_x - TILE_SIZE / 2;
         if (tile_x < 0) {
-            tile_x = (owner_x + 0x1F) >> 6;
+            tile_x = (owner_x + 0x1F) >> TILE_SHIFT;
         } else {
-            tile_x >>= 6;
+            tile_x >>= TILE_SHIFT;
         }
         object_state->tile_x = tile_x;
         owner_y = owner_pos->y.w.i;
-        tile_y = owner_y - 0x20;
+        tile_y = owner_y - TILE_SIZE / 2;
         if (tile_y < 0) {
-            tile_y = (owner_y + 0x1F) >> 6;
+            tile_y = (owner_y + 0x1F) >> TILE_SHIFT;
             object_state->tile_y = tile_y;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             sprite->source = beldo_action_offset_sprite_source;
             encounter_offset_object = object;
         } else {
-            tile_y >>= 6;
+            tile_y >>= TILE_SHIFT;
             object_state->tile_y = tile_y;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             sprite->source = beldo_action_offset_sprite_source;

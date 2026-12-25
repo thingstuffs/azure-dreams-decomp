@@ -6,6 +6,7 @@ struct TimedSpellBody;
 struct ObjectPosition;
 struct SpriteFrameState;
 
+#include "shared/fixed_vector.h"
 #include "common.h"
 #include "shared/dungeon_trail_views.h"
 #include "shared/entity.h"
@@ -51,19 +52,18 @@ s32 update_actor_transform_from_parent(struct ActorRecord *body, ObjectPosition 
 
 
 
-s32 update_actor_movement_to_tile(ActorRecord *move_state, struct ObjectPosition *motion, void *target_tile, ActorRecord *actor);
+s32 update_actor_movement_to_tile(ActorRecord *move_state, struct ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void update_actor_target_after_check(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 
 /* Creators initialize eight 8-byte trail samples at work +0x24; callbacks
  * consume the first seven. */
-typedef struct TrailVector { Fixed1616 x, y, z; } TrailVector;
 typedef struct ActorTrailWork {
-    /* 0x00 */ TrailVector *target;
+    /* 0x00 */ FixedVector3 *target;
     /* 0x04 */ ActorRecord *owner;
     /* 0x08 */ ObjectNodeHeader *follow;
-    /* 0x0C */ TrailVector position;
-    /* 0x18 */ TrailVector previous;
+    /* 0x0C */ FixedVector3 position;
+    /* 0x18 */ FixedVector3 previous;
     /* 0x24 */ DungeonVertex history[8];
     /* 0x64 */ s16 state, timer;
     /* 0x68 */ u16 ticks;

@@ -10,7 +10,7 @@
 void *select_count_cycled_response(TownObjectSet *forwardedValue, s32 unused, s32 forwardedData) {
     s32 selectionValue;
 
-    selectionValue = get_town_state_count();
+    selectionValue = get_deepest_floor();
     return apply_entry_position(((selectionValue - ((selectionValue / 4) * 4)) * 8) + pop_house_cycled_position_entries, pop_house_entry_required_flags,
         forwardedValue, forwardedData);
 }

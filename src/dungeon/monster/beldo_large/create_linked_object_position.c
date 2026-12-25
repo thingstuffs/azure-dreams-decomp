@@ -49,9 +49,9 @@ void create_linked_object_position(void)
         render_state->scale_x = render_state->scale_y = ONE;
         render_state->depth_bias = 6;
         object_data->tile_x =
-            (source_pos->x.w.i - TILE_SIZE / 2) / 0x40;
+            (source_pos->x.w.i - TILE_SIZE / 2) / TILE_SIZE;
         object_data->tile_y =
-            (source_pos->y.w.i - TILE_SIZE / 2) / 0x40;
+            (source_pos->y.w.i - TILE_SIZE / 2) / TILE_SIZE;
         render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = COLOR_NEUTRAL_LEVEL;
         render_state->source = item_effect_descriptor;
         beldo_linked_item_effect_object = object;

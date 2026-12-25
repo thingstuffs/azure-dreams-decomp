@@ -14,10 +14,11 @@ struct ObjectPosition;
 #include "sdk/libgte.h"
 #include "dungeon/effect/camera_follow.h"
 #include "shared/direction.h"
+#include "dungeon/level/movement_limits.h"
 
 typedef struct LocalWork {
     ObjectPosition base;
-    GteOffset offset;
+    SVECTOR offset;
 } LocalWork;
 
 /*
@@ -34,16 +35,16 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
     advance_sprite_animation_and_textures(context);
 
     base = *motion->owner_position;
-    work.offset.distance[0] = work.offset.distance[1] = work.offset.distance[2] = 0;
+    work.offset.vx = work.offset.vy = work.offset.vz = 0;
     owner_sprite = motion->owner_sprite;
     if ((owner_sprite->flags & ~SPRITE_ANIM_DONE) == 0 &&
-        resolve_record_orientation_or_fallback(owner_sprite->source, owner_sprite, &work.offset.orientation, 3) != 0) {
-        base.x.w.i += work.offset.distance[0];
-        base.y.w.i += work.offset.distance[1];
-        base.z.w.i += work.offset.distance[2];
-        motion->attach_offset_x = work.offset.distance[0];
-        motion->attach_offset_y = work.offset.distance[1];
-        motion->attach_offset_z = work.offset.distance[2];
+        resolve_record_orientation_or_fallback(owner_sprite->source, owner_sprite, &work.offset, 3) != 0) {
+        base.x.w.i += work.offset.vx;
+        base.y.w.i += work.offset.vy;
+        base.z.w.i += work.offset.vz;
+        motion->attach_offset_x = work.offset.vx;
+        motion->attach_offset_y = work.offset.vy;
+        motion->attach_offset_z = work.offset.vz;
     } else {
         base.x.w.i += motion->attach_offset_x;
         base.y.w.i += motion->attach_offset_y;
@@ -56,29 +57,29 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
         ActorRecord *actor = motion->owner;
         u32 direction_offset;
 
-        motion->unk_28.v = motion->unk_2C.v = motion->unk_30.v = 0;
+        motion->target_x.v = motion->target_y.v = motion->target_z.v = 0;
         motion->unk_34 = motion->unk_38 = motion->unk_3C = 0;
         switch (actor->tail.scratch.golem.action.parts.effect_state) {
         case 1:
             direction_offset = FACING_DIRECTION(motion->source_actor->facing);
-            motion->unk_28.w.i =
-                actor->tail.scratch.golem.tile_x * 64 + (1 + dir_step_x[direction_offset]) * (64 / 2);
-            motion->unk_2C.w.i =
-                motion->owner->tail.scratch.golem.tile_y * 64 + (1 + dir_step_y[direction_offset]) * (64 / 2);
-            motion->unk_30.w.i = base.z.w.i;
+            motion->target_x.w.i =
+                actor->tail.scratch.golem.tile_x * TILE_SIZE + (1 + dir_step_x[direction_offset]) * (64 / 2);
+            motion->target_y.w.i =
+                motion->owner->tail.scratch.golem.tile_y * TILE_SIZE + (1 + dir_step_y[direction_offset]) * (64 / 2);
+            motion->target_z.w.i = base.z.w.i;
 
-            work.offset.distance[0] = abs(motion->unk_28.w.i - base.x.w.i);
-            work.offset.distance[1] = abs(motion->unk_2C.w.i - base.y.w.i);
-            motion->travel_steps = work.offset.distance[0];
-            if (motion->travel_steps < (s16)work.offset.distance[1]) {
-                motion->travel_steps = work.offset.distance[1];
+            work.offset.vx = abs(motion->target_x.w.i - base.x.w.i);
+            work.offset.vy = abs(motion->target_y.w.i - base.y.w.i);
+            motion->travel_steps = work.offset.vx;
+            if (motion->travel_steps < work.offset.vy) {
+                motion->travel_steps = work.offset.vy;
             }
             motion->travel_steps = motion->travel_steps >> 5;
             if (motion->travel_steps == 0) {
                 motion->travel_steps = 1;
             }
-            position->velocity_x.v = motion->unk_28.v - base.x.v;
-            position->velocity_y.v = motion->unk_2C.v - base.y.v;
+            position->velocity_x.v = motion->target_x.v - base.x.v;
+            position->velocity_y.v = motion->target_y.v - base.y.v;
             position->velocity_z.v = 0;
             break;
 
@@ -88,27 +89,27 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
             s32 axis;
 
             target_position = NODE_HEADER(motion->source_actor->target)->position;
-            motion->unk_28.v = target_position->x.v;
-            motion->unk_2C.v = target_position->y.v;
-            motion->unk_30.v = target_position->z.v - (entity_height_offsets[motion->source_actor->target->species] << 15);
+            motion->target_x.v = target_position->x.v;
+            motion->target_y.v = target_position->y.v;
+            motion->target_z.v = target_position->z.v - (entity_height_offsets[motion->source_actor->target->species] << 15);
 
-            work.offset.distance[0] = abs(motion->unk_28.w.i - base.x.w.i);
-            work.offset.distance[1] = abs(motion->unk_2C.w.i - base.y.w.i);
-            work.offset.distance[2] = abs(motion->unk_30.w.i - base.z.w.i);
+            work.offset.vx = abs(motion->target_x.w.i - base.x.w.i);
+            work.offset.vy = abs(motion->target_y.w.i - base.y.w.i);
+            work.offset.vz = abs(motion->target_z.w.i - base.z.w.i);
 
-            motion->travel_steps = work.offset.distance[0];
+            motion->travel_steps = work.offset.vx;
             for (axis = 1; axis < 3; axis++) {
-                if ((s16)work.offset.distance[axis] > motion->travel_steps) {
-                    motion->travel_steps = work.offset.distance[axis];
+                if ((&work.offset.vx)[axis] > motion->travel_steps) {
+                    motion->travel_steps = (&work.offset.vx)[axis];
                 }
             }
             motion->travel_steps = motion->travel_steps >> 5;
             if (motion->travel_steps == 0) {
                 motion->travel_steps = 1;
             }
-            position->velocity_x.v = motion->unk_28.v - base.x.v;
-            position->velocity_y.v = motion->unk_2C.v - base.y.v;
-            position->velocity_z.v = motion->unk_30.v - base.z.v;
+            position->velocity_x.v = motion->target_x.v - base.x.v;
+            position->velocity_y.v = motion->target_y.v - base.y.v;
+            position->velocity_z.v = motion->target_z.v - base.z.v;
             break;
         }
         case 0:
@@ -139,9 +140,9 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
             break;
         }
 
-        position->x.v = motion->unk_28.v;
-        position->y.v = motion->unk_2C.v;
-        position->z.v = motion->unk_30.v;
+        position->x.v = motion->target_x.v;
+        position->y.v = motion->target_y.v;
+        position->z.v = motion->target_z.v;
         motion->phase_ticks = 0;
         actor = motion->owner;
         if (actor->tail.scratch.golem.action.parts.effect_state != 2) {
@@ -169,11 +170,11 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
         random_angle = rand();
         motion->azimuth_angle += 0x400 + random_angle % 2048;
 
-        position->x.v = motion->unk_28.v + (((rsin(motion->elevation_angle) >> 4) *
+        position->x.v = motion->target_x.v + (((rsin(motion->elevation_angle) >> 4) *
             (rsin(motion->azimuth_angle) >> 4)) << 5);
-        position->y.v = motion->unk_2C.v + (((rsin(motion->elevation_angle) >> 4) *
+        position->y.v = motion->target_y.v + (((rsin(motion->elevation_angle) >> 4) *
             (rcos(motion->azimuth_angle) >> 4)) << 5);
-        position->z.v = motion->unk_30.v + ((rcos(motion->elevation_angle) >> 4) << 13);
+        position->z.v = motion->target_z.v + ((rcos(motion->elevation_angle) >> 4) << 13);
 
         if (motion->phase_ticks >= 8) {
             ActorRecord *actor = motion->owner;

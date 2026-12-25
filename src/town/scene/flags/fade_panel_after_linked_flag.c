@@ -7,7 +7,7 @@
 #include "shared/object_node_flags.h"
 
 /* Advances a delayed fade and sets completion flags when the color reaches its threshold. */
-void fade_panel_after_linked_flag(SceneTileObject *panel) {
+void old_snowball_fade_tile_on_completion(MenuLineBody *panel) {
     s16 state;
     s16 timer;
     TownCollectionSequence *sequence;
@@ -15,10 +15,10 @@ void fade_panel_after_linked_flag(SceneTileObject *panel) {
     u16 flags;
 
     state = panel->state;
-    sequence = panel->linked;
+    sequence = panel->owner;
     switch (state) {
     case 0:
-        timer = --panel->delay;
+        timer = --panel->timer;
         if (timer <= 0) {
             next_state = panel->state;
             flags = panel->panel.flags;

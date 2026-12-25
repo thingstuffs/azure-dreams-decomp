@@ -44,8 +44,7 @@ s32 forward_pair_to_handler(struct TownObjectSet *set, s32 entry_index);
 s32 forward_pair_to_handler_b(struct TownObjectSet *set, s32 entry_index);
 
 /* match_request_input_to_state.c */
-struct TownInput;
-s32 match_request_input_to_state(struct TownInput *request_value);
+s32 match_request_input_to_state(struct TownObjectSet *set);
 
 /* forward_request_with_local_words.c */
 void *dispatch_scene_request_with_local_words(struct TownObjectSet *request, s32 unused, s32 selection);
@@ -90,7 +89,7 @@ s32 is_pair_result_valid_b(s32 grid_y, s32 grid_x);
 void no_op_callback_d(void);
 
 /* noop_at_ffc.c */
-void noop_at_8008_ffc_0(void);
+void no_op_town_player_update(void);
 
 /* point_shared_buffer_at_data.c */
 void func_800161DC(void);

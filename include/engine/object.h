@@ -9,6 +9,7 @@
 #include "engine/window/model.h"
 
 struct ScriptController;
+struct TownObjectRecord;
 struct WindowObjectBody;
 struct InputRecord;
 struct RuntimeLinkedNode;
@@ -32,7 +33,7 @@ s32 is_script_or_map_change_pending(struct ScriptController *controller);
 void reset_script_message_window(struct ScriptController *controller, u8 *script, s32 requested_selector);
 
 /* entry_runtime_store_value_in_shifted_slot_pool.c */
-s32 queue_pool_service_script(void *input_data);
+s32 queue_pool_service_script(u8 *script);
 
 /* entry_set_resident_bitmap_bit.c */
 void set_resident_bits_for_matching_key(s16 key);
@@ -61,7 +62,7 @@ void *find_free_pool_record(void);
 void init_unit_scale_record(WindowModel *model, WindowModel *parent);
 
 /* is_node_registered.c */
-s32 is_node_registered(void *record_data);
+s32 is_node_registered(struct TownObjectRecord *object);
 
 /* has_active_script_handler.c */
 s32 has_active_script_handler(struct ScriptController *controller);

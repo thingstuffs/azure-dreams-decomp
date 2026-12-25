@@ -3,10 +3,6 @@
 
 
 
-extern struct {
-    ObjectNodeHeader *head;
-    int pad[2];
-} active_node_list_head;
 
 /* Inserts node after anchor, sets flag 0x4000, and leaves prev null when anchor is the global head. */
 void insert_active_node_after(ObjectNodeHeader *anchor, ObjectNodeHeader *node)
@@ -24,7 +20,7 @@ void insert_active_node_after(ObjectNodeHeader *anchor, ObjectNodeHeader *node)
         node->next = 0;
     }
 
-    if (anchor == active_node_list_head.head) {
+    if (anchor == active_node_list_head) {
         node->pprev = 0;
     } else {
         node->pprev = &anchor->next;

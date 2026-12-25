@@ -11,13 +11,12 @@
 #include "town/data.h"
 
 
-
 /* Updates actor movement, animation, and collision through its timed states. */
 void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosition *motion, SpriteFrameState *anim)
 {
     MoleGameController *owner = actor->controller;
-    HalfTable scale_x = mogura_hit_scale_x_table;
-    HalfTable scale_y = mogura_hit_scale_y_table;
+    u16 scale_x[6] = { 0x200, 0x600, 0xC00, 0x1400, 0x2000, 0x1800 };
+    u16 scale_y[6] = { 0x2800, 0x2000, 0x1400, 0xC00, 0x600, 0xA00 };
     s32 duration_roll;
 
     motion->x.v += motion->velocity_x.v;
@@ -140,7 +139,7 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
     case 4:
         if (motion->z.v <= -0x580000 && !(actor->flags & 2)) {
             anim->depth_bias = 0;
-            actor->interaction_script = mogura_empty_interaction_script;
+            actor->interaction_script = "\x01";
             actor->flags |= 2;
             init_scene_node_mode_1(&actor->scene, motion, minigame_actor_bounds);
             owner->rate++;
@@ -222,8 +221,8 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
             SD_Call(0x511);
         }
         if (actor->ticks < 6) {
-            anim->scale_x = scale_x.value[actor->ticks];
-            anim->scale_y = scale_y.value[actor->ticks];
+            anim->scale_x = scale_x[actor->ticks];
+            anim->scale_y = scale_y[actor->ticks];
         }
         if (actor->ticks <= 0) {
             actor->phase = 8;

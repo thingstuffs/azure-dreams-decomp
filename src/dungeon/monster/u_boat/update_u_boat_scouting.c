@@ -1,4 +1,5 @@
 #include "engine/graphics.h"
+#include "engine/graphics/sprite_list.h"
 #include "engine/texture.h"
 #include "dungeon/level/floor_flags.h"
 #include "shared/object_node.h"
@@ -83,7 +84,7 @@ void update_u_boat_scouting(ActorRecord *body, ObjectPosition *position, SpriteF
         }
         body->tail.scratch.u_boat.effect = effect;
         effect->update_callback = update_u_boat_scouting_dark_spot;
-        register_node(effect, clipped_sprite_renderer_address);
+        register_node(effect, draw_linked_sprites_clipped);
         effect_state = NODE_BODY(effect);
         effect_state->duration = 5;
         effect_state->owner = body;

@@ -92,15 +92,15 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
         if (fade_frame >= 9) {
             sprite->color.word = COLOR_NEUTRAL;
             sprite->flags &= (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
-            sprite->clut += 0x80;
+            sprite->clut += CLUT_ROWS(2);
             body->action_data.halves.low = -1;
         }
     }
 
     part_flags = sprite->flags;
     if (!(part_flags & SPRITE_OFFSCREEN)) {
-        view_direction = (g_game_work.view.camera_rotation.parts.viewAngle + state_alias->facing + 0x100) >> 9;
-        direction = view_direction & 7;
+        view_direction = (g_game_work.view.camera_rotation.parts.viewAngle + state_alias->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        direction = view_direction & DIRECTION_MASK;
         if (body->sprite_direction != direction) {
             direction_frames = sprite->frameTable;
             if (direction_frames != 0) {

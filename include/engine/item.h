@@ -78,7 +78,7 @@ s32 get_scaled_byte_value(struct DungeonItemEntry *item);
 /* create_item_label.c */
 void *create_item_label(struct DungeonItemEntry *item);
 void get_item_name_text(struct DungeonItemEntry *item, char *const *fallbacks);
-int record_has_type_twenty(struct DungeonItemEntry *item);
+int is_lifted_familiar_item(struct DungeonItemEntry *item);
 
 /* create_item_view_for_entry.c */
 void *create_item_view_for_entry(struct ObjectNodeHeader *owner, char *item_text, int entry_value);

@@ -2,6 +2,7 @@
 #define ENGINE_GRAPHICS_SPRITE_PACKET_H
 #include "common.h"
 #include "shared/gpu_packets.h"
+#include "sdk/libgpu_packets.h"
 #include "shared/sprite_frame_state.h"
 
 /* The texture word of a packet corner: coordinates in the low half, palette or texture page in the high half.
@@ -39,6 +40,17 @@ typedef struct SpriteQuadPacket {
     s16 x3, y3;
     PacketTexel tex3;
 } SpriteQuadPacket;
+
+/* A priority change and the packet place behind it, for the renderers that queue textured quads. */
+typedef struct PriorityAndQuad {
+    DR_PRIO priority;
+    POLY_FT4 quad;
+} PriorityAndQuad;
+
+typedef struct PriorityAndSpriteQuad {
+    DR_PRIO priority;
+    SpriteQuadPacket quad;
+} PriorityAndSpriteQuad;
 
 /* A textured quad with one colour per corner (POLY_GT4). */
 typedef struct ShadedSpriteQuadPacket {

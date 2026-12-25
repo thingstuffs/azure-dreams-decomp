@@ -12,16 +12,16 @@ void initialize_entity_display_parts(ItemMenuDisplayLinks *links, StorageDisplay
     part->words[0] = display_defaults->words[0];
     part->words[1] = display_defaults->words[1];
     part->words[2] = display_defaults->words[2];
-    first_word = vector_defaults->unk0;
+    first_word = vector_defaults->rotation_xy;
     part->words[3] = display_defaults->words[3];
 
-    vector->words.unk0 = first_word;
-    vector->words.unk4 = vector_defaults->unk4;
-    vector->words.unk8 = vector_defaults->unk8;
+    vector->words.rotation_xy = first_word;
+    vector->words.rotation_z_offset_x = vector_defaults->rotation_z_offset_x;
+    vector->words.offset_yz = vector_defaults->offset_yz;
 
     links->display = &part->display;
     links->position = vector;
-    links->unk_00 = 0;
+    links->draw_commands = 0;
 
     links->display->color.c.r = 0;
     links->display->color.c.g = 0;

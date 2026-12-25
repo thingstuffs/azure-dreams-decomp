@@ -106,8 +106,8 @@ void advance_target_interaction(ActorRecord *body, ObjectPosition *position, Spr
         s32 direction;
 
         sprite->frameTable = cyclone_move_direction_frames;
-        direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-        select_sprite_entry(sprite, cyclone_move_direction_frames[direction & 7], 0);
+        direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(sprite, cyclone_move_direction_frames[direction & DIRECTION_MASK], 0);
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
     }
 }

@@ -10,8 +10,8 @@
 #include "town/minigame/position.h"
 
 typedef struct {
-    TownTextSpriteInit label;      /* 0x00 */
-    SceneTileObject box;           /* 0x30 */
+    TextGlyphBody label;      /* 0x00 */
+    MenuLineBody box;           /* 0x30 */
     KeimaGridHeadings headings;    /* 0x58 */
     KeimaPayoutBuffers payouts;    /* 0x68 */
 } Screen;                          /* 0x80 */
@@ -39,9 +39,9 @@ void baken_uriba(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
     screen.label.x = 0x14;
     screen.label.y = 0x14;
     screen.label.blend_mode = 3;
-    screen.label.clut = 0x7C80;
+    screen.label.clut = CLUT_ID(0, 498);
     screen.label.flags = 0;
-    screen.label.color = 0x00808080;
+    screen.label.color = COLOR_NEUTRAL;
     screen.label.text = race_track_payout_grid_heading_message;
     screen.label.state = 0;
     screen.label.owner = menu;
@@ -70,7 +70,7 @@ void baken_uriba(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
     screen.box.panel.flags = 1;
     screen.box.panel.color = 0x00606060;
     screen.box.state = 0;
-    screen.box.linked = menu;
+    screen.box.owner = menu;
     func_8002025C(fade_linked_object_color, &screen.box);
 
     screen.box.panel.y = 0x12;
@@ -78,9 +78,9 @@ void baken_uriba(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
     screen.box.panel.height = 0x3C;
     screen.box.panel.blend_mode = 0;
     screen.box.panel.flags = 1;
-    screen.box.panel.color = 0x00808080;
+    screen.box.panel.color = COLOR_NEUTRAL;
     screen.box.state = 0;
-    screen.box.linked = menu;
+    screen.box.owner = menu;
     for (grid_index = 2; grid_index >= 0; grid_index--) {
         screen.box.panel.x = (grid_index * 0x28) + 0x38;
         func_8002025C(retire_tile_when_linked_removed, &screen.box);
@@ -91,9 +91,9 @@ void baken_uriba(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
     screen.box.panel.height = 1;
     screen.box.panel.blend_mode = 0;
     screen.box.panel.flags = 1;
-    screen.box.panel.color = 0x00808080;
+    screen.box.panel.color = COLOR_NEUTRAL;
     screen.box.state = 0;
-    screen.box.linked = menu;
+    screen.box.owner = menu;
     for (grid_index = 2; grid_index >= 0; grid_index--) {
         screen.box.panel.y = (grid_index * 0x10) + 0x20;
         func_8002025C(retire_tile_when_linked_removed, &screen.box);
@@ -106,7 +106,7 @@ void baken_uriba(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
     screen.box.panel.flags = 1;
     screen.box.panel.color = 0x00C0C0C0;
     screen.box.state = 0;
-    screen.box.linked = menu;
+    screen.box.owner = menu;
     for (grid_index = 1; grid_index >= 0; grid_index--) {
         screen.box.panel.y = (grid_index * 0x10) + 0x28;
         func_8002025C(retire_tile_when_linked_removed, &screen.box);

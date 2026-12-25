@@ -1,6 +1,7 @@
 #ifndef DUNGEON_OVL_1906F98_H
 #define DUNGEON_OVL_1906F98_H
 #include "dungeon/effect/sprite/fading_entries.h"
+#include "engine/node.h"
 #include "common.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
@@ -22,8 +23,6 @@ typedef struct VerticalQuadSlot {
 } VerticalQuadSlot;
 
 /* Queues a textured quad at the supplied world position. */
-ObjectNodeHeader *allocate_list_node(s32, void *);
-void unlink_node(void *);
 s32 directional_particle_node_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void directional_particle_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 struct DirectionalEffectWork;

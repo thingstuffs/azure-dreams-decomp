@@ -1,4 +1,5 @@
 #include "town/shop/storage_menu.h"
+#include "engine/graphics.h"
 #include "shared/object_flags.h"
 #include "engine/item.h"
 #include "engine/node.h"
@@ -25,7 +26,7 @@ ObjectNodeHeader *create_storage_owner_menu(ObjectNodeHeader *owner) {
             object->sprite = &menu->links;
             menu->chain = link_storage_owner_menu_parts(menu->parts);
             initialize_four_slot_object_owner(menu, owner);
-            register_node(object, dungeon_menu_tag);
+            register_node(object, draw_tinted_node_sprites_scratch);
             return object;
         }
         release_null_terminated_entries(menu->allocations);

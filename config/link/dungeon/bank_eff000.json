@@ -62,7 +62,8 @@
         "0x80175404": "0x80174F00",
         "0x80171DA0": "0x80172C44",
         "0x80171F64": "0x80172E08",
-        "0x80172628": "0x80172F20"
+        "0x80172628": "0x80172F20",
+        "0x8014D810": "0x80172490"
       },
       "evidence": "placement: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH"
     },
@@ -160,7 +161,10 @@
       "home": "dungeon/func_80AC854C",
       "foff": "0xF027B4",
       "vma": "0x80173FB4",
-      "size": 912
+      "size": 912,
+      "bindings": {
+        "0x80174574": "0x80174650"
+      }
     },
     {
       "row": "dungeon/func_80EE2B44",
@@ -168,7 +172,10 @@
       "home": "dungeon/func_80AC88DC",
       "foff": "0xF02B44",
       "vma": "0x80174344",
-      "size": 780
+      "size": 780,
+      "bindings": {
+        "0x80174574": "0x80174650"
+      }
     },
     {
       "row": "dungeon/func_80EE2E50",

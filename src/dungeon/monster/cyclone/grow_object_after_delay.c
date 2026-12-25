@@ -18,9 +18,9 @@ void grow_object_after_delay(DirectionalRenderObjectBody *animation, ObjectPosit
     if (sprite->flags & SPRITE_ANIM_DONE) {
         direction_index = g_game_work.view.camera_rotation.parts.viewAngle;
         direction_index += animation->facing_angle;
-        direction_index += 0x100;
-        direction_index >>= 9;
-        direction_index &= 7;
+        direction_index += ANGLE_STEP / 2;
+        direction_index >>= DIRECTION_SHIFT;
+        direction_index &= DIRECTION_MASK;
         select_sprite_entry(sprite, cyclone_move_direction_frames[direction_index], 0);
     }
 

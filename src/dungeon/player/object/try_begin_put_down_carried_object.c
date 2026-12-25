@@ -1,4 +1,5 @@
 #include "dungeon/level/tile_flags.h"
+#include "shared/dungeon_height_query.h"
 #include "dungeon/player/held_item_kind_data.h"
 #include "common.h"
 #include "dungeon/actor/ability_eligibility.h"
@@ -16,7 +17,6 @@
 #include "dungeon/level/movement_limits.h"
 #include "shared/action_log_codes.h"
 
-s16 check_movement_clearance_and_height(s16 move_flags, SpriteFrameState *sprite, ActorRecord *actor, s16 height_offset);
 
 /* Updates actor state and animation when the position checks succeed. */
 void try_begin_put_down_carried_object(ActorRecord *state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {

@@ -126,7 +126,7 @@ void *create_blue_decelerating_sprite(TargetedDamageSpell *owner, ObjectPosition
         visual = object->sprite;
         visual->color.c.r = visual->color.c.g = 0x30;
         visual->color.c.b = 0xC0;
-        visual->clut = 0x7DCF;
+        visual->clut = CLUT_ID(240, 503);
         visual->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         visual->tpage_abr |= BLEND_ADD;
         visual->flags |= SPRITE_OWN_CLUT;
@@ -226,7 +226,7 @@ void *create_rotating_particle_sprite(OrbitProjectileBody *projectile, ObjectPos
         body->completion_count = 0;
         body->owner = owner;
         render_state->color.word = COLOR_NEUTRAL;
-        render_state->clut = 0x7DCF;
+        render_state->clut = CLUT_ID(240, 503);
         render_state->flags = render_state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         render_state->tpage_abr |= BLEND_ADD_QUARTER;
         render_state->flags |= SPRITE_OWN_CLUT;
@@ -257,7 +257,7 @@ void update_orbit_projectile_trail(OrbitTrailBody *trail, ObjectPosition *positi
 
 /* Creates a randomly rotated sprite behind the source along its radial direction, with size and color
    set by step. */
-ObjectNodeHeader *create_radial_effect_from_source(OrbitProjectileBody *source, ObjectPosition *origin, s16 size_step)
+ObjectNodeHeader *create_orbit_projectile_trail(OrbitProjectileBody *source, ObjectPosition *origin, s16 size_step)
 {
     ObjectNodeHeader *effect;
     SpriteFrameState *part;
@@ -268,13 +268,9 @@ ObjectNodeHeader *create_radial_effect_from_source(OrbitProjectileBody *source, 
     s32 scaled_factor;
     s32 random_value;
     s16 part_scale;
-    s32 alloc_kind;
-    void *alloc_source;
     s32 step_word;
 
-    alloc_kind = NODE_WITH_SPRITE | NODE_EVICTABLE;
-    alloc_source = NODE_HEADER(source);
-    effect = allocate_list_node(alloc_kind, alloc_source);
+    effect = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &NODE_HEADER(source)->next);
     if (effect != NULL) {
         effect->update_callback = update_orbit_projectile_trail;
         effect_state = NODE_BODY(effect);
@@ -285,7 +281,7 @@ ObjectNodeHeader *create_radial_effect_from_source(OrbitProjectileBody *source, 
         part->color.c.g = -0x60 - ((step_word >> 16) << 6);
         part->color.c.r = -0x60 - ((step_word >> 16) << 6);
         part->color.c.b = 0xC0;
-        part->clut = 0x7DCF;
+        part->clut = CLUT_ID(240, 503);
         part->source = &orbit_projectile_trail_commands;
 
         part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -475,7 +471,7 @@ void *create_orbit_projectile(AttachedRandomAngleEffectBody *owner, ObjectPositi
 
         render = effect->sprite;
         render->color.c.r = render->color.c.g = render->color.c.b = COLOR_NEUTRAL_LEVEL;
-        render->clut = 0x7DCF;
+        render->clut = CLUT_ID(240, 503);
         render->source = orbit_projectile_sprite_source;
         render->flags |= SPRITE_OWN_CLUT;
 
@@ -506,7 +502,7 @@ void *create_orbit_projectile(AttachedRandomAngleEffectBody *owner, ObjectPositi
         }
 
         for (slot_index = 0; slot_index < 3; slot_index++) {
-            state->slots[slot_index] = create_radial_effect_from_source(state, endpoints, slot_index);
+            state->slots[slot_index] = create_orbit_projectile_trail(state, endpoints, slot_index);
         }
 
         return effect;
@@ -595,7 +591,7 @@ void * create_growing_orbit_sprite(void *object, ObjectPosition *src_transform, 
         object = effect->sprite;
         sprite = object;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x20;
-        sprite->clut = 0x7DCF;
+        sprite->clut = CLUT_ID(240, 503);
         sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         sprite->tpage_abr |= BLEND_ADD;
         sprite->flags |= SPRITE_OWN_CLUT;
@@ -698,7 +694,7 @@ void launch_effect_to_target_and_apply_damage(TargetedDamageSpell *action, Objec
             dest_tile_y = tile_y;
             do {
                 if (check_layer_offset_height(tile_origin(tile_x), tile_origin(tile_y),
-                    actor->ground_height, action->direction << 9))
+                    actor->ground_height, action->direction << DIRECTION_SHIFT))
                     break;
                 height = sample_terrain_surface_height(tile_center(tile_x + dir_step_x[action->direction]),
                     tile_center(tile_y + dir_step_y[action->direction]),
@@ -712,8 +708,8 @@ void launch_effect_to_target_and_apply_damage(TargetedDamageSpell *action, Objec
                 dest_tile_x = tile_x;
             } while (steps < 8);
             target_motion = &destination;
-            target_motion->x.w.i = (dest_tile_x * 64) + ((dir_step_x[action->direction] + 1) * 32);
-            target_motion->y.w.i = (dest_tile_y * 64) + ((dir_step_y[action->direction] + 1) * 32);
+            target_motion->x.w.i = (dest_tile_x * TILE_SIZE) + ((dir_step_x[action->direction] + 1) * (TILE_SIZE / 2));
+            target_motion->y.w.i = (dest_tile_y * TILE_SIZE) + ((dir_step_y[action->direction] + 1) * (TILE_SIZE / 2));
             target_motion->z.w.i = motion->z.w.i;
             motion->velocity_x.v = target_motion->x.v;
             motion->velocity_y.v = target_motion->y.v;
@@ -776,7 +772,7 @@ void launch_effect_to_target_and_apply_damage(TargetedDamageSpell *action, Objec
             break;
         if (actor->target)
             apply_attack_power_and_element_effects(actor->target, 0x18, action->spell.variant, 2,
-                         action->direction << 9, actor, 1);
+                         action->direction << DIRECTION_SHIFT, actor, 1);
         action->ticks = 0;
         action->spell.phase++;
         break;

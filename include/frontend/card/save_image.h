@@ -1,8 +1,11 @@
 #ifndef FRONTEND_CARD_SAVE_IMAGE_H
 #define FRONTEND_CARD_SAVE_IMAGE_H
 #include "common.h"
+/* The first four bytes of a file on a PlayStation memory card. */
 typedef struct CardSaveHeaderPrefix {
-    u8 bytes[4];
+    char magic[2]; /* "SC" */
+    u8 icon_type; /* 0x11 to 0x13: the number of icon frames in the low bits */
+    u8 block_count;
 } CardSaveHeaderPrefix;
 
 typedef struct CardSaveIconPalette {
@@ -31,10 +34,10 @@ typedef struct CardSaveImage {
 /* The developer checksum reads four more words than the shipping card file. */
 typedef struct CardDevSaveWork {
     struct {
-        u8 prefix[4];
+        CardSaveHeaderPrefix prefix;
         char title_and_reserved[0x1FC];
     } header;
-    u8 slot_header[4]; /* the marker word of the slot's 128-byte header (CardDevSaveSlot), which runs on from here */
+    u8 slot_header[4]; /* the marker word of the slot's 128-byte header (CardSaveSlot), which runs on from here */
     s32 checksum;
     s32 words[6018];
 } CardDevSaveWork;

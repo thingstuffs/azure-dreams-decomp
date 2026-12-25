@@ -23,15 +23,15 @@ void update_triple_flash_effect(ChannelTintedFlashBody *body, ObjectPosition *un
         select_record_entry_and_value(sprite, flash_sprite_entries, 0);
         if (sprite->color.c.r != 0) {
             sprite->color.c.r = 0;
-            sprite->color.c.g = 0x80;
+            sprite->color.c.g = COLOR_NEUTRAL_LEVEL;
             return;
         }
         if (sprite->color.c.g != 0) {
             sprite->color.c.g = 0;
-            sprite->color.c.b = 0x80;
+            sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             return;
         }
         sprite->color.c.b = 0;
-        sprite->color.c.r = 0x80;
+        sprite->color.c.r = COLOR_NEUTRAL_LEVEL;
     }
 }

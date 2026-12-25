@@ -10,6 +10,7 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/actor_property_flags.h"
 #include "sdk/libgte.h"
+#include "dungeon/level/movement_limits.h"
 
 s32 rcos(s32);
 
@@ -109,10 +110,10 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
         if (move_ticks != 0) {
             SpriteFrameState *owner_sprite = anim->owner_sprite;
 
-            position->x.w.i += ((owner_sprite->tile_x << 6) + 0x20 - position->x.w.i) / move_ticks;
+            position->x.w.i += ((owner_sprite->tile_x << TILE_SHIFT) + TILE_SIZE / 2 - position->x.w.i) / move_ticks;
             owner_sprite = anim->owner_sprite;
             height_delta = anim->phase_ticks;
-            position->y.w.i += ((owner_sprite->tile_y << 6) + 0x20 - position->y.w.i) / height_delta;
+            position->y.w.i += ((owner_sprite->tile_y << TILE_SHIFT) + TILE_SIZE / 2 - position->y.w.i) / height_delta;
             position->z.w.i += (anim->owner->ground_height - position->z.w.i) / anim->phase_ticks;
         }
         anim->phase_ticks--;

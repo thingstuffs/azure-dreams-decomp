@@ -52,8 +52,8 @@ void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, Spr
             break;
         }
         sprite->frameTable = garuda_tile_move_start_frames;
-        facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
-        select_sprite_entry(sprite, garuda_tile_move_start_frames[facing_index & 7], 0);
+        facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(sprite, garuda_tile_move_start_frames[facing_index & DIRECTION_MASK], 0);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         entity->flags1C &= ~ACTOR_GROUNDED;
         body->tail.scratch.garuda.move_ticks = HOP_FRAMES;
@@ -66,8 +66,8 @@ void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, Spr
             break;
         }
         sprite->frameTable = garuda_tile_move_raised_frames;
-        facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
-        select_sprite_entry(sprite, garuda_tile_move_raised_frames[facing_index & 7], 0);
+        facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(sprite, garuda_tile_move_raised_frames[facing_index & DIRECTION_MASK], 0);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         entity->flags1C &= ~ACTOR_GROUNDED;
         body->tail.scratch.garuda.move_ticks = HOP_FRAMES;
@@ -81,7 +81,7 @@ void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, Spr
         if (move_ticks != 0) {
             target_x = sprite->tile_x;
             world_x = motion->x.w.i;
-            target_x <<= 6;
+            target_x <<= TILE_SHIFT;
             world_x -= TILE_SIZE / 2;
             motion->velocity_x.v = ((target_x - world_x) << 16) / move_ticks;
 
@@ -106,8 +106,8 @@ void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, Spr
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             entity->flags1C |= ACTOR_GROUNDED;
             sprite->frameTable = garuda_frame_set_4;
-            facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
-            select_sprite_entry(sprite, garuda_frame_set_4[facing_index & 7], 0);
+            facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+            select_sprite_entry(sprite, garuda_frame_set_4[facing_index & DIRECTION_MASK], 0);
             body->action_phase++;
         }
                         /* fall through */
@@ -119,8 +119,8 @@ void complete_timed_tile_movement(ActorRecord *body, ObjectPosition *motion, Spr
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         sprite->frameTable = garuda_frame_set_4;
-        facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
-        select_sprite_entry(sprite, garuda_frame_set_4[facing_index & 7], 0);
+        facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(sprite, garuda_frame_set_4[facing_index & DIRECTION_MASK], 0);
         body->action_phase++;
 
         break;

@@ -2,7 +2,6 @@
 #define TOWN_MAP_STATE_DATA_H
 
 #include "common.h"
-s32 town_map_tag(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern u8 town_map_marker_sprite_source;
 extern u8 town_map_countdown_ticks[];
 extern u8 town_map_status;

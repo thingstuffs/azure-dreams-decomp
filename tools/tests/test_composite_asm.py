@@ -43,7 +43,6 @@ class Composite(unittest.TestCase):
             self.assertEqual(self.n(COMPOSITE + extra + "\n"), 1, extra)
 
     def test_levels_flag_guards_the_exclusion(self):
-        L._CONTAINER_SYMS["dungeon"] = set()
         rec = lambda: L.evaluate_row(ROW, COMPOSITE, "raw", set(), {}, {}, None)
         with mock.patch.object(L, "L5_EXCLUDE_COMPOSITE_ASM", False):
             self.assertIn("inline_asm", rec()["l5_residue"])

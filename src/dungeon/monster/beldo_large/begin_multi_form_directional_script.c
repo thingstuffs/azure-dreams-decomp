@@ -13,6 +13,7 @@
 #include "dungeon/data.h"
 #include "dungeon/level/floor_flags.h"
 #include "shared/action_log_codes.h"
+#include "shared/direction.h"
 
 
 /* Set up the active object's handler and direction, then update its two linked entries. */
@@ -42,7 +43,7 @@ void begin_multi_form_directional_script(s32 unused_0, s32 unused_1, s32 unused_
         reference_tile_object.tile_x, reference_tile_object.tile_y, &rounding_flag);
     actor->facing = heading;
     beldo_script_timer = 0;
-    encounter_script_cursor = beldo_directional_action_scripts[(heading >> 9) & 7];
+    encounter_script_cursor = beldo_directional_action_scripts[FACING_DIRECTION(heading)];
 
     for (slot = 0; slot < 2; slot++) {
         ActorRecord *familiar = dungeon_actor_ring_anchor->tail.player.familiars[slot];

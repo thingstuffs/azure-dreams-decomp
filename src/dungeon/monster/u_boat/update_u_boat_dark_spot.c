@@ -10,6 +10,7 @@
 #include "dungeon/effect/sprite/fading_entries.h"
 #include "shared/actor_property_flags.h"
 #include "dungeon/player/action_handlers_data.h"
+#include "shared/direction.h"
 
 
 /* Turns the dark spot under the submerged U-Boat and keeps it below the actor. It fades out when the actor
@@ -37,8 +38,8 @@ void update_u_boat_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position
     entity_saved = entity;
     visual->angle_z = new_angle;
     visual->depth_bias = record_angle;
-    if (new_angle >= 0x1001) {
-        visual->angle_z = old_angle - 0xE70;
+    if (new_angle > ANGLE_FULL_TURN) {
+        visual->angle_z = old_angle + 0x190 - ANGLE_FULL_TURN;
     }
 
     state = effect->phase;

@@ -25,7 +25,7 @@ s32 begin_target_flagged_action(PlayerRecord *player, ObjectPosition *position, 
         return 0;
     }
     target->flags1C |= ACTOR_CARRYING;
-    player->unk_124 = 0;
+    player->carried_or_pushed_object = 0;
     player->actor.action_id = PLAYER_STATE_HATCH_EGG;
     player->actor.action_phase = 0;
     player->actor.action_callback.handler = 0;

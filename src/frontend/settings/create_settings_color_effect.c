@@ -1,4 +1,5 @@
 #include "shared/object_node.h"
+#include "engine/graphics.h"
 #include "common.h"
 #include "engine/node.h"
 #include "engine/scene.h"
@@ -15,6 +16,6 @@ void create_settings_color_effect(void (*update)(ColorEffect *), const ColorEffe
         effect = NODE_BODY(record);
         *effect = *data;
         record->update_callback = update;
-        register_node(record, text_sprite_builder_address);
+        register_node(record, build_text_glyph_sprites);
     }
 }

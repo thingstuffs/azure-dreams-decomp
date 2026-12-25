@@ -8,7 +8,7 @@
 #include "shared/entity.h"
 
 /* Create an object at the supplied position and initialize its callback and display data. */
-void create_positioned_callback_object(SignedPair16 *position, void (*callback)(), void *source)
+void create_positioned_callback_object(SignedPair16 *position, void (*callback)(), SpritePartTexture *source)
 {
     ObjectNodeHeader *object;
     SpriteFrameState *field_base;

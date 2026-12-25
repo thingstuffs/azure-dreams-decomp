@@ -18,6 +18,7 @@
 #include "shared/action_log_codes.h"
 #include "dungeon/actor/state_ids.h"
 #include "shared/direction.h"
+#include "shared/audio_commands.h"
 
 struct SpriteFrameState;
 
@@ -51,14 +52,14 @@ void advance_transition_animation(ActorRecord *body, ObjectPosition *motion, Spr
             body->action_phase++;
         }
         if (body->action_timer == 8) {
-            play_sound_if_enabled(0x804);
+            play_sound_if_enabled(AUDIO_MONSTER_STRIKE_2);
         }
         break;
     case ACTOR_STAGED_ATTACK_FINISH:
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             if (dungeon_actor_ring_anchor->hp < 2) {
                 s32 entry_index;
-                void *effect;
+                u8 *effect;
 
                 create_scene_brighten_effect();
                 effect = ghosh_player_low_hp_script;

@@ -211,7 +211,7 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
         }
         body->action_timer = 0;
         body->action_phase++;
-        play_sound_if_enabled(0x703);
+        play_sound_if_enabled(AUDIO_SPELL_CAST);
         SELECT_VIEW_FRAMES(sprite, hikewne_item_use_direction_frames, actor->facing);
         return;
 
@@ -308,7 +308,7 @@ void advance_item_use_and_cleanup(ActorRecord *body, ObjectPosition *motion, Spr
         }
         body->action_timer = 0;
         body->action_phase++;
-        play_sound_if_enabled(0x703);
+        play_sound_if_enabled(AUDIO_SPELL_CAST);
         SELECT_VIEW_FRAMES(sprite, hikewne_item_use_direction_frames, actor->facing);
         return;
 

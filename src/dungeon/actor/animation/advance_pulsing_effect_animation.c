@@ -2,24 +2,16 @@
 #include "common.h"
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
+#include "shared/entity.h"
 #include "shared/dungeon_status.h"
 #include "sdk/libgte.h"
-
-/* The timer and the phase take the slots of ActorRecord.action_timer and action_phase. */
-typedef struct PulsingShrinkBody {
-    u8 pad_00[0x96];
-    s16 action_timer;
-    u8 pad_98[3];
-    u8 action_phase;
-    u8 pad_9c[0x16];
-    u16 grow_ticks;
-} PulsingShrinkBody;
 
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/player/object.h"
 
-/* Animate a staged shrinking and fading effect, then release its object. */
-void advance_pulsing_effect_animation(PulsingShrinkBody *body, ObjectPosition *position, SpriteFrameState *sprite, void *actor) {
+/* The actor action of slot 8 in actor_facing_callbacks: stretch the sprite for four ticks, shrink and fade it, then take the actor
+ * out of the level. */
+void advance_pulsing_effect_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 counter;
     u8 shade;
 
@@ -29,7 +21,7 @@ void advance_pulsing_effect_animation(PulsingShrinkBody *body, ObjectPosition *p
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count++;
-        body->grow_ticks = 4;
+        body->tail.scratch.shrink.grow_ticks = 4;
         body->action_timer = 0;
         body->action_phase++;
     /* fallthrough */
@@ -37,8 +29,8 @@ void advance_pulsing_effect_animation(PulsingShrinkBody *body, ObjectPosition *p
         counter = ++body->action_timer;
         sprite->scale_x = sprite->scale_x + rsin((counter << 16) >> 11);
         sprite->scale_y -= rsin(body->action_timer << 5);
-        body->grow_ticks--;
-        if ((s16)body->grow_ticks <= 0) {
+        body->tail.scratch.shrink.grow_ticks--;
+        if ((s16)body->tail.scratch.shrink.grow_ticks <= 0) {
             body->action_phase++;
         }
         return;

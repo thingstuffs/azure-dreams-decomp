@@ -27,11 +27,11 @@ void create_random_offset_sprite_effect(SpiralEffectController *owner, ObjectPos
         sprite = effect->sprite;
         spark = NODE_BODY(effect);
         spark->owner = owner;
-        color = 0x80;
+        color = COLOR_NEUTRAL_LEVEL;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = color;
         select_record_entry_and_value(sprite, rising_sprite_entries, 0);
         sprite->scale_x = sprite->scale_y = 0x1800;
-        sprite->clut = 0x7E0B;
+        sprite->clut = CLUT_ID(176, 504);
         sprite->tpage_abr |= BLEND_ADD_QUARTER;
         sprite->flags =
             (sprite->flags | (SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT));

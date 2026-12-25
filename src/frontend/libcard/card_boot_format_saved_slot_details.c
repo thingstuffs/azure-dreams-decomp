@@ -56,11 +56,11 @@ void card_boot_format_saved_slot_details(CardBootSlotDetails *panel) {
     assetSlot->display.block->fields.x = 0xA0;
     assetSlot->display.block->fields.y = 0x110;
     recordBase = card_save_slot_metadata;
-    if (recordBase[panel->selected_slot].load_marker != 0) {
+    if (recordBase[panel->selected_slot].saved_mode.parts.dungeon_save_marker != 0) {
         number_text = &card_slot_detail_number_affixes;
         assetSlot = panel->pointers[6];
         strcpy(textBuffer, number_text->prefix);
-        format_fullwidth_decimal(recordBase[panel->selected_slot].unk_34, numberBuffer);
+        format_fullwidth_decimal(recordBase[panel->selected_slot].dungeon_floor, numberBuffer);
         strcat(textBuffer, numberBuffer);
         strcat(textBuffer, number_text->suffix);
         asset2 = panel->text_buffers[2];
@@ -70,7 +70,7 @@ void card_boot_format_saved_slot_details(CardBootSlotDetails *panel) {
         assetSlot->display.block->fields.y = 0x140;
     }
     assetSlot = panel->pointers[7];
-    format_int_space_padded(recordBase[panel->selected_slot].unk_24, 0xA, textBuffer);
+    format_int_space_padded(recordBase[panel->selected_slot].saved_money, 0xA, textBuffer);
     remap_flagged_string_bytes(textBuffer);
     asset3 = panel->text_buffers[3];
     build_positioned_text_glyphs(asset3, textBuffer, 1);
@@ -98,7 +98,7 @@ void card_boot_format_saved_slot_details(CardBootSlotDetails *panel) {
     assetSlot->display.draw_commands = asset4;
     assetSlot->display.block->fields.x = 0x150;
     assetSlot->display.block->fields.y = 0x120;
-    displayValue = recordBase[panel->selected_slot].unk_2C;
+    displayValue = recordBase[panel->selected_slot].tower_entry_count;
     assetSlot = panel->pointers[9];
     boundedValue = 0x3E7;
     if (displayValue < 0x3E8U) {
@@ -112,7 +112,7 @@ void card_boot_format_saved_slot_details(CardBootSlotDetails *panel) {
     assetSlot->display.block->fields.x = 0x100;
     assetSlot->display.block->fields.y = 0x120;
     assetSlot = panel->pointers[10];
-    format_int_space_padded(recordBase[panel->selected_slot].unk_28, 2, textBuffer);
+    format_int_space_padded(recordBase[panel->selected_slot].saved_building_total, 2, textBuffer);
     remap_flagged_string_bytes(textBuffer);
     asset6 = panel->text_buffers[6];
     build_positioned_text_glyphs(asset6, textBuffer, 1);

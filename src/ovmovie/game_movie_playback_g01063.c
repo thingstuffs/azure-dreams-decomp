@@ -4,6 +4,7 @@
 /* Plays the selected movie and restores the display. */
 #include "engine/cd_commands.h"
 #include "ovmovie/game_movie_playback_g01063.h"
+#include "shared/audio_commands.h"
 
 /* Plays the selected movie and resets both frame buffers afterward. */
 void play_selected_movie_and_restore_display(void) {
@@ -15,7 +16,7 @@ void play_selected_movie_and_restore_display(void) {
 
     runtime_dispatch_state.status_flags &= ~1;
     if (scene_music_hold == 0) {
-        SD_Call(0x7F);
+        SD_Call(AUDIO_STOP_ALL);
         drain_audio_commands_and_service_channels();
     }
 
@@ -23,17 +24,17 @@ void play_selected_movie_and_restore_display(void) {
     movie_volume = 0x7F;
     set_spu_cd_or_ext_volume(0, movie_volume, movie_volume);
 
-    D_801781E4 = (u32)movie_frame_control >> 31;
-    clear_movie_display_area(D_801781E4);
+    movie_uses_full_height = (u32)movie_frame_control >> 31;
+    clear_movie_display_area(movie_uses_full_height);
     SetDispMask(0);
 
     frame_buffers = upper_draw_context;
     frame_buffers[1].disp.isrgb24 = frame_buffers[0].disp.isrgb24 = 1;
-    clear_movie_display_area(D_801781E4);
+    clear_movie_display_area(movie_uses_full_height);
 
     movie_rgb24_mode = 1;
     set_movie_strip_offsets(0, ((movie_frame_control & 0x40000000) == 0) * 0x10);
-    play_movie_frames_with_skip_fade(0, movie_frame_control & 0x3FFFFFFF, movie_start_sector, D_801781E4);
+    play_movie_frames_with_skip_fade(0, movie_frame_control & 0x3FFFFFFF, movie_start_sector, movie_uses_full_height);
     SetDispMask(0);
 
     context = work->draw_buffer;
@@ -47,7 +48,7 @@ void play_selected_movie_and_restore_display(void) {
     register_mode_one_callback(0);
     func_80061208(0);
     DrawSync(0);
-    clear_movie_display_area(D_801781E4);
+    clear_movie_display_area(movie_uses_full_height);
 
     next_buffer = frame_buffers;
     frame_buffers[1].disp.isrgb24 = frame_buffers[0].disp.isrgb24 = 0;
@@ -67,7 +68,7 @@ void play_selected_movie_and_restore_display(void) {
     func_8006751C(next_buffer_2->orderTag, 0x218);
     func_80067688(work->draw_buffer);
     VSync(0);
-    clear_movie_display_area(D_801781E4);
+    clear_movie_display_area(movie_uses_full_height);
 }
 
 /* Clears a 480-pixel-wide movie display area to black, using a height of 480 or 448. */
@@ -101,25 +102,22 @@ void initialize_movie_decoder_and_start_stream(MovieState *movie, void (*playbac
     set_movie_decode_mode(0);
     active_movie->done = 0;
     register_mode_one_callback(playback_option);
-    func_80060B04(active_movie + 1, 0x20);
+    func_80060B04(active_movie->stream_ring, 0x20);
     func_800636AC(movie_rgb24_mode & 1, 1, -1, 0, 0);
     start_movie_cd_stream_and_wait_ready(movie);
 }
 
 /* Initializes movie buffer pointers and frame rectangles for the current mode. */
 void initialize_movie_frame_buffers(MovieBuffer *movie, s32 frame_x, s32 frame_y, s32 next_frame_x, s32 next_frame_y) {
-    s32 buffer_words = 0x15A40 / sizeof(u32);
-    s32 next_buffer_words = 0x22AB0 / sizeof(u32);
-    s32 work_words = 0x10040 / sizeof(u32);
-    u32 *buffer_base = (u32 *)active_movie;
+    MovieState *state = active_movie;
     s32 movie_flags = movie_rgb24_mode;
 
     movie->frame_buffer_index = 0;
     movie->screen_index = 0;
     movie->ready = 0;
-    movie->mdec_input_buffers[0] = buffer_base + buffer_words;
-    movie->mdec_input_buffers[1] = buffer_base + next_buffer_words;
-    movie->output = buffer_base + work_words;
+    movie->mdec_input_buffers[0] = state->coded_frames[0];
+    movie->mdec_input_buffers[1] = state->coded_frames[1];
+    movie->output = state->strip_pixels;
     if (movie_flags & 1) {
         movie->screen[0].w = 0x1E0;
         movie->screen[1].w = 0x1E0;

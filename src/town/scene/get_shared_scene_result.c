@@ -3,7 +3,7 @@
 #include "town.h"
 #include "town/scene/theater_event_data.h"
 
-/* Returns a pointer to theater_override_match_response. */
+/* Returns a pointer to theater_in_region_response. */
 u8 *get_shared_scene_result(void) {
-    return theater_override_match_response;
+    return theater_in_region_response;
 }

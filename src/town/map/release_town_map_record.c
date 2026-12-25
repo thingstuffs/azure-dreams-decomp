@@ -8,7 +8,7 @@
 /* Process the referenced record, clear its preceding word, and set local and global flags. */
 void release_town_map_record(TownMapBody *body) {
     int global_flags;
-    clear_word(&body->context->unk_00);
+    clear_word(&body->context->in_use);
     NODE_HEADER(body)->flags |= NODE_REMOVE;
     global_flags = object_flag_block.flags;
     NODE_HEADER(body)->update_callback = 0;

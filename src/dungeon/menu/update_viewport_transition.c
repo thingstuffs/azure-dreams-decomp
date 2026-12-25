@@ -70,7 +70,7 @@ void update_viewport_transition(InactiveTypeTwelveObjectBody *transition, Object
         }
         if (transition->frames_left > 0) {
             brightness = sprite->color.c.b;
-            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness + ((0x80
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness + ((COLOR_NEUTRAL_LEVEL
                 - brightness) / transition->frames_left);
             sprite->scale_y += (0x3000 - sprite->scale_y) / transition->frames_left;
             sprite->scale_x = sprite->scale_y;

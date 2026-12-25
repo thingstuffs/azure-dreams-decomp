@@ -340,7 +340,8 @@
       "size": 912,
       "bindings": {
         "0x800D5CA0": "0x800D5CA0",
-        "0x8016D568": "0x8016D568"
+        "0x8016D568": "0x8016D568",
+        "0x80174574": "0x8017407C"
       },
       "evidence": "; LL3a preserves prior rule-3 binding"
     },
@@ -353,7 +354,8 @@
       "size": 780,
       "bindings": {
         "0x800D5CA0": "0x800D5CA0",
-        "0x8016D568": "0x8016D568"
+        "0x8016D568": "0x8016D568",
+        "0x80174574": "0x8017407C"
       },
       "evidence": "; LL3a preserves prior rule-3 binding"
     },

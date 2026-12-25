@@ -17,6 +17,7 @@
 #include "dungeon/system.h"
 
 #include "shared/dungeon_floor.h"
+#include "shared/audio_commands.h"
 
 /* Applies the item's status effect to the target and consumes the handled item. */
 s32 use_item_to_apply_slow(ActorRecord *target, DungeonItemEntry *item, s16 use_kind)
@@ -43,7 +44,7 @@ s32 use_item_to_apply_slow(ActorRecord *target, DungeonItemEntry *item, s16 use_
      * test.
      */
     if ((set_or_clear_actor_status_slot(target, STATUS_SPEED, -10) << 16) != 0) {
-        play_sound_if_enabled(0x615);
+        play_sound_if_enabled(AUDIO_HARM);
         if (target->flags14 & ACTOR_PARTY_MEMBER) {
             adjust_source_value_and_finalize(target, slow_applied_message);
         }

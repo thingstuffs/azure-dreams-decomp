@@ -10,13 +10,13 @@
  */
 void stamp_sprite_part_chain_values(SpritePartList *entries) {
     SpritePartCommand *node;
-    SpritePartListEntry *entry;
+    AnimationFrameEntry *entry;
     volatile u16 *value_ptr;
     u32 masked_value;
 
-    for (entry = (SpritePartListEntry *)(entries->list + entries->index); entry < entries->listEnd; entry++) {
+    for (entry = (AnimationFrameEntry *)(entries->list + entries->index); entry < entries->listEnd; entry++) {
         if (entry->kind == 2) {
-            node = entry->parts;
+            node = entry->source;
             masked_value = node->flags;
             if (!(masked_value & 8)) {
                 node->flags = masked_value | 8;

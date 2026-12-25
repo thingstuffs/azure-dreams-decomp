@@ -112,7 +112,7 @@ class RegistryAndLevels(unittest.TestCase):
                     self.assertEqual(row[key],split[key])
 
     def test_unproven_blocks_l4_even_with_module_certificate(self):
-        r = self.data(); L._CONTAINER_SYMS['town'] = set()
+        r = self.data()
         result = L.evaluate_row(r,'const unsigned x = 1;','old',{r['id']},
                                 {'l4_modules':{r['id']:{}}},{})
         self.assertEqual(result['level'],3)

@@ -30,6 +30,7 @@
 #include "shared/audio_commands.h"
 #include "shared/slus_callbacks.h"
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "dungeon/effect/projected_quad_scratch.h"
 
 
 /* The module's entry pointer, the first word of its read-only data. The phase table of the switch below
@@ -408,8 +409,7 @@ s32 draw_fading_radial_effect_grid(RadialGridEffectBody *effect_data) {
     ObjectNodeHeader *next_node;
     GameWork *gw = &g_game_work;
     /* The scratchpad holds one packed shade for each of the 16 by 16 vertices. */
-    u8 *scratch = (u8 *)0x1f800000;
-    u32 *shades = (u32 *)scratch;
+    u32 *shades = (u32 *)0x1F800000;
     s32 grid_last = 15;
 
     do {
@@ -468,7 +468,7 @@ s32 draw_fading_radial_effect_grid(RadialGridEffectBody *effect_data) {
                 color_column = (u8 *)(column << 2);
                 column++;
                 faded_shade >>= 5;
-                color_column = (u8 *)((u32)color_column + (u32)scratch);
+                color_column = (u8 *)((u32)color_column + (u32)shades);
                 depth_cue = faded_shade;
                 *(u32 *)(row_offset + (unsigned long)color_column) =
                     faded_shade + (faded_shade << 8) + (faded_shade << 16);
@@ -499,7 +499,7 @@ s32 draw_fading_radial_effect_grid(RadialGridEffectBody *effect_data) {
                     do {
                         GpuContext *quad_buffer;
                         s32 last_vertex;
-                        POLY_G4 *quad;
+                        ProjectedShadedQuad *quad;
                         u32 *vertex_colors;
                         color_column = &shades[column];
 
@@ -508,18 +508,17 @@ s32 draw_fading_radial_effect_grid(RadialGridEffectBody *effect_data) {
                         quad_buffer->packetCursor = quad + 1;
 
                         vertex_colors = (u32 *)(row_offset + (unsigned long)color_column);
-                        /* Each color and each projected point occupies one command word. */
-                        *(u32 *)&quad->red0 = vertex_colors[0];
-                        *(u32 *)&quad->red1 = vertex_colors[16];
-                        *(u32 *)&quad->red2 = vertex_colors[1];
-                        *(u32 *)&quad->red3 = vertex_colors[17];
-                        SetPolyG4(quad);
+                        quad->color0.word = vertex_colors[0];
+                        quad->color1.word = vertex_colors[16];
+                        quad->color2.word = vertex_colors[1];
+                        quad->color3.word = vertex_colors[17];
+                        SetPolyG4((POLY_G4 *)quad);
                         SetSemiTrans(quad, 1);
 
-                        *(u32 *)&quad->x0 = screen_grid[column][row];
-                        *(u32 *)&quad->x1 = screen_grid[column][row + 1];
-                        *(u32 *)&quad->x2 = screen_grid[column + 1][row];
-                        *(u32 *)&quad->x3 = screen_grid[column + 1][row + 1];
+                        quad->xy0.word = screen_grid[column][row];
+                        quad->xy1.word = screen_grid[column][row + 1];
+                        quad->xy2.word = screen_grid[column + 1][row];
+                        quad->xy3.word = screen_grid[column + 1][row + 1];
                         column++;
                         last_vertex = 15;
                         column_limit = last_vertex - first_cell;

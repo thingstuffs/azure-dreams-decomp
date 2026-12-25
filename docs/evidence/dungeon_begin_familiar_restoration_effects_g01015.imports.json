@@ -1,15 +1,6 @@
 {
   "module": "dungeon_begin_familiar_restoration_effects_g01015",
   "runtime_views": {
-    "D_80045C34": {
-      "symbol": "D_80045C34",
-      "kind": "runtime_data",
-      "vma": 2147769396,
-      "view_bytes": 16,
-      "owner": "resident_runtime:slus",
-      "evidence": "docs/evidence/dungeon_begin_familiar_restoration_effects_g01015.imports.json",
-      "declaration": "include/dungeon/item/begin_familiar_restoration_effects_g01015.h"
-    },
     "D_800814A0": {
       "symbol": "D_800814A0",
       "kind": "runtime_data",

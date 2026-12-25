@@ -19,13 +19,13 @@ u16 resolve_player_input_facing(s16 direction_offset, s16 *flags, s16 *angle) {
         if (!((u16)*flags & directions)) {
             s32 offset = direction_offset;
 
-            result = (0 - offset) << 9;
+            result = (0 - offset) << DIRECTION_SHIFT;
         }
         break;
     case 6: {
         s32 offset = direction_offset;
 
-        result = (1 - offset) << 9;
+        result = (1 - offset) << DIRECTION_SHIFT;
         *flags = (*flags & 0xFFF) | directions;
         break;
     }
@@ -33,13 +33,13 @@ u16 resolve_player_input_facing(s16 direction_offset, s16 *flags, s16 *angle) {
         if (!((u16)*flags & directions)) {
             s32 offset = direction_offset;
 
-            result = (2 - offset) << 9;
+            result = (2 - offset) << DIRECTION_SHIFT;
         }
         break;
     case 12: {
         s32 offset = direction_offset;
 
-        result = (3 - offset) << 9;
+        result = (3 - offset) << DIRECTION_SHIFT;
         *flags = (*flags & 0xFFF) | directions;
         break;
     }
@@ -47,13 +47,13 @@ u16 resolve_player_input_facing(s16 direction_offset, s16 *flags, s16 *angle) {
         if (!((u16)*flags & directions)) {
             s32 offset = direction_offset;
 
-            result = (4 - offset) << 9;
+            result = (4 - offset) << DIRECTION_SHIFT;
         }
         break;
     case 9: {
         s32 offset = direction_offset;
 
-        result = (5 - offset) << 9;
+        result = (5 - offset) << DIRECTION_SHIFT;
         *flags = (*flags & 0xFFF) | directions;
         break;
     }
@@ -61,13 +61,13 @@ u16 resolve_player_input_facing(s16 direction_offset, s16 *flags, s16 *angle) {
         if (!((u16)*flags & directions)) {
             s32 offset = direction_offset;
 
-            result = (6 - offset) << 9;
+            result = (6 - offset) << DIRECTION_SHIFT;
         }
         break;
     case 3: {
         s32 offset = direction_offset;
 
-        result = (7 - offset) << 9;
+        result = (7 - offset) << DIRECTION_SHIFT;
         *flags = (*flags & 0xFFF) | directions;
         break;
     }

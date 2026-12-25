@@ -37,8 +37,8 @@ void move_toward_actor_tile_center(ActorRecord *body, ObjectPosition *motion, Sp
             break;
         }
         sprite->frameTable = killer_hop_direction_frames;
-        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
-        select_sprite_entry(sprite, killer_hop_direction_frames[direction_index & 7], 0);
+        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(sprite, killer_hop_direction_frames[direction_index & DIRECTION_MASK], 0);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         entity->flags1C &= ~ACTOR_GROUNDED;
         body->action_data.halves.low = HOP_FRAMES;
@@ -80,8 +80,8 @@ void move_toward_actor_tile_center(ActorRecord *body, ObjectPosition *motion, Sp
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         sprite->frameTable = killer_landing_direction_frames;
-        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
-        select_sprite_entry(sprite, killer_landing_direction_frames[direction_index & 7], 0);
+        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(sprite, killer_landing_direction_frames[direction_index & DIRECTION_MASK], 0);
         body->action_phase++;
         break;
     default:

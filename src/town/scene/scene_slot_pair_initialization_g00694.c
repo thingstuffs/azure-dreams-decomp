@@ -9,12 +9,12 @@
 void initialize_scene_slot_41(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite)
 {
     register_object_slot_with_tables(object, 41, town_slots_41_42_state_handlers, town_slots_41_42_indexed_handlers, town_slots_41_42_animation_tables, town_slots_41_42_descriptor);
-    sprite->clut = 0x40;
+    sprite->clut = CLUT_ROWS(1);
 }
 
 /* Registers the object in scene slot 42 with shared tables and sets the sprite palette to 0x40. */
 void initialize_scene_slot_42(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite)
 {
     register_object_slot_with_tables(object, 42, town_slots_41_42_state_handlers, town_slots_41_42_indexed_handlers, town_slots_41_42_animation_tables, town_slots_41_42_descriptor);
-    sprite->clut = 0x40;
+    sprite->clut = CLUT_ROWS(1);
 }

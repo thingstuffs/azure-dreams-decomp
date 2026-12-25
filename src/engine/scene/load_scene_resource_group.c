@@ -24,8 +24,8 @@ void load_scene_resource_group(s16 entry_index)
     void *buffer_address;
     DispatchResourceRecord *entry;
     s32 resource_type;
-    ResourceChunkRequest request_a;
-    ResourceChunkRequest request_b;
+    CdReadCommand request_a;
+    CdReadCommand request_b;
     entry = &dispatch_resource_records[entry_index];
     resource_type = entry->mode;
     node_update_mode = 0;
@@ -35,7 +35,7 @@ void load_scene_resource_group(s16 entry_index)
             if (runtime_dispatch_state.mode != resource_type) {
                 u32 packed_info;
                 s32 block_count;
-                ResourceChunkRequest *resource_info;
+                CdReadCommand *resource_info;
                 s32 block_offset;
                 runtime_dispatch_state.mode = resource_type;
                 block_count = scene_resource_group_counts[resource_type];
@@ -44,28 +44,28 @@ void load_scene_resource_group(s16 entry_index)
                 if ((block_count - 0x200) > 0) {
                     do {
                         pack_tagged_resource_descriptor(0x100,
-                            read_request_destination(resource_info->words[CD_READ_PACKED_TARGET]) + (block_offset << 11),
-                            request_a.words,
-                            resource_info->words[CD_READ_START_SECTOR] + block_offset);
-                        Control_CD(CdlReadN, request_a.words, 0);
+                            read_request_destination(resource_info->sectors_and_destination) + (block_offset << 11),
+                            &request_a,
+                            resource_info->location + block_offset);
+                        Control_CD(CdlReadN, &request_a, 0);
                         block_offset += 0x100;
                         pack_tagged_resource_descriptor(0x100,
-                            read_request_destination(resource_info->words[CD_READ_PACKED_TARGET]) + (block_offset << 11),
-                            request_b.words,
-                            resource_info->words[CD_READ_START_SECTOR] + block_offset);
-                        Control_CD(CdlReadN, request_b.words, 0);
+                            read_request_destination(resource_info->sectors_and_destination) + (block_offset << 11),
+                            &request_b,
+                            resource_info->location + block_offset);
+                        Control_CD(CdlReadN, &request_b, 0);
                         drain_cd_command_queue();
                         block_offset += 0x100;
                     }
                     while (block_offset < (block_count - 0x200));
                 }
-                packed_info = resource_info->words[CD_READ_PACKED_TARGET];
+                packed_info = resource_info->sectors_and_destination;
                 block_count = packed_info >> 23;
                 if (block_count != 0) {
                     pack_tagged_resource_descriptor(block_count, read_request_destination(packed_info) + (block_offset << 11),
-                        request_a.words,
-                        resource_info->words[CD_READ_START_SECTOR] + block_offset);
-                    Control_CD(CdlReadN, request_a.words, 0);
+                        &request_a,
+                        resource_info->location + block_offset);
+                    Control_CD(CdlReadN, &request_a, 0);
                 }
                 drain_cd_command_queue();
             }

@@ -86,8 +86,8 @@ void update_baloon_motion_and_facing(ActorRecord *actor, ObjectPosition *motion,
         s16 page_index;
         u8 *page_table;
 
-        view_direction = (g_game_work.view.camera_rotation.parts.viewAngle + base->facing + 0x100) >> 9;
-        direction_index = view_direction & 7;
+        view_direction = (g_game_work.view.camera_rotation.parts.viewAngle + base->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        direction_index = view_direction & DIRECTION_MASK;
         page_index = direction_index;
         if (actor->sprite_direction != page_index) {
             u8 *facing_frames = sprite->frameTable;

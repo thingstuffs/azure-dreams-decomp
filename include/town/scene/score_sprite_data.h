@@ -2,6 +2,8 @@
 #define TOWN_SCENE_SCORE_SPRITE_DATA_H
 
 #include "common.h"
+#include "engine/menu.h"
+#include "engine/text/glyph_body.h"
 #include "shared/minigame_body.h"
 #include "shared/object_node.h"
 #include "town/scene/animation.h"
@@ -44,52 +46,23 @@ typedef struct RisingScorePanelNode {
     RisingScorePanel panel;
 } RisingScorePanelNode;
 
-/* Both text callbacks keep the same controller and text pointer in their bodies. */
-typedef struct RisingScoreTextDisplay {
-    s16 state;
-    u8 pad_02[2];
-    const char *text;
-    s16 *value;
-    TownScoreCounterBody *controller;
-    u32 color;
-    s16 x;
-    s16 y;
-    s16 blend_mode;
-    s16 clut;
-} RisingScoreTextDisplay;
-
-typedef struct RisingScoreFade {
-    s16 state;
-    u8 pad_02[2];
-    TownScoreCounterBody *controller;
-    s32 color;
-    s16 x;
-    s16 y;
-    s16 width;
-    s16 height;
-    s16 tpage_mode;
-    u16 flags;
-} RisingScoreFade;
-
 struct ObjectPosition;
 struct SpriteFrameState;
-void advance_shop_item_panel(RisingScorePanel *panel, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void create_rising_score_sprite(const RisingEffectObject *init_data, s32 y_position, s32 unused);
+void old_tako_update_target(RisingScorePanel *panel, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void old_tako_create_projectile(const RisingEffectObject *init_data, s32 y_position, s32 unused);
 
-void run_scheduled_three_actor_display(TownScoreCounterBody *controller);
-void set_record_flags_when_linked(RisingScoreTextDisplay *text_display);
-void update_number_display_record(RisingScoreTextDisplay *text_display);
+void old_tako_update_controller(TownScoreCounterBody *controller);
+void old_tako_retire_label_on_exit(TextGlyphBody *text_display);
+void old_tako_update_value_text(TextGlyphBody *text_display);
 
 /* Source word of the frame entry selected by the bounce and slot-machine sprites. */
 extern void *score_sprite_initial_value[];
 /* The three kind-indexed sources in the Town score image table. */
 extern void *score_object_images[3];
-/* Address of the imported score-sprite draw callback at 0x8003C558. */
-extern u8 score_sprite_draw_callback_address[];
 
 extern u8 shop_panel_alternate_sprite_entries[];
 /* Start position of the player object that initialize_global_player_object_8024A884 makes. */
-extern struct ObjectPosition D_805305A0;
+extern struct ObjectPosition devkit_player_start_position;
 typedef struct RootPair {
     char *entries[2];
 } RootPair;

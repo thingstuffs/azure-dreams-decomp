@@ -76,7 +76,7 @@ s16 search_ahead_and_start_action(ActorRecord *body, ObjectPosition *position, S
 
         body->tail.scratch.cyclone.offset++;
         if (check_layer_offset_height(tile_origin(try_x), tile_origin(try_y),
-                           actor->ground_height, call_direction << 9) != 0) {
+                           actor->ground_height, call_direction << DIRECTION_SHIFT) != 0) {
             body->tail.scratch.cyclone.offset--;
             return 2;
         }

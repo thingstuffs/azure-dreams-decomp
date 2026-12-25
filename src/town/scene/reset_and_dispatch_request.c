@@ -8,7 +8,7 @@
 
 /* Conditionally reset the subsystem, select 0xD7F, and forward the request. */
 void reset_and_dispatch_request(TownObjectSet *request, s32 request_data) {
-    if (get_town_state_count() >= 5) {
+    if (get_deepest_floor() >= 5) {
         set_current_entry_script_flag();
     }
     set_script_flag_bit(Ftt_pad78);

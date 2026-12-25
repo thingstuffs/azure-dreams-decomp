@@ -19,16 +19,10 @@
 #include "shared/audio_commands.h"
 #include "shared/direction.h"
 
-/* The object completion word, declared as a plain word: the removal stores below are scheduled as retail has
- * them only against a scalar. */
-/* BYTES: Using the flag block changes the order of the removal updates. */
-extern s32 D_800814A0;
-
-
 void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, SpriteFrameState *sprite) {
     ActorRecord *caster = spell->effect.caster;
     ObjectPosition destination;
-    GteOffset delta;
+    SVECTOR delta;
     ObjectNodeHeader *caster_node;
     ObjectPosition *target_position;
     int i;
@@ -55,7 +49,7 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
         /* fall through */
     case 1:
         caster_node = NODE_HEADER(caster);
-        if (!resolve_record_orientation_or_fallback(caster_node->sprite->source, caster_node->sprite, &delta.orientation, 0) &&
+        if (!resolve_record_orientation_or_fallback(caster_node->sprite->source, caster_node->sprite, &delta, 0) &&
             !(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
             break;
         }
@@ -65,9 +59,9 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
         motion->y.w.i = caster_position->y.w.i;
         motion->z.w.i = caster_position->z.w.i;
         if (!(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
-            motion->x.w.i += delta.orientation.vx;
-            motion->y.w.i += delta.orientation.vy;
-            motion->z.w.i += delta.orientation.vz;
+            motion->x.w.i += delta.vx;
+            motion->y.w.i += delta.vy;
+            motion->z.w.i += delta.vz;
         } else {
             motion->z.w.i -= 64;
         }
@@ -76,13 +70,13 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
         }
         if (caster->target) {
             target_position = NODE_HEADER(caster->target)->position;
-            delta.distance[0] = abs(target_position->x.w.i - motion->x.w.i);
-            delta.distance[1] = abs(target_position->y.w.i - motion->y.w.i);
-            delta.distance[2] = abs(target_position->z.w.i - (entity_height_offsets[caster->target->species] >> 1) - motion->z.w.i);
-            spell->duration = delta.distance[0];
+            delta.vx = abs(target_position->x.w.i - motion->x.w.i);
+            delta.vy = abs(target_position->y.w.i - motion->y.w.i);
+            delta.vz = abs(target_position->z.w.i - (entity_height_offsets[caster->target->species] >> 1) - motion->z.w.i);
+            spell->duration = delta.vx;
             for (i = 1; i < 3; i++) {
-                if ((s16)delta.distance[i] > spell->duration) {
-                    spell->duration = delta.distance[i];
+                if ((&delta.vx)[i] > spell->duration) {
+                    spell->duration = (&delta.vx)[i];
                 }
             }
             spell->duration >>= 4;
@@ -104,7 +98,7 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
                 grid_x = tile_x;
                 grid_y = tile_y;
                 if (check_layer_offset_height(tile_origin(grid_x), tile_origin(grid_y), caster->ground_height,
-                                                   spell->direction << 9)) {
+                                                   spell->direction << DIRECTION_SHIFT)) {
                     break;
                 }
                 height = sample_terrain_surface_height(tile_center(grid_x + dir_step_x[spell->direction]),
@@ -125,13 +119,13 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
             end_y = ((end_tile_y << 16) >> 10) + ((dir_step_y[spell->direction] + 1) << 5);
             target_position->y.w.i = end_y;
             target_position->z.w.i = motion->z.w.i;
-            delta.distance[0] = abs(target_position->x.w.i - motion->x.w.i);
-            delta.distance[1] = abs(target_position->y.w.i - motion->y.w.i);
-            delta.distance[2] = abs(target_position->z.w.i - motion->z.w.i);
-            spell->duration = delta.distance[0];
+            delta.vx = abs(target_position->x.w.i - motion->x.w.i);
+            delta.vy = abs(target_position->y.w.i - motion->y.w.i);
+            delta.vz = abs(target_position->z.w.i - motion->z.w.i);
+            spell->duration = delta.vx;
             for (i = 1; i < 3; i++) {
-                if ((s16)delta.distance[i] > spell->duration) {
-                    spell->duration = delta.distance[i];
+                if ((&delta.vx)[i] > spell->duration) {
+                    spell->duration = (&delta.vx)[i];
                 }
             }
             spell->duration >>= 4;
@@ -174,7 +168,7 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
         spell->ring->sprite->scale_x = spell->ring->sprite->scale_y += 0x80;
         if (spell->trail && spell->timer == 1) {
             spell->trail->flags |= NODE_REMOVE;
-            D_800814A0 |= OBJECT_REMOVE_PENDING;
+            object_removal_flags |= OBJECT_REMOVE_PENDING;
             spell->trail = 0;
         }
         /* fall through */
@@ -194,13 +188,13 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
             spell->effect.phase++;
             if (spell->ring) {
                 spell->ring->flags |= NODE_REMOVE;
-                D_800814A0 |= OBJECT_REMOVE_PENDING;
+                object_removal_flags |= OBJECT_REMOVE_PENDING;
                 spell->ring = 0;
             }
             for (i = 9; i >= 0; i--) {
                 if (spell->orbs[i]) {
                     spell->orbs[i]->flags |= NODE_REMOVE;
-                    D_800814A0 |= OBJECT_REMOVE_PENDING;
+                    object_removal_flags |= OBJECT_REMOVE_PENDING;
                     spell->orbs[i] = 0;
                 }
             }
@@ -222,7 +216,7 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
         if (spell->timer > spell->duration) {
             if (spell->trail) {
                 spell->trail->flags |= NODE_REMOVE;
-                D_800814A0 |= OBJECT_REMOVE_PENDING;
+                object_removal_flags |= OBJECT_REMOVE_PENDING;
                 spell->trail = 0;
             }
             spell->effect.phase = 6;

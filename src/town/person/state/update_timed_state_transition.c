@@ -2,6 +2,7 @@
 #include "common.h"
 #include "town/person.h"
 #include "town/person/motion.h"
+#include "shared/direction.h"
 
 /* Changes the handler below value 100 and on timer expiry; otherwise turns field +0x72 by -0x400. */
 void update_timed_state_transition(TownObjectRecord *object) {
@@ -14,5 +15,5 @@ void update_timed_state_transition(TownObjectRecord *object) {
         object->timer = 150;
         return;
     }
-    object->heading -= 0x400;
+    object->heading -= ANGLE_QUARTER_TURN;
 }

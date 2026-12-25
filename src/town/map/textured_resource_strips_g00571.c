@@ -33,7 +33,7 @@ s32 emit_linked_segment_chain(MenuAnimationPhaseObject *state, ObjectPosition *p
 /* Emits segments in both angular directions and updates the town output pointer. */
 s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    TownStripScratch *scratch;
+    SpriteQuadScratch *scratch;
     GameWork *global_base;
     GpuContext *town;
     void *output;
@@ -50,22 +50,22 @@ s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, Object
     s32 far_x;
     s32 base_x;
 
-    scratch = (TownStripScratch *)0x1F800000;
+    scratch = SPRITE_SCRATCH;
     global_base = &g_game_work;
     town = g_game_work.draw_buffer;
     output = town->packetCursor;
-    scratch->order_table = (u8 *)town + 0x8B0;
+    scratch->ordering_table = &town->orderTag[GPU_ORDER_DEPTH_BASE + 512];
     origin_y = town_display_offset_y;
     origin_x = town_display_offset;
     context_data = sprite->source;
-    scratch->texture_table = sprite->source;
+    scratch->texture_entries = sprite->source;
     sprite->color.c.code = context_data->code;
 
     forward_angle = reverse_angle = (u8)object->phase + 0xC00 - ((g_game_work.view.camera_rotation.parts.viewAngle + 0x80) & 0xF00);
     y = rcos(forward_angle) * 6 - origin_y;
     x = rsin(forward_angle) * 6 - origin_x;
     for (;;) {
-        scratch->data70 = scratch->data80 = y;
+        scratch->vertices[0].vx = scratch->vertices[2].vx = y;
         base_x = x;
         if (object->state != 0) {
             wave_x = base_x - (rsin(forward_angle * 4 + (object->frame << 5)) >> 1);
@@ -73,24 +73,24 @@ s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, Object
             wave_x = base_x + (rsin(forward_angle * 4 + (object->frame << 5)) >> 1);
         }
         forward_angle += 0x80;
-        scratch->data72 = scratch->data82 = wave_x;
+        scratch->vertices[0].vy = scratch->vertices[2].vy = wave_x;
         y = rcos(forward_angle) * 6 - origin_y;
         x = rsin(forward_angle) * 6 - origin_x;
-        scratch->data78 = scratch->data88 = y;
+        scratch->vertices[1].vx = scratch->vertices[3].vx = y;
         base_x = x;
         if (object->state != 0) {
             far_x = base_x - (rsin(forward_angle * 4 + (object->frame << 5)) >> 1);
         } else {
             far_x = base_x + (rsin(forward_angle * 4 + (object->frame << 5)) >> 1);
         }
-        scratch->data7A = scratch->data8A = far_x;
+        scratch->vertices[1].vy = scratch->vertices[3].vy = far_x;
         next_output = project_visible_textured_strips(object, sprite, scratch, output, 0);
         if (next_output == 0) {
             break;
         }
         output = next_output;
 
-        scratch->data70 = scratch->data80 = y;
+        scratch->vertices[0].vx = scratch->vertices[2].vx = y;
         base_x = x;
         if (object->state != 0) {
             wave_x = base_x - (rsin(forward_angle * 4 + (object->frame << 5)) >> 1);
@@ -98,17 +98,17 @@ s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, Object
             wave_x = base_x + (rsin(forward_angle * 4 + (object->frame << 5)) >> 1);
         }
         forward_angle += 0x80;
-        scratch->data72 = scratch->data82 = wave_x;
+        scratch->vertices[0].vy = scratch->vertices[2].vy = wave_x;
         y = rcos(forward_angle) * 6 - origin_y;
         x = rsin(forward_angle) * 6 - origin_x;
-        scratch->data78 = scratch->data88 = y;
+        scratch->vertices[1].vx = scratch->vertices[3].vx = y;
         base_x = x;
         if (object->state != 0) {
             far_x = base_x - (rsin(forward_angle * 4 + (object->frame << 5)) >> 1);
         } else {
             far_x = base_x + (rsin(forward_angle * 4 + (object->frame << 5)) >> 1);
         }
-        scratch->data7A = scratch->data8A = far_x;
+        scratch->vertices[1].vy = scratch->vertices[3].vy = far_x;
         next_output = project_visible_textured_strips(object, sprite, scratch, output, 1);
         if (next_output == 0) {
             break;
@@ -118,7 +118,7 @@ s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, Object
     y = rcos(reverse_angle) * 6 - origin_y;
     x = rsin(reverse_angle) * 6 - origin_x;
     for (;;) {
-        scratch->data78 = scratch->data88 = y;
+        scratch->vertices[1].vx = scratch->vertices[3].vx = y;
         base_x = x;
         if (object->state != 0) {
             wave_x = base_x - (rsin(reverse_angle * 4 + (object->frame << 5)) >> 1);
@@ -126,24 +126,24 @@ s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, Object
             wave_x = base_x + (rsin(reverse_angle * 4 + (object->frame << 5)) >> 1);
         }
         reverse_angle -= 0x80;
-        scratch->data7A = scratch->data8A = wave_x;
+        scratch->vertices[1].vy = scratch->vertices[3].vy = wave_x;
         y = rcos(reverse_angle) * 6 - origin_y;
         x = rsin(reverse_angle) * 6 - origin_x;
-        scratch->data70 = scratch->data80 = y;
+        scratch->vertices[0].vx = scratch->vertices[2].vx = y;
         base_x = x;
         if (object->state != 0) {
             far_x = base_x - (rsin(reverse_angle * 4 + (object->frame << 5)) >> 1);
         } else {
             far_x = base_x + (rsin(reverse_angle * 4 + (object->frame << 5)) >> 1);
         }
-        scratch->data72 = scratch->data82 = far_x;
+        scratch->vertices[0].vy = scratch->vertices[2].vy = far_x;
         next_output = project_visible_textured_strips(object, sprite, scratch, output, 1);
         if (next_output == 0) {
             break;
         }
         output = next_output;
 
-        scratch->data78 = scratch->data88 = y;
+        scratch->vertices[1].vx = scratch->vertices[3].vx = y;
         base_x = x;
         if (object->state != 0) {
             wave_x = base_x - (rsin(reverse_angle * 4 + (object->frame << 5)) >> 1);
@@ -151,17 +151,17 @@ s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, Object
             wave_x = base_x + (rsin(reverse_angle * 4 + (object->frame << 5)) >> 1);
         }
         reverse_angle -= 0x80;
-        scratch->data7A = scratch->data8A = wave_x;
+        scratch->vertices[1].vy = scratch->vertices[3].vy = wave_x;
         y = rcos(reverse_angle) * 6 - origin_y;
         x = rsin(reverse_angle) * 6 - origin_x;
-        scratch->data70 = scratch->data80 = y;
+        scratch->vertices[0].vx = scratch->vertices[2].vx = y;
         base_x = x;
         if (object->state != 0) {
             far_x = base_x - (rsin(reverse_angle * 4 + (object->frame << 5)) >> 1);
         } else {
             far_x = base_x + (rsin(reverse_angle * 4 + (object->frame << 5)) >> 1);
         }
-        scratch->data72 = scratch->data82 = far_x;
+        scratch->vertices[0].vy = scratch->vertices[2].vy = far_x;
         next_output = project_visible_textured_strips(object, sprite, scratch, output, 0);
         if (next_output == 0) {
             break;
@@ -174,8 +174,8 @@ s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, Object
 }
 
 /* Projects and draws visible textured strips, returning the next free primitive. */
-void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFrameState *sprite, TownStripScratch *draw_state, void *prim_buffer, u16 texture_index) {
-    u8 *buckets[2];
+void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFrameState *sprite, SpriteQuadScratch *draw_state, void *prim_buffer, u16 texture_index) {
+    u32 *buckets[2];
     u16 base_shade;
     u16 screen_y;
     s16 strip_shade;
@@ -183,8 +183,7 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
     s16 shade;
     s32 uv_top;
     s32 uv_value;
-    s32 bucket_offset;
-    u8 *bucket;
+    u32 *bucket;
     s32 uv_left;
     s32 third_visible;
     s32 first_three_visible;
@@ -193,78 +192,83 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
     u16 origin_x;
     s32 right_u;
     u32 bucket_index;
-    POLY_FT4 *right_quad;
     void *draw_mode;
-    POLY_FT4 *right_colors;
     void *packet_cursor;
-    u8 **entry_cursor;
+    u32 **entry_cursor;
     s32 half_index;
-    u8 *texture_entry;
-    S_800A41D8_7 *texture;
+    SpritePartCommand *texture_entry;
     s32 strip_index;
-    u8 **bucket_list;
-    u8 **bucket_slot;
-    u8 *bucket_addr;
+    u32 **bucket_list;
     s32 visible_count;
+    s32 bucket_offset;
+    u32 **bucket_slot;
+    u32 *bucket_addr;
 
     visible_count = 0;
     strip_index = 0;
     bucket_list = buckets;
     origin_x = origin->offset;
     base_shade = origin->value;
-    draw_state->vertex0_z = draw_state->vertex1_z = origin_x - 0x6200;
-    draw_state->vertex2_z = draw_state->vertex3_z = origin_x - 0x5400;
+    draw_state->vertices[0].vz = draw_state->vertices[1].vz = origin_x - 0x6200;
+    draw_state->vertices[2].vz = draw_state->vertices[3].vz = origin_x - 0x5400;
     do {
-        draw_state->vertex0_z += 0xE00;
-        draw_state->vertex1_z += 0xE00;
-        draw_state->vertex2_z += 0xE00;
-        draw_state->vertex3_z += 0xE00;
-        if (func_80065610(&draw_state->data70, &draw_state->data78, &draw_state->data80, &draw_state->data88,
-            &draw_state->unk_F0, &draw_state->unk_F4, &draw_state->unk_F8, &draw_state->unk_FC, &draw_state->unk_90,
-            &draw_state->pad_94[0x2C], &draw_state->pad_94[0]) > 0) {
+        draw_state->vertices[0].vz += 0xE00;
+        draw_state->vertices[1].vz += 0xE00;
+        draw_state->vertices[2].vz += 0xE00;
+        draw_state->vertices[3].vz += 0xE00;
+        if (func_80065610(&draw_state->vertices[0], &draw_state->vertices[1], &draw_state->vertices[2], &draw_state->vertices[3],
+            &draw_state->projected_vertices[0], &draw_state->projected_vertices[1],
+            &draw_state->projected_vertices[2], &draw_state->projected_vertices[3], &draw_state->depth_cue,
+            &draw_state->sort_depth, &draw_state->gte_flag) > 0) {
             first_pair_visible = 0;
-            if ((u32)((draw_state->unk_F0.at00.v + 0x20) & 0xFFFF) < 0x181) {
-                screen_y = draw_state->unk_F0.at02.v + 0x20;
+            if ((u32)((draw_state->projected_vertices[0].x + 0x20) & 0xFFFF) < 0x181) {
+                screen_y = draw_state->projected_vertices[0].y + 0x20;
                 first_pair_visible = screen_y < 0x121;
             }
             corner_visible = 0;
-            if ((u32)((draw_state->unk_F4.at00.v + 0x20) & 0xFFFF) < 0x181) {
-                screen_y = draw_state->unk_F4.at02.v + 0x20;
+            if ((u32)((draw_state->projected_vertices[1].x + 0x20) & 0xFFFF) < 0x181) {
+                screen_y = draw_state->projected_vertices[1].y + 0x20;
                 corner_visible = screen_y < 0x121;
             }
             third_visible = 0;
             first_pair_visible |= corner_visible;
-            if ((u32)((draw_state->unk_F8.at00.v + 0x20) & 0xFFFF) < 0x181) {
-                screen_y = draw_state->unk_F8.at02.v + 0x20;
+            if ((u32)((draw_state->projected_vertices[2].x + 0x20) & 0xFFFF) < 0x181) {
+                screen_y = draw_state->projected_vertices[2].y + 0x20;
                 third_visible = screen_y < 0x121;
             }
             corner_visible = 0;
             first_three_visible = first_pair_visible | third_visible;
-            if ((u32)((draw_state->unk_FC.at00.v + 0x20) & 0xFFFF) < 0x181) {
-                screen_y = draw_state->unk_FC.at02.v + 0x20;
+            if ((u32)((draw_state->projected_vertices[3].x + 0x20) & 0xFFFF) < 0x181) {
+                screen_y = draw_state->projected_vertices[3].y + 0x20;
                 corner_visible = screen_y < 0x121;
             }
             if ((first_three_visible | corner_visible) != 0) {
-                S_800A41D8_2 *left_view;
-                S_800A41D8_2 *shade_view;
+                SpriteQuadPacket *left_quad;
+                SpriteQuadPacket *right_quad;
+                SpriteQuadPacket *right_colors;
+                SpriteQuadPacket *quads;
 
                 right_quad = prim_buffer + 0x28;
-                left_view = prim_buffer;
-                left_view->unk_08 = draw_state->unk_F0.at00u.v;
-                left_view->unk_18 = draw_state->unk_F8.at00u.v;
-                left_view->unk_38 = draw_state->unk_F4.at00u.v;
-                left_view->unk_48 = draw_state->unk_FC.at00u.v;
-                left_view->unk_10 = right_quad->x0 = ((s16)draw_state->unk_F0.at00.v
-                    + (s16)draw_state->unk_F4.at00.v) >> 1;
-                left_view->unk_20 = right_quad->x2 = ((s16)draw_state->unk_F8.at00.v
-                    + (s16)draw_state->unk_FC.at00.v) >> 1;
-                left_view->unk_12 = right_quad->y0 = ((s16)draw_state->unk_F0.at02.v
-                    + (s16)draw_state->unk_F4.at02.v) >> 1;
-                left_view->unk_22 = right_quad->y2 = ((s16)draw_state->unk_F8.at02.v
-                    + (s16)draw_state->unk_FC.at02.v) >> 1;
-                strip_offset = (s16) draw_state->vertex0_z % 3584;
-                draw_state->unk_90 = strip_offset;
-                draw_state->unk_90 = strip_offset / 256;
+                left_quad = prim_buffer;
+                /* BYTES: each projected corner is copied as one word; copying the halves takes two stores. */
+                *(s32 *)&left_quad->x0 = *(s32 *)&draw_state->projected_vertices[0];
+                /* BYTES: each projected corner is copied as one word; copying the halves takes two stores. */
+                *(s32 *)&left_quad->x2 = *(s32 *)&draw_state->projected_vertices[2];
+                /* BYTES: each projected corner is copied as one word; copying the halves takes two stores. */
+                *(s32 *)&left_quad[1].x1 = *(s32 *)&draw_state->projected_vertices[1];
+                /* BYTES: each projected corner is copied as one word; copying the halves takes two stores. */
+                *(s32 *)&left_quad[1].x3 = *(s32 *)&draw_state->projected_vertices[3];
+                left_quad->x1 = right_quad->x0 = ((s16)draw_state->projected_vertices[0].x
+                    + (s16)draw_state->projected_vertices[1].x) >> 1;
+                left_quad->x3 = right_quad->x2 = ((s16)draw_state->projected_vertices[2].x
+                    + (s16)draw_state->projected_vertices[3].x) >> 1;
+                left_quad->y1 = right_quad->y0 = ((s16)draw_state->projected_vertices[0].y
+                    + (s16)draw_state->projected_vertices[1].y) >> 1;
+                left_quad->y3 = right_quad->y2 = ((s16)draw_state->projected_vertices[2].y
+                    + (s16)draw_state->projected_vertices[3].y) >> 1;
+                strip_offset = (s16) draw_state->vertices[0].vz % 3584;
+                draw_state->depth_cue = strip_offset;
+                draw_state->depth_cue = strip_offset / 256;
                 strip_shade = (base_shade + (strip_index * 0xE)) - 0x40;
                 shade = 0x80;
                 if (strip_shade < 0x81) {
@@ -275,60 +279,56 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
                 }
                 half_index = 0;
                 right_colors = prim_buffer + 0x28;
-                shade_view = prim_buffer;
-                shade_view->unk_06 = shade;
-                right_colors->b0 = shade;
-                shade_view->unk_05 = shade;
-                right_colors->g0 = shade;
-                shade_view->unk_04 = shade;
-                shade_view->unk_2C = shade;
-                texture_entry = draw_state->texture_table + ((((strip_index & 1) * 2) + ((texture_index
-                    << 0x10) >> 0xE)) * 0xC);
+                quads = prim_buffer;
+                quads->color.c.b = shade;
+                right_colors->color.c.b = shade;
+                quads->color.c.g = shade;
+                right_colors->color.c.g = shade;
+                quads->color.c.r = shade;
+                quads[1].color.c.r = shade;
+                texture_entry = draw_state->texture_entries + (((strip_index & 1) * 2) + (s16)texture_index * 4);
                 do {
-                    POLY_FT4 *quad_view = prim_buffer;
-                    S_800A41D8_2 *uv_view = prim_buffer;
+                    SpriteQuadPacket *quad = prim_buffer;
+
                     SetPolyFT4(prim_buffer);
-                    quad_view->code =
-                        quad_view->code | (sprite->color.c.code & 2);
-                    texture = (S_800A41D8_7 *)texture_entry;
-                    draw_state->unk_08 = texture->unk_08;
-                    draw_state->uv_top.n = texture->unk_09;
-                    uv_left = draw_state->unk_08;
-                    uv_top = draw_state->uv_top.v;
-                    draw_state->uv_right = texture->unk_0A;
+                    quad->color.c.code |= sprite->color.c.code & 2;
+                    draw_state->uv_u_start = texture_entry->data.texture.u0;
+                    draw_state->uv_v_start = texture_entry->data.texture.v0;
+                    uv_left = draw_state->uv_u_start;
+                    /* BYTES: the start row just stored is loaded again; a plain read reuses the stored register. */
+                    uv_top = *(volatile u32 *)&draw_state->uv_v_start;
+                    draw_state->uv_u_extent = texture_entry->data.texture.width;
                     uv_value = uv_top;
-                    draw_state->unk_14 = texture->unk_0B;
+                    draw_state->uv_v_extent = texture_entry->data.texture.height;
                     uv_top <<= 8;
-                    draw_state->uv_top.n = uv_top;
-                    uv_value += draw_state->unk_14;
+                    draw_state->uv_v_start = uv_top;
+                    uv_value += draw_state->uv_v_extent;
                     uv_value <<= 8;
-                    draw_state->unk_14 = uv_value;
-                    draw_state->uv_right += uv_left;
-                    uv_view->uv_0 = ((uv_top + draw_state->unk_08)
-                        | (texture->unk_06 << 0x10));
-                    uv_view->uv_1 = ((draw_state->uv_top.n
-                        + draw_state->uv_right) | (texture->unk_04 << 0x10));
-                    uv_view->uv_2 = draw_state->unk_14 + draw_state->unk_08;
-                    right_u = (u8)(quad_view->u1 - 1);
-                    uv_view->uv_3 = draw_state->unk_14 + draw_state->uv_right;
+                    draw_state->uv_v_extent = uv_value;
+                    draw_state->uv_u_extent += uv_left;
+                    quad->tex0.word = ((uv_top + draw_state->uv_u_start)
+                        | (texture_entry->clut << 0x10));
+                    quad->tex1.word = ((draw_state->uv_v_start
+                        + draw_state->uv_u_extent) | ((s16)texture_entry->tpage << 0x10));
+                    quad->tex2.halves.uv = draw_state->uv_v_extent + draw_state->uv_u_start;
+                    right_u = (u8)(quad->tex1.bytes.u - 1);
+                    quad->tex3.halves.uv = draw_state->uv_v_extent + draw_state->uv_u_extent;
                     do {
-                        quad_view->u1 = right_u;
+                        quad->tex1.bytes.u = right_u;
                     } while (0);
-                    quad_view->u3--;
-                    quad_view->v2--;
-                    quad_view->v3--;
-                    AddPrim(draw_state->order_table
-                        + (((u32)((0 - ((texture_entry - draw_state->texture_table) * 0x55555555))
-                        >> 2) / 12) * 4), prim_buffer);
-                    bucket_index = (u32)((0 - ((texture_entry
-                        - draw_state->texture_table) * 0x55555555)) >> 2) / 12;
-                    prim_buffer += 0x28;
+                    quad->tex3.bytes.u--;
+                    quad->tex2.bytes.v--;
+                    quad->tex3.bytes.v--;
+                    AddPrim(&draw_state->ordering_table[(texture_entry - draw_state->texture_entries) / 12U],
+                        prim_buffer);
+                    bucket_index = (texture_entry - draw_state->texture_entries) / 12U;
+                    prim_buffer += sizeof(SpriteQuadPacket);
                     bucket_offset = half_index * 4;
                     half_index++;
-                    bucket_slot = (u8 **)(bucket_offset + (unsigned long)bucket_list);
-                    texture_entry += 0xC;
-                    bucket_addr = draw_state->order_table;
-                    bucket_addr += bucket_index * 4;
+                    bucket_slot = (u32 **)(bucket_offset + (unsigned long)bucket_list);
+                    texture_entry++;
+                    bucket_addr = draw_state->ordering_table;
+                    bucket_addr += bucket_index;
                     *bucket_slot = bucket_addr;
                 } while (half_index < 2);
                 packet_cursor = prim_buffer;

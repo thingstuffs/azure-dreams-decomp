@@ -11,6 +11,7 @@
 
 /* Updates motion toward the target and advances the state when the countdown expires. */
 #include "town/player_callbacks_api.h"
+#include "shared/direction.h"
 
 void advance_player_toward_target(TownPlayerRecord *player, ObjectPosition *motion, struct SpriteFrameState *sprite) {
     s32 target_index;
@@ -26,7 +27,7 @@ void advance_player_toward_target(TownPlayerRecord *player, ObjectPosition *moti
     if ((player->timer * 0x10000) <= 0) {
         motion->y.v = player->move_target_y * 0x10000 + *target_base;
         clear_object_velocity(motion);
-        player->facing = 0x400;
+        player->facing = ANGLE_QUARTER_TURN;
         player->timer = 0xA;
         dispatch_selected_entry_if_nonzero(standing_direction_frames, player, sprite);
         player->sub_callback = forward_player_state_update;

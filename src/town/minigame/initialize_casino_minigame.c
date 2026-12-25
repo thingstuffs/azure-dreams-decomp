@@ -16,7 +16,7 @@
 s32 initialize_casino_minigame(void)
 {
     TownEffect *display = 0;
-    RECT rect = casino_palette_rect_init;
+    RECT rect = { 112, 449, 48, 1 };
     const u8 *interaction_script = casino_empty_interaction_script;
     ObjectNodeHeader *node;
     SpinPhaseWork *main;
@@ -30,13 +30,13 @@ s32 initialize_casino_minigame(void)
     initialize_minigame_display(casino_banner_glyph_buffer);
     set_resident_bit(0xA4);
 
-    node = allocate_flagged_object_node(2);
+    node = allocate_flagged_object_node(NODE_SPRITE);
     if (node != 0) {
         display = NODE_BODY(node);
         node->update_callback = update_betting_effect;
     }
 
-    node = allocate_flagged_object_node(0x136);
+    node = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null display pointer
      * here; the low 64 KB is mapped on the console, so the store does not fault. */
     display->child = node;
@@ -71,7 +71,7 @@ s32 initialize_casino_minigame(void)
     }
 
     for (index = 2; index >= 0; index--) {
-        node = allocate_flagged_object_node(0x136);
+        node = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
         display->digit_nodes[index] = node;
         if (node != 0) {
             register_node(node, draw_linked_lit_meshes);

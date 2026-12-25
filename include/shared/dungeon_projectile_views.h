@@ -6,37 +6,6 @@
 #include "shared/sprite_source.h"
 /* Partial game-object views jointly observed by projectile producers and callbacks.
  * Offsets and signed/unsigned access forms are retail constraints; sizes are views. */
-/* Position and velocity part of pooled projectile/particle nodes, reserved by allocate_list_node.
- * Projectile callbacks add the three velocity words to the 16.16 coordinates each update. */
-typedef struct ProjectileMotion {
-    u8 pad_00[0x4]; /* world X in signed 16.16 units */
-    u8 pad_04[0x4]; /* world Y in signed 16.16 units */
-    u8 pad_08[0x4]; /* world height in 16.16 units */
-    s32 velocity_x; /* X increment per update, in 16.16 world units */
-    s32 velocity_y; /* Y increment per update, in 16.16 world units */
-    s32 velocity_z; /* height increment per update, in 16.16 world units */
-} ProjectileMotion;
-
-/* Sprite-part view shared by projectile and particle callbacks; allocate_list_node reserves the part.
- * Projectile spawners initialize its source, color, blend mode and scales. */
-typedef struct ProjectileSprite {
-    void *frame_entry; /* selected sprite-source entry */
-    u8 frame_index; /* source entry index; reset to zero when restarting the particle animation */
-    u8 frame_ticks; /* animation delay/rate byte; reset alongside the source index */
-    u8 pad_06[2];
-    s32 unk_08; /* selected command/attachment source word read from source entry +4 */
-    s32 color; /* packed little-endian RGB modulation and primitive command byte */
-    s16 tpage_abr; /* texture-page blend override; replaces tpage bits 5..6 when nonzero */
-    u8 pad_12[2];
-    u16 unk_14; /* sprite status/render flags; particle callbacks test animation bits 0x6000 */
-    u8 pad_16[6];
-    u16 scale_x; /* horizontal sprite scale; 0x1000 = 1.0 */
-    u16 scale_y; /* vertical sprite scale; 0x1000 = 1.0 */
-    u8 pad_20[4];
-    u8 tile_x; /* map column in 64-world-unit tiles */
-    u8 tile_y; /* map row in 64-world-unit tiles */
-} ProjectileSprite;
-
 /* Object-header slice used by actor and projectile producers; allocate_list_node sets the part pointers.
  * Actor/effect constructors install the update callback at +0x10; work begins at node +0x20. */
 typedef struct ProjectileObject {

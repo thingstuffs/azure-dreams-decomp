@@ -20,7 +20,7 @@ void create_particle_burst_effect(ObjectNodeHeader *line)
         object->update_callback = D_800251E8;
         data = NODE_BODY(object);
         motion = NODE_BODY(line);
-        data->unk_00 = motion->spell;
+        data->spell = motion->spell;
         data->type = 0;
         data->index = 0;
         data->add = 0;

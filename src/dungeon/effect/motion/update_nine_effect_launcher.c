@@ -13,6 +13,7 @@
 #include "engine/graphics.h"
 #include "dungeon/system.h"
 #include "dungeon/effect/screen.h"
+#include "dungeon/level/movement_limits.h"
 
 void (*const dungeon_ovl_19a332c_entry)(ImageTintTransitionBody *transition) = advance_image_tint_transition;
 
@@ -83,15 +84,15 @@ void advance_image_tint_transition(ImageTintTransitionBody *transition) {
         transition->spell.phase++;
         break;
     case LAUNCHER_SPELL_RESTORE:
-        levels->view.tint.parts.tint_g +=
-            (0x80 - levels->view.tint.parts.tint_g) / transition->restore_frames;
-        levels->view.tint.parts.tint_r +=
-            (0x80 - levels->view.tint.parts.tint_r) / transition->restore_frames;
+        levels->view.tint.parts.g +=
+            (COLOR_NEUTRAL_LEVEL - levels->view.tint.parts.g) / transition->restore_frames;
+        levels->view.tint.parts.r +=
+            (COLOR_NEUTRAL_LEVEL - levels->view.tint.parts.r) / transition->restore_frames;
         transition->restore_frames--;
         if (transition->restore_frames > 0) {
             break;
         }
-        levels->view.tint.parts.tint_r = levels->view.tint.parts.tint_g = 0x80;
+        levels->view.tint.parts.r = levels->view.tint.parts.g = COLOR_NEUTRAL_LEVEL;
         transition->spell.phase++;
         break;
     case LAUNCHER_SPELL_FINISH:
@@ -106,10 +107,10 @@ void advance_image_tint_transition(ImageTintTransitionBody *transition) {
     }
 update_dimming:
     if (transition->dimming < 0) {
-        levels->view.tint.parts.tint_g +=
-            (0x20 - levels->view.tint.parts.tint_g) / transition->dim_frames;
-        levels->view.tint.parts.tint_r +=
-            (0x20 - levels->view.tint.parts.tint_r) / transition->dim_frames;
+        levels->view.tint.parts.g +=
+            (0x20 - levels->view.tint.parts.g) / transition->dim_frames;
+        levels->view.tint.parts.r +=
+            (0x20 - levels->view.tint.parts.r) / transition->dim_frames;
         transition->dim_frames--;
         if (transition->dim_frames <= 0) {
             transition->dimming = 0;
@@ -183,7 +184,7 @@ EllipseEffectBody *create_double_ellipse_sprite_effect(ObjectPosition *source_po
     EllipseEffectBody *effect;
     EllipseEffectBody *result;
 
-    obj = allocate_flagged_object_node(2);
+    obj = allocate_flagged_object_node(NODE_SPRITE);
     if (obj != NULL) {
         rect.words[0] = 0x01000340;
         rect.words[1] = 0x200020;
@@ -249,7 +250,7 @@ void *spawn_random_motion_particles(s16 x, s16 y, s16 z, s16 heading, s16 count)
     s32 remaining = count;
 
     while (remaining > 0) {
-        particle = allocate_flagged_object_node(0x202);
+        particle = allocate_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);
         if (particle != 0) {
             s32 angle_offset;
             s32 move_angle;
@@ -325,7 +326,7 @@ void *spawn_thirty_two_angled_particles(s16 x, s16 y, s16 z, s16 angle, s32 unus
     s32 i;
 
     for (i = 0; i < 0x20; i++) {
-        particle = allocate_flagged_object_node(0x202);
+        particle = allocate_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);
         if (particle != NULL) {
             particle->update_callback = advance_effect_motion_and_color_fade;
             register_node(particle, project_sprite_chain);
@@ -333,8 +334,8 @@ void *spawn_thirty_two_angled_particles(s16 x, s16 y, s16 z, s16 angle, s32 unus
             motion->x.w.i = x;
             motion->y.w.i = y;
             motion->z.w.i = z;
-            motion->velocity_x.v = rcos(angle + 0x400) * rcos(i << 7) >> 6;
-            motion->velocity_y.v = rsin(angle + 0x400) * rcos(i << 7) >> 6;
+            motion->velocity_x.v = rcos(angle + ANGLE_QUARTER_TURN) * rcos(i << 7) >> 6;
+            motion->velocity_y.v = rsin(angle + ANGLE_QUARTER_TURN) * rcos(i << 7) >> 6;
             motion->velocity_z.v = rsin(i << 7) << 6;
             sprite = particle->sprite;
             sprite->scale_x = sprite->scale_y = 0x400;
@@ -387,7 +388,7 @@ ObjectNodeHeader *spawn_effect_actor_or_curved_trail(s16 x, s16 y, s16 z, s16 an
 
     actor = NULL;
     if (spawn_actor != 0) {
-        actor = allocate_flagged_object_node(514);
+        actor = allocate_flagged_object_node(NODE_SPRITE | NODE_EVICTABLE);
         if (actor != NULL) {
             actor->update_callback = fade_effect_color_by_quarter;
             register_node(actor, project_sprite_chain);
@@ -486,7 +487,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
             }
             aim_angle = (aim_angle & 0x800) ? aim_angle | ~0x7FF : aim_angle & 0x7FF;
             if (__builtin_abs((s16)effect->heading - aim_angle) > 0x800) {
-                effect->heading = (aim_angle & ~0xFFF) | (effect->heading & 0xFFF);
+                effect->heading = (aim_angle & ~ANGLE_MASK) | (effect->heading & ANGLE_MASK);
             }
             heading = (s16)effect->heading;
             if (__builtin_abs(aim_angle - heading) > 0x80) {
@@ -532,7 +533,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
             }
             aim_angle = (aim_angle & 0x800) ? aim_angle | ~0x7FF : aim_angle & 0x7FF;
             if (__builtin_abs((s16)effect->heading - aim_angle) > 0x800) {
-                effect->heading = (aim_angle & ~0xFFF) | (effect->heading & 0xFFF);
+                effect->heading = (aim_angle & ~ANGLE_MASK) | (effect->heading & ANGLE_MASK);
             }
             heading = (s16)effect->heading;
             if (__builtin_abs(aim_angle - heading) > 0x80) {
@@ -609,8 +610,8 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
             motion->x.v += motion->velocity_x.v;
             motion->y.v += motion->velocity_y.v;
             motion->z.v += motion->velocity_z.v;
-            effect->tile_x = motion->x.w.i / 64;
-            effect->tile_y = motion->y.w.i / 64;
+            effect->tile_x = motion->x.w.i / TILE_SIZE;
+            effect->tile_y = motion->y.w.i / TILE_SIZE;
             if (effect->previous_tile_x == effect->tile_x && effect->previous_tile_y == effect->tile_y) {
                 break;
             }
@@ -623,7 +624,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
                     hit_height_gap = __builtin_abs(hit_actor->ground_height - motion->z.w.i);
                     hit_node = NODE_HEADER(hit_actor);
                     if ((hit_height_gap < 0x80) && !(hit_node->flags & NODE_EFFECT_STRUCK)) {
-                        apply_attack_power_and_element_effects(hit_actor, 0xC, tint_transition_kind, 0xA, effect->attack_direction << 9,
+                        apply_attack_power_and_element_effects(hit_actor, 0xC, tint_transition_kind, 0xA, effect->attack_direction << DIRECTION_SHIFT,
                             tint_transition_source, 2);
                         related_motion = NODE_HEADER(hit_actor)->position;
                         spawn_thirty_two_angled_particles(related_motion->x.w.i,
@@ -656,7 +657,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
                 }
                 aim_angle = (aim_angle & 0x800) ? aim_angle | ~0x7FF : aim_angle & 0x7FF;
                 if (__builtin_abs((s16)effect->heading - aim_angle) > 0x800) {
-                    effect->heading = (aim_angle & ~0xFFF) | (effect->heading & 0xFFF);
+                    effect->heading = (aim_angle & ~ANGLE_MASK) | (effect->heading & ANGLE_MASK);
                 }
                 effect->aim_timer--;
                 if ((s16)effect->aim_timer <= 0) {
@@ -683,7 +684,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
                 if (__builtin_abs(motion->x.w.i - related_motion->x.w.i) < 0x20) {
                     if (__builtin_abs(motion->y.w.i - related_motion->y.w.i) < 0x20) {
                         hit_node = NODE_HEADER(effect->target);
-                        apply_attack_power_and_element_effects(effect->target, 0xC, tint_transition_kind, 0xA, effect->attack_direction << 9,
+                        apply_attack_power_and_element_effects(effect->target, 0xC, tint_transition_kind, 0xA, effect->attack_direction << DIRECTION_SHIFT,
                             tint_transition_source, 2);
                         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                         spawn_thirty_two_angled_particles(related_motion->x.w.i, related_motion->y.w.i,
@@ -749,7 +750,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
                 return;
             } while (0);
         }
-        visual->angle_z = calculate_planar_heading(0, 0, motion->velocity_x.w.i, motion->velocity_y.w.i) - 0x400;
+        visual->angle_z = calculate_planar_heading(0, 0, motion->velocity_x.w.i, motion->velocity_y.w.i) - ANGLE_QUARTER_TURN;
         step = motion->velocity_z.w.i;
         scale = visual->scale_x;
         red = visual->color.c.r;
@@ -763,7 +764,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
         visual->scale_x = scale;
         visual->offset_x = scale;
         visual->scale_y = scale;
-        if ((u8)red > 0x80) {
+        if ((u8)red > COLOR_NEUTRAL_LEVEL) {
             visual->color.word = COLOR_NEUTRAL;
         } else {
             visual->color.c.g += 8;
@@ -794,7 +795,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
         owner_state = NODE_BODY(owner_node);
         visual->angle_z = calculate_planar_heading(motion->x.w.i,
             motion->y.w.i, related_motion->x.w.i,
-            related_motion->y.w.i) - 0x400;
+            related_motion->y.w.i) - ANGLE_QUARTER_TURN;
         aim_angle = (related_motion->z.w.i - motion->z.w.i) * 10;
         visual->angle_x = aim_angle + 0x400;
         visual->flags = actor_sprite->flags;
@@ -846,7 +847,7 @@ void *create_nine_linked_effects(s32 x, s32 y, s32 z, s32 angle)
     }
 
     for (object_index = 0; object_index < 9; object_index++) {
-        objects[object_index] = allocate_list_node(2, object_index != 0 ? &objects[object_index - 1]->next
+        objects[object_index] = allocate_list_node(NODE_SPRITE, object_index != 0 ? &objects[object_index - 1]->next
             : &scene_object_list_anchor.next);
         objects[object_index]->update_callback = update_homing_effect_and_attached_copies;
         register_node(objects[object_index], draw_linked_model_chain);
@@ -857,8 +858,8 @@ void *create_nine_linked_effects(s32 x, s32 y, s32 z, s32 angle)
         pos->z.w.i = spawn_z;
 
         part = objects[object_index]->sprite;
-        part->angle_x = 0x400;
-        part->angle_z = spawn_angle - 0x400;
+        part->angle_x = ANGLE_QUARTER_TURN;
+        part->angle_z = spawn_angle - ANGLE_QUARTER_TURN;
         part->source = &linked_homing_part_animation_slots[object_index];
         part->tpage_abr = BLEND_ADD_QUARTER;
         part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -873,7 +874,7 @@ void *create_nine_linked_effects(s32 x, s32 y, s32 z, s32 angle)
         }
 
         entity->timer = 0x10;
-        entity->heading = spawn_angle + 0x400;
+        entity->heading = spawn_angle + ANGLE_QUARTER_TURN;
         entity->attack_direction = ((u32)spawn_angle >> 9) & 7;
         entity->min_frame = 0;
         entity->max_frame = linked_homing_part_animated_flags[object_index] != 0 ? 0xF : 0;
@@ -898,7 +899,7 @@ void *create_nine_linked_effects(s32 x, s32 y, s32 z, s32 angle)
             heading_delta = -heading_delta;
         }
         if (heading_delta >= 0x801) {
-            entity->heading = (target_angle & -0x1000) | (angle_bits & 0xFFF);
+            entity->heading = (target_angle & -0x1000) | (angle_bits & ANGLE_MASK);
         }
         entity->turn_direction = (s16)entity->heading < signed_target;
 

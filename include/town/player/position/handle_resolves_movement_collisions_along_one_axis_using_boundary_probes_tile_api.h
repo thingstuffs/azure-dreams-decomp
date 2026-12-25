@@ -4,7 +4,6 @@ struct ObjectPosition;
 
 #include "common.h"
 
-struct EntityRec;
 
 
 #endif

@@ -46,7 +46,7 @@ from census import (M2C_LOCAL_RE, audit_index, DECL_LINE, DEF_HEADER_RE,
                      audit_sites, live_sites as census_live_sites)
 from pin_census import arm_labels, HAS_PP_RE, sites_of, strip_composite_asm
 
-# NOT adopted (r99, docs/evidence/r97_decisions.md item 29): the composite-row `asm("func_X")` data prefix + `.size` stamp that
+# NOT adopted (r99, docs/history/decisions.md item 29): the composite-row `asm("func_X")` data prefix + `.size` stamp that
 # r95 item 8 kept for bytes is carve debt (another function's jump table / overlay data glued onto this row by one-row-per-function
 # carving), resolved by module placement - so it stays L5 `inline_asm` residue.  True would apply pin_census.strip_composite_asm()
 # before counting (112 rows); STATUS reports these spans on their own "carve debt" line either way.
@@ -299,7 +299,7 @@ def audit_gate(row_id, targets, split_idx):
     return kinds, all(k not in ("intra", "unresolved", "missing") for k in kinds)
 
 
-# ---- fidelity residue (owner rulings 2026-09-24; docs/TOOLCHAIN_FIDELITY_PLAN.md) -------------------------------
+# ---- fidelity residue (owner rulings 2026-09-24; docs/FIDELITY.md) -------------------------------
 # cell_imitation (blocks L4): the row's RETAIL shows compiler address splitting (ledger/split_fingerprint_rows.jsonl,
 #   tools/fidelity/split_fingerprint.py) but its registered cell cannot split - the recipe is wrong and the text
 #   imitates the right one.  Clears by itself when the row moves to a splitting cell.

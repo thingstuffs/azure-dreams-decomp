@@ -6,7 +6,7 @@ static const u8 cached_familiar_slot_highlights[4][2] = {
 
 void shade_familiar_slot(ItemMenuPart *part, s32 highlight)
 {
-    u8 shade = highlight ? 0x80 : 0x50;
+    u8 shade = highlight ? COLOR_NEUTRAL_LEVEL : 0x50;
     ItemMenuPartPosition *position = part->position;
 
     position->color.c.r = position->color.c.g = position->color.c.b = shade;

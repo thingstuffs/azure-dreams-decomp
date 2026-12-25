@@ -34,12 +34,10 @@ physical ranges in `build/decoded/disc/`, which has the ordinary disc layout.
 `tools/build/container_check.py` also consumes these streams when composing the
 standard disc containers. Nothing writes the extracted retail inputs.
 
-The menu cache owns 431 C functions, 57,168 decoded text bytes
-and 920 bytes of C-emitted tables. The full image is 60,192 bytes at
-0x80016000. The 2,104 imported bytes comprise no code, 1,964 bytes
-of text, 128 bytes of alignment and 12 data bytes with unproved owners.
-The two regenerated compressed streams occupy 28,662 bytes in the disc
-container. Registry validation checks the registered function count and the text, data, import and stream byte totals. Headers,
+The menu cache is 60,192 bytes at 0x80016000. All of its code comes from C.
+The bytes that are still imported are text, alignment and a few data bytes
+with unproved owners. `python3 tools/decoded_images.py check` prints the
+current counts. Registry validation checks the registered function count and the text, data, import and stream byte totals. Headers,
 resource tails and the rest of the container remain imported assets. A full
 DUNGEON comparison checks every byte of the completed container.
 The coverage ledger identifies the physical streams as `compressed_code_stream`.

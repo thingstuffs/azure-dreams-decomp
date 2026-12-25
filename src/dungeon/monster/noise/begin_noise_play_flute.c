@@ -108,7 +108,7 @@ void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, Sprite
             effect_mesh->scale_x = effect_mesh->scale_y = 0x400;
             effect_mesh->color.c.r = effect_mesh->color.c.g = effect_mesh->color.c.b = COLOR_NEUTRAL_LEVEL;
             effect_mesh->tpage_abr = BLEND_ADD;
-            effect_mesh->clut = 0xFF80;
+            effect_mesh->clut = -CLUT_ROWS(2);
             mesh_flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             effect_mesh->flags = mesh_flags;
             register_node(node, project_sprite_chain);

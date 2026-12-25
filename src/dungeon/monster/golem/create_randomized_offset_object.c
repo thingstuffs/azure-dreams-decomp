@@ -25,7 +25,7 @@ void *create_randomized_offset_object(ActorRecord *actor, ObjectPosition *origin
     SpriteFrameState *source;
     ObjectPosition *copy;
 
-    object = allocate_list_node(0x312, &NODE_HEADER(actor)->next);
+    object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &NODE_HEADER(actor)->next);
     if (object != NULL) {
         object->update_callback = &update_line_effect_toward_target;
         register_node(object, project_sprite_chain);

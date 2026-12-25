@@ -9,7 +9,7 @@
 ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 
 /* evict_node_and_allocate.c */
-ObjectNodeHeader *evict_node_and_allocate(s32 flags, void *excluded_node);
+ObjectNodeHeader *evict_node_and_allocate(s32 flags, ObjectNodeHeader **list_head);
 
 /* initialize_runtime_node_storage.c */
 /* Caller-owned node storage and the slot holding its list head. */

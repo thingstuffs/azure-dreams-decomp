@@ -1,6 +1,7 @@
 #ifndef MODULE_DUNGEON_OVL_CB3000_H
 #define MODULE_DUNGEON_OVL_CB3000_H
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "engine/node.h"
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
@@ -282,16 +283,11 @@ extern u8 block_image_load_done;
 extern u8 block_effect_load_done;
 extern void *block_transition_sprite_source;
 #include "engine/cd.h"
-extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 #include "engine/graphics.h"
-extern void unlink_node(ObjectNodeHeader *node);
-extern void select_sprite_entry(void *, s16, s16);
 #include "dungeon/level/unlink_entity_node_api.h"
-extern s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/item.h"
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
-extern s16 try_claim_dungeon_action_slot(ActorRecord *actor);
 #include "dungeon/player/object/action_state.h"
 
 struct ObjectNodeHeader;
@@ -305,7 +301,7 @@ struct ObjectNodeHeader;
  * is the existing certified fa7000 contract, not a per-function flag. */
 
 void initialize_block_sprite_copy(ObjectNodeHeader *object, ActorRecord *owner, ObjectPosition *source_coords);
-struct ActorRecord *create_linked_object_position(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_block_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void update_block_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite);
 void dispatch_actor_turn_and_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_actor_stored_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);

@@ -138,18 +138,17 @@ void wait_512_vertical_syncs(void) {
 }
 
 /* Build a disc read request: sector count and 23-bit destination address in one word, then the first sector. */
-void pack_tagged_resource_descriptor(int sector_count, void *destination, int *descriptor, int start_sector)
+void pack_tagged_resource_descriptor(int sector_count, void *destination, CdReadCommand *descriptor, int start_sector)
 {
     int target;
 
     target = (int)destination & 0x7FFFFF;
     sector_count <<= 23;
     target |= sector_count;
-    descriptor[0] = target;
-    descriptor[1] = start_sector;
+    descriptor->sectors_and_destination = target;
+    descriptor->location = start_sector;
 }
 
-extern void *free_node_list_head;
 
 /* Push a node onto the free list and clear its second word. */
 void push_node_onto_free_list(ObjectNodeHeader *node)
@@ -161,7 +160,6 @@ void push_node_onto_free_list(ObjectNodeHeader *node)
     node->next = old_head;
 }
 
-extern ObjectNodeHeader *active_node_list_head;
 
 /* Set flag bits 0xC00 on every node in the global list. */
 void flag_all_active_nodes(void)
@@ -218,7 +216,7 @@ s32 return_zero_variadic(const char *format, ...)
 void set_cd_cue_and_submit_sound_command(int first, int second, int third, int fourth)
 {
     sound_set_cd_cue_parameters(first, second, third, fourth);
-    SD_Call(0x300);
+    SD_Call(AUDIO_PLAY_CD_CUE);
 }
 
 /* Combine the status block's low 24-bit tick value with its base adjustment. */
@@ -367,16 +365,16 @@ void append_linked_chain(ItemMenuPart *tail, ItemMenuPart *node) {
     tail->next = node;
 }
 
-/* Test whether the type equals 0x14. */
-int is_type_twenty(int type)
+/* Test whether a familiar record index is 20, which stands for the familiar the player lifts. */
+int is_lifted_familiar_index(int type)
 {
     return type == 0x14;
 }
 
-/* Test whether the record index of a familiar item is 20, one past the last record. */
-int record_has_type_twenty(DungeonItemEntry *item)
+/* Test whether a familiar item stands for the familiar the player lifts: its record index is 20, one past the last record. */
+int is_lifted_familiar_item(DungeonItemEntry *item)
 {
-    return is_type_twenty(item->flags & FAMILIAR_RECORD_MASK);
+    return is_lifted_familiar_index(item->flags & FAMILIAR_RECORD_MASK);
 }
 
 /* Process an object using the fixed global table. */

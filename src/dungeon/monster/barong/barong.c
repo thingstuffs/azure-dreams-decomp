@@ -59,7 +59,7 @@ void hop_actor_and_restore_scale(ActorRecord *body, ObjectPosition *motion, Spri
         if (move_ticks != 0) {
             target_x = sprite->tile_x;
             pos_x = motion->x.w.i;
-            target_x <<= 6;
+            target_x <<= TILE_SHIFT;
             pos_x -= TILE_SIZE / 2;
             motion->velocity_x.v = ((target_x - pos_x) << 16) / move_ticks;
 

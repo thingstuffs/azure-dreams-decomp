@@ -20,13 +20,16 @@ typedef struct CdCommandParameters {
     u8 stream_flag;
 } CdCommandParameters;
 
-typedef struct SlusCdQueueEntry {
-    u8 unk00;
-    u32 unk04;
-    u8 unk08[15];
-    u8 unk17;
-} SlusCdQueueEntry;
-extern SlusCdQueueEntry cd_command_records[32];
+/* One entry of the command queue: a drive command, or one of the private codes of engine/cd_commands.h, with its
+ * argument. */
+typedef struct CdQueueEntry {
+    u8 command;
+    /* As the caller gives it: a sector for CdlSetloc, CdlSeekL and CdlReadS, a CdReadDescriptor for CdlReadN, a routine
+     * for CD_QUEUE_CALLBACK (the parameters then hold the pointer passed on to it). */
+    void *argument;
+    CdCommandParameters parameters;
+} CdQueueEntry;
+extern CdQueueEntry cd_command_records[32];
 
-void update_cd_queue_head_entry(SlusCdQueueEntry *entry);
+void update_cd_queue_head_entry(CdQueueEntry *entry);
 #endif

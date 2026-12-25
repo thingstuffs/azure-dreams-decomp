@@ -18,9 +18,9 @@ s32 load_storage_display_resource(ShopFirstCallbackObject *status, s32 resource)
     ItemMenuPart **parts = rebuild_pointer_pool(status->allocations, resource, 12);
     status->parts = parts;
     if (parts != 0) {
-        status->resource_position.words.unk0 = display_vector_defaults.unk0;
-        status->resource_position.words.unk4 = display_vector_defaults.unk4;
-        status->resource_position.words.unk8 = display_vector_defaults.unk8;
+        status->resource_position.words.rotation_xy = display_vector_defaults.rotation_xy;
+        status->resource_position.words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
+        status->resource_position.words.offset_yz = display_vector_defaults.offset_yz;
         set_menu_part_vectors(parts, &status->resource_position, 24);
         success = 1;
     }

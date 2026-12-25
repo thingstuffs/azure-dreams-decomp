@@ -32,6 +32,6 @@ void begin_actor_fade_draw(ActorRecord *body, ObjectPosition *unused_position, s
     sprite->color.c.g = 0;
     sprite->color.c.r = 0;
     sprite->tpage_abr = BLEND_ADD;
-    sprite->clut -= 0x80;
+    sprite->clut -= CLUT_ROWS(2);
     actor->flags1C |= ACTOR_NO_STATUS_TINT;
 }

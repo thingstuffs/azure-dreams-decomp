@@ -443,7 +443,7 @@ Indices 3-20 are `V_pad03`-`V_pad20`, spare work words next to `V_buki_gosyu_sno
 
 Flag operands are the developer's flag numbers (`F_*` family) from
 [`script_symbols.h`](../../include/script_symbols.h); see also
-[`script_symbols.tsv`](../evidence/script_symbols.tsv) and [`SYMBOLS.md`](../SYMBOLS.md). The same
+[`script_symbols.tsv`](../evidence/script_symbols.tsv) and [`EVIDENCE.md`](../EVIDENCE.md#names-present-on-the-disc). The same
 dump names scene steps (`SSTP_*`) and portraits (`IMG_*`), which belong to other number spaces. Look a
 number up in the family the opcode uses: the value `0x99` is both a flag and an `FNO_` number.
 
@@ -606,6 +606,6 @@ These are in the shipped code; the decompiled C keeps them and says so in commen
 | Numbered calls | [`vm_op_call_function_table.c`](../../src/engine/script/vm/vm_op_call_function_table.c) (`0x2E`), [`vm_op_call_absolute_function.c`](../../src/engine/script/vm/vm_op_call_absolute_function.c) (`0x4C`) |
 | System variables | [`vm_op_load_table_pointer_value.c`](../../src/engine/script/vm/vm_op_load_table_pointer_value.c), [`vm_op_store_table_pointer_value.c`](../../src/engine/script/vm/vm_op_store_table_pointer_value.c) |
 | Page start and sound modes | [`vm_op_install_terminator_action.c`](../../src/engine/script/vm/vm_op_install_terminator_action.c), [`select_message_wait_handler.c`](../../src/engine/message/select_message_wait_handler.c), [`entry_sd_call.c`](../../src/engine/message/entry_sd_call.c) |
-| Developer symbols | [`script_symbols.h`](../../include/script_symbols.h), [`script_symbols.tsv`](../evidence/script_symbols.tsv), [`SYMBOLS.md`](../SYMBOLS.md) |
+| Developer symbols | [`script_symbols.h`](../../include/script_symbols.h), [`script_symbols.tsv`](../evidence/script_symbols.tsv), [`EVIDENCE.md`](../EVIDENCE.md#names-present-on-the-disc) |
 | Call table research | [`script_call_table_20260908.md`](../evidence/script_call_table_20260908.md) |
 | Scene modules | [`town_script_modules.json`](../evidence/town_script_modules.json), [town guide](town.md), [engine guide](engine.md) |

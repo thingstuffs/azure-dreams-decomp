@@ -27,7 +27,7 @@ void correct_fixed_point_value_at_boundaries(ObjectPosition *position) {
         }
         lower_bound = (query_larger_position_result(position) << 0x10) - 1;
         if (lower_bound >= position->y.v) {
-            set_global_800_cfcec_initialize_call_callee_800954_dc(position, lower_bound);
+            set_player_y_to_lower_bound_and_sync_collision(position, lower_bound);
         }
     }
 }

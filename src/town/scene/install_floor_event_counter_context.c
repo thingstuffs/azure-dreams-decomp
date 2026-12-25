@@ -3,7 +3,7 @@
 #include "town/data.h"
 
 void install_floor_event_counter_context(void) {
-    birth_step_data_slot = scene_mode_event_data;
+    birth_step_data_slot = birth_floor_step_data;
     town_scene_root->position->default_script = birth_floor_event_default_script;
     town_scene_root->event_data[town_scene_root->entry_index].next_step = begin_town_rain_step;
 }

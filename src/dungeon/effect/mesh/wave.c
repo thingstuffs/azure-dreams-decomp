@@ -18,6 +18,7 @@
 #include "sdk/libgte.h"
 #include "sdk/libgte_matrix.h"
 #include "sdk/libgpu_packets.h"
+#include "engine/graphics/sprite_packet.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "shared/gpu_packets.h"
 #include "shared/sprite_part_command.h"
@@ -56,7 +57,7 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
     s32 row_phase;
     s32 column_phase;
     SpritePartCallback draw_part;
-    DR_PRIO *priority;
+    PriorityAndQuad *change;
     POLY_FT4 *packet;
     SpriteFrameState *sprite;
     GameWork *globals;
@@ -70,16 +71,16 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
     scratch->matrix_D0.t[2] = 0;
     scratch->vertices[0].vz = scratch->vertices[1].vz = scratch->vertices[2].vz = scratch->vertices[3].vz = 0;
     packet = g_game_work.draw_buffer->packetCursor;
+    change = g_game_work.draw_buffer->packetCursor;
     scratch->ordering_table = ordering_table;
     scratch->sort_depth = 0;
     scratch->screen_origin.x = screen_pos->x - 0xA0;
     scratch->screen_origin.y = screen_pos->y - 0x78;
     saved_draw_control = draw_control;
     if (saved_draw_control != 0) {
-        priority = (DR_PRIO *)packet;
-        SetPriority(priority, 0, 0);
-        addPrim(scratch->ordering_table, priority);
-        packet = (POLY_FT4 *)(priority + 1);
+        SetPriority(&change->priority, 0, 0);
+        addPrim(scratch->ordering_table, &change->priority);
+        packet = &change->quad;
     }
     effect_view_matrix.t[2] = globals->view.projection_distance;
     PushMatrix();
@@ -197,8 +198,8 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
                     packet->x0 += ((rsin(phase) * wave->levels[wave_index]) >> 0x10);
                     packet->x1 += ((rsin(phase) * wave->levels[wave_index]) >> 0x10);
                     row_phase = phase + wave->phase_step;
-                    if (row_phase >= 0x1001) {
-                        row_phase -= 0x1000;
+                    if (row_phase > ANGLE_FULL_TURN) {
+                        row_phase -= ANGLE_FULL_TURN;
                     }
                     packet->x2 += ((rsin(row_phase) * wave->levels[wave_index]) >> 0x10);
                     packet->x3 += ((rsin(row_phase) * wave->levels[wave_index]) >> 0x10);
@@ -219,8 +220,8 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
                     strip_quad.v0++;
                     phase = row_phase + wave->phase_step;
                     packet++;
-                    if (phase >= 0x1001) {
-                        phase -= 0x1000;
+                    if (phase > ANGLE_FULL_TURN) {
+                        phase -= ANGLE_FULL_TURN;
                     }
                 } while (strip_quad.y0 < base_quad.y2);
             }
@@ -231,8 +232,8 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
                     packet->y0 += ((rsin(phase) * wave->levels[wave_index]) >> 0x10);
                     packet->y2 += ((rsin(phase) * wave->levels[wave_index]) >> 0x10);
                     column_phase = phase + wave->phase_step;
-                    if (column_phase >= 0x1001) {
-                        column_phase -= 0x1000;
+                    if (column_phase > ANGLE_FULL_TURN) {
+                        column_phase -= ANGLE_FULL_TURN;
                         packet->y1 += ((rsin(column_phase) * wave->levels[wave_index]) >> 0x10);
                         packet->y3 += ((rsin(column_phase) * wave->levels[wave_index]) >> 0x10);
                         wave_index++;
@@ -275,11 +276,11 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
         }
         part++;
     }
-    priority = (DR_PRIO *)packet;
+    change = (PriorityAndQuad *)packet;
     if (saved_draw_control != 0) {
-        SetPriority(priority, 0, 1);
-        addPrim(scratch->ordering_table, priority);
-        packet = (POLY_FT4 *)(priority + 1);
+        SetPriority(&change->priority, 0, 1);
+        addPrim(scratch->ordering_table, &change->priority);
+        packet = &change->quad;
     }
     PopMatrix();
     globals->draw_buffer->packetCursor = packet;
@@ -768,9 +769,9 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
         colors = &wave_projectile_ellipse_parameters;
         sprite->source = &self->copy12;
         self->direction = FACING_DIRECTION(parent->facing);
-        colors->center_color.c.r = 0x80;
-        colors->center_color.c.g = 0x80;
-        colors->center_color.c.b = 0x80;
+        colors->center_color.c.r = COLOR_NEUTRAL_LEVEL;
+        colors->center_color.c.g = COLOR_NEUTRAL_LEVEL;
+        colors->center_color.c.b = COLOR_NEUTRAL_LEVEL;
         colors->outer_color.c.r = 4;
         colors->outer_color.c.g = 4;
         colors->outer_color.c.b = 4;
@@ -899,9 +900,9 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
             return;
         }
         angle = sprite->angle_z;
-        angle += 0x400;
-        if (angle >= 0x1001) {
-            angle -= 0x1000;
+        angle += ANGLE_QUARTER_TURN;
+        if (angle > ANGLE_FULL_TURN) {
+            angle -= ANGLE_FULL_TURN;
         }
         sprite->angle_z = angle;
         if (self->shrinking == 0) {
@@ -927,7 +928,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
                 position->z.w.i = target_pos->z.w.i
                 - entity_height_offsets[parent->target->species];
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-                flash = allocate_flagged_object_node(0x212);
+                flash = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                 if (flash != 0) {
                     CountdownRecord *countdown = NODE_BODY(flash);
                     countdown->counter = 120;
@@ -950,7 +951,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
                     flash_state->anim = wave_target_flash_sprite_source;
                     flash_data->source = &flash_state->anim;
                 }
-                impact = allocate_flagged_object_node(0x212);
+                impact = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
                 if (impact != 0) {
                     particle_state = NODE_BODY(impact);
                     index = 95;
@@ -1016,7 +1017,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
         if (ticks != 4) {
             return;
         }
-        impact = allocate_flagged_object_node(0x212);
+        impact = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (impact != 0) {
             particle_state = NODE_BODY(impact);
             index = 95;
@@ -1071,7 +1072,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
 
         ticks = ++self->timer;
         if (!((ticks & 3) != 0 || ticks >= 80)) {
-            impact = allocate_flagged_object_node(0x212);
+            impact = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             if (impact != 0) {
                 particle_state = NODE_BODY(impact);
                 particle_state->unk_02 = 20;

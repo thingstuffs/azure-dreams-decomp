@@ -72,8 +72,8 @@ void select_kind_display_entry(ActorRecord *body, ObjectPosition *position, Spri
             return;
         }
         display->frameTable = troll_slot_c_form_13_wake_direction_frames;
-        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-        select_sprite_entry(display, troll_slot_c_form_13_wake_direction_frames[direction_index & 7], 0);
+        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(display, troll_slot_c_form_13_wake_direction_frames[direction_index & DIRECTION_MASK], 0);
         return;
     case TROLL_SWORD_FIRST:
         if (display->frameTable != troll_slot_c_form_14_dormant_direction_frames ||
@@ -81,8 +81,8 @@ void select_kind_display_entry(ActorRecord *body, ObjectPosition *position, Spri
             return;
         }
         display->frameTable = troll_slot_c_form_14_wake_direction_frames;
-        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-        select_sprite_entry(display, troll_slot_c_form_14_wake_direction_frames[direction_index & 7], 0);
+        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(display, troll_slot_c_form_14_wake_direction_frames[direction_index & DIRECTION_MASK], 0);
         return;
     case TROLL_SWORD_SECOND:
         if (display->frameTable != troll_slot_c_ranged_form_dormant_direction_frames ||
@@ -90,8 +90,8 @@ void select_kind_display_entry(ActorRecord *body, ObjectPosition *position, Spri
             return;
         }
         display->frameTable = troll_slot_c_ranged_form_walk_direction_frames;
-        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-        select_sprite_entry(display, troll_slot_c_ranged_form_walk_direction_frames[direction_index & 7], 0);
+        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(display, troll_slot_c_ranged_form_walk_direction_frames[direction_index & DIRECTION_MASK], 0);
         return;
     default:
         return;

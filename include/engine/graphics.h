@@ -13,6 +13,7 @@
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/sprite_frame_state.h"
 #include "sdk/libgte_matrix.h"
+#include "shared/vector.h"
 
 struct ScriptController;
 struct GameView;
@@ -98,11 +99,12 @@ void build_screen_outline(struct GameView *view, SVECTOR *points, s32 depth);
 /* world_to_local_position.c */
 void world_to_local_position(SVECTOR *position, SVECTOR *local_position);
 
+struct CdReadCommand;
 /* build_sprite_image_read_descriptor.c */
-s32 *build_sprite_image_read_descriptor(s16 entry_id, void *destination);
+struct CdReadCommand *build_sprite_image_read_descriptor(s16 entry_id, u8 *destination);
 
 /* build_sprite_metadata_read_descriptor.c */
-s32 *build_sprite_metadata_read_descriptor(s16 record_id, void *destination);
+struct CdReadCommand *build_sprite_metadata_read_descriptor(s16 record_id, struct SpriteBundle *destination);
 
 /* build_tinted_gradient_rect.c */
 struct RECT;
@@ -119,7 +121,7 @@ void load_town_sprite_bundle_and_clear_alternates(void);
 void clear_graphics_record(struct ScriptController *controller);
 
 /* convert_hsv_to_rgb.c */
-u8 *convert_hsv_to_rgb(u32 hue, s32 saturation, s32 value, u8 *out);
+SpriteColor *convert_hsv_to_rgb(u32 hue, s32 saturation, s32 value, SpriteColor *out);
 
 /* copy_texture_descriptor_with_page_offsets.c */
 void update_blinking_cursor_with_bright_idle(struct WindowCursorBody *cursor, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
@@ -212,20 +214,20 @@ struct EllipseFanCommand;
  * are copied a word at a time. Only the shaded packet repeats the color. */
 typedef struct FlatFanTriangle {
     u32 tag;
-    u32 color;
-    u32 center;
-    u32 edge_start;
-    u32 edge_end;
+    SpriteColor color;
+    PackedScreenPoint center;
+    PackedScreenPoint edge_start;
+    PackedScreenPoint edge_end;
 } FlatFanTriangle;
 
 typedef struct ShadedFanTriangle {
     u32 tag;
-    u32 center_color;
-    u32 center;
-    u32 start_color;
-    u32 edge_start;
-    u32 end_color;
-    u32 edge_end;
+    SpriteColor center_color;
+    PackedScreenPoint center;
+    SpriteColor start_color;
+    PackedScreenPoint edge_start;
+    SpriteColor end_color;
+    PackedScreenPoint edge_end;
 } ShadedFanTriangle;
 
 struct PacketColorWords;

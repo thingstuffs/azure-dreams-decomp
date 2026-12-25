@@ -6,7 +6,6 @@
 #include "dungeon/actor/state_ids.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor.h"
-#include "dungeon/monster/blume.h"
 #include "dungeon/effect/screen.h"
 
 /* Advance the action animation and spawn pairs of effects with randomized velocities. */
@@ -16,7 +15,9 @@ void advance_action_and_spawn_random_effects(ActorRecord *body, ObjectPosition *
     SVECTOR spawn_offset;
     SVECTOR position;
     s32 screen_xy[2];
-    PackedDirectionOffsets steps;
+    SignedPair16 steps[8] = {
+        { 1, 0 }, { 1, 1 }, { 0, 1 }, { -1, 1 }, { -1, 0 }, { -1, -1 }, { 0, -1 }, { 1, -1 }
+    };
     s32 projection_aux;
     s32 projection_flags;
     ObjectNodeHeader *owner;
@@ -30,7 +31,6 @@ void advance_action_and_spawn_random_effects(ActorRecord *body, ObjectPosition *
     NoiseAttackParticleBody *effect_data;
     ObjectNodeHeader *effect;
 
-    steps = noise_attack_direction_steps;
     owner = NODE_HEADER(body);
     switch (body->action_phase) {
     case ACTOR_STAGED_ATTACK_WIND_UP:
@@ -74,13 +74,12 @@ void advance_action_and_spawn_random_effects(ActorRecord *body, ObjectPosition *
                 play_sound_if_enabled(0x810);
             }
             for (spawn_count = 0; spawn_count < 2; spawn_count++) {
-                effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
+                effect = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
                 effect_data = NODE_BODY(effect);
                 if (effect != NULL) {
                     effect_data->remaining = 0x19;
                     effect_data->initial_count = 0x19;
-                    /* This address holds damp_and_fade_effect_sprite in the Noise overlay. */
-                    effect->update_callback = (void (*)())project_sprite_entries_to_quads;
+                    effect->update_callback = (void (*)())damp_and_fade_effect_sprite;
                     effect_data->anchor = motion;
                     effect_data->facing = actor->facing;
                     effect_sprite = effect->sprite;
@@ -104,8 +103,8 @@ void advance_action_and_spawn_random_effects(ActorRecord *body, ObjectPosition *
                     }
                     effect_motion->velocity_z.v = ((0xD - body->action_timer) << 17) - 0x180000;
                     effect_data->initial_value = 0xC000;
-                    effect_motion->velocity_x.v = steps.pair[(effect_data->facing >> 9) & 7].x << 17;
-                    effect_motion->velocity_y.v = steps.pair[(effect_data->facing >> 9) & 7].y << 17;
+                    effect_motion->velocity_x.v = steps[FACING_DIRECTION(effect_data->facing)].x << 17;
+                    effect_motion->velocity_y.v = steps[FACING_DIRECTION(effect_data->facing)].y << 17;
                     effect_motion->velocity_x.v += ((rand() & 0x3FFF) << 4) - 0x20000;
                     effect_motion->velocity_y.v += ((rand() & 0x3FFF) << 4) - 0x20000;
                     effect_motion->velocity_z.v += ((rand() & 0x3FFF) << 6) - 0x80000;

@@ -26,17 +26,13 @@ void spawn_jittered_trail_particle(ObjectNodeHeader *parent, s32 state_value, s1
     s32 mode_index;
     s16 tail_value;
     s16 mode_value;
-    s32 alloc_kind;
-    void *source;
     ObjectPosition *position;
     s32 jitter;
     s32 coord;
 
-    alloc_kind = NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE;
-    source = parent;
     mode_value = mode_in;
     tail_value = tail_value_in;
-    object = allocate_list_node(alloc_kind, source);
+    object = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (object == 0) {
         return;
     }

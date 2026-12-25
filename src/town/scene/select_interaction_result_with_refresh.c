@@ -13,7 +13,7 @@ void *select_interaction_result_with_refresh(struct TownObjectSet *set, s32 chec
     result = apply_entry_position(&fur_shop_entry_flag_interaction_response_entries, &scene_override_context, set, selector);
     func_80019880();
     if (resolve_entry_flag(&fur_shop_entry_flag_interaction_response_entries, set, selector) != 0) {
-        result = select_response_by_town_state_count(set, check_value, selector);
+        result = select_response_by_deepest_floor(set, check_value, selector);
     }
     return result;
 }

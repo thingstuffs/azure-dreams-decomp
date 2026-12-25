@@ -21,7 +21,6 @@
 #include "sdk/libc.h"
 #include "dungeon/monster/kid_frames.h"
 
-typedef u32 az_uptr;
 
 
 
@@ -146,7 +145,7 @@ void update_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Spr
             move_frames = kid_backward_leap_direction_frames;
             tile->frameTable = move_frames;
             move_angle = g_game_work.view.camera_rotation.parts.viewAngle + actor->facing;
-            move_direction = ((move_angle + 0x100) >> 9) & 7;
+            move_direction = NEAREST_DIRECTION(move_angle);
             select_sprite_entry(tile, move_frames[move_direction], 0);
             motion->velocity_x.v = (-x_step) << 0x12;
             motion->velocity_y.v = (-y_step) << 0x12;
@@ -182,7 +181,7 @@ void update_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Spr
             motion->velocity_x.v = x_step << 0x12;
             motion->velocity_y.v = y_step << 0x12;
             motion->velocity_z.v = 0x30000;
-            play_sound_if_enabled(0x80E);
+            play_sound_if_enabled(AUDIO_MONSTER_LUNGE);
         } else {
             return;
         }
@@ -197,7 +196,7 @@ void update_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Spr
         }
         if (body->action_timer == 1) {
             resolve_attack_damage_and_effects(actor, tile, actor->facing, 1);
-            play_sound_if_enabled(0x808);
+            play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         }
         if (body->action_timer <= 0) {
             motion->velocity_z.v = -0xA0000;
@@ -207,7 +206,7 @@ void update_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Spr
         return;
 
     case KID_ATTACK_RETURN:
-        return_x_speed = tile->tile_x << 6;
+        return_x_speed = tile->tile_x << TILE_SHIFT;
         origin_x = motion->x.w.i - TILE_SIZE / 2;
         return_x_speed -= origin_x;
         return_x_speed <<= 0xF;
@@ -241,7 +240,7 @@ void update_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Spr
         idle_frames = kid_alt_direction_frames;
         tile->frameTable = idle_frames;
         idle_angle = g_game_work.view.camera_rotation.parts.viewAngle + actor->facing;
-        idle_direction = ((idle_angle + 0x100) >> 9) & 7;
+        idle_direction = NEAREST_DIRECTION(idle_angle);
         select_sprite_entry(tile, idle_frames[idle_direction], 2);
         if (actor->pending_turn_updates == 0) {
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

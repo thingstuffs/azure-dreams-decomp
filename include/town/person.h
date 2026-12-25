@@ -4,7 +4,6 @@
 
 struct GameWork;
 struct MovingCollider;
-struct EntityRec;
 struct ObjectNodeHeader;
 
 #include "common.h"

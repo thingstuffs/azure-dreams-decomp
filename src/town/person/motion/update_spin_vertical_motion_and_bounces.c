@@ -8,10 +8,11 @@
 
 #include "town/person/object_setup.h"
 #include "town/person/object.h"
+#include "shared/direction.h"
 
 /* Update spin and vertical motion, then handle ground contact and remaining bounces. */
 void update_spin_vertical_motion_and_bounces(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite) {
-    entity->heading += 0x400;
+    entity->heading += ANGLE_QUARTER_TURN;
     motion->z.v += motion->velocity_z.v;
     if (query_lowered_transform_position(motion) < motion->z.w.i) {
         motion->z.w.i = query_lowered_transform_position(motion);

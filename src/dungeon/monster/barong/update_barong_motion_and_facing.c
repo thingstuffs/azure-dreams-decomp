@@ -73,8 +73,8 @@ void update_barong_motion_and_facing(ActorRecord *body, ObjectPosition *motion, 
         s32 angle_sector;
 
         angle_sector =
-            (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-        direction = angle_sector & 7;
+            (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        direction = angle_sector & DIRECTION_MASK;
         direction_index = direction;
         direction_copy = direction;
 

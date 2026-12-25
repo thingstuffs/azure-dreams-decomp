@@ -50,7 +50,7 @@ void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPositio
         part->color.c.g = step * 128;
         step = phase % 2;
         part->color.c.b = step * 128;
-        part->clut = 0x7DCF;
+        part->clut = CLUT_ID(240, 503);
         part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         part->tpage_abr |= BLEND_ADD;
         part->flags |= SPRITE_OWN_CLUT;

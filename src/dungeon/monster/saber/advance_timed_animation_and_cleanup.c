@@ -61,7 +61,7 @@ void advance_timed_animation_and_cleanup(ActorRecord *body, ObjectPosition *moti
             body->action_phase++;
         }
         if (body->action_timer == 6) {
-            play_sound_if_enabled(0x808);
+            play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
             return;
         }
         return;

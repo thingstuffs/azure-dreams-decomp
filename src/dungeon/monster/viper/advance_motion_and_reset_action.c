@@ -113,7 +113,7 @@ void advance_motion_and_reset_action(ActorRecord *body, ObjectPosition *transfor
                 return;
             }
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            play_sound_if_enabled(0x703);
+            play_sound_if_enabled(AUDIO_SPELL_CAST);
             body->action_phase++;
             return;
         }

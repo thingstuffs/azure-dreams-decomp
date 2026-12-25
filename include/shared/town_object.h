@@ -59,7 +59,7 @@ typedef struct TownObjectRecord {
     /* 0x5C */ TownIndexedHandler *indexed_handlers; /* dispatch_record_handler indexes this table for IDs starting at 0x16. */
     /* 0x60 */ s32 slot;
     /* 0x64 */ u16 direction_count;
-    /* 0x66 */ s16 unk_66; /* Particle angle, spin speed, or map-state table index, depending on the handler. */
+    /* 0x66 */ s16 unk_66; /* the handler decides: particle angle, spin speed, decay count or brightness */
     /* 0x68 */ s16 phase;
     /* 0x6A */ u16 sequence_step;
     /* 0x6C */ s16 timer;

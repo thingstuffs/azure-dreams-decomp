@@ -40,7 +40,7 @@ ActorRecord *spawn_kraken(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_hei
 
     work = 0;
     saved_tile_y = tile_y;
-    obj = allocate_list_node(0x112, (saved_tile_x = tile_x, &scene_object_list_anchor.next));
+    obj = allocate_list_node(NODE_WITH_ANIMATION, (saved_tile_x = tile_x, &scene_object_list_anchor.next));
     if (obj != 0) {
         work = NODE_BODY(obj);
         obj->update_callback = func_8016AB64;
@@ -92,7 +92,7 @@ ActorRecord *spawn_kraken(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_hei
 
         count = 0;
         do {
-            child_obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
+            child_obj = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
             actor->action_data.child_nodes[count] = child_obj;
             if (child_obj != 0) {
                 BlockSpriteBody *child;
@@ -112,7 +112,7 @@ ActorRecord *spawn_kraken(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_hei
                     elem->animation_resource = child_arg;
                     elem->flags = elem_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
 
-                    elem->clut = part_b->clut - 128;
+                    elem->clut = part_b->clut - CLUT_ROWS(2);
                     elem->color.word = 0x00C0C0C0;
                     actor->action_data.child_nodes[count]->update_callback = advance_block_sprite_entries;
 

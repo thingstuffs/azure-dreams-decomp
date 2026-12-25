@@ -87,8 +87,8 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
     part_flags = sprite->flags;
     if (!(part_flags & SPRITE_OFFSCREEN)) {
-        view_angle = g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100;
-        state_direction = (view_angle >> 9) & ACTOR_ELEMENT_MASK;
+        view_angle = g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + ANGLE_STEP / 2;
+        state_direction = (view_angle >> DIRECTION_SHIFT) & DIRECTION_MASK;
         previous_direction = body->sprite_direction;
         direction_index = (u16)state_direction;
         if (previous_direction != state_direction) {

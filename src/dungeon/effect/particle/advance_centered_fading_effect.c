@@ -5,12 +5,13 @@
 #include "dungeon/data.h"
 #include "dungeon/effect/emission_data.h"
 #include "shared/object_node_flags.h"
+#include "shared/direction.h"
 
 /* Advance the effect around its center, fade its color, and flag it when its lifetime ends. */
 void advance_centered_fading_effect(FadingMotionParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     effect->angle += 0xC8;
-    if (effect->angle > 0x1000) {
-        effect->angle -= 0x1000;
+    if (effect->angle > ANGLE_FULL_TURN) {
+        effect->angle -= ANGLE_FULL_TURN;
     }
     position->x.w.i = effect->origin_x + (effect->radius * func_7006DD28(effect->angle) >> 12);
     position->y.w.i = effect->origin_y + (effect->radius * func_7006DC5C(effect->angle) >> 12);

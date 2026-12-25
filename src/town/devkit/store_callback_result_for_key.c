@@ -4,11 +4,9 @@
 #include "town/data.h"
 
 
-
 /* Store the callback owner's result for a copy of the stored four-byte key. */
 void store_callback_result_for_key(void) {
-    WordBytes key;
+    u8 key[4] = { 9, 22, 0, 0 };
 
-    key = devkit_callback_lookup_key;
-    devkit_callback_lookup_result = devkit_callback_owner[0]->lookup(&key);
+    devkit_callback_lookup_result = devkit_callback_owner[0]->lookup(key);
 }

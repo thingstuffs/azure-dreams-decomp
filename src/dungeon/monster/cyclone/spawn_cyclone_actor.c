@@ -38,13 +38,11 @@ ActorRecord *spawn_cyclone_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_he
     s8 saved_tile_x = tile_x;
     s8 saved_tile_y = tile_y;
 
-    obj = allocate_list_node(274, &scene_object_list_anchor.next);
+    obj = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (obj != 0) {
         SpritePartCommand *cursor;
         s32 count;
-        s32 index;
         u16 packet[4];
-        u16 *table;
         s16 value;
 
         work = NODE_BODY(obj);
@@ -88,19 +86,17 @@ ActorRecord *spawn_cyclone_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_he
         work->flags1C |= ACTOR_HOVERING;
         actor->height_offset.parts.high = HOVER_HEIGHT;
 
-        cursor = part_b->source;
         count = 0;
 
+        cursor = part_b->source;
         while (1) {
-            index = count << 1;
-            if (!(cursor->flags & 0x20)) {
+            if (!(cursor[count].flags & 0x20)) {
+                cursor = part_b->source;
+                value = (cursor[count].clut >> 6) - 1;
                 break;
             }
-            cursor++;
-            count += 1;
+            count++;
         }
-        table = part_b->source;
-        value = (table[(index + count) * 2 + 3] >> 6) - 1;
         packet[1] = value;
         actor->tail.scratch.cyclone.base_clut = value << 6;
         packet[2] = 256;

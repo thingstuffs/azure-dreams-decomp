@@ -292,7 +292,7 @@ ObjectNodeHeader *create_timed_effect_at_tile(s32 tile_x, s32 tile_y, s32 z, Dun
     BouncingItemBody *body;
     ObjectPosition *inner;
 
-    descriptor = create_item_render_object(&scene_object_list_anchor, init_data, 0, 0, 0);
+    descriptor = create_item_render_object(&scene_object_list_anchor.next, init_data, 0, 0, 0);
     if (descriptor == 0) {
         return 0;
     }
@@ -400,7 +400,7 @@ void *get_item_sprite_source(DungeonItemEntry *item_data)
 
 
 /* Registers an object at a resolved dungeon position or processes its fallback placement. */
-s32 place_item_at_valid_floor_position(s16 x, s16 y, s16 z, void *sprite_source, DungeonItemEntry *object_data) {
+s32 place_item_at_valid_floor_position(s16 x, s16 y, s16 z, SpritePartCommand *sprite_source, DungeonItemEntry *object_data) {
     s16 tile_x;
     s16 tile_y;
     s16 tile_value;
@@ -508,8 +508,8 @@ s32 render_floor_items(s32 unused0, ObjectPosition *unused_position, SpriteFrame
         if (dungeon_ground_items[entity_index].kind != 0) {
             entities = dungeon_ground_item_positions;
             entity = entities + entity_index;
-            scratch->position.vx = (entity->x << 6) + 0x20;
-            scratch->position.vy = (entity->y << 6) + 0x20;
+            scratch->position.vx = tile_center(entity->x);
+            scratch->position.vy = tile_center(entity->y);
             world_z = (u16)entity->ground_height;
             scratch->position.vz = world_z;
             sprite = entity->sprite_source_word;
@@ -677,12 +677,12 @@ s32 render_floor_items(s32 unused0, ObjectPosition *unused_position, SpriteFrame
 }
 
 /* Create a sprite object with the supplied position and default color and scale. */
-ObjectNodeHeader *create_item_render_object(void *parent, DungeonItemEntry *item, s16 x, s32 y, s16 z) {
+ObjectNodeHeader *create_item_render_object(ObjectNodeHeader **list_head, DungeonItemEntry *item, s16 x, s32 y, s16 z) {
     ObjectNodeHeader *object;
     SpriteFrameState *sprite;
     ObjectPosition *position;
 
-    object = allocate_list_node(NODE_WITH_SPRITE, parent);
+    object = allocate_list_node(NODE_WITH_SPRITE, list_head);
     if (object != NULL) {
         position = object->position;
         sprite = object->sprite;
@@ -721,7 +721,7 @@ void compact_item_entry_table(s32 entry_index) {
 /* Updates an object's launch, movement, collisions, and landing. */
 void update_dropped_object_motion(DroppedObjectMotionBody *body, register ObjectPosition *motion, SpriteFrameState *sprite) {
     DroppedObjectMotionBody *object_data;
-    GteOffset offset;
+    SVECTOR offset;
     s16 move_ticks;
     s32 travel_steps;
     s16 land_height;
@@ -745,7 +745,7 @@ void update_dropped_object_motion(DroppedObjectMotionBody *body, register Object
     s32 target_height;
     s32 height_delta;
     ActorRecord *height_source;
-    s32 source_height;
+    s16 source_height;
     s32 dungeon_flags;
     s32 height;
 
@@ -764,11 +764,11 @@ void update_dropped_object_motion(DroppedObjectMotionBody *body, register Object
             selection = source_sprite->frameTable;
             if (resolve_record_orientation_or_fallback(
                     (struct SpriteAttachmentEntry *)(*resource)->parts.list[selection->index]->source,
-                    source_sprite, &offset.orientation, 0) == 0) {
-                offset.orientation.vz = -0x30;
+                    source_sprite, &offset, 0) == 0) {
+                offset.vz = -0x30;
             }
             motion->z.w.i =
-                body->source_position->z.w.i + offset.distance[2];
+                body->source_position->z.w.i + offset.vz;
             sprite->tile_x = body->source_sprite->tile_x;
             sprite->tile_y = body->source_sprite->tile_y;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
@@ -799,14 +799,14 @@ void update_dropped_object_motion(DroppedObjectMotionBody *body, register Object
             return;
         }
         source_sprite = body->source_sprite;
-        if ((resolve_record_orientation_or_fallback(source_sprite->source, source_sprite, &offset.orientation, 0) != 0)
+        if ((resolve_record_orientation_or_fallback(source_sprite->source, source_sprite, &offset, 0) != 0)
             && (object_data->state_flags & 0x80000)) {
             body->carried = 1;
             motion->x.w.i =
-                (body->source_position->x.w.i + offset.distance[0]);
+                (body->source_position->x.w.i + offset.vx);
             motion->y.w.i =
-                (body->source_position->y.w.i + offset.distance[1]);
-            source_height = (u16)body->source_position->z.w.i + offset.distance[2];
+                (body->source_position->y.w.i + offset.vy);
+            source_height = body->source_position->z.w.i + offset.vz;
             height_source = primary_actor_record;
             motion->z.w.i = source_height + 8;
             object_data->ground_height = height_source->ground_height;
@@ -838,7 +838,7 @@ void update_dropped_object_motion(DroppedObjectMotionBody *body, register Object
             unlink_entity_node((ActorRecord *)object_data);  /* ring-member view: this body is a live actor-list node (joined by insert_node_before_primary_actor) seen through the callback's own view */
             return;
         }
-        if (((PlayerRecord *)dungeon_actor_ring_anchor)->unk_124 == 0) {
+        if (((PlayerRecord *)dungeon_actor_ring_anchor)->carried_or_pushed_object == 0) {
             s32 floor_flags;
             NODE_HEADER(body)->flags |= NODE_REMOVE;
             floor_flags = object_flag_block.flags;
@@ -853,13 +853,13 @@ void update_dropped_object_motion(DroppedObjectMotionBody *body, register Object
         if (move_ticks != 0) {
             axis_target = sprite->tile_x;
             axis_origin = motion->x.w.i;
-            axis_target <<= 6;
+            axis_target <<= TILE_SHIFT;
             axis_origin -= TILE_SIZE / 2;
             motion->velocity_x.v = (((axis_target - axis_origin) << 0x10) / move_ticks);
             axis_target = sprite->tile_y;
             axis_origin = motion->y.w.i;
             axis_origin -= TILE_SIZE / 2;
-            axis_target <<= 6;
+            axis_target <<= TILE_SHIFT;
             motion->velocity_y.v = (((axis_target - axis_origin)
                 << 0x10) / body->step_ticks);
         }
@@ -890,7 +890,7 @@ void update_dropped_object_motion(DroppedObjectMotionBody *body, register Object
             object_data->travel_steps = steps_left;
             if (steps_left > 0) {
                 set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-                next_direction = (object_data->movement_facing >> 9) & 7;
+                next_direction = FACING_DIRECTION(object_data->movement_facing);
                 sprite->tile_x += dir_step_x[next_direction];
                 sprite->tile_y += dir_step_y[next_direction];
                 body->step_ticks = 2;
@@ -943,8 +943,8 @@ ObjectNodeHeader *create_dropped_item_object(void *owner, ObjectPosition *source
             DungeonItemPosition *tile;
             tiles = dungeon_ground_item_positions;
             tile = &tiles[tile_id];
-            coords->x.w.i = (tile->x << 6) + 0x20;
-            coords->y.w.i = (tile->y << 6) + 0x20;
+            coords->x.w.i = tile_center(tile->x);
+            coords->y.w.i = tile_center(tile->y);
             coords->z.w.i = tile->height;
             data->ground_height = tile->ground_height;
         } else {

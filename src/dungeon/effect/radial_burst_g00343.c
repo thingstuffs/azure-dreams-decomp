@@ -20,8 +20,8 @@ void emit_scattered_effects_unless_blocked(ObjectPosition *origin)
     s32 emitted;
     u16 source_field_a;
 
-    tile_x = origin->x.w.i / 64 - 1;
-    tile_y = origin->y.w.i / 64;
+    tile_x = origin->x.w.i / TILE_SIZE - 1;
+    tile_y = origin->y.w.i / TILE_SIZE;
     get_offset_map_cell_value_and_flags(tile_x, tile_y, 0, &effect.flags);
     if (effect.flags & 0x400) {
         spawn_randomized_radial_burst(origin);
@@ -92,7 +92,7 @@ void spawn_randomized_radial_burst(ObjectPosition *origin)
                 sprite->color.word = COLOR_NEUTRAL;
                 sprite->scale_x = sprite->scale_y = 0x400;
                 sprite->tpage_abr = BLEND_ADD_QUARTER;
-                sprite->clut = 0x7E80;
+                sprite->clut = CLUT_ID(0, 506);
                 sprite->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
                 effect_state->lifetime = (rand() & 3) | 0x10;
                 effect_state->red_step = effect_state->green_step = 0x10;

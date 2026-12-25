@@ -2,6 +2,7 @@
 #include "common.h"
 #include "town/person/motion.h"
 #include "town/person/state.h"
+#include "shared/direction.h"
 
 /* Update the state from its value and countdown, advancing unk72 until timeout. */
 void advance_person_state_value(TownObjectRecord *object) {
@@ -14,5 +15,5 @@ void advance_person_state_value(TownObjectRecord *object) {
         object->timer = 20;
         return;
     }
-    object->heading += 0x200;
+    object->heading += ANGLE_STEP;
 }

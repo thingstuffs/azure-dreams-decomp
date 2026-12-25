@@ -47,7 +47,7 @@ void create_colored_effect_with_event(ObjectNodeHeader *anchor, s32 color, unsig
         render_data->scale_x = render_data->scale_y = ONE;
         render_data->color.word = effect_color;
         effect_data->color = effect_color;
-        render_data->clut = 0x7DCE;
+        render_data->clut = CLUT_ID(224, 503);
         render_params = fading_sprite_entries;
         render_data->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(render_data, render_params, 0);

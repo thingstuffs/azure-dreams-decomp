@@ -7,7 +7,7 @@
 #include "shared/object_node_flags.h"
 
 /* Passes the linked value times 1000 to format_decimal_field_space_padded_80058588, then moves the label off the screen. */
-void animate_linked_value_threshold(SlotValueLabel *label) {
+void old_slots_update_bet_label(SlotValueLabel *label) {
     u16 *flags;
     s16 state;
     u16 threshold_value;

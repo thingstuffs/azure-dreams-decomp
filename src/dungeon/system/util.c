@@ -18,6 +18,7 @@ void *get_unused_text_buffer(); /* Unprototyped: this retail caller sets three i
 #include "dungeon/level/floor_flags.h"
 #include "dungeon/level/map_cell_flags.h"
 #include "shared/action_log_codes.h"
+#include "engine/graphics.h"
 #include "dungeon/system/util.h"
 #include "dungeon/system/restore_actor_script_data.h"
 #include "dungeon/menu.h"
@@ -39,6 +40,7 @@ void *get_unused_text_buffer(); /* Unprototyped: this retail caller sets three i
 #include "dungeon/actor/effect.h"
 #include "dungeon/data.h"
 #include "dungeon/player/object.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Increment the counter up to 32 and report whether it advanced. */
 s16 increment_bounded_counter(void) {
@@ -148,9 +150,9 @@ void update_pulsing_effect_brightness(PulsingEffectWork *effect, ObjectPosition 
         effect->timer--;
         if (effect->timer <= 0) {
             linked_prim = NODE_HEADER(effect->target)->sprite;
-            linked_prim->color.c.r = 0x80;
-            linked_prim->color.c.g = 0x80;
-            linked_prim->color.c.b = 0x80;
+            linked_prim->color.c.r = COLOR_NEUTRAL_LEVEL;
+            linked_prim->color.c.g = COLOR_NEUTRAL_LEVEL;
+            linked_prim->color.c.b = COLOR_NEUTRAL_LEVEL;
             NODE_MARK_REMOVE(effect);
             return;
         }
@@ -187,7 +189,7 @@ void *create_textured_ellipse_effect(ObjectPosition *position, ActorRecord *stat
     SpriteFrameState *render_data;
     PulsingEffectWork *state_data;
 
-    object = allocate_list_node(0x212, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
     if (object != NULL) {
         object->update_callback = &update_pulsing_effect_brightness;
         register_node(object, project_sprite_chain);
@@ -362,8 +364,8 @@ void place_actor_item(ActorRecord *actor, struct DungeonItemEntry *item) {
     ObjectPosition *object;
 
     object = NODE_HEADER(actor)->position;
-    place_item_at_valid_floor_position((u16)object->x.w.i >> 6,
-                  (u16)object->y.w.i >> 6,
+    place_item_at_valid_floor_position((u16)object->x.w.i >> TILE_SHIFT,
+                  (u16)object->y.w.i >> TILE_SHIFT,
                   object->z.w.i,
                   lookup_item_category_mapped_value(item->kind, item->subtype), item);
     play_sound_if_enabled(0x50C);
@@ -456,28 +458,17 @@ void advance_timed_intensity_ramp(GrayscaleRampBody *ramp) {
         dungeon_floor_flags &= ~FLOOR_SCENE_COVERED;
         /* BYTES: the two marks form one statement; written apart, the header flags are loaded before the floor flags are stored. */
         do {
-            NODE_HEADER(ramp)->flags |= NODE_REMOVE;
-            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
+            NODE_MARK_REMOVE(ramp);
         } while (0);
     }
 }
 #include "shared/gpu_packets.h"
 
-/* Flat quad packet whose points are written as whole words. */
-typedef struct FlatQuadPacketWords {
-    s32 tag;
-    s32 color;
-    s32 xy0;
-    s32 xy1;
-    s32 xy2;
-    s32 xy3;
-} FlatQuadPacketWords;
-
 /* Queue a full-screen grayscale quad with its draw mode at the input ordering index. */
 s32 draw_fullscreen_grayscale_quad(GrayscaleRampBody *ramp) {
     GpuContext *arena;
     DR_MODE *draw_mode;
-    FlatQuadPacketWords *quad;
+    DisplayFlatPacket *quad;
     s16 color;
 
     arena = g_game_work.draw_buffer;
@@ -490,7 +481,7 @@ s32 draw_fullscreen_grayscale_quad(GrayscaleRampBody *ramp) {
     SetDrawMode(draw_mode, 0, 0, 0x40, 0);
 
     color = ramp->intensity;
-    quad->color = color | (color << 8) | (color << 16);
+    quad->color.word = color | (color << 8) | (color << 16);
     SetPolyF4(quad);
     SetSemiTrans(quad, 1);
 
@@ -863,7 +854,7 @@ void *create_pulsing_effect_object(void) {
     ObjectPosition *position;
     SpritePartTexture *glyph_start;
 
-    object = allocate_flagged_object_node(0x12);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE);
     if (object != 0) {
         position = object->position;
         transform = object->sprite;
@@ -886,7 +877,7 @@ void *create_pulsing_effect_object(void) {
         or_record_list_halfword_flags(sprite, 0x20);
         or_flags_into_record_list(sprite, 2);
         /* BYTES: This store goes through the node base. A pointer to the body used here changes the generated code. */
-        ((SinePulseBody *)NODE_BODY(object))->glyph_color = 0x808080;
+        ((SinePulseBody *)NODE_BODY(object))->glyph_color = COLOR_NEUTRAL;
         /* BYTES: This store goes through the node base. A pointer to the body used here changes the generated code. */
         ((SinePulseBody *)NODE_BODY(object))->command_list[1] = 0;
     }

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Fidelity step 4 measurement: which step-4 candidate rows have a natural pin-free text at the recipe their
-retail bytes prove?  (docs/TOOLCHAIN_FIDELITY_PLAN.md step 4; brief work/fidelity/STEP4_BRIEF.md part B.)
+retail bytes prove?  (docs/FIDELITY.md)
 
     python3 tools/fidelity/step4_measure.py [--rows ID,ID] [--workers 6] [--out work/fidelity/step4]
                                             [--stage DIR]

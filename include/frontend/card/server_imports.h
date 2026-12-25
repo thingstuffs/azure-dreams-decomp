@@ -16,6 +16,7 @@
  * released game. An import whose function is not known has the address of that build alone.
  * foreign-program: main 0x269000-0x275800; town 0x26E000-0x272000
  */
+#include "shared/gpu_packets.h"
 #include "common.h"
 struct CardDevDialogDisplay;
 struct ColorCommand;
@@ -48,15 +49,10 @@ s32 card_dev_event_ioe_handler_804009C0(void);
 s32 card_dev_event_error_handler_804009D4(void);
 s32 card_dev_event_timeout_handler_804009E8(void);
 s32 card_dev_event_new_handler_804009FC(void);
-/* The devkit server's four referenced fade values (card_dev's fade_four_entries reads them at +0x68C). */
-typedef struct CardDevFadeRefs {
-    u8 unk_000[0x1F0];
-    void **values[4];
-} CardDevFadeRefs;
-void card_dev_fade_four_values(struct CardDevFadeRefs *refs);
+struct CardDevCommandPanel;
+void card_dev_fade_four_values(struct CardDevCommandPanel *panel);
 struct CardDevDialogDisplay;
 /* server addresses 0x80402CD4 and 0x80402BB8, called by the dialog object's initializer */
-struct CardDevCommandPanel;
 void card_dev_initialize_command_panel(struct CardDevCommandPanel *panel, struct ObjectNodeHeader *owner);
 void func_80404708(void *templates, void *primary, void *secondary);
 void func_80402974(struct CardDisplayNode *templates, union CardDisplayBlock *primary, union StorageVector *secondary);   /* card_dev_init_view_defaults */
@@ -74,6 +70,7 @@ void begin_card_chooser_exit_transition_8003FD58(s32, s32, s32, s32);
 void func_80040560(void *, void *);
 /* Links the entries in the order of the index table and returns the head display node; every caller stores it
  * in a display node's next link. */
+extern u8 card_info_panel_draw_order[21];
 struct CardDisplayNode *build_reverse_indexed_chain_80047358(void *entries, void *template_data, s32 entry_count);
 s32 func_80047938(void *, s32, s32);
 s32 find_active_list_node_80047FD8(void *);
@@ -145,5 +142,8 @@ void InitCARD2_80408798(s32);
 void StartCARD2_804087A8(void);
 void StopCARD2_804087B8(void);
 /* --- end of imports --- */
+
+/* The two frame draw contexts of the card server, 0x108D4 bytes apart as upper_draw_context is. */
+extern GpuContext card_dev_draw_context[2];
 
 #endif

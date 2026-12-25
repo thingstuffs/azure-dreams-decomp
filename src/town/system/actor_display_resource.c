@@ -23,9 +23,9 @@ static s32 load_actor_display_resource(ItemMenuObject *object, s32 entry_count) 
 
     object->parts = parts;
     if (parts != 0) {
-        object->part_vector.words.unk0 = display_vector_defaults.unk0;
-        object->part_vector.words.unk4 = display_vector_defaults.unk4;
-        object->part_vector.words.unk8 = display_vector_defaults.unk8;
+        object->part_vector.words.rotation_xy = display_vector_defaults.rotation_xy;
+        object->part_vector.words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
+        object->part_vector.words.offset_yz = display_vector_defaults.offset_yz;
         set_menu_part_vectors(parts, &object->part_vector, 40);
         success = 1;
     }

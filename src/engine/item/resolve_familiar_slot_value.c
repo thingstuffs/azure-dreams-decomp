@@ -6,13 +6,13 @@
 #include "slus.h"
 #include "dungeon/player/familiar_record.h"
 #include "dungeon/menu_cache.h"
-/* Resolves an indexed value and converts it unless its code is 2. */
+/* Returns the familiar of a record index, the lifted one for index 20, as the actor of the menu when it has one there. */
 ActorRecord *resolve_familiar_slot_value(int index)
 {
     ActorRecord *value;
     s32 value_code;
-    if (is_type_twenty(index)) {
-        value = ((PlayerRecord *)primary_actor_record)->unk_124;
+    if (is_lifted_familiar_index(index)) {
+        value = ((PlayerRecord *)primary_actor_record)->carried_or_pushed_object;
     }
     else {
         value = familiar_record_slots[index];

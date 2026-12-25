@@ -12,7 +12,7 @@
 #include "engine/graphics/sprite_scratch.h"
 
 typedef struct WindowModel {
-    s32 unk_00;
+    s32 in_use;
     struct WindowModel *parent; /* null for a root, otherwise compose with the parent matrix */
     s16 rotation_x;
     s16 rotation_y;

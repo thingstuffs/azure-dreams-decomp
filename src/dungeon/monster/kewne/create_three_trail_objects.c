@@ -59,7 +59,7 @@ void create_three_trail_objects(ObjectNodeHeader *parent, s16 *source_facing) {
                 palette_rect[3] = 1;
                 palette_rect[2] = 0x10;
                 palette_rect[0] = 0;
-                palette_rect[1] = (u32) (((clut_id & 0xFFC0) - 0x40) & 0xFFFF) >> 6;
+                palette_rect[1] = (u32) (((clut_id & 0xFFC0) - CLUT_ROWS(1)) & 0xFFFF) >> 6;
                 do {
                     LoadImage(palette_rect, kewne_palette_colors);
                     next_palette_x = palette_rect[0] + 0x10;
@@ -67,7 +67,7 @@ void create_three_trail_objects(ObjectNodeHeader *parent, s16 *source_facing) {
                 } while (next_palette_x < 0x100);
             }
             render_state = object->sprite;
-            render_state->clut -= 0x40;
+            render_state->clut -= CLUT_ROWS(1);
             object->sprite->tpage_abr = BLEND_ADD;
         }
         object_index += 1;

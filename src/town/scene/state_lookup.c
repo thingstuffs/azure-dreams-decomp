@@ -39,15 +39,15 @@ s32 consume_required_flag_once(s32 requiredFlag, s32 completionFlag) {
     return 0;
 }
 
-/* Selects dialogue data from progress thresholds and lookup overrides, setting the associated flags. */
-s32 *select_response_by_town_state_count(struct TownObjectSet *set, s32 check_value, s32 unused_selector) {
+/* Selects the response by the deepest floor reached, with script flags that shift the limits, and sets their flags. */
+s32 *select_response_by_deepest_floor(struct TownObjectSet *set, s32 check_value, s32 unused_selector) {
     s32 *result;
     s32 value;
 
     if (apply_scene_override_flag(set, check_value) != 0) {
         result = &fur_shop_override_flag_response;
     } else {
-        value = get_town_state_count();
+        value = get_deepest_floor();
         if ((get_script_flag_mask(F_sbs22_pad30) == 0) && ((value < 5) || (consume_required_flag_once(0x47E, 0x79A) != 0))) {
             result = &fur_shop_first_state_count_response;
             set_script_flag_bit(F_sbs04_pad08);

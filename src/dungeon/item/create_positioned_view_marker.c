@@ -63,6 +63,7 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/level/tile.h"
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "dungeon/effect/projected_quad_scratch.h"
 
 /* Advances sprite animation and textures for the third argument, leaving the first two unused. */
 void animate_view_marker_sprite(ObjectNodeHeader *unused_first, ObjectPosition *unused_position, SpriteFrameState *sprite) {
@@ -77,7 +78,7 @@ void create_positioned_view_marker(s16 x, s16 y) {
     ObjectNodeHeader *object;
     u32 render_config;
 
-    object = allocate_flagged_object_node(0x16);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_SPRITE_4);
     if (object != NULL) {
         object->update_callback = animate_view_marker_sprite;
         register_node(object, project_sprite_chain);
@@ -206,7 +207,7 @@ void create_slot_positioned_effect(s32 x, s32 y, s32 slot) {
     s16 height;
     s32 color;
 
-    object = allocate_flagged_object_node(0x16);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_SPRITE_4);
     if (object != NULL) {
         object->update_callback = update_view_marker_rotation;
         register_node(object, draw_linked_lit_meshes);
@@ -300,7 +301,7 @@ void start_view_marker_transition(void) {
         index -= 1;
         state_slot -= 1;
     } while (index >= 0);
-    effect = allocate_flagged_object_node(0x12);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE);
     if (effect != 0) {
         GameState *status;
         MarkerTransitionBody *transition = NODE_BODY(effect);
@@ -643,7 +644,7 @@ void create_linked_particle_controller(ActorRecord *source_actor) {
     ObjectNodeHeader *linkedObject;
     LinkedParticleEffectBody *body;
 
-    linkedObject = allocate_list_node(2, &NODE_HEADER(source_actor)->next);
+    linkedObject = allocate_list_node(NODE_SPRITE, &NODE_HEADER(source_actor)->next);
     if (linkedObject != 0) {
         linkedObject->update_callback = advance_linked_particle_effect_state;
         body = NODE_BODY(linkedObject);
@@ -695,7 +696,7 @@ void create_converging_color_particle(ObjectNodeHeader *spawn_arg, ObjectPositio
     ObjectNodeHeader *effect;
     ConvergingColorParticleBody *effect_state;
 
-    effect = allocate_list_node(0x212, spawn_arg);
+    effect = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, spawn_arg);
     if (effect != NULL) {
         effect->update_callback = converge_particle_position_and_color;
         register_node(effect, project_sprite_chain);
@@ -799,7 +800,7 @@ void create_owner_attached_color_effect(ActorRecord *owner) {
     SpriteFrameState *render_state;
     OwnerAttachedColorBody *child_data;
 
-    child = allocate_list_node(2, &NODE_HEADER(owner)->next);
+    child = allocate_list_node(NODE_SPRITE, &NODE_HEADER(owner)->next);
     if (child != 0) {
         child->update_callback = update_owner_attached_color_effect;
         register_node(child, project_sprite_chain);
@@ -842,7 +843,7 @@ void create_reverse_direction_particle(ObjectNodeHeader *source, s16 state_value
     ObjectNodeHeader *effect;
     SpriteFrameState *render_data;
 
-    effect = allocate_list_node(0x212, source);
+    effect = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, source);
     if (effect != NULL) {
         effect->update_callback = advance_reverse_direction_particle;
         register_node(effect, project_sprite_chain);
@@ -972,7 +973,7 @@ s32 move_actor_beside_player(void) {
         } else {
             direction = position->velocity_y.v > 0 ? 3 : 5;
         }
-        entity->facing = direction << 9;
+        entity->facing = direction << DIRECTION_SHIFT;
         actor->action_timer--;
         if (actor->action_timer > 0) {
             return 0;
@@ -1011,7 +1012,7 @@ void create_terrain_particle_emitter(s16 tile_x, s16 tile_y, s16 initial_value) 
     TerrainParticleEmitterBody *state;
     ObjectNodeHeader *object;
 
-    object = allocate_flagged_object_node(2);
+    object = allocate_flagged_object_node(NODE_SPRITE);
     if (object != NULL) {
         object->update_callback = emit_scattered_animated_particles;
         register_node(object, render_particle_effect_object);
@@ -1035,7 +1036,7 @@ void emit_scattered_animated_particles(TerrainParticleEmitterBody *emitter) {
 
     emitter->tick_count++;
     if (emitter->tick_count & 1) {
-        particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
+        particle = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (particle != NULL) {
             particle->update_callback = move_sprite_until_animation_finishes;
             register_node(particle, project_sprite_chain);
@@ -1059,17 +1060,26 @@ void emit_scattered_animated_particles(TerrainParticleEmitterBody *emitter) {
 }
 
 
+/* Scratchpad work of the flame drawer: the corners, their colors and the projected points. */
+typedef struct ParticleFlameScratch {
+    SVECTOR corners[4];
+    u8 pad_20[0x20];
+    SpriteColor colors[4];
+    u8 pad_50[0x30];
+    s32 screen[4];
+} ParticleFlameScratch;
+
 /* Builds and queues textured and shaded quads for an effect and advances to the next object. */
 s32 render_particle_effect_object(TerrainParticleEmitterBody *body, s32 caller_a1, SpriteFrameState *unused_sprite) {
-    SVECTOR *corners = (SVECTOR *)0x1F800000;
-    /* Four vertices at the scratchpad base, packed colors at +0x40 and screen words at +0x80. */
-    SpriteColor *colors = (SpriteColor *)(corners + 8);
-    s32 *screen_xy = (s32 *)(corners + 16);
-    GameWork *work = (GameWork *)(D_80083150 + 0x10);
+    ParticleFlameScratch *scratch = (ParticleFlameScratch *)0x1F800000;
+    SVECTOR *corners = scratch->corners;
+    SpriteColor *colors = scratch->colors;
+    s32 *screen_xy = scratch->screen;
+    GameWork *work = &g_game_work;
     TerrainParticleEmitterBody *effect;
     ObjectNodeHeader *next_node;
-    POLY_GT4 *flame;
-    POLY_G4 *glow;
+    ShadedTexturedQuad *flame;
+    ProjectedShadedQuad *glow;
     DR_MODE *draw_mode;
     s32 projection_flag;
     s32 depth;
@@ -1131,19 +1141,17 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *body, s32 caller_a
 
         flame = work->draw_buffer->packetCursor;
         work->draw_buffer->packetCursor = flame + 1;
-        /* BYTES: Setting the channels one by one adds stores; SetPolyGT4 writes the code byte afterwards. */
-        *(u32 *)&flame->r0 = *(u32 *)&flame->r2 = 0;
-        *(u32 *)&flame->r1 = *(u32 *)&flame->r3 = 0xA0A0A0;
+        flame->color0.word = flame->color2.word = 0;
+        flame->color1.word = flame->color3.word = 0xA0A0A0;
         SetPolyGT4(flame);
         SetSemiTrans(flame, 1);
-        flame->tpage = GetTPage(0, 1, 0x280, 0x100);
-        flame->clut = GetClut(0x90, 0x1F7);
+        flame->uv1.h.attr = GetTPage(0, 1, 0x280, 0x100);
+        flame->uv0.h.attr = GetClut(0x90, 0x1F7);
         left = screen_xy[0];
-        /* BYTES: Storing x and y separately splits the screen words of the projection. */
-        *(u32 *)&flame->x0 = left;
-        *(u32 *)&flame->x1 = screen_xy[1];
-        *(u32 *)&flame->x2 = screen_xy[2];
-        *(u32 *)&flame->x3 = screen_xy[3];
+        flame->xy0.word = left;
+        flame->xy1.word = screen_xy[1];
+        flame->xy2.word = screen_xy[2];
+        flame->xy3.word = screen_xy[3];
 
         value = (u16)effect->tick_count;
         value &= 7;
@@ -1152,12 +1160,12 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *body, s32 caller_a
         u -= 0x61;
         value >>= 2;
         value *= 32;
-        flame->u2 = flame->u3 = u;
+        flame->uv2.b.texel_u = flame->uv3.b.texel_u = u;
         u = value - 0x40;
         value -= 0x21;
-        flame->v1 = flame->v3 = u;
-        flame->u0 = flame->u1 = left;
-        flame->v0 = flame->v2 = value;
+        flame->uv1.b.texel_v = flame->uv3.b.texel_v = u;
+        flame->uv0.b.texel_u = flame->uv1.b.texel_u = left;
+        flame->uv0.b.texel_v = flame->uv2.b.texel_v = value;
 
         if ((u32)depth < 0x1E0) {
             addPrim(&work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth], flame);
@@ -1182,20 +1190,20 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *body, s32 caller_a
 
         switch (effect->facing) {
         case 0:
-            colors[0].word = colors[2].word = 0x808080;
+            colors[0].word = colors[2].word = COLOR_NEUTRAL;
             corners[0].vy = corners[2].vy = effect->origin_y;
             break;
-        case 0x400:
+        case ANGLE_QUARTER_TURN:
             corners[2].vx = corners[3].vx = effect->origin_x;
-            colors[2].word = colors[3].word = 0x808080;
+            colors[2].word = colors[3].word = COLOR_NEUTRAL;
             break;
-        case 0x800:
-            colors[1].word = colors[3].word = 0x808080;
+        case ANGLE_HALF_TURN:
+            colors[1].word = colors[3].word = COLOR_NEUTRAL;
             corners[1].vy = corners[3].vy = effect->origin_y;
             break;
-        case 0xC00:
+        case 3 * ANGLE_QUARTER_TURN:
             corners[0].vx = corners[1].vx = effect->origin_x;
-            colors[0].word = colors[1].word = 0x808080;
+            colors[0].word = colors[1].word = COLOR_NEUTRAL;
             break;
         }
         for (i = 3; i >= 0; i--) {
@@ -1206,18 +1214,16 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *body, s32 caller_a
             glow = work->draw_buffer->packetCursor;
             value = colors[0].word;
             work->draw_buffer->packetCursor = glow + 1;
-            /* BYTES: Copying the channels one by one splits the color words. */
-            *(u32 *)&glow->red0 = value;
-            *(u32 *)&glow->red1 = colors[1].word;
-            *(u32 *)&glow->red2 = colors[2].word;
-            *(u32 *)&glow->red3 = colors[3].word;
-            SetPolyG4(glow);
+            glow->color0.word = value;
+            glow->color1.word = colors[1].word;
+            glow->color2.word = colors[2].word;
+            glow->color3.word = colors[3].word;
+            SetPolyG4((POLY_G4 *)glow);
             SetSemiTrans(glow, 1);
-            /* BYTES: Storing x and y separately splits the screen words of the projection. */
-            *(u32 *)&glow->x0 = screen_xy[0];
-            *(u32 *)&glow->x1 = screen_xy[1];
-            *(u32 *)&glow->x2 = screen_xy[2];
-            *(u32 *)&glow->x3 = screen_xy[3];
+            glow->xy0.word = screen_xy[0];
+            glow->xy1.word = screen_xy[1];
+            glow->xy2.word = screen_xy[2];
+            glow->xy3.word = screen_xy[3];
             addPrim(&work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth], glow);
 
             draw_mode = work->draw_buffer->packetCursor;
@@ -1236,7 +1242,6 @@ s32 render_particle_effect_object(TerrainParticleEmitterBody *body, s32 caller_a
     return 0;
 }
 
-extern struct { s32 v; s32 pad[2]; } D_800814A0;
 
 
 /* Advance motion and propagate update flags to the object and global state. */
@@ -1246,6 +1251,6 @@ void move_sprite_until_animation_finishes(u16 *object_data, ObjectPosition *moti
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
         NODE_HEADER(object_data)->flags |= NODE_REMOVE;
-        D_800814A0.v |= OBJECT_REMOVE_PENDING;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

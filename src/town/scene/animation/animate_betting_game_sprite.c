@@ -7,7 +7,7 @@
 #include "shared/object_node_flags.h"
 
 /* Moves the sprite into place, bobs it, and marks it for removal after it moves out. */
-void animate_betting_game_sprite(BettingScoreSprite *state_data, ObjectPosition *motion_data) {
+void old_wheel_update_hovering_sprite(BettingScoreSprite *state_data, ObjectPosition *motion_data) {
     if (state_data->game->state == 2) {
         state_data->state = 3;
     }

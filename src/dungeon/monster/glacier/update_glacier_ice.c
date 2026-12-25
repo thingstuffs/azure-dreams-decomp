@@ -23,6 +23,7 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/tile.h"
 #include "dungeon/level/movement_limits.h"
+#include "shared/audio_commands.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
 
@@ -68,47 +69,47 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFr
         effect->timer = 0;
         motion->velocity_x.v = glacier_direction_offsets[effect->direction].x << 20;
         motion->velocity_y.v = glacier_direction_offsets[effect->direction].y << 20;
-        play_sound_if_enabled(0x808);
+        play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         return;
 
     case 2:
         if (tile_center(effect->tile_x) == motion->x.w.i) {
             if (tile_center(effect->tile_y) == motion->y.w.i) {
-                effect->unk_26 = 0;
+                effect->next_tile_blocked = 0;
                 get_offset_map_cell_value_and_flags(effect->tile_x, effect->tile_y,
                               effect->direction, &collision_flags);
                 if (collision_flags & (TILE_BLOCKED | TILE_HOVER_ONLY)) {
-                    effect->unk_26 = 1;
+                    effect->next_tile_blocked = 1;
                 }
                 effect->tile_x += glacier_direction_offsets[effect->direction].x;
                 effect->tile_y += glacier_direction_offsets[effect->direction].y;
                 coord_base = tile_center(effect->tile_x);
                 object_y = tile_center(effect->tile_y);
-                if (effect->unk_26 == 0) {
+                if (effect->next_tile_blocked == 0) {
                     if (check_left_tile_and_center_height(coord_base, object_y,
                                        motion->z.w.i) != 0) {
-                        effect->unk_26 = 1;
+                        effect->next_tile_blocked = 1;
                     }
-                    if (effect->unk_26 == 0) {
+                    if (effect->next_tile_blocked == 0) {
                         if (find_species_actor_on_tile(owner, effect->tile_x,
                                           effect->tile_y,
                                           motion->z.w.i) != 0) {
-                            effect->unk_26 = 1;
+                            effect->next_tile_blocked = 1;
                         }
                     }
-                    if (effect->unk_26 == 0) {
+                    if (effect->next_tile_blocked == 0) {
                         floor_height = sample_terrain_surface_height(coord_base, object_y,
                                               motion->z.w.i - 0x20);
                         if (floor_height >= TERRAIN_NO_FLOOR) {
-                            effect->unk_26 = 1;
+                            effect->next_tile_blocked = 1;
                         } else if (floor_height > motion->z.w.i + 0x20) {
-                            effect->unk_26 = 1;
+                            effect->next_tile_blocked = 1;
                         } else if (floor_height < motion->z.w.i) {
-                            effect->unk_26 = 1;
+                            effect->next_tile_blocked = 1;
                         }
                     }
                 }
-                if (effect->unk_26 == 1) {
+                if (effect->next_tile_blocked == 1) {
                     effect->phase = 10;
                     effect->timer = 0;
                     motion->velocity_y.v = 0;
@@ -224,9 +225,9 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFr
                     }
                 }
             }
-            if ((display->tile_x - glacier_direction_offsets[effect->direction].x) * 64 + TILE_SIZE / 2 !=
+            if ((display->tile_x - glacier_direction_offsets[effect->direction].x) * TILE_SIZE + TILE_SIZE / 2 !=
                 transform->x.w.i ||
-                (display->tile_y - glacier_direction_offsets[effect->direction].y) * 64 + TILE_SIZE / 2 !=
+                (display->tile_y - glacier_direction_offsets[effect->direction].y) * TILE_SIZE + TILE_SIZE / 2 !=
                 transform->y.w.i) {
                 floor_height = sample_terrain_surface_height(tile_center(display->tile_x),
                     tile_center(display->tile_y),

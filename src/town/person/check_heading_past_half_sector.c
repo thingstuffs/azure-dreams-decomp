@@ -22,7 +22,7 @@ s16 check_heading_past_half_sector(s32 angle, s16 divisions) {
 
     result = 0x1000;
     step = result / division_count;
-    distance = (angle_data->view.camera_rotation.parts.viewAngle + (step / 2) - angle) & 0xFFF;
+    distance = (angle_data->view.camera_rotation.parts.viewAngle + (step / 2) - angle) & ANGLE_MASK;
     distance /= step;
     result = (division_count / 2) < distance;
     return result;

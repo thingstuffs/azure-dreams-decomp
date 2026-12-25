@@ -22,6 +22,7 @@
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 #include "shared/entity.h"
+#include "dungeon/level/terrain_surface_height_api.h"
 void (*const dungeon_18b2800_entry)(LaunchedProjectileSpellBody *, ObjectPosition *, SpriteFrameState *) = update_launched_projectile_effect;
 
 /* Advance motion and rotation, then set completion flags when the timer exceeds its limit. */
@@ -341,7 +342,7 @@ void create_animated_sprite_burst(LaunchedProjectileSpellBody *source, ObjectPos
         status = NODE_BODY(effect);
         if (effect != NULL) {
             effect->update_callback = step_sprite_height_and_animation;
-            brightness = 0x80;
+            brightness = COLOR_NEUTRAL_LEVEL;
             status->counter_state = source;
             status->update_count = 0;
             status->update_limit = status_param;
@@ -462,10 +463,10 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
         }
 
         tile_coord = effect_state->x;
-        target_pos->x.w.i = tile_coord * 64 + 0x20;
+        target_pos->x.w.i = tile_center(tile_coord);
         tile_coord = effect_state->y;
         height_node = primary_actor_record;
-        target_pos->y.w.i = tile_coord * 64 + 0x20;
+        target_pos->y.w.i = tile_center(tile_coord);
         target_pos->z.w.i = height_node->ground_height - 0x20;
         target_pos->z.w.i = get_surface_height_at_record(target_pos);
         effect_state->z = target_pos->z.w.i;

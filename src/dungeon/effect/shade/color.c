@@ -34,7 +34,7 @@ void create_owner_color_sprite(ColorEffectSource *source, u32 color)
         render->scale_x = render->scale_y = ONE;
         render->color.word = packed_color;
         effect->color = packed_color;
-        render->clut = 0x7DCE;
+        render->clut = CLUT_ID(224, 503);
         render->flags |= SPRITE_OWN_CLUT;
         func_8003A7C4(render, positioned_effect_source, 0);
         emitted_effect_counter[0]++;

@@ -82,5 +82,5 @@ void sort_signed_word_array(int count, int *words)
 /* Return the word at offset 0xC in the selected table entry. */
 int read_audio_channel_control(int unused_0, short entry_index, int unused_2)
 {
-    return audio_channel_controls[entry_index].unk_0C;
+    return audio_channel_controls[entry_index].volume;
 }

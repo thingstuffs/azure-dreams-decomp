@@ -2,9 +2,9 @@
 #include "town/shop.h"
 #include "shared/object_node.h"
 
-/* Bind the owner node and its body before starting the ramp. */
-void bind_shop_reset_object_ramp(ShopRecordResetObject *record_field, ObjectNodeHeader *owner) {
-    record_field->owner_node = owner;
-    record_field->owner_body = NODE_BODY(owner);
-    NODE_HEADER(record_field)->update_callback = &advance_five_step_fixed_point_ramp;
+/* Bind the owning menu node and its state before starting the ramp. */
+void bind_shop_reset_object_ramp(ItemMenuObject *menu, ItemMenuStateNode *owner) {
+    menu->owner = owner;
+    menu->menu = &owner->state;
+    NODE_HEADER(menu)->update_callback = &advance_five_step_fixed_point_ramp;
 }

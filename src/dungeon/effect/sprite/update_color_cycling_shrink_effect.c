@@ -4,6 +4,7 @@
 #include "shared/object_node.h"
 #include "dungeon/effect/sprite.h"
 #include "sdk/libc.h"
+#include "shared/direction.h"
 
 
 /* Animate a moving effect through color cycling, shrinking, and radial emission. */
@@ -86,8 +87,8 @@ void update_color_cycling_shrink_effect(ColorCyclingShrinkEffect *effect_arg, Ob
 
     case 2:
         create_phase_colored_effect(effect, motion, rand() % 7, effect->orbit_angle);
-        create_phase_colored_effect(effect, motion, rand() % 7, (s16)(effect->orbit_angle + 0x400));
-        create_phase_colored_effect(effect, motion, rand() % 7, (s16)(effect->orbit_angle + 0x800));
+        create_phase_colored_effect(effect, motion, rand() % 7, (s16)(effect->orbit_angle + ANGLE_QUARTER_TURN));
+        create_phase_colored_effect(effect, motion, rand() % 7, (s16)(effect->orbit_angle + ANGLE_HALF_TURN));
         create_phase_colored_effect(effect, motion, rand() % 7, (s16)(effect->orbit_angle + 0xC00));
         if (effect->elapsed_ticks < 0x30) {
             return;

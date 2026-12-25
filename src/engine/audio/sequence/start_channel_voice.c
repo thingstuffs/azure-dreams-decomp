@@ -108,7 +108,7 @@ s16 start_voice_on_channel(s16 channel_arg, s16 bank_arg, s16 program_arg, s16 t
             tone_param = tone_data->pbmax;
             audio_voice_records[channel].index = channel;
             audio_voice_records[channel].program_id = program;
-            audio_voice_records[channel].unk_08 = tone;
+            audio_voice_records[channel].tone_index = tone;
             audio_voice_records[channel].note = note_pitch >> 8;
             audio_voice_records[channel].channel = 0x11;
             audio_voice_records[channel].active = 1;
@@ -126,7 +126,7 @@ s16 start_voice_on_channel(s16 channel_arg, s16 bank_arg, s16 program_arg, s16 t
             if (!(pan < 0x80)) {
                 pan = 0x7F;
             }
-            audio_voice_records[channel].unk_18 = pan;
+            audio_voice_records[channel].pan = pan;
             volume = audio_bank_slots[bank].transfer.volume;
             volume = ((volume * audio_voice_records[channel].program_volume) * audio_voice_records[channel].tone_volume) >> 7;
             if (pan >= 0x40) {

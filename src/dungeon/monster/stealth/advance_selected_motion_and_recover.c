@@ -29,7 +29,7 @@
 /* Advances the actor's selected motion and handles completion and recovery. */
 void advance_selected_motion_and_recover(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    u16 saved_position[4];
+    SVECTOR saved_position;
     u8 *motion;
     s16 use_player_target;
     ActorRecord *target;
@@ -104,16 +104,16 @@ void advance_selected_motion_and_recover(ActorRecord *body, ObjectPosition *tran
                 actor->target_tile_x = abs(actor->target_tile_x);
                 actor->target_tile_y = abs(actor->target_tile_y);
             }
-            saved_position[0] = transform->x.w.i;
-            saved_position[1] = transform->y.w.i;
-            saved_position[2] = transform->z.w.i;
+            saved_position.vx = transform->x.w.i;
+            saved_position.vy = transform->y.w.i;
+            saved_position.vz = transform->z.w.i;
             transform = create_actor_spell_effect(actor, motion, use_player_target, &body->action_state_flags);
             if (transform == 0) {
                 return;
             }
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            play_sound_if_enabled(0x703);
-            create_two_row_object_group(saved_position, (*motion - 1) % 3);
+            play_sound_if_enabled(AUDIO_SPELL_CAST);
+            create_two_row_object_group(&saved_position, (*motion - 1) % 3);
             body->action_phase++;
             return;
         }

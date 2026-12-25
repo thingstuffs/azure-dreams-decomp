@@ -53,8 +53,8 @@ s16 count_flagged_cells_in_opposite_directions(s32 dir, s16 start_x, s16 start_y
     step_x = dir_step_x;
     rev_count = 0;
     fwd_count = 0;
-    reverse_dir = (dir - 2) & 7;
-    forward_dir = (dir + 2) & 7;
+    reverse_dir = (dir - 2) & DIRECTION_MASK;
+    forward_dir = (dir + 2) & DIRECTION_MASK;
     forward_offset = forward_dir * 2;
     forward_x = &step_x[forward_dir];
     reverse = dir;
@@ -169,7 +169,7 @@ void scan_flagged_tiles_from_camera(void) {
     controlAngle = (u16)state->camera_rotation.parts.viewAngle;
     if (controlAngle & 0x3FF) {
         count_flagged_tiles_along_direction(
-            (((ANGLE_QUARTER_TURN - controlAngle) & 0xFFF) - ANGLE_QUARTER_TURN < 0x801) * 4,
+            (((ANGLE_QUARTER_TURN - controlAngle) & ANGLE_MASK) - ANGLE_QUARTER_TURN <= ANGLE_HALF_TURN) * 4,
             firstScaledAngle,
             secondScaledAngle);
     }

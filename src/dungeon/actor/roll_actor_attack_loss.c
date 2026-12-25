@@ -8,11 +8,12 @@
 #include "dungeon/system.h"
 #include "dungeon/data.h"
 #include "shared/actor_property_flags.h"
+#include "shared/audio_commands.h"
 
 
 
 /* Lowers the actor's attack by one, with a chance of `chance` in its luck value (always for 0xFF), and shows a message.
- * An attack of 1 stays, and check_entity_flag_4000 protects. Returns 1 when the attack was lowered. */
+ * An attack of 1 stays, and is_actor_attack_loss_proof protects. Returns 1 when the attack was lowered. */
 s32 roll_actor_attack_loss(ActorRecord *actor, s32 chance)
 {
     s32 work;
@@ -26,7 +27,7 @@ s32 roll_actor_attack_loss(ActorRecord *actor, s32 chance)
     u8 count;
     s32 signed_arg;
 
-    if (check_entity_flag_4000(actor) != 0) {
+    if (is_actor_attack_loss_proof(actor) != 0) {
         return 0;
     }
 
@@ -73,6 +74,6 @@ s32 roll_actor_attack_loss(ActorRecord *actor, s32 chance)
 
     clear_byte_and_advance(text);
     display_text_with_fullwidth_adjustment(handle);
-    play_sound_if_enabled(0x615);
+    play_sound_if_enabled(AUDIO_HARM);
     return 1;
 }

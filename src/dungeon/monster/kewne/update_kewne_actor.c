@@ -70,8 +70,8 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
         actor->fall_ticks = 0;
     }
     actor->height_offset.value += position->velocity_z.v;
-    view_direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor_base->facing) + 0x100) >> 9;
-    bob_step = view_direction & 7;
+    view_direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor_base->facing) + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+    bob_step = view_direction & DIRECTION_MASK;
     direction_index = bob_step;
     if (actor->sprite_direction != direction_index) {
         u8 *facing_frames = sprite->frameTable;

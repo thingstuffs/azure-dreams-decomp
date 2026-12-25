@@ -39,8 +39,8 @@ void wait_multi_form_actor_mp(ActorRecord *body, ObjectPosition *position, Sprit
         kind = body->tail.scratch.beldo_large.pose;
         if (kind == 0xE || (kind < 0xF ? kind == 0xD : kind == 0xF)) {
             sprite->frameTable = beldo_large_frame_set_4;
-            direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-            select_sprite_entry(sprite, beldo_large_frame_set_4[direction_index & 7], 0);
+            direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+            select_sprite_entry(sprite, beldo_large_frame_set_4[direction_index & DIRECTION_MASK], 0);
         }
         body->action_phase++;
         return;
@@ -51,8 +51,8 @@ void wait_multi_form_actor_mp(ActorRecord *body, ObjectPosition *position, Sprit
             expected_table = beldo_large_frame_set_4;
             if (current_table != expected_table) {
                 sprite->frameTable = expected_table;
-                direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-                select_sprite_entry(sprite, expected_table[direction_index & 7], 0);
+                direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+                select_sprite_entry(sprite, expected_table[direction_index & DIRECTION_MASK], 0);
             }
         }
         object = sprite;

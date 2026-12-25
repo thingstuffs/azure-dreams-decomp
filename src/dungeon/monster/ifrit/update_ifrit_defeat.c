@@ -17,7 +17,6 @@
 
 #include "dungeon/effect/particle/display_copy_records.h"
 
-extern Rect ifrit_texture_rects;
 
 
 #include "dungeon/level/unlink_entity_node_api.h"
@@ -41,80 +40,40 @@ enum IfritDefeatPhase {
  * removes the actor. */
 void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity)
 {
-    Rect rect;
+    RECT rect = ifrit_texture_rects[0];
     SignedPair16 center;
-    s32 particles_left;
-    ObjectNodeHeader *spawned_object;
-    void *particle_callback;
-    ActorImpactEffectBody *particle_state;
-    SpriteFrameState *particle_render;
-    IfritStripEffectBody *projectile_state;
+    ObjectNodeHeader *node;
+    ActorImpactEffectBody *particle;
+    SpriteFrameState *particle_sprite;
+    IfritStripEffectBody *strip;
+    s32 i;
 
-    DungeonGlobalStatus *effect_list;
-    s32 random_offset;
-    u32 frames_left;
-    u16 projectile_y;
-    u16 projectile_z;
-    void *center_object;
-    Rect *rect_ptr;
-    SignedPair16 *center_ptr;
-    s16 center_y;
-
-    rect = ifrit_texture_rects;
-
-    if (!(sprite->flags & SPRITE_OFFSCREEN) &&
-        body->action_phase == IFRIT_DEFEAT_PLAY_OUT) {
-        particles_left = 3;
-        particle_callback = tick_object_motion_and_expire;
+    if (!(sprite->flags & SPRITE_OFFSCREEN) && body->action_phase == IFRIT_DEFEAT_PLAY_OUT) {
         body->tail.scratch.ifrit.scatter_radius += 0x12;
-        while (particles_left >= 0) {
-            spawned_object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
-            if (spawned_object != 0) {
-                struct SpriteBundle **owner;
-                u16 source_z;
-                s32 draw_command;
-                s32 draw_param;
-
-                register_node(spawned_object, project_sprite_chain);
-                spawned_object->update_callback = particle_callback;
-
-                random_offset = rand();
-                spawned_object->position->x.w.i =
-                    position->x.w.i + (random_offset & 0x3F) - 0x20;
-
-                random_offset = rand();
-                spawned_object->position->y.w.i =
-                    position->y.w.i + (random_offset & 0x3F) - 0x20;
-
-                random_offset = rand();
-
-                random_offset %= body->tail.scratch.ifrit.scatter_radius + 0x60;
-                particle_render = 0x00040404;
-                source_z = position->z.w.i;
-                spawned_object->position->z.w.i =
-                    source_z - random_offset - 0x10;
-
-                particle_state = NODE_BODY(spawned_object);
-                particle_state->color_step = particle_render;
-                particle_state->lifetime = 6;
-
-                particle_render = spawned_object->sprite;
-                owner = sprite->animation_resource;
-                draw_command = 0x2E;
-                particle_render->animation_resource = owner;
-                particle_render->scale_x = particle_render->scale_y = ONE;
-                particle_render->flags = sprite->flags;
-                draw_param = sprite->clut;
-                particle_render->tpage_abr = BLEND_ADD;
-                particle_render->color.word = 0x00505050;
-                particle_render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                particle_render->clut = draw_param;
-                select_sprite_entry(particle_render, draw_command, 0);
+        for (i = 3; i >= 0; i--) {
+            node = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
+            if (node != NULL) {
+                register_node(node, project_sprite_chain);
+                node->update_callback = tick_object_motion_and_expire;
+                node->position->x.w.i = position->x.w.i + (rand() & 0x3F) - 0x20;
+                node->position->y.w.i = position->y.w.i + (rand() & 0x3F) - 0x20;
+                node->position->z.w.i = position->z.w.i - rand() % (body->tail.scratch.ifrit.scatter_radius +
+                                                                    0x60) - 0x10;
+                particle = NODE_BODY(node);
+                particle->color_step = 0x40404;
+                particle->lifetime = 6;
+                particle_sprite = node->sprite;
+                particle_sprite->animation_resource = sprite->animation_resource;
+                particle_sprite->scale_x = particle_sprite->scale_y = ONE;
+                particle_sprite->flags = sprite->flags;
+                particle_sprite->clut = sprite->clut;
+                particle_sprite->tpage_abr = BLEND_ADD;
+                particle_sprite->color.word = 0x505050;
+                particle_sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
+                select_sprite_entry(particle_sprite, 0x2E, 0);
             }
-            particles_left--;
         }
     }
-
     switch (body->action_phase) {
     case IFRIT_DEFEAT_WAIT:
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
@@ -126,71 +85,59 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
             }
         }
         body->action_phase++;
-                        /* fallthrough */
+        /* fallthrough */
     case IFRIT_DEFEAT_PLAY_OUT:
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             break;
         }
         body->tail.scratch.ifrit.scatter_radius = 0;
-
-        center_object = body;
-        rect_ptr = &rect;
-        center_ptr = &center;
         center.x = rect.x + (rect.w >> 1);
-        center_y = rect.y + (rect.h >> 1);
-        center.y = center_y;
-        draw_transformed_sprite_with_clip_rect(center_object, rect_ptr, center_ptr, 1, 0);
-
+        center.y = rect.y + (rect.h >> 1);
+        draw_transformed_sprite_with_clip_rect(body, &rect, &center, 1, 0);
         entity->flags1C |= ACTOR_NO_STATUS_TINT;
         sprite->tpage_abr = BLEND_ADD_QUARTER;
-        sprite->color.word = 0x00C0C0C0;
+        sprite->color.word = 0xC0C0C0;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        sprite->clut -= 0x80;
+        sprite->clut -= CLUT_ROWS(2);
         body->action_phase++;
         play_sound_if_enabled(0x806);
-
-        spawned_object = allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
-        if (spawned_object == 0) {
+        node = allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
+        if (node == NULL) {
             break;
         }
-        register_node(spawned_object, render_linked_textured_strips);
-        spawned_object->update_callback = advance_effect_with_gravity;
-        projectile_state = NODE_BODY(spawned_object);
-        projectile_state->origin.vx = position->x.w.i;
-        projectile_y = position->y.w.i;
-        projectile_state->origin.vy = projectile_y;
-        projectile_z = position->z.w.i;
-        projectile_state->profile_peak.v = 0;
-        projectile_state->profile_velocity = -0x40000;
-        projectile_state->profile_accel = -0x18000;
-        projectile_state->remaining_ticks = 0x14;
-        projectile_state->pinch_offset.v = 0;
-        projectile_state->origin.vz = projectile_z;
+        register_node(node, render_linked_textured_strips);
+        node->update_callback = advance_effect_with_gravity;
+        strip = NODE_BODY(node);
+        strip->origin.vx = position->x.w.i;
+        strip->origin.vy = position->y.w.i;
+        strip->origin.vz = position->z.w.i;
+        strip->profile_peak.v = 0;
+        strip->profile_velocity = -0x40000;
+        strip->profile_accel = -0x18000;
+        strip->remaining_ticks = 20;
+        strip->pinch_offset.v = 0;
         break;
-
     case IFRIT_DEFEAT_FADE_OUT:
         entity->flags1C |= ACTOR_NO_STATUS_TINT;
-        sprite->color.word += 0xFFEFEFF0;
-        if (sprite->color.c.r < 0x11) {
+        sprite->color.word -= 0x101010;
+        if (sprite->color.c.r <= 0x10) {
             body->action_timer = 10;
             body->action_phase++;
         }
         break;
-
     case IFRIT_DEFEAT_REMOVE:
-        frames_left = (u16)body->action_timer - 1;
-        body->action_timer = frames_left;
-        if ((s16)frames_left > 0) {
+        body->action_timer--;
+        if (body->action_timer > 0) {
             break;
         }
-        effect_list = &g_dungeon_status;
-        if (effect_list->pending_display_owner == NODE_HEADER(entity)) {
-            (*(u32 *)&effect_list->pending_display_owner) &= ~DISPLAY_OWNER_BUSY;
+        if (g_dungeon_status.pending_display_owner == NODE_HEADER(entity)) {
+            *(u32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;
         }
         distribute_experience_and_report_gains(entity);
         detach_record_and_update_slot_state(entity);
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
-            (entity->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+                                              (entity->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK
+                                                                                   : TILE_OTHER_SIDE_COUNT_MASK);
         unlink_entity_node(entity);
         NODE_MARK_REMOVE(entity);
         break;

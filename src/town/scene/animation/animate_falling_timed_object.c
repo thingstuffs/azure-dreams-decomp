@@ -13,16 +13,11 @@
 
 extern s32 rand_80071494(); /* rand_80071494 is rand(). It is declared without a prototype because the extra arguments some calls pass are needed to match. */
 
-/* The selected entry starts at falling_timed_object_frames. Its next word supplies the sprite source. */
-extern struct {
-    void *source;
-    u8 trailing_data[8];
-} D_8028E56C;
-
-/* Per-frame step for the town cutscene actor: integrate its motion, then run its ten-state dispatch. */
-void animate_falling_timed_object(TownObjectRecord *obj, ObjectPosition *motion, SpriteFrameState *sprite) {
+/* A mole of the older mole game: moves it, then runs its ten states. */
+void old_mole_update_mole(TownObjectRecord *obj, ObjectPosition *motion, SpriteFrameState *sprite) {
     FallingSceneController *aux;
-    u16 table[14];
+    u16 scale_x[6];
+    u16 scale_y[6];
     s32 a0;
     s32 a1;
     s32 value;
@@ -31,8 +26,8 @@ void animate_falling_timed_object(TownObjectRecord *obj, ObjectPosition *motion,
     s16 mode;
 
     aux = obj->tail.falling.owner;
-    __builtin_memcpy(table, falling_timed_object_hit_scale_x_table, 12);
-    __builtin_memcpy(&table[8], falling_timed_object_hit_scale_y_table, 12);
+    __builtin_memcpy(scale_x, falling_timed_object_hit_scale_x_table, sizeof(scale_x));
+    __builtin_memcpy(scale_y, falling_timed_object_hit_scale_y_table, sizeof(scale_y));
 
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
@@ -136,7 +131,7 @@ state0_finish:
             motion->velocity_x.v = motion->velocity_y.v = 0;
             motion->y.v -= 0x40000;
             sprite->frame_entry = falling_timed_object_frames;
-            sprite->source = D_8028E56C.source;
+            sprite->source = falling_timed_object_sprite_source[0];
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
             if (rand_80071494() & 7) {
@@ -172,7 +167,7 @@ state0_finish:
         }
         if ((s16)obj->tail.falling.timer == 3) {
             sprite->frame_entry = falling_timed_object_frames;
-            sprite->source = D_8028E56C.source;
+            sprite->source = falling_timed_object_sprite_source[0];
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
         }
@@ -256,8 +251,8 @@ state0_finish:
             duration_or_timer = (s16)obj->tail.falling.timer;
         }
         if (duration_or_timer < 6) {
-            sprite->scale_x = table[duration_or_timer];
-            sprite->scale_y = table[(s16)obj->tail.falling.timer + 8];
+            sprite->scale_x = scale_x[duration_or_timer];
+            sprite->scale_y = scale_y[(s16)obj->tail.falling.timer];
         }
         if ((s16)obj->tail.falling.timer <= 0)
             obj->phase = 8;
@@ -273,7 +268,7 @@ state0_finish:
         obj->tail.falling.owner->value++;
         obj->tail.falling.flags &= 0xFFFD;
         sprite->frame_entry = falling_timed_object_frames;
-        sprite->source = D_8028E56C.source;
+        sprite->source = falling_timed_object_sprite_source[0];
         sprite->frame_index = 0;
         sprite->frame_ticks = 0;
         obj->tail.falling.timer = 14;

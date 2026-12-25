@@ -16,24 +16,30 @@
 void create_targeted_ribbon_trail(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *unused_sprite,
                    ObjectPosition *target_position, s32 input_color_mode)
 {
-    LocalPositionTable positions;
+    s16 color_mode = input_color_mode;
+    ActorRecord *held_source = actor;
+    s16 positions[8][3][3] = {
+        { { -2, 2, -1 }, { -1, 0, -2 }, { -2, -2, -1 } },
+        { { -2, 0, -1 }, { -1, -1, -2 }, { 0, -2, -1 } },
+        { { -2, -2, -1 }, { 0, -1, -2 }, { 2, -2, -1 } },
+        { { 0, -2, -1 }, { 1, -1, -2 }, { 2, 0, -1 } },
+        { { 2, -2, -1 }, { 1, 0, -2 }, { 2, 2, -1 } },
+        { { 2, 0, -1 }, { 1, 1, -2 }, { 0, 2, -1 } },
+        { { 2, 2, -1 }, { 0, 1, -2 }, { -2, 2, -1 } },
+        { { 0, 2, -1 }, { -1, 1, -2 }, { -2, 0, -1 } }
+    };
     ObjectNodeHeader *object;
     TargetedRibbonBody *payload;
     SpriteFrameState *render;
     ObjectPosition *effect_position;
-    ActorRecord *held_source;
     s32 mode;
     s32 vertex_sentinel;
     u32 intensity;
     s32 pair_index;
     s32 vertex_index;
     s32 axis;
-    s16 color_mode;
 
-    color_mode = input_color_mode;
-    held_source = actor;
-    positions = ribbon_trail_start_offsets;
-    object = allocate_flagged_object_node(0x212);
+    object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (object != NULL) {
         payload = NODE_BODY(object);
         payload->ticks_left = 0x50;
@@ -79,11 +85,11 @@ void create_targeted_ribbon_trail(ActorRecord *actor, ObjectPosition *origin, Sp
         }
 
         payload->velocity_x =
-            positions.values[FACING_DIRECTION(held_source->facing)][mode][0] * 0x50000;
+            positions[FACING_DIRECTION(held_source->facing)][mode][0] * 0x50000;
         payload->velocity_y =
-            positions.values[FACING_DIRECTION(held_source->facing)][mode][1] * 0x50000;
+            positions[FACING_DIRECTION(held_source->facing)][mode][1] * 0x50000;
         payload->velocity_z =
-            positions.values[FACING_DIRECTION(held_source->facing)][mode][2] << 19;
+            positions[FACING_DIRECTION(held_source->facing)][mode][2] << 19;
         select_record_entry_and_value(render, ribbon_sprite_entries, 0);
 
         for (pair_index = 0; pair_index < 8; pair_index++) {

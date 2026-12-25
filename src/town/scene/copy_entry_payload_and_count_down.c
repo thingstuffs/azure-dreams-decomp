@@ -7,7 +7,7 @@
 #include "shared/object_node_flags.h"
 
 /* Copy an entry's 24-byte payload, decrement its count, and flag exhaustion. */
-void copy_entry_payload_and_count_down(CollectionScoreFollower *follower, ObjectPosition *position,
+void old_snowball_update_follower(CollectionScoreFollower *follower, ObjectPosition *position,
                                        struct SpriteFrameState *sprite) {
     u16 remaining;
     ObjectPosition *payload;

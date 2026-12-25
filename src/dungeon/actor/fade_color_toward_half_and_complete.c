@@ -23,7 +23,7 @@ void fade_color_toward_half_and_complete(PositionedGraphicEffectBody *effect, s3
 
     case 1:
         intensity = sprite->color.c.r;
-        intensity = intensity + ((0x80 - intensity) / effect->frames_left);
+        intensity = intensity + ((COLOR_NEUTRAL_LEVEL - intensity) / effect->frames_left);
         sprite->color.c.r = intensity;
         sprite->color.c.b = intensity;
         sprite->color.c.g = intensity;

@@ -13,7 +13,7 @@
 #include "shared/actor_status_flags.h"
 #include "shared/actor_status_ids.h"
 #include "dungeon/system/get_tile_chebyshev_distance_api.h"
-/* Zu actor spawning, action dispatch, movement, and cylindrical effects. */
+/* Zu actor spawning, action dispatch, movement, and the light beam of its bark. */
 #include "dungeon/actor.h"
 #include "engine/cd.h"
 #include "common.h"
@@ -80,7 +80,7 @@ ActorRecord *spawn_zu_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 
     saved_tile_x = tile_x;
     saved_tile_y = tile_y;
-    obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    obj = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (obj != 0) {
         work = NODE_BODY(obj);
         obj->update_callback = update_zu_movement;
@@ -611,7 +611,6 @@ void advance_zu_path(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
 #include "shared/dir_step.h"
 #include "dungeon/item/actor_target.h"
 
-extern s16 check_directional_move_and_terrain(s16 move_flags, struct SpriteFrameState *sprite, struct ActorRecord *body, u16 height_offset);
 
 /* Selects a movement direction and updates the actor's position and movement state.
  * body: the movement record (action_state_flags holds the turn flags, route_room the room the actor routes toward);
@@ -678,9 +677,9 @@ void select_zu_movement(ActorRecord *body, ObjectPosition *position, SpriteFrame
                 s32 target_y;
                 u16 *turn_data;
                 target_x = reference_tile_object.tile_x +
-                    (u16)dir_step_x[(actor_data->approach_direction + (primary_actor_record->facing >> 9)) & 7];
+                    (u16)dir_step_x[(actor_data->approach_direction + (primary_actor_record->facing >> DIRECTION_SHIFT)) & DIRECTION_MASK];
                 target_y = reference_tile_object.tile_y +
-                    (u16)dir_step_y[(actor_data->approach_direction + (primary_actor_record->facing >> 9)) & 7];
+                    (u16)dir_step_y[(actor_data->approach_direction + (primary_actor_record->facing >> DIRECTION_SHIFT)) & DIRECTION_MASK];
 
                 if (sprite->tile_x == (u16)target_x &&
                     sprite->tile_y == (u16)target_y) {
@@ -718,7 +717,7 @@ void select_zu_movement(ActorRecord *body, ObjectPosition *position, SpriteFrame
             (blocker->flags1C & ACTOR_PLAYER_SIDE) &&
             get_actor_height_difference(blocker, actor_data) < 0x81) {
             if (check_diagonal_side_height(
-                    (actor_data->facing >> 9) & 0xFFFF,
+                    (actor_data->facing >> DIRECTION_SHIFT) & 0xFFFF,
                     sprite->tile_x, sprite->tile_y,
                     actor_data->ground_height - HEIGHT_STEP) != 0) {
                 actor_data->movement_queue_state &= PATH_LENGTH_MASK;
@@ -736,7 +735,7 @@ void select_zu_movement(ActorRecord *body, ObjectPosition *position, SpriteFrame
                     target_position->tile_x, target_position->tile_y) != 0) {
                 if (get_actor_height_difference(primary_actor_record, actor_data) < 0x81) {
                     if (check_diagonal_side_height(
-                            (actor_data->facing >> 9) & 0xFFFF,
+                            (actor_data->facing >> DIRECTION_SHIFT) & 0xFFFF,
                             sprite->tile_x,
                                 sprite->tile_y,
                             actor_data->ground_height - HEIGHT_STEP) != 0) {
@@ -1108,8 +1107,8 @@ void update_zu_windup_strike(ActorRecord *body, ObjectPosition *motion, SpriteFr
             motion->velocity_y.v = 0;
             motion->velocity_z.v = 0;
             sprite->frameTable = zu_frame_set_2;
-            direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-            select_sprite_entry(sprite, zu_frame_set_2[direction_index & 7], 0);
+            direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+            select_sprite_entry(sprite, zu_frame_set_2[direction_index & DIRECTION_MASK], 0);
         }
         if (body->action_timer > 0) {
             return;
@@ -1120,7 +1119,7 @@ void update_zu_windup_strike(ActorRecord *body, ObjectPosition *motion, SpriteFr
         body->action_timer = 4;
         motion->velocity_x.v = (direction_x << 18) + (direction_x << 17);
         motion->velocity_y.v = (direction_y << 18) + (direction_y << 17);
-        play_sound_if_enabled(0x80E);
+        play_sound_if_enabled(AUDIO_MONSTER_LUNGE);
         body->action_phase++;
         return;
 
@@ -1131,7 +1130,7 @@ void update_zu_windup_strike(ActorRecord *body, ObjectPosition *motion, SpriteFr
         if (body->action_timer > 0) {
             return;
         }
-        play_sound_if_enabled(0x808);
+        play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
 
         body->action_phase++;
@@ -1151,19 +1150,19 @@ void update_zu_windup_strike(ActorRecord *body, ObjectPosition *motion, SpriteFr
         return;
 
     case ZU_ATTACK_RETURN:
-        delta_x = sprite->tile_x << 6;
+        delta_x = sprite->tile_x << TILE_SHIFT;
         operand = motion->x.w.i - TILE_SIZE / 2;
         delta_x -= operand;
         delta_x = (delta_x << 15) >> 1;
         motion->velocity_x.v = delta_x;
-        delta_z = sprite->tile_y << 6;
+        delta_z = sprite->tile_y << TILE_SHIFT;
         current_y = motion->y.w.i - TILE_SIZE / 2;
         delta_z -= current_y;
         motion->velocity_y.v = (delta_z << 15) >> 1;
         if (!(sprite->flags & SPRITE_OFFSCREEN) &&
             (body->action_timer != 0)) {
             for (index = 9; index >= 0; index--) {
-                particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
+                particle = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
                 if (particle != NULL) {
                     register_node(particle, project_sprite_chain);
                     particle_motion = NODE_BODY(particle);
@@ -1206,8 +1205,8 @@ void update_zu_windup_strike(ActorRecord *body, ObjectPosition *motion, SpriteFr
         body->action_callback.handler = update_zu_behavior;
         g_dungeon_status.active_actor = 0;
         sprite->frameTable = zu_default_frames;
-        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-        select_sprite_entry(sprite, zu_default_frames[direction_index & 7], 0);
+        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(sprite, zu_default_frames[direction_index & DIRECTION_MASK], 0);
         advance_status_timers(actor);
         if (actor->pending_turn_updates == 0) {
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
@@ -1331,7 +1330,7 @@ void update_zu_spell_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
             }
             actor_input->flags &= ~SPRITE_ANIM_PAUSED;
             create_source_positioned_object(motion, 4);
-            play_sound_if_enabled(0x703);
+            play_sound_if_enabled(AUDIO_SPELL_CAST);
             body->action_timer = 4;
             body->action_phase++;
             body->action_state_flags |= ACTION_NO_GRAVITY;
@@ -1492,11 +1491,11 @@ void restore_zu_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameSt
             s32 tile_coord;
             s32 position_offset;
 
-            tile_coord = sprite->tile_x << 6;
+            tile_coord = sprite->tile_x << TILE_SHIFT;
             position_offset = motion->x.w.i;
             position_offset -= TILE_SIZE / 2;
             motion->velocity_x.v = (tile_coord - position_offset) << 15;
-            tile_coord = sprite->tile_y << 6;
+            tile_coord = sprite->tile_y << TILE_SHIFT;
             position_offset = motion->y.w.i;
             position_offset -= TILE_SIZE / 2;
             motion->velocity_y.v = (tile_coord - position_offset) << 15;
@@ -1558,12 +1557,12 @@ void update_zu_defeat_removal(ActorRecord *body, ObjectPosition *position, Sprit
                 announce_familiar_defeat(actor);
             }
         }
-        play_sound_if_enabled(0x805);
+        play_sound_if_enabled(AUDIO_DEFEAT);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_GROUNDED;
         actor->flags1C &= ~ACTOR_HOVERING;
         sprite->tpage_abr = BLEND_ADD_QUARTER;
-        sprite->clut -= 0x80;
+        sprite->clut -= CLUT_ROWS(2);
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         body->action_phase++;
         return;
@@ -1791,8 +1790,8 @@ void advance_zu_animation(ActorRecord *controller, ObjectPosition *context, Spri
         activity_counts = &g_dungeon_status;
         activity_counts->activity_counts.parts.pending_action_count--;
         sprite->frameTable = zu_frame_set_1;
-        direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
-        select_sprite_entry(sprite, zu_frame_set_1[direction & 7], 0);
+        direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(sprite, zu_frame_set_1[direction & DIRECTION_MASK], 0);
         controller->action_phase++;
         return;
     }
@@ -1802,8 +1801,8 @@ void advance_zu_animation(ActorRecord *controller, ObjectPosition *context, Spri
             DungeonGlobalStatus *activity_counts;
 
             sprite->frameTable = zu_action_direction_frames;
-            direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
-            select_sprite_entry(sprite, zu_action_direction_frames[direction & 7], 0);
+            direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+            select_sprite_entry(sprite, zu_action_direction_frames[direction & DIRECTION_MASK], 0);
             entity->flags1C |= ACTOR_HOVERING;
             activity_counts = &g_dungeon_status;
             activity_counts->activity_counts.parts.pending_action_count++;
@@ -1857,8 +1856,8 @@ void advance_zu_animation(ActorRecord *controller, ObjectPosition *context, Spri
         }
 
         sprite->frameTable = zu_action_direction_frames;
-        direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
-        select_sprite_entry(sprite, zu_action_direction_frames[direction & 7], 0);
+        direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(sprite, zu_action_direction_frames[direction & DIRECTION_MASK], 0);
         entity->flags1C |= ACTOR_HOVERING;
         dungeon_state->activity_counts.parts.pending_action_count++;
 
@@ -2121,10 +2120,10 @@ void update_zu_bark(ActorRecord *body, ObjectPosition *motion, SpriteFrameState 
             spawn_offset.vx = 0;
         }
 
-        effect_object = allocate_list_node(0x201, &scene_object_list_anchor.next);
+        effect_object = allocate_list_node(NODE_PLAIN_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (effect_object != NULL) {
             register_node(effect_object, zu_object_callback);
-            effect_object->update_callback = create_cylindrical_effect;
+            effect_object->update_callback = update_blinking_light_beam;
             /* This callback consumes the work body allocated by the same node. */
             spawned_data = NODE_BODY(effect_object);
             spawned_data->origin.vx = motion->x.w.i + spawn_offset.vx;
@@ -2188,10 +2187,8 @@ void update_zu_bark(ActorRecord *body, ObjectPosition *motion, SpriteFrameState 
 #include "shared/object_links.h"
 struct SpriteFrameState;
 
-/* Advances a timed state sequence and sets flags when it reaches stage 15. */
-/* Advances timed effect stages, toggles a stored value, pauses at stage 7, and removes the object at stage
- * 15. */
-void create_cylindrical_effect(CylindricalEffectWork *state) {
+/* Switches the light beam on and off by a timer, waits longer after stage 7 and removes it at stage 15. */
+void update_blinking_light_beam(CylindricalEffectWork *state) {
     u16 next_delay;
 
     if (state->stage == 8) {

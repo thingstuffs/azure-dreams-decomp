@@ -21,6 +21,7 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/player/action_handlers_data.h"
 #include "dungeon/level/movement_limits.h"
+#include "shared/audio_commands.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
 /* Check the item, report restrictions, and create an action object for the actor and sprite. */
@@ -57,7 +58,7 @@ print_message:
         message_id = get_unused_text_buffer();
         text_cursor = write_text_byte_and_advance(8, message_id);
         if (item->flags & ITEM_CURSED) {
-            play_sound_if_enabled(0x70A);
+            play_sound_if_enabled(AUDIO_CURSE);
             text_cursor = append_item_name_with_value(item, text_cursor);
             message = dungeon_item_held_cursed_cannot_remove_tail_message;
             text_cursor = expand_text_control_codes(message, text_cursor);
@@ -78,7 +79,7 @@ print_message:
         }
     }
 
-    result = create_item_render_object(NODE_HEADER(player), item, 0, 0, 0);
+    result = create_item_render_object(&NODE_HEADER(player)->next, item, 0, 0, 0);
     if (result == 0) {
         return 0;
     }
@@ -101,7 +102,7 @@ print_message:
     held_word = *(s32 *)item;
     state->item = &held_item_record;
     player->actor.action_callback.handler = 0;
-    player->unk_124 = NULL;
+    player->carried_or_pushed_object = NULL;
     *(s32 *)&held_item_record = held_word;
     player->actor.action_id = PLAYER_STATE_LIFT;
     player->actor.action_phase = 0;
@@ -112,7 +113,7 @@ print_message:
         player_carry_frames[VIEW_DIRECTION(actor_state->facing)],
         0,
         1);
-    play_sound_if_enabled(0x511);
+    play_sound_if_enabled(AUDIO_PICK_UP);
     actor_state->flags1C |= ACTOR_CARRYING;
     clear_item_slot(item);
     return result;

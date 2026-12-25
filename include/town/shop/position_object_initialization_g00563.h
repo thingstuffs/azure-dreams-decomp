@@ -10,13 +10,6 @@
 #include "shared/dungeon_projectile_views.h"
 #include "engine/menu.h"
 
-typedef struct S_800A027C_5 {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
-    u8 unk_03;
-} S_800A027C_5;
-
 
 
 

@@ -55,7 +55,7 @@ void advance_weadog_hop(ActorRecord *body, ObjectPosition *motion, SpriteFrameSt
         if (move_ticks != 0) {
             target_x = sprite->tile_x;
             position_x = motion->x.w.i;
-            target_x <<= 6;
+            target_x <<= TILE_SHIFT;
             position_x -= TILE_SIZE / 2;
             motion->velocity_x.v = ((target_x - position_x) << 16) / move_ticks;
 

@@ -26,7 +26,7 @@ void create_attached_effect(ResolvedItemProjectile *owner, ObjectPosition *unuse
     effect = allocate_flagged_object_node(NODE_WITH_SPRITE);
     effect_state = NODE_BODY(effect);
     if (effect != 0) {
-        effect_state->unk_5A = 0x78;
+        effect_state->color_mask = 0x78;
         effect_state->unk_5C = 0x78;
         effect_state->target = owner->target;
         effect->update_callback = update_attached_effect;

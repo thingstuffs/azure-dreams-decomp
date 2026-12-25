@@ -6,7 +6,7 @@
 
 /* Initialize a model relative to its parent, with unit scale and no rotation or translation. */
 void init_unit_scale_record(WindowModel *model, WindowModel *parent) {
-    model->unk_00 = 1;
+    model->in_use = 1;
     model->parent = parent;
     model->rotation_x = 0;
     model->rotation_y = 0;

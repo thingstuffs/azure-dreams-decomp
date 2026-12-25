@@ -39,7 +39,7 @@ void advance_actor_transition_sequence(ActorRecord *body, ObjectPosition *motion
     u8 *anim_table;
     ObjectNodeHeader *object_header;
     ActorRecord *object;
-    void *setup_data;
+    u8 *setup_data;
     s32 object_index;
 
     switch (body->action_phase) {
@@ -80,7 +80,7 @@ void advance_actor_transition_sequence(ActorRecord *body, ObjectPosition *motion
         if (body->action_timer != 0xF) {
             return;
         }
-        play_sound_if_enabled(0x804);
+        play_sound_if_enabled(AUDIO_MONSTER_STRIKE_2);
         return;
 
     case BELDO_STRIKE_FOLLOW_THROUGH:

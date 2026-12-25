@@ -1,5 +1,6 @@
 #include "modules/dungeon_ovl_18fa800.h"
 #include "dungeon/effect/particle/vertex_transform.h"
+#include "dungeon/effect/projected_quad_scratch.h"
 #include "common.h"
 #include "engine/scene.h"
 #include "sdk/libgpu.h"
@@ -13,12 +14,6 @@
 #include "shared/object_node.h"
 #include "dungeon/effect/particle.h"
 
-/* One corner of the screen bounding box, both halves in one word. */
-typedef struct ScreenCorner {
-    int x : 16;
-    int y : 16;
-} ScreenCorner;
-
 /* Draw callback of the patch chain. For every patch it projects a 96-wide quad standing at the patch position,
  * takes the screen box of the four points, has the GPU copy that box to the work page and draws it back over
  * itself as four layers of two-line strips, each shifted sideways by a sine of its row. */
@@ -30,7 +25,7 @@ s32 draw_rippled_screen_strips(GrowingTargetRipple *ripple) {
     s32 n; /* half width of the quad, then the unused outputs of RotTransPers, then the layer counter */
     GrowingTargetRipple *body;
     s32 depth;
-    ScreenCorner low, high;
+    PackedScreenPoint low, high;
     POLY_FT4 *poly;
     DR_PRIO *priority;
     DR_MOVE *move;
@@ -67,31 +62,31 @@ s32 draw_rippled_screen_strips(GrowingTargetRipple *ripple) {
         request.count = 4;
         request.rotation_mode = 0;
         transform_rotated_vertices(&request);
-        low.x = low.y = 30000;
-        high.x = high.y = -30000;
+        low.parts.x = low.parts.y = 30000;
+        high.parts.x = high.parts.y = -30000;
         for (i = 3; i >= 0; i--) {
             depth += RotTransPers(&vertices[i], &screen, &n, &n) - 8;
-            if (high.x < (s16)screen) {
-                high.x = screen;
-            } else if ((s16)screen < low.x) {
-                low.x = screen;
+            if (high.parts.x < (s16)screen) {
+                high.parts.x = screen;
+            } else if ((s16)screen < low.parts.x) {
+                low.parts.x = screen;
             }
-            if (high.y < (s16)((u32)screen >> 16)) {
-                high.y = (u32)screen >> 16;
-            } else if ((s16)((u32)screen >> 16) < low.y) {
-                low.y = (u32)screen >> 16;
+            if (high.parts.y < (s16)((u32)screen >> 16)) {
+                high.parts.y = (u32)screen >> 16;
+            } else if ((s16)((u32)screen >> 16) < low.parts.y) {
+                low.parts.y = (u32)screen >> 16;
             }
         }
-        y = low.y;
-        area.w = high.x - low.x;
-        area.x = low.x;
+        y = low.parts.y;
+        area.w = high.parts.x - low.parts.x;
+        area.x = low.parts.x;
         depth >>= 2;
         /* The lower draw context's frame lies 224 lines down in VRAM. */
         frame_y = y;
         if (game->draw_buffer != upper_draw_context) {
             frame_y += 224;
         }
-        h = high.y - y;
+        h = high.parts.y - y;
         area.y = frame_y;
         area.h = h;
         if (depth >= 0 && depth < 480) {

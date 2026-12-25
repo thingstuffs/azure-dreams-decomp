@@ -71,8 +71,8 @@ void update_oscillating_fading_effect(BoltBurst *effect, ObjectPosition *positio
     angle_step = effect->angle_step;
     for (step = 0; step < 0x20; step++) {
         angle += angle_step;
-        if (angle >= 0x1001) {
-            angle -= 0x1000;
+        if (angle > ANGLE_FULL_TURN) {
+            angle -= ANGLE_FULL_TURN;
         }
     }
     transform = NODE_HEADER(effect->target)->position;

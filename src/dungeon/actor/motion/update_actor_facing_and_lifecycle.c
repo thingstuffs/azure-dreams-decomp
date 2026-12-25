@@ -74,8 +74,8 @@ void update_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *motion
     part_flags = part->flags;
     adjusted_flags = part_flags & SPRITE_OFFSCREEN;
     if (!adjusted_flags) {
-        direction = ((g_game_work.view.camera_rotation.parts.viewAngle + secondary->facing + 0x100) >> 9);
-        direction &= 7;
+        direction = ((g_game_work.view.camera_rotation.parts.viewAngle + secondary->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT);
+        direction &= DIRECTION_MASK;
         if (body->sprite_direction != direction) {
             u8 **frames = body->action_data.address;
 

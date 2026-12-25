@@ -21,7 +21,7 @@ void *create_motion_copy_sprite(DirectedMovementSpell *owner, ObjectPosition *or
         fields->owner = owner;
         fields->timer = 0;
         fields->unk_06 = 0;
-        fields->clut = 0x7DCF;
+        fields->clut = CLUT_ID(240, 503);
         fields->intensity = 0;
 
         display = node->sprite;

@@ -12,6 +12,7 @@
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
 #include "shared/entity_height_offsets.h"
+#include "dungeon/effect/spell_effect.h"
 #include "sdk/libc.h"
 #include "dungeon/system.h"
 #include "engine/node.h"
@@ -36,6 +37,8 @@ typedef struct RadialSparkBody {
  * it sets both counts to 60 and keeps the projectile's target, and installs
  * update_effect_values_and_expire, which counts ticks_left down to removal. */
 typedef struct PositionedRenderEffectBody {
+    /* PAD: Bytes 0x00-0x59, 0x5E-0x75, 0x82-0x87 keep the body layout.
+     * Nothing uses them after the node is cleared. Observed from creation to removal. */
     u8 pad_00[0x5A];
     s16 ticks_left;
     s16 tick_total;
@@ -50,6 +53,8 @@ typedef struct PositionedRenderEffectBody {
 /* Body of the sprite effect that grows and fades: create_random_offset_effect sets the two counts and
  * installs grow_sprite_to_double_scale_and_fade. */
 typedef struct FadingSpriteEffectBody {
+    /* PAD: Bytes 0x00-0x59 keep the body layout.
+     * Nothing uses them after the node is cleared. Observed from creation to removal. */
     u8 pad_00[0x5A];
     s16 ticks_left;
     s16 tick_total;
@@ -59,11 +64,9 @@ typedef struct FadingSpriteEffectBody {
 
 /* Phase, caster animation flag, and directional child for the resolved item effect. */
 typedef struct ResolvedItemEffect {
-    struct ActorRecord *owner;
-    u16 *animation_flags;
-    u8 pad_08;
-    u8 kind;
-    s16 phase;
+    /* PAD: Bytes 0x0C-0x7D, 0x80-0x83, 0x8A-0x9F, 0xA2-0xA7 keep the body layout.
+     * Nothing uses them after the node is cleared. Observed from creation to removal. */
+    SpellEffectHeader spell;
     u8 pad_0C[0x72];
     s16 direction;
     u8 pad_80[4];

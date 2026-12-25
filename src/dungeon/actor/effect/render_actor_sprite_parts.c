@@ -8,14 +8,13 @@
 #include "shared/gpu_packets.h"
 #include "sdk/libgpu_packets.h"
 #include "sdk/libgpu.h"
-#include "shared/dungeon_moving_views.h"
 #include "dungeon/actor/effect.h"
 #include "engine/graphics/sprite_scratch.h"
 
 
 
 /* Project sprite parts into textured quads and link visible quads into the ordering table. */
-void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
+void render_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
     s16 flipped_left_x;
     s16 flipped_bottom_x;
     s16 left_x;
@@ -62,9 +61,9 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
     scratch->vertices[1].vz = 0;
     scratch->vertices[0].vz = 0;
     scratch->ordering_table = &render_root->orderTag[GPU_ORDER_DEPTH_BASE];
-    scratch->position.vx = position->x;
-    scratch->position.vy = position->y;
-    scratch->position.vz = position->z;
+    scratch->position.vx = position->x.w.i;
+    scratch->position.vy = position->y.w.i;
+    scratch->position.vz = position->z.w.i;
     packet = (POLY_GT4 *)render_root->packetCursor;
     scratch->sort_depth = RotTransPers(&scratch->position, (s32 *)&scratch->screen_origin, &scratch->depth_cue, &scratch->gte_flag);
     sprite->flags |= SPRITE_OFFSCREEN;

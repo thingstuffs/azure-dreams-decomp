@@ -26,16 +26,16 @@ void update_fading_intensity_effect(MotionCopyQuadBody *obj)
 
     switch (obj->timer % 4) {
     case 0:
-        obj->clut = 0x7DCF;
+        obj->clut = CLUT_ID(240, 503);
         break;
     case 1:
-        obj->clut = 0x7E00;
+        obj->clut = CLUT_ID(0, 504);
         break;
     case 2:
-        obj->clut = 0x7E01;
+        obj->clut = CLUT_ID(16, 504);
         break;
     case 3:
-        obj->clut = 0x7E02;
+        obj->clut = CLUT_ID(32, 504);
         break;
     }
 }

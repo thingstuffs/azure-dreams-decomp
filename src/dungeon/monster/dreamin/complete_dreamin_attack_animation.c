@@ -37,7 +37,7 @@ void complete_dreamin_attack_animation(ActorRecord *body, ObjectPosition *motion
         if (body->action_timer != 10) {
             return;
         }
-        play_sound_if_enabled(0x808);
+        play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
         body->action_phase++;
         return;

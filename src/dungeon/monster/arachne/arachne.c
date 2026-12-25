@@ -61,7 +61,7 @@ ActorRecord *spawn_arachne_slot_g(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 s
     work = 0;
     saved_tile_x = tile_x;
     saved_tile_y = tile_y;
-    obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    obj = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (obj != 0) {
         work = NODE_BODY(obj);
         obj->update_callback = update_arachne_motion_and_facing;
@@ -568,9 +568,9 @@ void choose_arachne_move(ActorRecord *body, ObjectPosition *position, SpriteFram
                 u16 target_x;
                 u16 target_y;
                 target_x = reference_tile_object.tile_x +
-                    dir_step_x[(actor_data->approach_direction + (primary_actor_record->facing >> 9)) & 7];
+                    dir_step_x[(actor_data->approach_direction + (primary_actor_record->facing >> DIRECTION_SHIFT)) & DIRECTION_MASK];
                 target_y = reference_tile_object.tile_y +
-                    dir_step_y[(actor_data->approach_direction + (primary_actor_record->facing >> 9)) & 7];
+                    dir_step_y[(actor_data->approach_direction + (primary_actor_record->facing >> DIRECTION_SHIFT)) & DIRECTION_MASK];
 
                 if (sprite->tile_x == target_x &&
                     sprite->tile_y == target_y) {
@@ -608,7 +608,7 @@ void choose_arachne_move(ActorRecord *body, ObjectPosition *position, SpriteFram
             (blocker->flags1C & ACTOR_PLAYER_SIDE) &&
             get_actor_height_difference(blocker, actor_data) < 0x81) {
             if (check_diagonal_side_height(
-                    (actor_data->facing >> 9) & 0xFFFF, sprite->tile_x, sprite->tile_y,
+                    (actor_data->facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x, sprite->tile_y,
                         actor_data->ground_height - HEIGHT_STEP) != 0) {
                 actor_data->movement_queue_state &= PATH_LENGTH_MASK;
                 return;
@@ -624,7 +624,7 @@ void choose_arachne_move(ActorRecord *body, ObjectPosition *position, SpriteFram
                     target_position->tile_x, target_position->tile_y) != 0) {
                 if (get_actor_height_difference(primary_actor_record, actor_data) < 0x81) {
                     if (check_diagonal_side_height(
-                            (actor_data->facing >> 9) & 0xFFFF, sprite->tile_x, sprite->tile_y,
+                            (actor_data->facing >> DIRECTION_SHIFT) & 0xFFFF, sprite->tile_x, sprite->tile_y,
                                 actor_data->ground_height - HEIGHT_STEP) != 0) {
                         actor_data->movement_queue_state &= PATH_LENGTH_MASK;
                         return;
@@ -1027,7 +1027,7 @@ void advance_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteF
                 effect_offset.vy = 0;
                 effect_offset.vx = 0;
             }
-            effect = allocate_list_node(0x12, &scene_object_list_anchor.next);
+            effect = allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
             if (effect != NULL) {
                 register_node(effect, build_linked_curved_wireframe_grid);
                 effect->update_callback = dim_effect_after_delay;
@@ -1095,7 +1095,7 @@ void advance_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteF
 /* Starts a targeted spell with a two-row effect, then restores movement and status after the animation. */
 void advance_actor_motion_and_wait(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    u16 saved_pos[4];
+    SVECTOR saved_pos;
     u8 *motion;
     s16 special_motion;
     ActorRecord *target;
@@ -1169,16 +1169,16 @@ void advance_actor_motion_and_wait(ActorRecord *body, ObjectPosition *transform,
                 actor->target_tile_x = abs(actor->target_tile_x);
                 actor->target_tile_y = abs(actor->target_tile_y);
             }
-            saved_pos[0] = transform->x.w.i;
-            saved_pos[1] = transform->y.w.i;
-            saved_pos[2] = transform->z.w.i;
+            saved_pos.vx = transform->x.w.i;
+            saved_pos.vy = transform->y.w.i;
+            saved_pos.vz = transform->z.w.i;
             transform = create_actor_spell_effect(actor, motion, special_motion, &body->action_state_flags);
             if (transform == 0) {
                 return;
             }
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            play_sound_if_enabled(0x703);
-            create_two_row_object_group(saved_pos, (*motion - 1) % 3);
+            play_sound_if_enabled(AUDIO_SPELL_CAST);
+            create_two_row_object_group(&saved_pos, (*motion - 1) % 3);
             body->action_phase++;
             return;
         }
@@ -1364,10 +1364,10 @@ void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, Spr
                 announce_familiar_defeat(actor);
             }
         }
-        play_sound_if_enabled(0x805);
+        play_sound_if_enabled(AUDIO_DEFEAT);
         sprite->tpage_abr = BLEND_ADD;
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        sprite->clut -= 0x80;
+        sprite->clut -= CLUT_ROWS(2);
         actor->flags1C |= ACTOR_NO_STATUS_TINT;
         sprite->color.word = COLOR_NEUTRAL;
         body->action_phase++;
@@ -1796,7 +1796,7 @@ s32 build_linked_curved_wireframe_grid(ArachneActionEffectBody *body, ObjectPosi
         frame.transform.source = &frame.points[0][0];
         frame.transform.destination = &frame.points[0][0];
         frame.transform.rotation.vy = 0;
-        frame.transform.rotation.vz = body->facing - 0x400;
+        frame.transform.rotation.vz = body->facing - ANGLE_QUARTER_TURN;
         effect = body;
         /* BYTES: the original makes this test but the branch left no code; the statement inside is a stand-in that nothing reads. */
         if (screen_xy[0] && position) {
@@ -2132,7 +2132,7 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
     switch (effect->phase) {
     case 0:
         scale = 0x1E;
-        ring_angles[0] = -effect->angular_progress + 0x400;
+        ring_angles[0] = -effect->angular_progress + ANGLE_QUARTER_TURN;
         for (i = 1; i < 10; i++) {
             ring_angles[i] = ring_angles[i - 1] + 0xCC;
             if (ring_angles[i] > 0x400) {
@@ -2150,8 +2150,8 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
             }
         }
         effect->angular_progress += 0x64;
-        if (effect->angular_progress >= 0x800) {
-            effect->angular_progress = 0x800;
+        if (effect->angular_progress >= ANGLE_HALF_TURN) {
+            effect->angular_progress = ANGLE_HALF_TURN;
         }
         if (effect->ticks_remaining < 0x16) {
             effect->angular_progress = 0;
@@ -2160,7 +2160,7 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
         break;
     case 1:
         scale = 0x1E;
-        ring_angles[9] = -effect->angular_progress + 0x400;
+        ring_angles[9] = -effect->angular_progress + ANGLE_QUARTER_TURN;
         for (i = 8; i != 0; i--) {
             ring_angles[i] = ring_angles[i + 1] - 0xCC;
             if (ring_angles[i] < -0x400) {
@@ -2178,8 +2178,8 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
             }
         }
         effect->angular_progress += 0x64;
-        if (effect->angular_progress >= 0x800) {
-            effect->angular_progress = 0x800;
+        if (effect->angular_progress >= ANGLE_HALF_TURN) {
+            effect->angular_progress = ANGLE_HALF_TURN;
         }
         break;
     case 2:
@@ -2187,7 +2187,7 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
     }
     for (k = 0; k < 6; k++) {
         for (j = 0; j < 9; j++) {
-            object = allocate_flagged_object_node(0x212);
+            object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             if (object != NULL) {
                 line = NODE_BODY(object);
                 line->ticks = 1;
@@ -2217,7 +2217,7 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
     }
     for (j = 1; j < 9; j++) {
         for (k = 0; k < 6; k++) {
-            object = allocate_flagged_object_node(0x212);
+            object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             if (object != NULL) {
                 line = NODE_BODY(object);
                 line->ticks = 1;
@@ -2266,7 +2266,7 @@ void create_wireframe_sphere_effect(void *source_arg, ObjectPosition *spawn_pos,
     ObjectPosition *position;
     WireframeSphereBody *state;
 
-    effect = allocate_flagged_object_node(0x12);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE);
     if (effect != 0) {
         state = NODE_BODY(effect);
         state->ticks_remaining = 0x4A;
@@ -2288,9 +2288,9 @@ void create_wireframe_sphere_effect(void *source_arg, ObjectPosition *spawn_pos,
         position->z.v = spawn_pos->z.v + (-0x180000);
         render_part = effect->sprite;
         render_part->scale_x = render_part->scale_y = ONE;
-        render_part->color.c.b = 0x80;
-        render_part->color.c.r = 0x80;
-        render_part->color.c.g = 0x80;
+        render_part->color.c.b = COLOR_NEUTRAL_LEVEL;
+        render_part->color.c.r = COLOR_NEUTRAL_LEVEL;
+        render_part->color.c.g = COLOR_NEUTRAL_LEVEL;
     }
 }
 
@@ -2336,9 +2336,9 @@ void fade_effect_to_neutral(MonsterTintTransition *entity, ObjectPosition *unuse
             return;
         }
     } else {
-        colors->view.tint.parts.tint_r += (0x80 - colors->view.tint.parts.tint_r) / entity->ticks;
-        colors->view.tint.parts.tint_g += (0x80 - colors->view.tint.parts.tint_g) / entity->ticks;
-        colors->view.tint.parts.tint_b += (0x80 - colors->view.tint.parts.tint_b) / entity->ticks;
+        colors->view.tint.parts.r += (COLOR_NEUTRAL_LEVEL - colors->view.tint.parts.r) / entity->ticks;
+        colors->view.tint.parts.g += (COLOR_NEUTRAL_LEVEL - colors->view.tint.parts.g) / entity->ticks;
+        colors->view.tint.parts.b += (COLOR_NEUTRAL_LEVEL - colors->view.tint.parts.b) / entity->ticks;
 
         entity->ticks--;
         if (entity->ticks <= 0) {
@@ -2404,18 +2404,18 @@ void advance_effect_sequence_and_restore_actor(ActorRecord *body, ObjectPosition
             return;
         }
         target_color = actor_effect_color_targets[lookup_masked_byte_table(actor)];
-        scene_color->view.tint.parts.tint_r +=
-            (target_color->r - scene_color->view.tint.parts.tint_r) / body->action_timer;
-        scene_color->view.tint.parts.tint_g +=
-            (target_color->g - scene_color->view.tint.parts.tint_g) / body->action_timer;
-        scene_color->view.tint.parts.tint_b +=
-            (target_color->b - scene_color->view.tint.parts.tint_b) / body->action_timer;
+        scene_color->view.tint.parts.r +=
+            (target_color->r - scene_color->view.tint.parts.r) / body->action_timer;
+        scene_color->view.tint.parts.g +=
+            (target_color->g - scene_color->view.tint.parts.g) / body->action_timer;
+        scene_color->view.tint.parts.b +=
+            (target_color->b - scene_color->view.tint.parts.b) / body->action_timer;
         return;
     case ACTOR_REPLACE_CREATE_OVERLAY:
     {
         s16 effect_index;
 
-        node = allocate_flagged_object_node(0x12);
+        node = allocate_flagged_object_node(NODE_WITH_SPRITE);
         if (node == NULL) {
             return;
         }

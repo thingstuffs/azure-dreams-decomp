@@ -7,7 +7,7 @@
 #include "shared/object_node_flags.h"
 
 /* Animate image strips and signal completion when the timer expires. */
-void animate_image_strips_signal_completion(MinigameImageAnimationObject *callback)
+void old_slots_cycle_jackpot_palettes(MinigameImageAnimationObject *callback)
 {
     RECT rect;
     s16 phase;

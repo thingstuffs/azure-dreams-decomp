@@ -33,7 +33,7 @@ ActorRecord *spawn_tyrant_with_slot_f_action(s16 spawn_flags, s16 tile_x, s16 ti
 
     saved_tile_x = tile_x;
     result = 0;
-    object = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    object = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (object != 0) {
         result = NODE_BODY(object);
         object->update_callback = update_tyrant_actor;

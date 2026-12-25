@@ -83,7 +83,7 @@ void advance_kewne_trail_attack(ActorRecord *body, ObjectPosition *motion, Sprit
             return;
         }
         SELECT_VIEW_FRAMES(sprite, kewne_trail_attack_strike_direction_frames, actor->facing);
-        play_sound_if_enabled(0x808);
+        play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         body->action_phase++;
         return;
 

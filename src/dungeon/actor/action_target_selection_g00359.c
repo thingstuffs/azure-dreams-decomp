@@ -33,7 +33,7 @@ s16 check_adjacent_step_clear(u32 action_flags, SpriteFrameState *sprite, ActorR
     u16 height;
     s16 room;
 
-    direction = (action_flags >> 9) & 7;
+    direction = (action_flags >> DIRECTION_SHIFT) & DIRECTION_MASK;
     target_x = sprite->tile_x + dir_step_x[direction];
     map = &g_game_work.map;
     if (target_x == 0 || ((1 << map->shiftX) - 1) < target_x) {
@@ -45,10 +45,10 @@ s16 check_adjacent_step_clear(u32 action_flags, SpriteFrameState *sprite, ActorR
     }
     world_x = tile_origin(sprite->tile_x);
     world_y = tile_origin(sprite->tile_y);
-    target_x = world_x + 0x20;
+    target_x = world_x + TILE_SIZE / 2;
     height = actor->ground_height;
-    target_y = world_y + 0x20;
-    if (check_diagonal_side_height(direction, target_x >> 6, target_y >> 6, height - height_offset) == 0) {
+    target_y = world_y + TILE_SIZE / 2;
+    if (check_diagonal_side_height(direction, target_x >> TILE_SHIFT, target_y >> TILE_SHIFT, height - height_offset) == 0) {
         return 0;
     }
     target_x = direction_x_offsets[direction] + target_x;
@@ -145,20 +145,18 @@ void step_actor_along_route(ActorRecord *body, ObjectPosition *unused_position, 
 }
 
 /* Attempt an action toward the target and decrement the actor counter on success. */
-s32 try_attack_target_tile(ActorRecord *body, void *action_context, SpriteFrameState *sprite, ActorRecord *actor_ptr)
+s32 try_attack_target_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_ptr)
 {
     s32 action_mode;
     ActorRecord *target_actor;
     ActorRecord *object;
     ActorRecord *actor;
-    ObjectPosition *context;
     SpriteFrameState *target;
     u16 global_flags;
 
     object = body;
     actor = actor_ptr;
     actor->movement_queue_state &= PATH_LENGTH_MASK;
-    context = action_context;
     if (!(g_dungeon_status.flags & TURN_ACTORS_CHOOSE)) {
         target = sprite;
 
@@ -186,7 +184,7 @@ check_flag_8:
         goto fail;
     }
 
-    apply_camera_offset_and_select_target(NODE_HEADER(actor), context, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
+    apply_camera_offset_and_select_target(NODE_HEADER(actor), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     if (try_claim_dungeon_action_slot(actor) != 0) {
         goto fail;
     }

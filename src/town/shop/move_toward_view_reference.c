@@ -12,7 +12,7 @@
  * countdown expiry, when item processing fails, restores the target height and selects the next
  * height-band state.
  */
-void move_toward_view_reference(TownObjectRecord *actor, TownObjectRecord *context,
+void move_toward_view_reference(TownObjectRecord *actor, MovingCollider *collider,
                    ObjectPosition *motion, SpriteFrameState *sprite)
 {
     s32 work[5];
@@ -28,8 +28,8 @@ void move_toward_view_reference(TownObjectRecord *actor, TownObjectRecord *conte
 
     actor->timer--;
     if ((actor->timer <= 0) &&
-        (remove_object_if_item_found(actor, context, motion, sprite, work) == 0)) {
+        (remove_object_if_item_found(actor, collider, motion, sprite, work) == 0)) {
         motion->z.v = view_reference_entity.z.v + town_target_height_offset;
-        select_object_value_by_height_band(actor, context, motion, sprite);
+        select_object_value_by_height_band(actor, collider, motion, sprite);
     }
 }

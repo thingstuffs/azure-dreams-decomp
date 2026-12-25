@@ -40,7 +40,7 @@ void advance_killer_attack_animation(ActorRecord *body, ObjectPosition *position
         body->action_timer--;
         if ((body->action_timer == 0) || (animation->flags & SPRITE_OFFSCREEN)) {
             resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
-            play_sound_if_enabled(0x804);
+            play_sound_if_enabled(AUDIO_MONSTER_STRIKE_2);
         }
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             set_record_integer_tile_center(position, animation->tile_x, animation->tile_y);

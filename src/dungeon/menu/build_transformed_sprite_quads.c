@@ -19,6 +19,12 @@ typedef struct ViewportCopyPackets {
     DR_AREA clip;
 } ViewportCopyPackets;
 
+/* The clip area of the whole view and the first sprite quad behind it. */
+typedef struct ViewportStartPackets {
+    DR_AREA clip;
+    POLY_FT4 sprite;
+} ViewportStartPackets;
+
 /* Build and enqueue transformed sprite quads and restore the drawing area. */
 s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, ObjectPosition *position, SpriteFrameState *sprite)
 {
@@ -26,6 +32,7 @@ s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, Obje
     GpuContext *state = state_ptr->draw_buffer;
     ViewportSpriteQuadScratch *scratch = VIEWPORT_SPRITE_QUAD_SCRATCH;
     POLY_FT4 *packet = state->packetCursor;
+    ViewportStartPackets *start = state->packetCursor;
     POLY_FT4 *packet_view;
     SpritePartCommand *frame;
     POLY_FT4 *copy;
@@ -72,7 +79,7 @@ s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, Obje
     scratch->center_offset.vz = 0;
     RotTransSV(&scratch->center_offset, &scratch->center, &scratch->gte_flags);
 
-    packet = (POLY_FT4 *)((DR_AREA *)packet + 1);
+    packet = &start->sprite;
     packet_view = packet;
     scratch->center.vx -= scratch->origin_x;
     scratch->center.vy -= scratch->origin_y;

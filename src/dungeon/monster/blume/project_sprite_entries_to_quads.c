@@ -41,7 +41,7 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
     SpritePartCallback draw_callback;
     SpritePartCommand *render_data;
     GameWork *render_state;
-    T_80170874_S_80DB9000_9 *packet;
+    SpriteQuadPacket *packet;
     ShadedQuadScratch *scratch_page;
     scratch_page = SHADED_QUAD_SCRATCH;
 
@@ -142,36 +142,36 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
                     (s32 *)&scratch_page->projected_vertices[2],
                     (s32 *)&scratch_page->projected_vertices[3],
                     &scratch_page->depth_cue, &scratch_page->gte_flag);
-                packet->unk_08 = scratch_page->projected_vertices[0].x + scratch_page->screen_origin.x;
-                packet->unk_0A = scratch_page->projected_vertices[0].y + scratch_page->screen_origin.y;
-                packet->unk_10 = scratch_page->projected_vertices[1].x + scratch_page->screen_origin.x;
-                packet->unk_12 = scratch_page->projected_vertices[1].y + scratch_page->screen_origin.y;
-                packet->unk_18 = scratch_page->projected_vertices[2].x + scratch_page->screen_origin.x;
-                packet->unk_1A = scratch_page->projected_vertices[2].y + scratch_page->screen_origin.y;
+                packet->x0 = scratch_page->projected_vertices[0].x + scratch_page->screen_origin.x;
+                packet->y0 = scratch_page->projected_vertices[0].y + scratch_page->screen_origin.y;
+                packet->x1 = scratch_page->projected_vertices[1].x + scratch_page->screen_origin.x;
+                packet->y1 = scratch_page->projected_vertices[1].y + scratch_page->screen_origin.y;
+                packet->x2 = scratch_page->projected_vertices[2].x + scratch_page->screen_origin.x;
+                packet->y2 = scratch_page->projected_vertices[2].y + scratch_page->screen_origin.y;
                 corner0_visible = 0;
-                packet->unk_20 = scratch_page->projected_vertices[3].x + scratch_page->screen_origin.x;
+                packet->x3 = scratch_page->projected_vertices[3].x + scratch_page->screen_origin.x;
                 screen_y3 = scratch_page->projected_vertices[3].y + scratch_page->screen_origin.y;
-                packet->unk_22 = screen_y3;
-                if ((u16)(packet->unk_08 + 0x20) < 0x181) {
-                    corner0_visible = (u16)(packet->unk_0A + 0x20) < 0x121;
+                packet->y3 = screen_y3;
+                if ((u16)(packet->x0 + 0x20) < 0x181) {
+                    corner0_visible = (u16)(packet->y0 + 0x20) < 0x121;
                 }
                 corner1_visible = 0;
-                if ((u16)(packet->unk_10 + 0x20) < 0x181) {
-                    corner1_visible = (u16)(packet->unk_12 + 0x20) < 0x121;
+                if ((u16)(packet->x1 + 0x20) < 0x181) {
+                    corner1_visible = (u16)(packet->y1 + 0x20) < 0x121;
                 }
                 corner2_visible = 0;
                 first_two_visible = corner0_visible | corner1_visible;
-                if ((u16)(packet->unk_18 + 0x20) < 0x181) {
-                    corner2_visible = (u16)(packet->unk_1A + 0x20) < 0x121;
+                if ((u16)(packet->x2 + 0x20) < 0x181) {
+                    corner2_visible = (u16)(packet->y2 + 0x20) < 0x121;
                 }
                 corner3_visible = 0;
                 first_three_visible = first_two_visible | corner2_visible;
-                if ((u16)(packet->unk_20 + 0x20) < 0x181) {
+                if ((u16)(packet->x3 + 0x20) < 0x181) {
                     corner3_visible = (u16)(screen_y3 + 0x20) < 0x121;
                 }
                 if ((first_three_visible | corner3_visible) != 0) {
 
-                    packet->unk_03 = 9;
+                    packet->tag.len = 9;
                     sprite->flags &= ~SPRITE_OFFSCREEN;
                     scratch_page->uv_u_extent += scratch_page->uv_u_start - 1;
                     if (scratch_page->uv_u_extent & 0x100) {
@@ -184,24 +184,24 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
                     scratch_page->uv_v_extent <<= 8;
                     scratch_page->uv_v_start <<= 8;
                     if (scratch_page->render_flags & 0x100) {
-                        packet->unk_0E = sprite->clut;
+                        packet->tex0.halves.attr = sprite->clut;
                     } else {
-                        packet->unk_0E = sprite->clut + render_data->clut;
+                        packet->tex0.halves.attr = sprite->clut + render_data->clut;
                     }
-                    packet->unk_0C = scratch_page->uv_v_start + scratch_page->uv_u_start;
-                    packet->unk_14.s16 = scratch_page->uv_v_start + scratch_page->uv_u_extent;
+                    packet->tex0.halves.uv = scratch_page->uv_v_start + scratch_page->uv_u_start;
+                    packet->tex1.halves.uv = scratch_page->uv_v_start + scratch_page->uv_u_extent;
                     if (sprite->tpage_abr != 0) {
-                        packet->unk_16 = (render_data->tpage & 0xFF9F) + sprite->tpage_abr;
+                        packet->tex1.halves.attr = (render_data->tpage & 0xFF9F) + sprite->tpage_abr;
                     } else {
-                        packet->unk_16 = render_data->tpage;
+                        packet->tex1.halves.attr = render_data->tpage;
                     }
-                    packet->unk_1C.s16 = scratch_page->uv_v_extent | scratch_page->uv_u_start;
-                    packet->unk_24.s16 = scratch_page->uv_v_extent | scratch_page->uv_u_extent;
-                    if ((s16)packet->unk_08 > (s16)packet->unk_20) {
-                        packet->unk_14.u8 = packet->unk_24.u8.unk_24--;
+                    packet->tex2.halves.uv = scratch_page->uv_v_extent | scratch_page->uv_u_start;
+                    packet->tex3.halves.uv = scratch_page->uv_v_extent | scratch_page->uv_u_extent;
+                    if (packet->x0 > packet->x3) {
+                        packet->tex1.bytes.u = packet->tex3.bytes.u--;
                     }
-                    if ((s16)packet->unk_0A > packet->unk_22) {
-                        packet->unk_1C.u8.unk_1D = packet->unk_24.u8.unk_25--;
+                    if (packet->y0 > packet->y3) {
+                        packet->tex2.bytes.v = packet->tex3.bytes.v--;
                     }
                     sprite->color.c.code = render_data->code;
                     if (scratch_page->render_flags & 8) {
@@ -211,7 +211,7 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
                             sprite->color.c.code &= ~2;
                         }
                     }
-                    packet->unk_04 = sprite->color.word;
+                    packet->color.word = sprite->color.word;
                     addPrim(&scratch_page->ordering_table[scratch_page->ot_index], packet);
                     packet++;
                 }

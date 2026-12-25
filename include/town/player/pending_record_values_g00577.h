@@ -3,14 +3,10 @@
 /* Apply pending values to flagged player records. */
 
 #include "common.h"
+#include "shared/tile_object.h"
 #include "engine/texture/sprite_part_list.h"
 #include "shared/sprite_part_command.h"
 #include "town/scene/resource_request_data.h"
-
-extern struct TownRecordDirectory {
-    SpriteBundle **records; /* the town player sprite's animation_resource */
-    s32 pad[2];
-} reference_tile_record_directory_alias;
 
 extern SpritePartCommand *pending_record_value[3];
 

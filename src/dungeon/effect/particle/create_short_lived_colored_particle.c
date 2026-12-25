@@ -16,7 +16,7 @@ void create_short_lived_colored_particle(ObjectNodeHeader *source, s16 duration,
     SpriteFrameState *sprite;
     ColoredLinearParticleBody *effect_state;
     ObjectNodeHeader *effect;
-    effect = allocate_flagged_object_node(0x212);
+    effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != 0) {
         effect->update_callback = tick_colored_linear_effect;
         effect->position->x.w.i =

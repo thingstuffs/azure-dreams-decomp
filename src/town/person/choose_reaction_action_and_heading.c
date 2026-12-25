@@ -2,6 +2,7 @@
 #include "shared/entity.h"
 #include "engine/window.h"
 #include "town/person.h"
+#include "shared/direction.h"
 
 
 /* Choose a random action and an in-bounds heading, then dispatch the action. */
@@ -29,7 +30,7 @@ void choose_reaction_action_and_heading(TownObjectRecord *actor, ObjectPosition 
                 s32 center_x = actor->origin_x;
                 x_radius = actor->roam_range_x;
                 if (motion->x.w.i < (center_x + x_radius)) {
-                    actor->heading = 0x400;
+                    actor->heading = ANGLE_QUARTER_TURN;
                     break;
                 }
                 continue;
@@ -47,7 +48,7 @@ void choose_reaction_action_and_heading(TownObjectRecord *actor, ObjectPosition 
                 s32 center_x = actor->origin_x;
                 s32 lower_x_radius = actor->roam_range_x;
                 if ((center_x - lower_x_radius) < motion->x.w.i) {
-                    actor->heading = 0xC00;
+                    actor->heading = 3 * ANGLE_QUARTER_TURN;
                     break;
                 }
                 continue;
@@ -55,7 +56,7 @@ void choose_reaction_action_and_heading(TownObjectRecord *actor, ObjectPosition 
             center_y = actor->origin_y;
             lower_y_radius = actor->roam_range_y;
             if ((center_y - lower_y_radius) < motion->y.w.i) {
-                actor->heading = 0x800;
+                actor->heading = ANGLE_HALF_TURN;
                 break;
             }
             continue;

@@ -38,8 +38,8 @@ void wait_for_barong_activity(ActorRecord *body, ObjectPosition *unused_position
             body->action_timer = 0;
 
             animation->frameTable = direction_table;
-            data_page = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-            select_sprite_entry(animation, direction_table[data_page & 7], 0);
+            data_page = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+            select_sprite_entry(animation, direction_table[data_page & DIRECTION_MASK], 0);
             advance_status_timers(actor);
             actor->pending_turn_updates -= 1;
             action_data->activity_counts.parts.pending_action_count += 1;

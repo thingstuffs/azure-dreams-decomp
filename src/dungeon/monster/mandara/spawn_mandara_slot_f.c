@@ -32,8 +32,6 @@ ActorRecord *create_mandara_actor_with_parts(s16 spawn_flags, s16 tile_x, s16 ti
 {
     ActorRecord *work;
     ObjectNodeHeader *obj;
-    s32 object_type;
-    ObjectNodeHeader **list_head;
     SpriteFrameState *part_b;
     s16 saved_flags;
     s32 kind;
@@ -47,9 +45,7 @@ ActorRecord *create_mandara_actor_with_parts(s16 spawn_flags, s16 tile_x, s16 ti
     ActorRecord *pin_actor;
 
     work = 0;
-    object_type = 0x112;
-    list_head = &scene_object_list_anchor.next;
-    obj = allocate_list_node(object_type, list_head);
+    obj = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     saved_flags = spawn_flags;
     if (obj != 0) {
         work = NODE_BODY(obj);

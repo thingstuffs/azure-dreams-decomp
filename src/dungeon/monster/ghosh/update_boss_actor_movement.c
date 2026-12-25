@@ -47,7 +47,7 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
 
     if (entity->flags14 & ACTOR_EVENT_PENDING) {
         entity->flags14 &= ~ACTOR_EVENT_PENDING;
-        queue_pool_service_script(&ghosh_boss_flag_event_script);
+        queue_pool_service_script(ghosh_boss_flag_event_script);
         entity->pending_turn_updates = 0;
         entity->action_phase = 0;
         entity->movement_queue_state &= PATH_LENGTH_MASK;

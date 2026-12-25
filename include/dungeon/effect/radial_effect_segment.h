@@ -14,10 +14,7 @@ typedef struct RadialEffectSegmentBody {
     u8 pad_18[0x2C];
     s16 x[4];
     s16 y[4];
-    s16 unk_54;
-    s16 unk_56;
-    s16 unk_58;
-    s16 unk_5A;
+    s16 z[4];
 } RadialEffectSegmentBody;
 
 #endif

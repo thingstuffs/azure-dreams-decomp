@@ -39,7 +39,7 @@ void bob_entity_and_dispatch_handler(TownObjectRecord *entity, SceneCollider *se
  * countdown expiry. On success updates slot/type flags and clears the linked signal; otherwise
  * restores saved X/Y and initializes the type-dependent motion state.
  */
-void move_entity_toward_view_reference(TownObjectRecord *entity, TownObjectRecord *state, ObjectPosition *motion, SpriteFrameState *sprite) {
+void move_entity_toward_view_reference(TownObjectRecord *entity, MovingCollider *collider, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 result[5];
     TownSpawnEntry *spawn_entry;
     TownSpawnEntry *cleared_entry;
@@ -56,7 +56,7 @@ void move_entity_toward_view_reference(TownObjectRecord *entity, TownObjectRecor
     entity->timer--;
     if (entity->timer <= 0) {
         slot = entity->item_slot;
-        if (remove_object_if_item_found(entity, state, motion, sprite, result) != 0) {
+        if (remove_object_if_item_found(entity, collider, motion, sprite, result) != 0) {
             if (entity->item.kind == ITEM_KIND_FAMILIAR) {
                 GameState *game = GAME_STATE;
                 s32 record_index = game->town_monster_entries[slot].flags & TOWN_MONSTER_RECORD_MASK;
@@ -81,7 +81,7 @@ void move_entity_toward_view_reference(TownObjectRecord *entity, TownObjectRecor
         motion->y.v = 0;
         motion->x.w.i = entity->origin_x;
         motion->y.w.i = entity->origin_y;
-        start_entity_bob(entity, state, motion, sprite);
+        start_entity_bob(entity, collider, motion, sprite);
     }
 }
 
@@ -89,11 +89,11 @@ void move_entity_toward_view_reference(TownObjectRecord *entity, TownObjectRecor
  * Sets both state bytes, clears all motion deltas, sets Z to -0x200000, and installs bob_entity_and_dispatch_handler
  * with a random 12-bit phase. Selects variant 0x58 for type 0x12 or 0x59 otherwise.
  */
-void start_entity_bob(TownObjectRecord *entity, TownObjectRecord *state, ObjectPosition *position, SpriteFrameState *unused_sprite)
+void start_entity_bob(TownObjectRecord *entity, MovingCollider *collider, ObjectPosition *position, SpriteFrameState *unused_sprite)
 {
     s32 variant_id;
-    state->collider.head.mode = 1;
-    state->collider.head.active = 1;
+    collider->head.mode = 1;
+    collider->head.active = 1;
     position->velocity_x.v = 0;
     position->velocity_y.v = 0;
     position->velocity_z.v = 0;
@@ -171,7 +171,7 @@ void bob_entity_and_wait_for_event(TownObjectRecord *object, SceneCollider *even
  * countdown-driven sine wave. Restores both scales and initializes type-dependent motion when the
  * countdown expires.
  */
-void jitter_and_pulse_entity_scale(TownObjectRecord *entity, TownObjectRecord *state, ObjectPosition *position, SpriteFrameState *sprite) {
+void jitter_and_pulse_entity_scale(TownObjectRecord *entity, MovingCollider *collider, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 scale_x_wave;
     s32 scale_y_wave;
 
@@ -183,7 +183,7 @@ void jitter_and_pulse_entity_scale(TownObjectRecord *entity, TownObjectRecord *s
     entity->timer--;
     if (entity->timer <= 0) {
         sprite->scale_x = sprite->scale_y = ONE;
-        start_entity_bob(entity, state, position, sprite);
+        start_entity_bob(entity, collider, position, sprite);
     }
 }
 

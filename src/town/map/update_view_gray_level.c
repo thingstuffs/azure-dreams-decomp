@@ -19,23 +19,23 @@ void update_view_gray_level(void)
     change_mode = view_gray_command[0];
     switch (change_mode) {
     case 0:
-        channels->view.tint.parts.tint_r = 0x80;
-        channels->view.tint.parts.tint_g = 0x80;
-        channels->view.tint.parts.tint_b = 0x80;
+        channels->view.tint.parts.r = COLOR_NEUTRAL_LEVEL;
+        channels->view.tint.parts.g = COLOR_NEUTRAL_LEVEL;
+        channels->view.tint.parts.b = COLOR_NEUTRAL_LEVEL;
         view_gray_command[0] = 0;
         return;
 
     case 1:
-        channels->view.tint.parts.tint_r = 0;
-        channels->view.tint.parts.tint_g = 0;
-        channels->view.tint.parts.tint_b = 0;
+        channels->view.tint.parts.r = 0;
+        channels->view.tint.parts.g = 0;
+        channels->view.tint.parts.b = 0;
         view_gray_command[0] = 0;
         return;
 
     case 2:
-        channels->view.tint.parts.tint_r = 0x40;
-        channels->view.tint.parts.tint_g = 0x40;
-        channels->view.tint.parts.tint_b = 0x40;
+        channels->view.tint.parts.r = 0x40;
+        channels->view.tint.parts.g = 0x40;
+        channels->view.tint.parts.b = 0x40;
         view_gray_command[0] = 0;
         return;
 
@@ -56,10 +56,10 @@ void update_view_gray_level(void)
     }
 
     target_level &= 0xFF;
-    level = step_angle_toward(channels->view.tint.parts.tint_r, target_level, 8);
-    channels->view.tint.parts.tint_r = level;
-    channels->view.tint.parts.tint_g = level;
-    channels->view.tint.parts.tint_b = level;
+    level = step_angle_toward(channels->view.tint.parts.r, target_level, 8);
+    channels->view.tint.parts.r = level;
+    channels->view.tint.parts.g = level;
+    channels->view.tint.parts.b = level;
     if ((level & 0xFF) == target_level) {
         view_gray_command[0] = 0;
     }

@@ -7,11 +7,11 @@
 
 
 /* Displays a timed message and signals completion when its owner is ready. */
-void tick_scene_value_text(TownCollectionText *message)
+void tick_scene_value_text(TextGlyphBody *message)
 {
     TownCollectionSequence *owner;
 
-    owner = message->sequence;
+    owner = message->owner;
     format_decimal_field_space_padded(
         *message->value,
         strlen(message->text),

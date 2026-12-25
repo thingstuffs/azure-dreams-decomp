@@ -67,7 +67,7 @@ void initialize_settings_screen(void) {
         third_level = saved_cd_playback_volume_scale >> 7;
     }
     levels[2] = third_level;
-    SD_Call(0x200);
+    SD_Call(AUDIO_PLAY_SEQUENCE);
     StoreImage(&frame.rectangle, (u32 *)frame.palette);
     DrawSync(0);
     index = 0xFF;
@@ -111,12 +111,12 @@ void initialize_settings_screen(void) {
     heading_y = 0x44;
     frame.position.x.w.i = heading_x;
     frame.position.y.w.i = heading_y;
-    create_settings_sprite_object(&frame.position, set_value_output_position, &card_selection_display_data, settings);
+    create_settings_sprite_object(&frame.position, set_value_output_position, card_selection_display_data, settings);
     frame.label.y = 0xD0;
     frame.label.style = 1;
     frame.label.flags = 0;
     frame.label.font = 0x7C80;
-    frame.label.color = 0x808080;
+    frame.label.color = COLOR_NEUTRAL;
     frame.label.owner = settings;
     frame.label.state = 0;
     for (index = 0x1A; index >= 0; index--) {

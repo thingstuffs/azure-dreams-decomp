@@ -14,7 +14,7 @@ frame work is visible in
 | Folder group under `src/engine/` | Follow this implementation |
 | --- | --- |
 | `node/`, `object/`, `entity/` | [`allocate_list_node`](../../src/engine/node/allocate_list_node.c) links an object; [`init_monster_from_stats`](../../src/engine/entity/init_monster_from_stats.c) fills actor stats |
-| `scene/`, `resource/`, `cd/`, `runtime/` | [`load_scene_resource_group`](../../src/engine/scene/load_scene_resource_group.c), [`load_dispatch_entry_files`](../../src/engine/resource/load_dispatch_entry_files.c), [`drain_cd_command_queue`](../../src/engine/cd/drain_cd_command_queue.c) and [`set_resident_bit`](../../src/engine/runtime/set_resident_bit.c) |
+| `scene/`, `resource/`, `cd/`, `runtime/` | [`load_scene_resource_group`](../../src/engine/scene/load_scene_resource_group.c), [`load_dispatch_entry_files`](../../src/engine/resource/load_dispatch_entry_files.c), [`drain_cd_command_queue`](../../src/engine/cd/cd_command_queue.c) and [`set_resident_bit`](../../src/engine/runtime/set_resident_bit.c) |
 | `script/`, `script/vm/` | [`start_script`](../../src/engine/script/start_script.c), [`call_script`](../../src/engine/script/call_script.c), and [`script_call_service`](../../src/engine/script/vm/vm_op_call_function_table.c) (opcode 0x2E) expose script execution and dispatch |
 | `graphics/`, `camera/`, `texture/`, `sprite/`, `effect/` | The drawing path in [`update_active_nodes`](../../src/engine/node/update_active_nodes.c) calls view, map and primitive routines; [`run_image_load_commands`](../../src/engine/graphics/run_image_load_commands.c) handles image decoding/uploads |
 | `menu/`, `window/`, `message/`, `text/`, `input/` | [`create_animated_selection_menu`](../../src/engine/menu/create_animated_selection_menu.c) creates an interactive menu; [`draw_glyph_row`](../../src/engine/graphics/draw_glyph_row.c) is a small text-rendering starting point; [`update_controller_buttons_and_triggers`](../../src/engine/scene/update_controller_buttons_and_triggers.c) computes button history |
@@ -23,7 +23,7 @@ frame work is visible in
 
 The table gives routes into the folders, not a separate subsystem binary for
 each one. For actual container membership use the
-[row resolver](../SOURCE_LAYOUT.md) and [placement records](../LINK_LISTS.md).
+[row resolver](../LAYOUT.md#find-the-file-of-a-row) and [placement records](../LINK_LISTS.md).
 
 ## Object and script records
 

@@ -6,6 +6,4 @@
 
 s32 get_player_homerank(void);
 
-extern TownLookupList player_home_rank_building_ids;
-
 #endif

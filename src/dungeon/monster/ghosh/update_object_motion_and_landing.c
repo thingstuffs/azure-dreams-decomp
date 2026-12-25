@@ -103,8 +103,8 @@ mark_removed:
         direction_table = ghosh_effect_direction_offsets;
         motion->velocity_y += motion->acceleration_y;
         direction_step = &direction_table[motion->direction];
-        if (motion->tile_x + direction_step->x == position->x.w.i / 64) {
-            if (motion->tile_y + direction_step->y == position->y.w.i / 64) {
+        if (motion->tile_x + direction_step->x == position->x.w.i / TILE_SIZE) {
+            if (motion->tile_y + direction_step->y == position->y.w.i / TILE_SIZE) {
                 if ((check_left_tile_and_center_height(position->x.w.i, position->y.w.i, position->z.w.i) != 0) ||
                     sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i) >= TERRAIN_NO_FLOOR) {
                     position->x.v -= motion->velocity_x;

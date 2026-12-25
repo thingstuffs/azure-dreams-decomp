@@ -25,12 +25,12 @@ void play_replacement_effect_and_restore_tint(MonsterTintTransition *task, Objec
             return;
         }
     } else {
-        fade_state->view.tint.parts.tint_r +=
-            (0x80 - fade_state->view.tint.parts.tint_r) / task->ticks;
-        fade_state->view.tint.parts.tint_g +=
-            (0x80 - fade_state->view.tint.parts.tint_g) / task->ticks;
-        fade_state->view.tint.parts.tint_b +=
-            (0x80 - fade_state->view.tint.parts.tint_b) / task->ticks;
+        fade_state->view.tint.parts.r +=
+            (COLOR_NEUTRAL_LEVEL - fade_state->view.tint.parts.r) / task->ticks;
+        fade_state->view.tint.parts.g +=
+            (COLOR_NEUTRAL_LEVEL - fade_state->view.tint.parts.g) / task->ticks;
+        fade_state->view.tint.parts.b +=
+            (COLOR_NEUTRAL_LEVEL - fade_state->view.tint.parts.b) / task->ticks;
 
         task->ticks--;
         if (task->ticks <= 0) {

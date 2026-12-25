@@ -145,14 +145,14 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
             sprite->angle_z += 0x20;
         }
 
-        if (sprite->angle_z >= 0x1000) {
-            sprite->angle_z -= 0x1000;
+        if (sprite->angle_z >= ANGLE_FULL_TURN) {
+            sprite->angle_z -= ANGLE_FULL_TURN;
         }
 
         angle = sprite->angle_z;
-        angle -= 0x400;
+        angle -= ANGLE_QUARTER_TURN;
         if (angle < 0) {
-            angle += 0x1000;
+            angle += ANGLE_FULL_TURN;
         }
         angle = (s16)angle;
 
@@ -179,7 +179,7 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
 
         body->action_timer = 0;
         body->action_phase++;
-        sprite->angle_z = 0x800;
+        sprite->angle_z = ANGLE_HALF_TURN;
         motion->velocity_x.v = motion->velocity_y.v = 0;
         motion->x.w.i = tile_center(sprite->tile_x);
         motion->y.w.i = tile_center(sprite->tile_y);

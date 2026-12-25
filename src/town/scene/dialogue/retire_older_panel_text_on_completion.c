@@ -6,7 +6,7 @@
 #include "town/data.h"
 
 /* Clears text flag 2 after a delay, then marks the text node for removal when the linked flag is set. */
-void retire_older_panel_text_on_completion(TownCollectionText *text) {
+void old_snowball_retire_text_on_completion(TextGlyphBody *text) {
     s16 state;
     s32 remaining;
     u16 next_state;
@@ -14,7 +14,7 @@ void retire_older_panel_text_on_completion(TownCollectionText *text) {
     TownCollectionSequence *sequence;
 
     state = text->state;
-    sequence = text->sequence;
+    sequence = text->owner;
     switch (state) {
     case 0:
         remaining = --text->timer;

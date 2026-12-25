@@ -15,6 +15,7 @@ struct SoundTask;
 /* The two stream marker buffers each supply up to 16 selections.
  * Records follow the count and have variable-size payloads. */
 typedef struct AudioSelectionBlock {
+    /* PAD: Bytes 0x00-0x0F keep the layout of the loaded block. Nothing reads them. */
     u8 pad_00[0x10];
     s32 count;
     u8 records[0];

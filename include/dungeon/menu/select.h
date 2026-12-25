@@ -1,6 +1,8 @@
 #ifndef DUNGEON_OVL_1829800_H
 #define DUNGEON_OVL_1829800_H
 #include "common.h"
+#include "engine/node.h"
+#include "slus.h"
 #include "dungeon/level/direction_offsets.h"
 #include "shared/gpu_packets.h"
 #include "sdk/libgpu_packets.h"
@@ -40,12 +42,12 @@ typedef struct Objects {
     ObjectNodeHeader *extra[2]; /* the two side preview objects' nodes */
     ObjectNodeHeader *sprite; /* the blink sprite's node (create_selection_blink_sprite) */
     u8 pad_18[0x4];
-    s16 unk_1C;
-    s16 unk_1E;
-    s16 unk_20;
-    s16 unk_22;
-    s16 unk_24;
-    s16 unk_26;
+    s16 state;
+    s16 target_angle_z;
+    s16 requested_angle_z;
+    s16 move_ticks_left;
+    s16 turn_ticks_left;
+    s16 selected_slot;
 } Objects;
 
 /* Body of the selection blink sprite node: the menu it follows and the ticks left of its move. */
@@ -151,7 +153,7 @@ typedef struct {
 
 typedef struct {
     u16 idx;
-    u16 bias;
+    s16 bias; /* taken off the height of the four corners; the centre cell gets -2 with the familiar on it */
     u16 pad;
 } MenuMeshCell;
 
@@ -215,23 +217,16 @@ s32 queue_four_shaded_quadrants(MenuFadeRect *rect_arg, ObjectPosition *position
 
 #include "engine/texture.h"
 struct ObjectNodeHeader;
-extern int D_800814A0; /* object_flag_block.flags as a scalar; the member changes the order of the removal marks */
 extern s16 selection_menu_closing;
 extern u8 player_camera_reset_frames[];
 #include "engine/cd.h"
 extern void func_80042640(void *, s16);
 struct ActorRecord;
-extern void unlink_node(void *);
-extern void enqueue_script_message_command(void);
 
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/effect/tracked_sprite.h"
-void set_message_mode(int value);
-void call_message_mode_handler(void);
-void submit_script_with_registered_context(const char *text);
 extern char familiar_position_prompt_text[];
 extern MenuMeshCell menu_mesh_cells[];
-extern s16 D_8002713A[];
 #include "sdk/libgte.h"
 #include "dungeon/item.h"
 extern s32 func_800656C0();

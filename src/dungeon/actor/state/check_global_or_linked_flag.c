@@ -8,7 +8,7 @@
 
 /* Returns 1 when a Garuda may not carry the actor off: on a scripted or boss floor, or by the ability of the creature,
  * for a party member of either familiar. */
-s32 check_global_or_linked_flag_20000(ActorRecord *actor) {
+s32 is_actor_abduct_proof(ActorRecord *actor) {
     if (dungeon_floor_flags & FLOOR_NO_SPAWNS) {
         return 1;
     }

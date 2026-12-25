@@ -26,7 +26,7 @@ void get_item_name_text(DungeonItemEntry *item, char *const *fallbacks) {
         } else {
             item_text = category->records.brief[item->subtype].text_08;
         }
-        if ((item->kind == ITEM_KIND_FAMILIAR) && (record_has_type_twenty(item) != 0)) {
+        if ((item->kind == ITEM_KIND_FAMILIAR) && (is_lifted_familiar_item(item) != 0)) {
             strcpy(item_name_suffix_buffer, item_text);
             /* The three adjacent pointers start here. The last two form item_name_text_table. */
             strcpy(rindex(item_name_suffix_buffer, 0) - 0x12, item_name_suffix_texts[0]);

@@ -10,20 +10,20 @@
 #include "dungeon/level/movement_limits.h"
 
 
-
 /* Flies a thrown item from tile to tile, homes it on its landing tile and places it there, or shrinks it
  * as it falls when no landing tile is free. */
 void update_flight_landing_and_fall(WeadogFlightBody *motion, ObjectPosition *position, SpriteFrameState *sprite)
 {
     s32 first_pass;
     DungeonItemEntry command;
-    SignedPair16 tile_steps[8];
+    SignedPair16 tile_steps[8] = {
+        { 1, 0 }, { 1, 1 }, { 0, 1 }, { -1, 1 }, { -1, 0 }, { -1, -1 }, { 0, -1 }, { 1, -1 }
+    };
     s32 fall_height;
     s32 move_height;
     u16 travel_frames;
     u32 tile_distance;
 
-    __builtin_memcpy(tile_steps, weadog_slot_d_direction_steps, sizeof(tile_steps));
 
 interpolate:
     if (motion->phase == 1) {
@@ -99,8 +99,8 @@ fall:
         motion->velocity_x += motion->acceleration_x;
         position->y.v += motion->velocity_y;
         motion->velocity_y += motion->acceleration_y;
-        if (motion->spawner_tile_x + tile_steps[motion->direction].x == position->x.w.i / 64 &&
-            motion->spawner_tile_y + tile_steps[motion->direction].y == position->y.w.i / 64) {
+        if (motion->spawner_tile_x + tile_steps[motion->direction].x == position->x.w.i / TILE_SIZE &&
+            motion->spawner_tile_y + tile_steps[motion->direction].y == position->y.w.i / TILE_SIZE) {
             if (check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
                 position->z.w.i) != 0 ||
                 sample_terrain_surface_height(position->x.w.i, position->y.w.i,

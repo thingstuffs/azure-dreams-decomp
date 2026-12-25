@@ -4,7 +4,7 @@
 
 
 
-/* Check whether the selected record has identifier 0x5C. */
+/* Whether the ordered dish is the fried prawns. */
 s32 is_selected_row_id_5c(void) {
-    return scene_rows[selected_scene_row_index].unk_14 == 0x5C;
+    return restaurant_dishes[selected_dish_index].dish_number == 0x5C;
 }

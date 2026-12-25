@@ -23,7 +23,7 @@ typedef struct TownPositionState {
     /* 0x20 */ unsigned char pad_20[0x14];
     /* 0x34 */ int row_index;
     /* 0x38 */ int script_var_14;
-    /* 0x3C */ int unk_3C;
+    /* 0x3C */ int script_var_15;
     /* 0x40 */ void *default_script;
 } TownPositionState;
 
@@ -36,7 +36,12 @@ struct MapRuntimeState;
  * publishes the static town_resource_links table there (src/town/menu/window.c). The members below are typed
  * from the words of that table. */
 typedef struct TownResourceLinks {
-    /* 0x00 */ unsigned char pad_00[0x68];
+    /* 0x00 */ int *shared_words[21]; /* the 21 words that stand before the resource context, one address each in order; no
+                                       * routine is known that reads them through this table */
+    /* 0x54 */ unsigned int *town_money; /* 0x80012D5C = GameState.town_money */
+    /* 0x58 */ unsigned int *deepest_floor; /* 0x80012D60 = GameState.deepest_floor */
+    /* 0x5C */ void *empty[2]; /* zero in the table */
+    /* 0x64 */ unsigned int *event_flags; /* 0x80012D70 = GameState.event_flags */
     /* 0x68 */ struct ObjectNodeHeader *scene_anchor; /* 0x80083498 = scene_object_list_anchor; readers take its position */
     /* 0x6C */ struct ItemCategory *item_categories; /* 0x80073414 = item_category_groups (0x14-byte ItemCategory
                                                        * entries; entry +0x0C points to the category's item records) */

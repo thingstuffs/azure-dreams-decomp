@@ -1,5 +1,5 @@
 #include "engine/graphics/select_sprite_entry_api.h"
-#include "dungeon/monster/action_effects.h"
+#include "dungeon/monster/kewne.h"
 #include "shared/object_node.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_status_ids.h"
@@ -39,7 +39,7 @@ void update_entity_animation_and_color_fade(ActorRecord *body, ObjectPosition *p
         if (sprite->color.c.r >= 0x33U) {
             sprite->color.word += -0x30303;
         }
-    } else if (sprite->color.c.r < 0x80U) {
+    } else if (sprite->color.c.r < COLOR_NEUTRAL_LEVEL) {
         sprite->color.word += 0x30303;
     }
 
@@ -96,7 +96,7 @@ void update_entity_animation_and_color_fade(ActorRecord *body, ObjectPosition *p
         }
         if (flags & ACTOR_LIFTED) {
             begin_actor_move_to_target_facing(body, position, sprite, entity);
-            advance_actor_state_with_child(body, position, sprite, entity);
+            update_carried_monster(body, position, sprite, entity);
             return;
         }
         if (entity->pending_turn_updates == 0) {
@@ -141,7 +141,7 @@ void update_entity_animation_and_color_fade(ActorRecord *body, ObjectPosition *p
 
     case ACTOR_REST_END:
         if (!(sprite->flags & SPRITE_OFFSCREEN)) {
-            if (sprite->color.c.r < 0x80U) {
+            if (sprite->color.c.r < COLOR_NEUTRAL_LEVEL) {
                 return;
             }
         }

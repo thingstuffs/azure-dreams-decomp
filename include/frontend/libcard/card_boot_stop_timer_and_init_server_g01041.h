@@ -13,7 +13,6 @@ struct ObjectNodeHeader;
 #include "sdk/libgte.h"
 
 #include "slus/animation_tick_data.h"
-extern s32 D_800814A0;
 
 /* Shared import declarations; data casts preserve each measured view. */
 

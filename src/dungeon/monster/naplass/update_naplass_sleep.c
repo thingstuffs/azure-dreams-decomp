@@ -1,6 +1,6 @@
 #include "dungeon/monster/sentinel_sprite.h"
 #include "dungeon/monster/action_continuations.h"
-#include "dungeon/monster/action_entries.h"
+#include "dungeon/monster/kewne.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_status_ids.h"
 #include "dungeon/actor.h"
@@ -111,7 +111,7 @@ void update_naplass_sleep(ActorRecord *body, ObjectPosition *transform, SpriteFr
                     return;
                 }
                 body->tail.scratch.naplass.saved_facing = ((actor_state->movement_facing
-                    + ANGLE_HALF_TURN) & 0xFFF);
+                    + ANGLE_HALF_TURN) & ANGLE_MASK);
                 return;
             }
         }
@@ -130,7 +130,7 @@ void update_naplass_sleep(ActorRecord *body, ObjectPosition *transform, SpriteFr
         }
         if (action_flags & ACTOR_LIFTED) {
             begin_actor_move_to_target_facing(body, transform, sprite, actor_state);
-            advance_clown_cd_cue_effect(body, transform, sprite, actor_state);
+            update_carried_monster(body, transform, sprite, actor_state);
             return;
         }
         if (actor_state->pending_turn_updates == 0)
@@ -184,7 +184,7 @@ void update_naplass_sleep(ActorRecord *body, ObjectPosition *transform, SpriteFr
             return;
         SELECT_VIEW_FRAMES(sprite, naplass_wake_finish_direction_frames, actor_state->facing);
         body->action_phase++;
-        new_effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
+        new_effect = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
         body->action_work.effect_node = new_effect;
         /* BYTES: The action register is reused for the effect node after allocation. */
         body = new_effect;

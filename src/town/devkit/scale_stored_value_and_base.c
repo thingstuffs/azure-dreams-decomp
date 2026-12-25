@@ -2,7 +2,7 @@
 #include "town/devkit.h"
 
 
-/* Scale the stored value by eight and add the scale base word. */
+/* Turn the number of the scene resource into the address of its eight-byte table entry. */
 void scale_stored_value_and_base(void) {
-    D_80702C14[0] = (D_80702C14[0] * 8) + devkit_scale_base;
+    devkit_scene_resource_entry[0] = (devkit_scene_resource_entry[0] * 8) + devkit_scene_overlay_work.packed_index_offset;
 }

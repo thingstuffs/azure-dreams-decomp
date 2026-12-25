@@ -146,7 +146,7 @@ void process_dungeon_menu_selection(PlayerRecord *player, ObjectPosition *positi
         }
         if (is_selectable_menu_target(action_owner->tail.player.familiars[0]) != 0 ||
             is_selectable_menu_target(action_owner->tail.player.familiars[1]) != 0) {
-            initialize_action_state_29(&player->actor, position, sprite, actor);
+            begin_player_item_target_state(&player->actor, position, sprite, actor);
             return;
         }
         display_formatted_context_message(dungeon_menu_give_no_familiar_message);

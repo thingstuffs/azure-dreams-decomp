@@ -19,7 +19,7 @@ void *select_dialogue_with_flag_override(struct TownObjectSet *set, s32 check_va
 
             dialogue = &fur_shop_dialogue_flag_override_response;
         } else {
-            dialogue = select_response_by_town_state_count(set, check_value, selector);
+            dialogue = select_response_by_deepest_floor(set, check_value, selector);
         }
     }
     return dialogue;

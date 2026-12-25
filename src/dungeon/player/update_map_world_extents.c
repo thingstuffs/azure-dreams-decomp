@@ -73,7 +73,7 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
 
                        /* angle holds facing read as a u16 to match the original. */
         angle = (u16)actor->facing;
-        if ((((base_angle + signed_angle + 0x100) >> 9) & 7) == 2) {
+        if (NEAREST_DIRECTION(base_angle + signed_angle) == 2) {
             u8 *anim_table;
             SpriteFrameState *anim_sprite = sprite;
             anim_table = player_carry_frames;   /* anim_table is a separate local to match the original. */
@@ -97,9 +97,8 @@ void animate_and_display_item_use(PlayerRecord *body, ObjectPosition *target_pos
         }
 
         if (!(actor->flags1C & ACTOR_CARRYING)) {
-            void *owner_obj = NODE_HEADER(body);
             effect_obj = create_item_render_object(
-                owner_obj, body->pending_item_action, 0, 0, 0);
+                &NODE_HEADER(body)->next, body->pending_item_action, 0, 0, 0);
             if (effect_obj != 0) {
 
                 effect_obj->update_callback = update_held_item_attachment;

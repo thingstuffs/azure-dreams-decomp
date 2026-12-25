@@ -4,6 +4,7 @@
 #include "shared/tile_object.h"
 #include "dungeon/item.h"
 #include "dungeon/monster/beldo_large.h"
+#include "shared/direction.h"
 
 
 /* Returns the signed coordinate calculation result scaled down by nine bits. */
@@ -13,5 +14,5 @@ s32 get_script_actor_heading_to_player(void) {
 
     sprite = beldo_actor_nodes->sprite;
     return ((s16)get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x,
-                          reference_tile_object.tile_y, &value) >> 9);
+                          reference_tile_object.tile_y, &value) >> DIRECTION_SHIFT);
 }

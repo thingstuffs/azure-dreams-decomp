@@ -19,9 +19,9 @@ static void set_paired_entry_brightness(StorageMenuObject *menu) {
     }
     bright = &bright_entry->position->color;
     dim = &dim_entry->position->color;
-    bright->c.r = 0x80;
-    bright->c.g = 0x80;
-    bright->c.b = 0x80;
+    bright->c.r = COLOR_NEUTRAL_LEVEL;
+    bright->c.g = COLOR_NEUTRAL_LEVEL;
+    bright->c.b = COLOR_NEUTRAL_LEVEL;
     dim->c.r = 0x40;
     dim->c.g = 0x40;
     dim->c.b = 0x40;

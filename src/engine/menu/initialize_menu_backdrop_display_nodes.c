@@ -18,7 +18,7 @@ void initialize_menu_backdrop_display_nodes(SevenEntryMenuBackdropBody *body, s3
         body->nodes[i].block = &body->blocks[i];
         body->nodes[i].vector = &body->display_position.words;
     }
-    body->display_position.words.unk0 = display_vector_defaults.unk0;
-    body->display_position.words.unk4 = display_vector_defaults.unk4;
-    body->display_position.words.unk8 = display_vector_defaults.unk8;
+    body->display_position.words.rotation_xy = display_vector_defaults.rotation_xy;
+    body->display_position.words.rotation_z_offset_x = display_vector_defaults.rotation_z_offset_x;
+    body->display_position.words.offset_yz = display_vector_defaults.offset_yz;
 }

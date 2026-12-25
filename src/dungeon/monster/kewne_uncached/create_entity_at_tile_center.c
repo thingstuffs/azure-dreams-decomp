@@ -46,7 +46,7 @@ void *create_kewne_actor_at_tile(s16 entity_id, s16 tile_x, u16 tile_y, u16 spaw
         position->x.w.i = tile_center(tile_state->tile_x);
         position->y.w.i = tile_center(tile_state->tile_y);
         position->z.w.i = spawn_height;
-        entity->facing = (get_direction_toward_target_position(position) << 9);
+        entity->facing = (get_direction_toward_target_position(position) << DIRECTION_SHIFT);
         entity->species = MONSTER_KEWNE;
         entity->flags14 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
         entity->flags1C |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
@@ -65,8 +65,8 @@ void *create_kewne_actor_at_tile(s16 entity_id, s16 tile_x, u16 tile_y, u16 spaw
 /* Queues scripts for player actions and tile triggers, then updates actor callbacks, motion, and
  * animation. */
 void update_actor_scripts_and_motion(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
-    KewneFacingRemap facing_map;
-    ActorRecord *entity;
+    ActorRecord *entity = actor;
+    u16 facing_map[8] = { 4, 5, 6, 7, 0, 1, 2, 3 };
     u16 *facing_lookup;
     GameWork *flag_base;
     ActorActionHandler update_actor;
@@ -86,10 +86,8 @@ void update_actor_scripts_and_motion(ActorRecord *actor, ObjectPosition *motion,
     SpriteFrameState *nearby_tile;
     ActorRecord *facing_actor;
 
-    entity = actor;
-    facing_map = kewne_uncached_anchor_facing_remap;
     flag_base = &g_game_work;
-    facing_lookup = facing_map.directions;
+    facing_lookup = facing_map;
     if (prev_script_motion_phase != script_motion_phase) {
         prev_script_motion_phase = script_motion_phase;
     }
@@ -99,11 +97,11 @@ void update_actor_scripts_and_motion(ActorRecord *actor, ObjectPosition *motion,
     action_state = actor->tail.scratch.kewne_uncached.event_state;
     if (action_state == 2) {
         direction = get_direction_toward_target_position(motion);
-        actor->facing = (direction << 9);
+        actor->facing = (direction << DIRECTION_SHIFT);
         if ((actor->tail.scratch.kewne_uncached.event_state == action_state)
             && (dungeon_actor_ring_anchor->action_id == ACTOR_STATE_NO_OP)) {
             dungeon_actor_ring_anchor->facing =
-                (facing_lookup[direction & 7] << 9);
+                (facing_lookup[direction & DIRECTION_MASK] << DIRECTION_SHIFT);
         }
     }
     if (actor->tail.scratch.kewne_uncached.event_state == 3) {
@@ -139,15 +137,15 @@ void update_actor_scripts_and_motion(ActorRecord *actor, ObjectPosition *motion,
                 if ((actor_kind != PLAYER_STATE_MENU) && (actor_kind != PLAYER_STATE_LIFT) && !(entity->flags1C & ACTOR_LIFTED)) {
                     if ((actor->tail.scratch.kewne_uncached.event_started == 0) && !(system_update_flags & LOG_PLAYBACK)) {
                         actor->tail.scratch.kewne_uncached.event_started = 1;
-                        queue_pool_service_script(&kewne_uncached_one_shot_script);
+                        queue_pool_service_script(kewne_uncached_one_shot_script);
                         entity->pending_turn_updates = 0;
                         actor->action_phase = 0;
                         actor->tail.scratch.kewne_uncached.event_state = 2;
                         start_direction = get_direction_toward_target_position(motion);
                         facing_actor = dungeon_actor_ring_anchor;
-                        entity->facing = (start_direction << 9);
+                        entity->facing = (start_direction << DIRECTION_SHIFT);
                         if (facing_actor->action_id == ACTOR_STATE_NO_OP) {
-                            facing_actor->facing = (facing_map.directions[start_direction & 7] << 9);
+                            facing_actor->facing = (facing_map[start_direction & DIRECTION_MASK] << DIRECTION_SHIFT);
                         }
                         scripted_status_target = find_pulunpa_in_ring(entity);
                     }
@@ -156,7 +154,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor, ObjectPosition *motion,
                         if (((tile->tile_x == 0x19 && tile->tile_y == 0x5) || (tile->tile_x == 0x19 && tile->tile_y == 0x6))
                             && tile_center(tile->tile_x) == view_reference_entity.x.w.i
                             && tile_center(tile->tile_y) == view_reference_entity.y.w.i) {
-                            queue_pool_service_script(&kewne_script_flag_bit_5_pool_script);
+                            queue_pool_service_script(kewne_script_flag_bit_5_pool_script);
                             entity->pending_turn_updates = 0;
                             actor->action_phase = 0;
                             actor->tail.scratch.kewne_uncached.event_state = 1;
@@ -165,7 +163,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor, ObjectPosition *motion,
                         if (dungeon_actor_ring_anchor->action_id != PLAYER_STATE_MENU && dungeon_actor_ring_anchor->action_id != PLAYER_STATE_LIFT
                             && (prev_script_motion_phase == PLAYER_STATE_LIFT || prev_script_motion_phase == PLAYER_STATE_PUT_DOWN || prev_script_motion_phase == PLAYER_STATE_THROW
                                 || script_motion_phase == PLAYER_STATE_LIFT || script_motion_phase == PLAYER_STATE_PUT_DOWN || script_motion_phase == PLAYER_STATE_THROW)) {
-                            queue_pool_service_script(&kewne_script_flag_bit_5_pool_script);
+                            queue_pool_service_script(kewne_script_flag_bit_5_pool_script);
                             entity->pending_turn_updates = 0;
                             actor->action_phase = 0;
                             actor->tail.scratch.kewne_uncached.event_state = 1;
@@ -177,14 +175,14 @@ void update_actor_scripts_and_motion(ActorRecord *actor, ObjectPosition *motion,
                         if (((tile->tile_x == 0x2D && tile->tile_y == 0x2B) || (tile->tile_x == 0x2D && tile->tile_y == 0x2C))
                             && tile_center(tile->tile_x) == view_reference_entity.x.w.i
                             && tile_center(tile->tile_y) == view_reference_entity.y.w.i) {
-                            queue_pool_service_script(&kewne_script_flag_bit_14_pool_script);
+                            queue_pool_service_script(kewne_script_flag_bit_14_pool_script);
                             entity->pending_turn_updates = 0;
                             actor->action_phase = 0;
                             actor->tail.scratch.kewne_uncached.event_state = 1;
                             actor->tail.scratch.kewne_uncached.event_flags |= 0x4000;
                         }
                         if (dungeon_actor_ring_anchor->action_id == PLAYER_STATE_WAIT_TURN) {
-                            queue_pool_service_script(&kewne_script_flag_bit_14_pool_script);
+                            queue_pool_service_script(kewne_script_flag_bit_14_pool_script);
                             entity->pending_turn_updates = 0;
                             actor->action_phase = 0;
                             actor->tail.scratch.kewne_uncached.event_state = 1;
@@ -197,7 +195,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor, ObjectPosition *motion,
                              (tile->tile_x == 0x37 && tile->tile_y == 0xB))
                             && tile_center(tile->tile_x) == view_reference_entity.x.w.i
                             && tile_center(tile->tile_y) == view_reference_entity.y.w.i) {
-                            queue_pool_service_script(&kewne_script_flag_bit_9_pool_script);
+                            queue_pool_service_script(kewne_script_flag_bit_9_pool_script);
                             entity->pending_turn_updates = 0;
                             actor->action_phase = 0;
                             actor->tail.scratch.kewne_uncached.event_state = 1;
@@ -210,7 +208,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor, ObjectPosition *motion,
                              (tile->tile_x == 0x37 && tile->tile_y == 0x12))
                             && tile_center(tile->tile_x) == view_reference_entity.x.w.i
                             && tile_center(tile->tile_y) == view_reference_entity.y.w.i) {
-                            queue_pool_service_script(&kewne_script_flag_bit_15_pool_script);
+                            queue_pool_service_script(kewne_script_flag_bit_15_pool_script);
                             entity->pending_turn_updates = 0;
                             actor->action_phase = 0;
                             actor->tail.scratch.kewne_uncached.event_state = 1;
@@ -223,14 +221,14 @@ void update_actor_scripts_and_motion(ActorRecord *actor, ObjectPosition *motion,
                              (tile->tile_x == 0x8 && tile->tile_y == 0x1D))
                             && tile_center(tile->tile_x) == view_reference_entity.x.w.i
                             && tile_center(tile->tile_y) == view_reference_entity.y.w.i) {
-                            queue_pool_service_script(&kewne_spawn_pool_script);
+                            queue_pool_service_script(kewne_spawn_pool_script);
                             entity->pending_turn_updates = 0;
                             actor->action_phase = 0;
                             actor->tail.scratch.kewne_uncached.event_state = 1;
                             actor->tail.scratch.kewne_uncached.event_flags |= 2;
                         }
                         if (dungeon_actor_ring_anchor->action_id != PLAYER_STATE_MENU && (flag_base->pressed_buttons & PAD_CIRCLE)) {
-                            queue_pool_service_script(&kewne_spawn_pool_script);
+                            queue_pool_service_script(kewne_spawn_pool_script);
                             entity->pending_turn_updates = 0;
                             actor->action_phase = 0;
                             actor->tail.scratch.kewne_uncached.event_state = 1;
@@ -244,14 +242,14 @@ void update_actor_scripts_and_motion(ActorRecord *actor, ObjectPosition *motion,
                              (tile->tile_x == 0x20 && tile->tile_y == 0x29))
                             && tile_center(tile->tile_x) == view_reference_entity.x.w.i
                             && tile_center(tile->tile_y) == view_reference_entity.y.w.i) {
-                            queue_pool_service_script(&kewne_script_flag_bit_2_pool_script);
+                            queue_pool_service_script(kewne_script_flag_bit_2_pool_script);
                             entity->pending_turn_updates = 0;
                             actor->action_phase = 0;
                             actor->tail.scratch.kewne_uncached.event_state = 1;
                             actor->tail.scratch.kewne_uncached.event_flags |= 4;
                         }
                         if (dungeon_actor_ring_anchor->action_id != PLAYER_STATE_MENU && (flag_base->buttons & PAD_TRIANGLE)) {
-                            queue_pool_service_script(&kewne_script_flag_bit_2_pool_script);
+                            queue_pool_service_script(kewne_script_flag_bit_2_pool_script);
                             entity->pending_turn_updates = 0;
                             actor->action_phase = 0;
                             actor->tail.scratch.kewne_uncached.event_state = 1;
@@ -262,7 +260,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor, ObjectPosition *motion,
                         if (dungeon_actor_ring_anchor->action_id != PLAYER_STATE_PICKUP) {
                             for (scan_index = 0; scan_index < 0x14; scan_index++) {
                                 if (GAME_STATE->items[scan_index].kind == ITEM_KIND_SWORD && GAME_STATE->items[scan_index].subtype == 2) {
-                                    queue_pool_service_script(&kewne_script_flag_bit_4_pool_script);
+                                    queue_pool_service_script(kewne_script_flag_bit_4_pool_script);
                                     entity->pending_turn_updates = 0;
                                     actor->action_phase = 0;
                                     actor->tail.scratch.kewne_uncached.event_state = 1;
@@ -276,7 +274,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor, ObjectPosition *motion,
                         if (dungeon_actor_ring_anchor->action_id != PLAYER_STATE_PICKUP) {
                             for (scan_index = 0; scan_index < 0x14; scan_index++) {
                                 if (GAME_STATE->items[scan_index].kind == ITEM_KIND_EGG && GAME_STATE->items[scan_index].subtype == 0x15) {
-                                    queue_pool_service_script(&kewne_script_flag_bit_7_pool_script);
+                                    queue_pool_service_script(kewne_script_flag_bit_7_pool_script);
                                     entity->pending_turn_updates = 0;
                                     actor->action_phase = 0;
                                     actor->tail.scratch.kewne_uncached.event_state = 1;
@@ -290,7 +288,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor, ObjectPosition *motion,
                         if (dungeon_actor_ring_anchor->action_id != PLAYER_STATE_PICKUP) {
                             for (scan_index = 0; scan_index < 0x14; scan_index++) {
                                 if (GAME_STATE->items[scan_index].kind == ITEM_KIND_BALL && GAME_STATE->items[scan_index].subtype == 1) {
-                                    queue_pool_service_script(&kewne_script_flag_bit_8_pool_script);
+                                    queue_pool_service_script(kewne_script_flag_bit_8_pool_script);
                                     entity->pending_turn_updates = 0;
                                     actor->action_phase = 0;
                                     actor->tail.scratch.kewne_uncached.event_state = 1;
@@ -311,7 +309,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor, ObjectPosition *motion,
                              (tile->tile_x == 0x22 && tile->tile_y == 0x16))
                             && tile_center(tile->tile_x) == view_reference_entity.x.w.i
                             && tile_center(tile->tile_y) == view_reference_entity.y.w.i) {
-                            queue_pool_service_script(&kewne_script_flag_bit_6_pool_script);
+                            queue_pool_service_script(kewne_script_flag_bit_6_pool_script);
                             entity->pending_turn_updates = 0;
                             actor->action_phase = 0;
                             actor->tail.scratch.kewne_uncached.event_state = 1;
@@ -324,7 +322,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor, ObjectPosition *motion,
                              (tile->tile_x == 0x37 && tile->tile_y == 0x20))
                             && tile_center(tile->tile_x) == view_reference_entity.x.w.i
                             && tile_center(tile->tile_y) == view_reference_entity.y.w.i) {
-                            queue_pool_service_script(&kewne_script_flag_bit_10_pool_script);
+                            queue_pool_service_script(kewne_script_flag_bit_10_pool_script);
                             entity->pending_turn_updates = 0;
                             actor->action_phase = 0;
                             actor->tail.scratch.kewne_uncached.event_state = 1;
@@ -340,7 +338,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor, ObjectPosition *motion,
                              (reference_tile_object.tile_x == 0x1E && reference_tile_object.tile_y == 0x8))
                             && tile_center(reference_tile_object.tile_x) == view_reference_entity.x.w.i
                             && tile_center(reference_tile_object.tile_y) == view_reference_entity.y.w.i) {
-                            queue_pool_service_script(&kewne_script_flag_bit_11_pool_script);
+                            queue_pool_service_script(kewne_script_flag_bit_11_pool_script);
                             entity->pending_turn_updates = 0;
                             actor->action_phase = 0;
                             actor->tail.scratch.kewne_uncached.event_state = 1;
@@ -356,7 +354,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor, ObjectPosition *motion,
                              (reference_tile_object.tile_x == 0x20 && reference_tile_object.tile_y == 0x2D))
                             && tile_center(reference_tile_object.tile_x) == view_reference_entity.x.w.i
                             && tile_center(reference_tile_object.tile_y) == view_reference_entity.y.w.i) {
-                            queue_pool_service_script(&kewne_script_flag_bit_12_pool_script);
+                            queue_pool_service_script(kewne_script_flag_bit_12_pool_script);
                             entity->pending_turn_updates = 0;
                             actor->action_phase = 0;
                             actor->tail.scratch.kewne_uncached.event_state = 1;
@@ -374,7 +372,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor, ObjectPosition *motion,
                              (tile->tile_x == 0x22 && tile->tile_y == 0x12))
                             && tile_center(tile->tile_x) == view_reference_entity.x.w.i
                             && tile_center(tile->tile_y) == view_reference_entity.y.w.i) {
-                            queue_pool_service_script(&kewne_script_flag_bit_13_pool_script);
+                            queue_pool_service_script(kewne_script_flag_bit_13_pool_script);
                             entity->pending_turn_updates = 0;
                             actor->action_phase = 0;
                             actor->tail.scratch.kewne_uncached.event_state = 1;
@@ -391,7 +389,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor, ObjectPosition *motion,
                                 && abs(reference_tile_object.tile_y - nearby_tile->tile_y) < 4
                                 && tile_center(reference_tile_object.tile_x) == view_reference_entity.x.w.i
                                 && tile_center(reference_tile_object.tile_y) == view_reference_entity.y.w.i) {
-                                queue_pool_service_script(&kewne_uncached_near_pulunpa_script);
+                                queue_pool_service_script(kewne_uncached_near_pulunpa_script);
                                 entity->pending_turn_updates = 0;
                                 actor->action_phase = 0;
                                 actor->tail.scratch.kewne_uncached.event_state = 1;

@@ -34,9 +34,9 @@ void advance_turn_animation_and_restore_heading(ActorRecord *body, ObjectPositio
 
     switch (body->action_phase) {
     case KEWNE_IDLE_POSE_TURN:
-        heading = transform->facing & 0xFFF;
+        heading = transform->facing & ANGLE_MASK;
         transform->facing = heading;
-        if (((ANGLE_QUARTER_TURN - (((u16)scene_state->view.camera_rotation.parts.viewAngle + 0x100) & 0xE00)) & 0xE00) != heading) {
+        if (((ANGLE_QUARTER_TURN - (((u16)scene_state->view.camera_rotation.parts.viewAngle + ANGLE_STEP / 2) & 0xE00)) & 0xE00) != heading) {
             transform->facing = heading + ANGLE_STEP;
             return;
         }

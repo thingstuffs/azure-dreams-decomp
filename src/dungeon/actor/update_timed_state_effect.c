@@ -13,7 +13,7 @@ void update_timed_particle_arrays(ShadedVertexStripRecord *strip)
     s32 signed_value;
     s32 adjusted_value;
 
-    strip->unk_00->line_activity++;
+    strip->spell->line_activity++;
     strip->index++;
     switch (strip->type) {
     case 0:

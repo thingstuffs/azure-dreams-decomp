@@ -93,7 +93,7 @@ void choose_tyrant_move_direction(ActorRecord *body, ObjectPosition *position, S
             s32 target_y;
 
             direction = (actor->approach_direction +
-                         (primary_actor_record->facing >> 9)) & 7;
+                         (primary_actor_record->facing >> DIRECTION_SHIFT)) & DIRECTION_MASK;
             target_x = reference_tile_object.tile_x + (u16)dir_step_x[direction];
             target_y = reference_tile_object.tile_y + (u16)dir_step_y[direction];
             if ((sprite->tile_x == (u16)target_x) &&
@@ -129,7 +129,7 @@ void choose_tyrant_move_direction(ActorRecord *body, ObjectPosition *position, S
                 if (!(body->action_state_flags & TYRANT_WILD)) {
                 } else if (target_link == 0) {
                 } else if (check_diagonal_side_height(
-                         ((actor->facing >> 9) & 0xFFFF),
+                         ((actor->facing >> DIRECTION_SHIFT) & 0xFFFF),
                          sprite->tile_x, sprite->tile_y,
                          actor->ground_height - HEIGHT_STEP) != 0) {
                     target_sprite = NODE_HEADER(target_link)->sprite;
@@ -143,7 +143,7 @@ void choose_tyrant_move_direction(ActorRecord *body, ObjectPosition *position, S
                     if (probe_directional_neighbor(actor, sprite->tile_x, sprite->tile_y,
                                       actor->facing) != 0) {
                         if (check_diagonal_side_height(
-                                 ((actor->facing >> 9) & 0xFFFF),
+                                 ((actor->facing >> DIRECTION_SHIFT) & 0xFFFF),
                                  sprite->tile_x, sprite->tile_y,
                                  actor->ground_height - HEIGHT_STEP) != 0) {
                             actor->movement_queue_state &= PATH_LENGTH_MASK;
@@ -163,7 +163,7 @@ void choose_tyrant_move_direction(ActorRecord *body, ObjectPosition *position, S
                                  sprite->tile_x, sprite->tile_y,
                                  goal->tile_x, goal->tile_y) != 0) {
                             if (check_diagonal_side_height(
-                                     ((actor->facing >> 9) & 0xFFFF),
+                                     ((actor->facing >> DIRECTION_SHIFT) & 0xFFFF),
                                      sprite->tile_x, sprite->tile_y,
                                      actor->ground_height - HEIGHT_STEP) != 0) {
                                 actor->movement_queue_state &= PATH_LENGTH_MASK;

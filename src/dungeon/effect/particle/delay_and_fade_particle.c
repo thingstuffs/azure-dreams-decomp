@@ -94,8 +94,8 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
             off_y = 0;
             off_x = 0;
             do {
-                dx = ((caster_sprite->tile_x + off_x) << 6) + TILE_SIZE / 2;
-                facing_shift = ((caster_sprite->tile_y + off_y) << 6) + TILE_SIZE / 2;
+                dx = tile_center(caster_sprite->tile_x + off_x);
+                facing_shift = tile_center(caster_sprite->tile_y + off_y);
                 probe_x = (u16)dx;
                 probe_y = (u16)facing_shift;
                 ground_height = sample_terrain_surface_height(probe_x, probe_y, TERRAIN_FROM_TOP);
@@ -156,16 +156,16 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
         pixel_step_x = step_x * state;
         tile_step_y = step_y * dx;
         origin_x = caster_sprite->tile_x;
-        pix_x = (origin_x + tile_step_x) << 6;
+        pix_x = (origin_x + tile_step_x) << TILE_SHIFT;
         tile_step_x = step_y * state;
-        state = pixel_step_x + 0x20;
+        state = pixel_step_x + TILE_SIZE / 2;
         pix_x += state;
         motion->x.w.i = pix_x;
         origin_y = caster_sprite->tile_y;
         motion->velocity_x.w.i = step_x << 4;
         motion->velocity_y.w.i = step_y << 4;
-        pix_y = (origin_y + tile_step_y) << 6;
-        state = tile_step_x + 0x20;
+        pix_y = (origin_y + tile_step_y) << TILE_SHIFT;
+        state = tile_step_x + TILE_SIZE / 2;
         pix_y += state;
         motion->y.w.i = pix_y;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
@@ -180,7 +180,7 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
             motion->z.w.i = caster_node->position->z.w.i;
         }
         spawn_cb = &scene_object_list_anchor;
-        obj = allocate_list_node(0x112, spawn_cb);
+        obj = allocate_list_node(NODE_WITH_ANIMATION, spawn_cb);
         if (obj != 0) {
             ObjectPosition *spawn_position;
             SpriteFrameState *work;
@@ -225,7 +225,7 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
                 tile_y = caster_data->target_tile_y;
                 motion->velocity_x.v = motion->velocity_y.v = 0;
                 motion->y.w.i = tile_center(tile_y);
-                obj = allocate_list_node(0x112, spawn_cb);
+                obj = allocate_list_node(NODE_WITH_ANIMATION, spawn_cb);
                 if (obj != 0) {
                     ObjectPosition *spawn_position;
                     SpriteFrameState *work;
@@ -267,7 +267,7 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
                 update_particle = delay_and_fade_particle;
                 particle_anim = directional_effect_entries;
                 while (dx >= 0) {
-                    obj = allocate_list_node(0x312, &scene_object_list_anchor.next);
+                    obj = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
                     if (obj != 0) {
                         SpriteFrameState *work;
                         node_or_sprite = obj->sprite;

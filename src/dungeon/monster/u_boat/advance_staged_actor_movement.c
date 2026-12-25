@@ -190,7 +190,7 @@ void advance_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Sp
 
         timer = body->action_timer;
         if (timer != 0) {
-            distance = sprite->tile_x << 6;
+            distance = sprite->tile_x << TILE_SHIFT;
             axis_position = motion->x.w.i;
             axis_position -= TILE_SIZE / 2;
             distance -= axis_position;

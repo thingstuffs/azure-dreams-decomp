@@ -46,9 +46,9 @@ void create_scripted_ghosh_actor(s32 unused_0, s32 unused_1, s32 unused_2, s32 u
         sprite->frameTable = ghosh_frame_set_1;
         initialize_actor_sprite_and_animation(object, model, sprite, 0);
         object_state->tail.scratch.ghosh.progress.parts.unk_B6 = 1;
-        object_state->facing = 0x800;
+        object_state->facing = ANGLE_HALF_TURN;
         facing_frames = sprite->frameTable;
-        select_sprite_entry(sprite, facing_frames[VIEW_DIRECTION(0x800)], 0);
+        select_sprite_entry(sprite, facing_frames[VIEW_DIRECTION(ANGLE_HALF_TURN)], 0);
         sprite->scale_x = sprite->scale_y = ONE;
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
                       (object_state->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);

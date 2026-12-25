@@ -5,7 +5,7 @@
 #include "engine/cd_commands.h"
 
 /* Queue the sprite metadata read and the sprite image read for one resource ID. */
-void queue_entity_resource_descriptor_pair(void *metadata, void *image, u16 resource_id) {
+void queue_entity_resource_descriptor_pair(struct SpriteBundle *metadata, u8 *image, u16 resource_id) {
     Control_CD(CdlReadN, build_sprite_metadata_read_descriptor(resource_id, metadata), 0);
     Control_CD(CdlReadN, build_sprite_image_read_descriptor(resource_id, image), 0);
 }

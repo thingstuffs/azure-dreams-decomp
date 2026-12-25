@@ -50,24 +50,19 @@ typedef struct RotatingClippedSpriteBody {
 } RotatingClippedSpriteBody;
 
 typedef struct TwoRowObjectGroupBody {
-    u16 unk_00;
-    u16 unk_02;
-    u16 unk_04;
-    u16 unk_06;
+    u16 color_phase;
+    u16 countdown;
+    u16 tpage;
+    u16 clut;
     s16 row;
     s16 angle;
     s32 color_step;
-    /* UNION: update_rotating_effect_vertices steps the packed color word by color_step and tests its top byte
-     * (+3); a plain s32 with a mask does not match. */
-    union {
-        struct { s32 v; } at00;
-        struct { u8 pad[0x3]; u8 v; } at03;
-    } color;
+    SpriteColor color;
     u8 pad_14[0xC];
     SVECTOR origin;
     SVECTOR points[4];
 } TwoRowObjectGroupBody;
-void create_two_row_object_group(void *payload, s16 value_scale);
+void create_two_row_object_group(SVECTOR *origin, s16 value_scale);
 void update_rotating_effect_vertices(TwoRowObjectGroupBody *effect_data);
 s32 draw_linked_textured_quads(TwoRowObjectGroupBody *first_quad);
 typedef struct DirectionalParticleChainBody {
@@ -100,7 +95,7 @@ typedef struct DirectionalEffectWork {
     s16 ticks_left;
     s16 frame;
 } DirectionalEffectWork;
-void update_directional_actor_effect(struct DirectionalEffectWork *body, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_aimed_paralysis_spell(struct DirectionalEffectWork *body, ObjectPosition *motion, SpriteFrameState *sprite);
 
 void create_owner_linked_mirrored_sprite(SpellEffectHeader *spell, ObjectPosition *source_position, SpriteFrameState *source_sprite);
 
@@ -191,7 +186,7 @@ extern struct RECT tiled_fade_sprite_clip_rect; /* first texture rectangle of th
 
 /* Shared countdown, phase, position toggle, and linked child records for staged effects. */
 typedef struct ParticleCleanupEffectBody {
-    s16 unk_00;
+    s16 phase;
     s16 timer;
     u8 pad_04[0x6];
     s16 bob_phase;
@@ -226,18 +221,7 @@ typedef struct EightPartTexturedRibbonBody {
     s32 side_step_x;
     s32 side_step_y;
     u8 pad_64[0x10];
-    u16 unk_74;
-    u16 unk_76;
-    u16 unk_78;
-    u16 unk_7A;
-    u16 unk_7C;
-    u16 unk_7E;
-    u16 unk_80;
-    u16 unk_82;
-    u16 unk_84;
-    u16 unk_86;
-    u16 unk_88;
-    u16 unk_8A;
+    u16 vertices[4][3]; /* x, y, z of the corners: [0] and [1] start the last row of the ribbon, [2] and [3] its first */
 } EightPartTexturedRibbonBody;
 
 /* Body of one rippling screen patch the growing target spell leaves on its target: run_growing_target_effect creates it,
@@ -315,7 +299,7 @@ typedef struct LayeredSpritePulseBody {
 } LayeredSpritePulseBody;
 
 void clear_circular_list_flags(void);
-void spawn_shrinking_particles_at_tile(void *list_head, s32 x, s32 y, s16 upper_bound, s16 lower_bound);
+void spawn_shrinking_particles_at_tile(struct ActorRecord *list_head, s32 x, s32 y, s16 upper_bound, s16 lower_bound);
 
 /* A ribbon emitter's countdown, target and moving endpoints. */
 typedef struct TargetedRibbonBody {
@@ -419,7 +403,6 @@ struct ObjectNodeHeader;
 void create_jittered_child_effect(struct ObjectNodeHeader *parent, s32 effect_value, s16 effect_size,
                                   s16 offset_x, s16 offset_y, s16 offset_z);
 
-extern s32 D_8004136C;
 extern u8 color_cycling_pulse_sprite_sources[48];
 extern SpritePartCommand actor_effect_impact_sprite_commands[1];
 extern SpritePartTexture moving_effect_sprite_command;

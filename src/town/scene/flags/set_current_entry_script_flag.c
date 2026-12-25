@@ -5,15 +5,12 @@
 #include "shared/town_root.h"
 #include "town/scene.h"
 
-#include "dungeon/effect/particle/get_a_random_sign_either.h"
+#include "town/scene/object/active_sets.h"
 
 /* Pass the current object set's flag to the module's flag writer. */
 void set_current_entry_script_flag(void)
 {
-    /* Each placed copy relocates the page symbol that reaches its table slot. */
-    TownObjectSet **table_address = (TownObjectSet **)(D_80020000 - 0x3C90);
-    s32 index = town_scene_root->extra_id;
-    TownObjectSet *set = *table_address + index;
+    TownObjectSet *set = &active_object_sets[town_scene_root->extra_id];
 
     set_script_flag_bit(set->entry_flag);
 }

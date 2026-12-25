@@ -12,7 +12,7 @@ void initialize_shop_window_layout(ShopWindow *ui) {
     s32 row;
     void *header;
 
-    ui->widgets->unk_00->handler = shop_window_sprite_commands;
+    ui->widgets->window->handler = shop_window_sprite_commands;
     header = ui->header_record;
     ui->widgets->record_widget->handler = header;
     ui->widgets->record_widget->position->y = 0x2F;

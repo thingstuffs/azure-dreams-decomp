@@ -34,7 +34,7 @@ s32 queue_settings_sprite_grid(SettingsMenuBody *menu, ObjectPosition *position)
             do {
                 sprite = draw_work->draw_buffer->packetCursor;
                 draw_work->draw_buffer->packetCursor = sprite + 1;
-                sprite->color_code = 0x808080;
+                sprite->color_code = COLOR_NEUTRAL;
                 SetSprt(sprite);
                 SetShadeTex(sprite, 1);
                 sprite->x = column << 8;

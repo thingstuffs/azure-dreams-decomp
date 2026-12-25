@@ -146,8 +146,8 @@ void update_ranged_projectile_spell(DirectionalProjectileBody *effect, ObjectPos
                 step_y = 0;
                 sprite_or_step_x = 0;
                 while (distance_sum < get_spell_range(5)) {
-                    distance_x = ((owner_sprite->tile_x + sprite_or_step_x) << 6) + TILE_SIZE / 2;
-                    motion_extent = ((owner_sprite->tile_y + step_y) << 6) + TILE_SIZE / 2;
+                    distance_x = tile_center(owner_sprite->tile_x + sprite_or_step_x);
+                    motion_extent = tile_center(owner_sprite->tile_y + step_y);
                     probe_y = (u16) motion_extent;
                     probe_x = (u16)distance_x;
                     if (check_enabled_neighbor_height(probe_x, probe_y, sample_terrain_surface_height(probe_x,
@@ -175,10 +175,10 @@ void update_ranged_projectile_spell(DirectionalProjectileBody *effect, ObjectPos
             }
             target_tile = owner->target_tile_x;
 
-            frame.target_x = (target_tile << 6) + 0x20;
+            frame.target_x = tile_center(target_tile);
             target_tile = owner->target_tile_y;
 
-            frame.target_y = (target_tile << 6) + 0x20;
+            frame.target_y = tile_center(target_tile);
             if (owner->target == 0) {
                 frame.target_z.w.i = sample_terrain_surface_height(frame.target_x, frame.target_y,
                     owner_object->position->z.w.i - 0x30);
@@ -318,10 +318,10 @@ spawn_trail:
             steps_left = --effect->steps_left;
             coord = motion->x.w.i;
             if (coord < 0) {
-                coord += 0x3F;
+                coord += TILE_SIZE - 1;
             }
-            if (((coord >> 6) == owner->target_tile_x
-                    && motion->y.w.i / 64 == owner->target_tile_y
+            if (((coord >> TILE_SHIFT) == owner->target_tile_x
+                    && motion->y.w.i / TILE_SIZE == owner->target_tile_y
                     && steps_left < 0)
                 || effect->steps_left < -0x20) {
                 SpriteFrameState *visual;
@@ -340,7 +340,7 @@ spawn_trail:
                 visual->tpage_abr = BLEND_ADD;
                 target_tile = owner->target_tile_x;
 
-                motion->x.w.i = (target_tile << 6) + 0x20;
+                motion->x.w.i = tile_center(target_tile);
                 target_tile_y = owner->target_tile_y;
                 motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
                 motion->y.w.i = tile_center(target_tile_y);

@@ -108,7 +108,7 @@ void cast_dreamin_targeted_spell(ActorRecord *body, ObjectPosition *position, Sp
                 return;
             }
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            play_sound_if_enabled(0x703);
+            play_sound_if_enabled(AUDIO_SPELL_CAST);
             body->action_phase++;
             return;
         }

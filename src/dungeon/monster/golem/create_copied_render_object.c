@@ -19,7 +19,7 @@ ObjectNodeHeader *create_copied_render_object(ActorRecord *owner, ObjectPosition
     CopiedRenderObjectBody *context;
 
     owner_node = NODE_HEADER(owner);
-    object = allocate_list_node(0x312, &owner_node->next);
+    object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &owner_node->next);
     if (object != 0) {
         object->update_callback = update_copied_render_object;
         register_node(object, project_sprite_chain);

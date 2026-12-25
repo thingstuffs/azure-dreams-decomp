@@ -38,7 +38,7 @@ ObjectNodeHeader *create_random_spin_effect(FacingTravelSpell *spell, ObjectPosi
 
         part = object->sprite;
         part->color.c.r = part->color.c.g = part->color.c.b = COLOR_NEUTRAL_LEVEL;
-        part->clut = 0x7E01;
+        part->clut = CLUT_ID(16, 504);
         part->source = tinted_sprite_entries;
         part->flags = part->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         part->tpage_abr |= BLEND_ADD;

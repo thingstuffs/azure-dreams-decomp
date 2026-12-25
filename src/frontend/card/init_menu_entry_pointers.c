@@ -19,7 +19,7 @@ void init_menu_entry_pointers(CardDevDialogDisplay *dialog, s32 entry_count) {
         dialog->display_nodes[entry_index].block = &dialog->blocks[entry_index];
         dialog->display_nodes[entry_index].vector = &dialog->settings;
     }
-    dialog->settings.unk0 = menu_settings_defaults[0];
-    dialog->settings.unk4 = menu_settings_defaults[1];
-    dialog->settings.unk8 = menu_settings_defaults[2];
+    dialog->settings.rotation_xy = menu_settings_defaults[0];
+    dialog->settings.rotation_z_offset_x = menu_settings_defaults[1];
+    dialog->settings.offset_yz = menu_settings_defaults[2];
 }

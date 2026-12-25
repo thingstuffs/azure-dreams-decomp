@@ -153,7 +153,7 @@ void advance_item_action_sequence(ActorRecord *body, ObjectPosition *motion, Spr
             }
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
             create_source_positioned_object(motion, 3);
-            play_sound_if_enabled(0x703);
+            play_sound_if_enabled(AUDIO_SPELL_CAST);
             body->action_timer = 6; body->action_phase++;
             return;
         }

@@ -258,7 +258,7 @@ ordinary_cleanup:
 
             /* BYTES: without the loop that runs once, two of the values end up in swapped registers and do not match. */
             do {
-                object = allocate_flagged_object_node(0x212);
+                object = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
             } while (0);
             if (object != 0) {
                 SpriteFrameState *owner;

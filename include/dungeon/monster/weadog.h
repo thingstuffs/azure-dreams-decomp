@@ -8,8 +8,6 @@
 #include "shared/sprite_frame_state.h"
 
 extern const SignedPair16 weadog_slot_a_direction_steps[8];
-extern const SignedPair16 weadog_slot_c_direction_steps[8];
-extern const SignedPair16 weadog_slot_d_direction_steps[8];
 extern const SignedPair16 weadog_slot_f_direction_steps[8];
 extern const SignedPair16 weadog_slot_g_direction_steps[8];
 

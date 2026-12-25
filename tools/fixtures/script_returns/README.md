@@ -1,6 +1,6 @@
-This decoded census contains 2,154 value-returning call sites: 105 town blocks,
-three resident blocks and two dungeon blocks. `sites.tsv` retains the original
-identity and v15 flow evidence. Its historical return-type columns are not
+This decoded census contains the value-returning call sites of the scripts: one
+row each in `sites.tsv`, from the town, the resident executable and the dungeon.
+The table retains the original identity and v15 flow evidence. Its historical return-type columns are not
 trusted: the checker looks up the current registered C definitions, including
 retained native fragments and their complete module owners.
 

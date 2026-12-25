@@ -7,7 +7,6 @@
 #include "dungeon/effect.h"
 
 #include "dungeon/data.h"
-extern u16 child_effects_alive_count;
 
 /* Jitters the sprite around its base coordinates, cycles its commands, and fades it. */
 void jitter_effect_position_and_fade(JitterEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -23,7 +22,7 @@ void jitter_effect_position_and_fade(JitterEffectBody *effect, ObjectPosition *p
     Fixed1616 *motion_axis;
 
     anchor = effect->anchor;
-    child_effects_alive_count++;
+    child_effects_alive_count[0]++;
     if (anchor != 0) {
         position->velocity_x.w.i = anchor->x.w.i;
         position->velocity_y.w.i = effect->anchor->y.w.i;

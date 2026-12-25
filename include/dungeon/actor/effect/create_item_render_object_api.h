@@ -9,6 +9,6 @@
 /* item is the four-byte item record: every caller passes one (the player's pending or held item, a floor item,
  * the placement formal of the tile-centered and timed item effects); get_item_sprite_source reads its kind
  * and subtype. */
-ObjectNodeHeader *create_item_render_object(void *parent, DungeonItemEntry *item, s16 x, s32 y, s16 z);
+ObjectNodeHeader *create_item_render_object(ObjectNodeHeader **list_head, DungeonItemEntry *item, s16 x, s32 y, s16 z);
 
 #endif

@@ -37,7 +37,7 @@ enum AimedParalysisPhase {
 
 /* Moves a particle effect to a directional target, animates its impact, and attempts the target status
    effect. */
-void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_aimed_paralysis_spell(DirectionalEffectWork *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 mode;
     ActorRecord *actor;
     SpriteFrameState *actor_data;
@@ -178,14 +178,14 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
             effect->ticks_left = frames;
             abs_y = actor->target_tile_x;
             delta_x = motion->x.w.i;
-            abs_y <<= 6;
-            distance = abs_y + 32;
+            abs_y <<= TILE_SHIFT;
+            distance = abs_y + TILE_SIZE / 2;
             frames = (s16)frames;
             delta_x = distance - delta_x;
             delta_x /= frames;
             velocity_y = actor->target_tile_y;
-            velocity_y <<= 6;
-            abs_y = velocity_y + 32;
+            velocity_y <<= TILE_SHIFT;
+            abs_y = velocity_y + TILE_SIZE / 2;
             velocity_y = motion->y.w.i;
             state = delta_x << 16;
             motion->velocity_x.v = state;
@@ -239,9 +239,9 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                     coordinate = actor->target_tile_x;
                     particle_data = NODE_BODY(particle);
                     spark = NODE_BODY(particle);
-                    spark->x = coordinate << 6;
+                    spark->x = coordinate << TILE_SHIFT;
                     coordinate = actor->target_tile_y;
-                    spark->y = coordinate << 6;
+                    spark->y = coordinate << TILE_SHIFT;
                     spark->z = motion->z.w.i;
                     spark->owner = effect;
                     spark->state = 0;

@@ -10,9 +10,9 @@ void initialize_menu_primitive_settings(MenuDisplayNode *node, MenuDisplayBlock 
     primitive->words[1] = menu_primitive_defaults[1];
     primitive->words[2] = menu_primitive_defaults[2];
     primitive->words[3] = menu_primitive_defaults[3];
-    settings->words.unk0 = setting;
-    settings->words.unk4 = menu_settings_defaults[1];
-    settings->words.unk8 = menu_settings_defaults[2];
+    settings->words.rotation_xy = setting;
+    settings->words.rotation_z_offset_x = menu_settings_defaults[1];
+    settings->words.offset_yz = menu_settings_defaults[2];
     node->block = primitive;
     node->vector = settings;
     node->draw_commands = 0;

@@ -80,7 +80,7 @@ void *create_actor_spell_effect(ActorRecord *actor, void *record_data, s16 mode,
     u8 *effect_record = record_data;
     void *message;
     const unsigned char *name_text;
-    s32 effect_data;
+    SpellEffectUpdate update;
     s32 text_context;
     void *new_text_context;
     s32 direction_index;
@@ -98,7 +98,7 @@ void *create_actor_spell_effect(ActorRecord *actor, void *record_data, s16 mode,
     SpriteFrameState *map_state;
 
     actor_state = NODE_HEADER(actor)->sprite;
-    effect = allocate_list_node(0x12, &scene_object_list_anchor.next);
+    effect = allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
     if (effect != NULL) {
         u8 entry_variant;
 
@@ -106,15 +106,15 @@ void *create_actor_spell_effect(ActorRecord *actor, void *record_data, s16 mode,
         effect_id = effect_record[0];
         entry_variant = effect_record[1];
         current_spell_effect_variant = entry_variant;
-        effect_data = load_spell_effect_code(effect_id, effect_mode, actor->species);
-        if (effect_data == 0) {
+        update = load_spell_effect_code(effect_id, effect_mode, actor->species);
+        if (update == NULL) {
             effect_flags = effect->flags | NODE_REMOVE;
             global_flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
             effect->flags = effect_flags;
             object_flag_block.flags = global_flags;
             return NULL;
         }
-        effect->update_callback = effect_data;
+        effect->update_callback = update;
         effect_state = NODE_BODY(effect);
         effect_state->caster = actor;
         effect_state->context = action_flags;
@@ -154,8 +154,8 @@ void *create_actor_spell_effect(ActorRecord *actor, void *record_data, s16 mode,
             } else {
                 direction_index = FACING_DIRECTION(dungeon_actor_ring_anchor->facing);
                 setup_object_within_planar_range(NODE_HEADER(actor),
-                    tile_origin(map_state->tile_x) + ((s16)direction_x_offsets[direction_index] >> 1) + 0x20,
-                    tile_origin(map_state->tile_y) + ((s16)direction_y_offsets[direction_index] >> 1) + 0x20,
+                    tile_origin(map_state->tile_x) + ((s16)direction_x_offsets[direction_index] >> 1) + TILE_SIZE / 2,
+                    tile_origin(map_state->tile_y) + ((s16)direction_y_offsets[direction_index] >> 1) + TILE_SIZE / 2,
                     dungeon_actor_ring_anchor->ground_height, 8, 0x300);
             }
         }
@@ -186,18 +186,18 @@ void *create_actor_spell_effect(ActorRecord *actor, void *record_data, s16 mode,
 
 /* Caches the selection and, when it changes, queues a CD read of the new spell-effect code. */
 /* Requests changed spell-effect code from CD, sets its sound cue, and returns the loaded entry when ready. */
-s32 load_spell_effect_code(s16 selection_id, s16 alternate_table, s32 unused) {
+SpellEffectUpdate load_spell_effect_code(s16 selection_id, s16 alternate_table, s32 unused) {
     register s32 changed;
     s32 change_result;
     u32 index_hi;
     s32 doubled_index;
     s32 *selection_table;
-    s32 *resource_data;
-    s32 *message_data;
+    SpellEffectModule *module;
+    struct CdReadCommand *message_data;
     s32 message_offset;
     s32 state_value;
 
-    resource_data = SPELL_EFFECT_CODE;
+    module = SPELL_EFFECT_MODULE;
     if (spell_resource_load_state == 0) {
         changed = 0;
         if ((selection_id != (spell_effect_selector_cache & 0x3F)) ||
@@ -211,8 +211,8 @@ s32 load_spell_effect_code(s16 selection_id, s16 alternate_table, s32 unused) {
             } else {
                 message_offset = ((selection_id - 1) * 0xC) + 0x607F;
             }
-            message_data = spell_effect_module_read_descriptor;
-            pack_tagged_resource_descriptor(0xC, resource_data, message_data, message_offset);
+            message_data = &spell_effect_module_read_descriptor;
+            pack_tagged_resource_descriptor(0xC, module, message_data, message_offset);
             Control_CD(CdlReadN, message_data, 0);
             Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &spell_resource_load_state);
             spell_effect_selector_cache = selection_id | (alternate_table << 6);
@@ -235,13 +235,13 @@ s32 load_spell_effect_code(s16 selection_id, s16 alternate_table, s32 unused) {
         change_result = changed;
         if (change_result != 0) {
             spell_resource_load_state = 2;
-            return 0;
+            return NULL;
         }
     } else {
         if (spell_resource_load_state != 1) {
-            return 0;
+            return NULL;
         }
         spell_resource_load_state = 0;
     }
-    return resource_data[0];
+    return module->update;
 }

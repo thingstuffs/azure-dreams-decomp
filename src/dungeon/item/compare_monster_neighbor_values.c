@@ -2,6 +2,7 @@
 #include "dungeon/item.h"
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
+#include "shared/direction.h"
 
 /* Tests whether distinct neighboring positions share a lookup value or pass the relation check. */
 s16 test_neighbor_position_relation(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y) {
@@ -48,7 +49,7 @@ s16 test_neighbor_position_relation(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y) 
                 }
                 query_x = signed_src_x;
                 query_y = signed_src_y;
-                relation_flags = (s16)get_rounded_facing_and_rounding_flag(query_x, query_y, signed_dst_x, signed_dst_y, &relation_detail) >> 9;
+                relation_flags = (s16)get_rounded_facing_and_rounding_flag(query_x, query_y, signed_dst_x, signed_dst_y, &relation_detail) >> DIRECTION_SHIFT;
                 relation_detail = relation_flags;
                 allowed = 1;
                 if (!(relation_flags & 1)) {

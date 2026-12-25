@@ -64,7 +64,7 @@ void update_tako_minigame(TakoMinigameState *minigame)
         }
 
     case 2:
-        scene_object_payload_alias.facing = 0x400;
+        scene_object_payload_alias.facing = ANGLE_QUARTER_TURN;
         flags = minigame->flags;
 
         if (flags & 1) {
@@ -107,7 +107,7 @@ void update_tako_minigame(TakoMinigameState *minigame)
         if (minigame->timer > 0) {
             break;
         }
-        SD_Call(0xB1);
+        SD_Call(AUDIO_FADE_SEQUENCE_FAST);
 
         loop_index = 2;
         object_state = loop_index;
@@ -166,16 +166,16 @@ void update_tako_minigame(TakoMinigameState *minigame)
             GAME_STATE->tako_best_score = progress;
             if (progress < minigame->threshold) {
                 sound_set_cd_cue_parameters(0, 0x2C3D, 0x01000001, 0x01000271);
-                SD_Call(0x300);
+                SD_Call(AUDIO_PLAY_CD_CUE);
                 GAME_STATE->tako_best_score = minigame->threshold;
                 set_resident_bit(0xAE4);
             } else {
                 sound_set_cd_cue_parameters(0, 0x2C3D, 0, 0x01000290);
-                SD_Call(0x300);
+                SD_Call(AUDIO_PLAY_CD_CUE);
                 clear_resident_bit(0xAE4);
             }
             clear_alternate_texture_regions(2);
-            reference_tile_object.color.word = 0x00808080;
+            reference_tile_object.color.word = COLOR_NEUTRAL;
             NODE_MARK_REMOVE(minigame);
             break;
         }

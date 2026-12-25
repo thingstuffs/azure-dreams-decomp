@@ -16,7 +16,7 @@ void decay_gauge_counters(MenuSelectionBody *menu, struct ObjectPosition *positi
             *rotation = 0;
         }
     }
-    if ((menu->widgets->rows[SELECTION_FIRST_ENTRY + 5]->vector->words.unk0 >> 16) == 0) {
+    if ((menu->widgets->rows[SELECTION_FIRST_ENTRY + 5]->vector->words.rotation_xy >> 16) == 0) {
         menu->callback = handle_selection_menu_object_input;
     }
     handle_selection_menu_input(menu);

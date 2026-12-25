@@ -21,7 +21,6 @@
 
 #include "dungeon/actor/state.h"
 
-extern s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/item/actor_target.h"
@@ -94,7 +93,7 @@ void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *positio
                 s32 dir;
                 s16 target_heading;
 
-                dir = (actor->approach_direction + (primary_actor_record->facing >> 9)) & 7;
+                dir = (actor->approach_direction + (primary_actor_record->facing >> DIRECTION_SHIFT)) & DIRECTION_MASK;
                 heading = reference_tile_object.tile_x + dir_step_x[dir];
                 target_y = reference_tile_object.tile_y + dir_step_y[dir];
                 if (sprite->tile_x == (u16)heading && sprite->tile_y == target_y) {
@@ -120,7 +119,7 @@ void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *positio
                     actor->facing);
                 if (target != 0 && (target->flags1C & ACTOR_PLAYER_SIDE)
                     && get_actor_height_difference(target, actor) < 0x81) {
-                    if (check_diagonal_side_height(((actor->facing >> 9) & 0xFFFF),
+                    if (check_diagonal_side_height(((actor->facing >> DIRECTION_SHIFT) & 0xFFFF),
                                       sprite->tile_x, sprite->tile_y,
                                       actor->ground_height - HEIGHT_STEP) != 0) {
                         actor->movement_queue_state &= PATH_LENGTH_MASK;
@@ -139,15 +138,15 @@ void choose_heading_and_advance_actor(ActorRecord *body, ObjectPosition *positio
                     s32 relative_angle;
                     angle_delta = calculate_planar_heading(reference_tile_object.tile_x, reference_tile_object.tile_y,
                                           sprite->tile_x, sprite->tile_y);
-                    relative_angle = ((u16)primary_actor_record->facing + angle_delta) & 0xFFF;
-                    if (relative_angle > 0x400 && relative_angle < 0xC00) {
+                    relative_angle = ((u16)primary_actor_record->facing + angle_delta) & ANGLE_MASK;
+                    if (relative_angle > ANGLE_QUARTER_TURN && relative_angle < 3 * ANGLE_QUARTER_TURN) {
                         actor->approach_direction = 3;
-                    } else if (relative_angle == 0x400 || relative_angle == 0xC00) {
+                    } else if (relative_angle == ANGLE_QUARTER_TURN || relative_angle == 3 * ANGLE_QUARTER_TURN) {
                         actor->approach_direction = 1;
                     } else {
                         actor->approach_direction = 2;
                     }
-                    dir = (actor->approach_direction + (primary_actor_record->facing >> 9)) & 7;
+                    dir = (actor->approach_direction + (primary_actor_record->facing >> DIRECTION_SHIFT)) & DIRECTION_MASK;
                     heading = reference_tile_object.tile_x + dir_step_x[dir];
                     target_y = reference_tile_object.tile_y + dir_step_y[dir];
                     actor->facing = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y,

@@ -45,7 +45,6 @@
 #include "dungeon/system/random.h"
 
 
-
 struct S_8003E2D8;
 typedef struct S_8003E2D8 S_8003E2D8;
 extern s32 AddPrim(void *, void *);
@@ -104,7 +103,7 @@ void create_fullscreen_fade(s32 flag, s8 frames) {
 
     owner_body = dungeon_actor_ring_anchor;
     owner = NODE_HEADER(owner_body);
-    object = allocate_list_node(0x212, &owner->next);
+    object = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &owner->next);
     if (object != NULL) {
         state = object->sprite;
         object->update_callback = &draw_fullscreen_fade;
@@ -362,10 +361,10 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
     heading = (direction >> 9) & 7;
     x = sprite->tile_x + dir_step_x[heading] * distance;
     opposite = (heading + 4) & 7;
-    offset_x = (dir_step_x[opposite] << 5) + 0x20;
+    offset_x = (dir_step_x[opposite] << 5) + TILE_SIZE / 2;
     y = sprite->tile_y + dir_step_y[heading] * distance;
-    offset_y = (dir_step_y[opposite] << 5) + 0x20;
-    transition_effect_legacy((s16)((x << 6) + offset_x), (s16)((y << 6) + offset_y),
+    offset_y = (dir_step_y[opposite] << 5) + TILE_SIZE / 2;
+    transition_effect_legacy((s16)((x << TILE_SHIFT) + offset_x), (s16)((y << TILE_SHIFT) + offset_y),
                              (s16)(attacker->target->ground_height - 0x30), (s16)attack_elements, attacker->facing);
     return target;
 }
@@ -409,8 +408,8 @@ ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sp
     direction_index = (shifted & 0xE) >> 1;
 
     setup_object_within_planar_range(base,
-                  tile_origin(sprite->tile_x) + ((s16)direction_x_offsets[direction_index] >> 1) + 0x20,
-                  tile_origin(sprite->tile_y) + ((s16)direction_y_offsets[direction_index] >> 1) + 0x20,
+                  tile_origin(sprite->tile_x) + ((s16)direction_x_offsets[direction_index] >> 1) + TILE_SIZE / 2,
+                  tile_origin(sprite->tile_y) + ((s16)direction_y_offsets[direction_index] >> 1) + TILE_SIZE / 2,
                   actor->ground_height, 8, 0x300);
     actor->target = target;
     actor->flags14 &= ~ACTOR_ATTACK_MISSED;
@@ -503,7 +502,7 @@ ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sp
         } else {
             value = 0;
         }
-        sum = value + target->unk_70;
+        sum = value + target->evasion;
         if (((s16)sum >> 7) > 0) {
             return target;
         }
@@ -515,7 +514,6 @@ ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sp
     }
     return target;
 }
-
 
 
 /* Returns masked record flags augmented by the selected kind. */
@@ -714,8 +712,8 @@ void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power,
         position = NODE_HEADER(target)->sprite;
         direction_offset = (target->facing >> 8) & 0xE;
         transition_effect_halfwords(
-            (u16) (tile_origin(position->tile_x) + ((dir_step_x[direction_offset >> 1] * 0x20) + 0x20)),
-            (u16) (tile_origin(position->tile_y) + ((dir_step_y[direction_offset >> 1] * 0x20) + 0x20)),
+            (u16) (tile_origin(position->tile_x) + ((dir_step_x[direction_offset >> 1] * (TILE_SIZE / 2)) + TILE_SIZE / 2)),
+            (u16) (tile_origin(position->tile_y) + ((dir_step_y[direction_offset >> 1] * (TILE_SIZE / 2)) + TILE_SIZE / 2)),
             target->ground_height - 0x30,
             elements, hit_angle);
     }
@@ -772,7 +770,7 @@ void process_global_buffer_and_submit(void) {
 
 /* Update packed map levels for the current region or neighboring tiles, then submit the map. */
 void update_packed_map_levels(void) {
-    UnalignedRect map_params;
+    UnalignedRect map_params = { 768, 128, 16, 64 };
     MapGrid *grid;
     SpriteFrameState *obj;
     DungeonRoom *room;
@@ -788,7 +786,6 @@ void update_packed_map_levels(void) {
     s16 y_end;
     GameWork *gw;
 
-    map_params = tile_height_upload_rect;
     gw = &g_game_work;
     grid = &gw->map;
     obj = &reference_tile_object;
@@ -941,7 +938,7 @@ struct Other;
 
 /* Pack dungeon cell height levels into nibbles and submit the buffer. */
 void pack_and_submit_cell_height_levels(void) {
-    UnalignedRect upload_pair;
+    UnalignedRect upload_pair = { 768, 128, 16, 64 };
     MapGrid *config;
     GameWork *dungeon_data;
     u8 *buffer;
@@ -959,7 +956,6 @@ void pack_and_submit_cell_height_levels(void) {
     s32 packed_levels;
     u8 packed_empty;
     s32 value;
-    upload_pair = tile_height_upload_rect;
     buffer = packed_tile_heights;
     write_ptr = buffer;
     dungeon_data = &g_game_work;

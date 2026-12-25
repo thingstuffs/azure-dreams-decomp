@@ -1,13 +1,7 @@
 #include "common.h"
 #include "town/devkit.h"
 #include "town/data.h"
-
-typedef s32 (*TownCallback)(s32);
-typedef struct {
-    TownCallback callback[3];
-} TownCallbackTable;
-
-extern const TownCallbackTable devkit_run_length_callbacks;
+#include "town/devkit/run_length_callbacks_data.h"
 
 /* Call the callback for the number of set flags at the head of the list and return its result. */
 s32 dispatch_devkit_callback_by_run_length(void) {

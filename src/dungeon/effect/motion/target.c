@@ -148,7 +148,7 @@ s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) 
                     /* Each 0x28-byte FT4 occupies a 0x34-byte reservation here. */
                     reservation = work->draw_buffer->packetCursor;
                     work->draw_buffer->packetCursor = reservation + 1;
-                    *(u32 *)&primitive->r0 = 0x00808080;
+                    *(u32 *)&primitive->r0 = COLOR_NEUTRAL;
                     SetPolyFT4(primitive);
                     SetSemiTrans(primitive, 1);
                     primitive->tpage = GetTPage(0, 1, 0x2C0, 0x100);
@@ -186,11 +186,13 @@ s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) 
 
 /* Copies one of six table pairs into the linked record's scale fields, defaulting to pair zero. */
 void select_target_sprite_scale(ActorRecord *actor, s16 pair_index) {
-    TargetSpriteScale value_pairs[6];
+    TargetSpriteScale value_pairs[6] = {
+        { 0x1000, 0x1000 }, { 0xE10, 0x1400 }, { 0xD48, 0x1800 },
+        { 0x1000, 0xFA0 }, { 0x1800, 0xDAC }, { 0x2000, 0xBB8 }
+    };
     SpriteFrameState *linked_record;
     TargetSpriteScale *pair;
 
-    __builtin_memcpy(value_pairs, target_sprite_scale_pairs, sizeof(value_pairs));
     if ((u16)pair_index >= 6U) {
         pair_index = 0;
     }

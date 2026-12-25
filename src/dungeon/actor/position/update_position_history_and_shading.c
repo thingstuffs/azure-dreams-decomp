@@ -7,6 +7,7 @@
 #include "shared/object_flags.h"
 #include "shared/dir_step.h"
 #include "sdk/libgte.h"
+#include "dungeon/level/movement_limits.h"
 
 
 /* Updates position history, motion and shading, and flags objects whose positions have settled. */
@@ -53,16 +54,16 @@ void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *co
     if (linked_obj == 0) {
         switch (obj->state) {
         case 0:
-            direction = ((-g_game_work.view.camera_rotation.parts.viewAngle + 0x500) >> 9) & 7;
+            direction = ((-g_game_work.view.camera_rotation.parts.viewAngle + 0x500) >> DIRECTION_SHIFT) & DIRECTION_MASK;
             room = &reference_tile_object;
             x_adjust = &dir_step_x[direction];
 
-            x_target = (room->tile_x + *x_adjust) << 6;
+            x_target = (room->tile_x + *x_adjust) << TILE_SHIFT;
             x_current = obj->position.x.w.i - 0x20;
             obj->position.x.w.i += (x_target - x_current) / obj->timer;
             y_adjust = &dir_step_y[direction];
 
-            y_target = (room->tile_y + *y_adjust) << 6;
+            y_target = (room->tile_y + *y_adjust) << TILE_SHIFT;
             y_current = obj->position.y.w.i - 0x20;
             obj->position.y.w.i += (y_target - y_current) / obj->timer;
             obj->position.z.v +=
@@ -80,10 +81,10 @@ void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *co
 
             obj->timer--;
             if (obj->timer <= 0) {
-                final_coord = (room->tile_x + *x_adjust) << 6;
-                obj->position.x.w.i = final_coord + 0x20;
-                final_coord = (room->tile_y + *y_adjust) << 6;
-                obj->position.y.w.i = final_coord + 0x20;
+                final_coord = (room->tile_x + *x_adjust) << TILE_SHIFT;
+                obj->position.x.w.i = final_coord + TILE_SIZE / 2;
+                final_coord = (room->tile_y + *y_adjust) << TILE_SHIFT;
+                obj->position.y.w.i = final_coord + TILE_SIZE / 2;
                 final_z = view_reference_entity.z.w.i; obj->state++;
                 obj->position.z.w.i = final_z;
             }

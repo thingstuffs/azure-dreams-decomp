@@ -18,6 +18,7 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/level/map_cell_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "shared/audio_commands.h"
 
 /* Fade the entity to dark gray, then remove it and update its tile flags. */
 s32 fade_actor_to_removal(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *visual, ActorRecord *entity) {
@@ -37,10 +38,10 @@ s32 fade_actor_to_removal(ActorRecord *body, ObjectPosition *unused_position, Sp
             return 0;
         }
         visual->tpage_abr = BLEND_ADD;
-        visual->clut -= 0x80;
+        visual->clut -= CLUT_ROWS(2);
         visual->flags = visual->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         entity->flags1C |= ACTOR_NO_STATUS_TINT;
-        play_sound_if_enabled(0x805);
+        play_sound_if_enabled(AUDIO_DEFEAT);
         visual->color.word = COLOR_NEUTRAL;
         body->action_timer = 0x10;
         body->action_phase++;

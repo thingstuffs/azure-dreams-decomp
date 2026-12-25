@@ -12,7 +12,7 @@
 u8 *lookup_entry_with_fallback_level_20(TownObjectSet *set, s32 unused, s32 selection) {
     u8 *entry;
 
-    if (get_town_state_count() >= 0x14) {
+    if (get_deepest_floor() >= 0x14) {
         func_800179A0();
     }
     entry = apply_entry_position(&level_20_fallback_entries, &weapon_shop_required_entry_flags, set, selection);

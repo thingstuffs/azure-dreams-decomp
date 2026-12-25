@@ -49,13 +49,13 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPos
     switch (state) {
     case 0:
         target_coord_x = tile_origin(motion->target_tile_x);
-        current_coord_x = position->x.w.i - 0x20;
+        current_coord_x = position->x.w.i - TILE_SIZE / 2;
         delta_x = target_coord_x - current_coord_x;
         position->x.v +=
             (delta_x << 16) / motion->ticks_left;
 
         target_coord_y = tile_origin(motion->target_tile_y);
-        current_coord_y = position->y.w.i - 0x20;
+        current_coord_y = position->y.w.i - TILE_SIZE / 2;
         delta_y = target_coord_y - current_coord_y;
         position->y.v +=
             (delta_y << 16) / motion->ticks_left;
@@ -76,10 +76,10 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPos
         }
 
         target_coord = motion->target_tile_x;
-        target_coord = (target_coord << 6) + 0x20;
+        target_coord = (target_coord << TILE_SHIFT) + TILE_SIZE / 2;
         position->x.w.i = target_coord;
         target_coord = motion->target_tile_y;
-        target_coord = (target_coord << 6) + 0x20;
+        target_coord = (target_coord << TILE_SHIFT) + TILE_SIZE / 2;
         position->y.w.i = target_coord;
         position->z.w.i = motion->target_height;
         select_sprite_entry(sprite, 0x43, 0);

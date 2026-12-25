@@ -174,8 +174,8 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
 
     case BALOON_RIDE_POSE:
         sprite->frameTable = baloon_hop_frames;
-        facing = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-        select_sprite_entry(sprite, baloon_hop_frames[facing & 7], 0);
+        facing = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(sprite, baloon_hop_frames[facing & DIRECTION_MASK], 0);
         body->action_timer = 0;
         body->action_phase++;
         clear_player_linked_action_flags();
@@ -326,8 +326,8 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
         actor->flags1C |= ACTOR_HOVERING;
         body->action_state_flags &= ~ACTION_NO_GRAVITY;
         sprite->frameTable = baloon_default_frames;
-        facing = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-        select_sprite_entry(sprite, baloon_default_frames[facing & 7], 0);
+        facing = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
+        select_sprite_entry(sprite, baloon_default_frames[facing & DIRECTION_MASK], 0);
         sprite->frame_ticks = 1;
         body->action_work.parts.high = 0;
         body->action_count = 0;

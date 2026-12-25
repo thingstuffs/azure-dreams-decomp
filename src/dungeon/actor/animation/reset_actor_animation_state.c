@@ -60,9 +60,9 @@ void *reset_actor_animation_state(ActorRecord *body)
         object->action_callback.handler = update_actor_facing_animation;
         child->frameTable = actor_action_frames;
 
-        frame_index = (g_game_work.view.camera_rotation.parts.viewAngle + body->facing + 0x100) >> 7;
+        frame_index = (g_game_work.view.camera_rotation.parts.viewAngle + body->facing + ANGLE_STEP / 2) >> 7;
         select_record_entry_and_value(child,
-                      actor_action_frames[(frame_index >> 2) & 7], 0);
+                      actor_action_frames[(frame_index >> 2) & DIRECTION_MASK], 0);
         object->action_work.parts.ticks = 0x14;
         child->flags |= SPRITE_OFFSCREEN;
         child->clut = 0;

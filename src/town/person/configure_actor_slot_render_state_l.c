@@ -12,6 +12,6 @@
 void configure_actor_slot_66_and_render_state(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     register_object_slot_with_tables(object, 0x42, town_slot_50_shared_state_handlers, town_slot_50_shared_indexed_handlers, town_slot_50_shared_animation_tables,
                   town_slot_50_shared_descriptor);
-    sprite->clut = 0x300;
+    sprite->clut = CLUT_ROWS(12);
     sprite->flags &= ~SPRITE_OWN_CLUT;
 }

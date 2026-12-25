@@ -45,7 +45,7 @@ s32 use_item_to_apply_poison(ActorRecord *entity, DungeonItemEntry *item, s16 ac
         }
     }
     tile = NODE_HEADER(entity)->sprite;
-    spawn_randomized_particle_burst(tile_origin(tile->tile_x) | 0x20, tile_origin(tile->tile_y) | 0x20,
+    spawn_randomized_particle_burst(tile_origin(tile->tile_x) | TILE_SIZE / 2, tile_origin(tile->tile_y) | TILE_SIZE / 2,
         entity->ground_height, 0x802080, 0x20, 1);
     /*
      * BUG: set_or_clear_actor_status_slot returns a slot index (0..3), or -1 when

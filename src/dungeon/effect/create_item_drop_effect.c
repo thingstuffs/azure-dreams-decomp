@@ -12,6 +12,7 @@
 
 #include "dungeon/effect/tracked_sprite.h"
 #include "engine/menu.h"
+#include "dungeon/level/movement_limits.h"
 
 
 /* Creates and initializes an effect, or invokes its fallback if allocation fails. */
@@ -35,8 +36,8 @@ void *create_item_drop_effect(u32 x, u32 y, s32 z, DungeonItemEntry *item) {
         appearance->scale_x = appearance->scale_y = 0xC90;
         appearance->source = get_item_sprite_source(item);
         grid_position = NODE_BODY(effect);
-        grid_position->grid_x = x >> 6;
-        grid_position->grid_y = y >> 6;
+        grid_position->grid_x = x >> TILE_SHIFT;
+        grid_position->grid_y = y >> TILE_SHIFT;
         grid_position->item = *item;
         create_tracked_effect(effect, 0, 0, 0);
         play_sound_if_enabled(0x51C);

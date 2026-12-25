@@ -2,6 +2,7 @@
 #include "town/shop/item.h"
 #include "town/shop/item_menu_cursor_transition_g00601.h"
 #include "town/shop/floating_number_widget_g00612.h"
+#include "shared/direction.h"
 
 /* Copies two templates into linked records and initializes position and offset vectors. */
 void init_item_menu_list_position(ItemMenuTransition *vectors, ItemMenuDisplayLinks *config, StorageDisplayBlock *display,
@@ -14,15 +15,15 @@ void init_item_menu_list_position(ItemMenuTransition *vectors, ItemMenuDisplayLi
     display_words[0] = display_defaults->words[0];
     display_words[1] = display_defaults->words[1];
     display_words[2] = display_defaults->words[2];
-    first_word = vector_defaults->unk0;
+    first_word = vector_defaults->rotation_xy;
     display_words[3] = display_defaults->words[3];
-    position->words.unk0 = first_word;
-    position->words.unk4 = vector_defaults->unk4;
-    position->words.unk8 = vector_defaults->unk8;
+    position->words.rotation_xy = first_word;
+    position->words.rotation_z_offset_x = vector_defaults->rotation_z_offset_x;
+    position->words.offset_yz = vector_defaults->offset_yz;
     config->position = position;
     config->display = &display->display;
-    config->unk_00 = 0;
-    config->position->position.rotation_y = -0x400;
+    config->draw_commands = 0;
+    config->position->position.rotation_y = -ANGLE_QUARTER_TURN;
     config->display->x = x;
     config->display->y = y;
     config->display->depth = 0x400;

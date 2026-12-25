@@ -58,7 +58,7 @@ void advance_encounter_actor_effect_phase(ActorRecord *actor, ObjectPosition *po
             create_random_velocity_child_effect(NODE_HEADER(actor), 0xFFFFFF, 0xE, 0, 0, shrink_step);
         }
         if (actor->action_timer == 1)
-            play_sound_if_enabled(0xB1);
+            play_sound_if_enabled(AUDIO_FADE_SEQUENCE_FAST);
         phase_active = (actor->action_timer < 120);
         if (phase_active == 0) {
             actor->action_id++;
@@ -137,7 +137,7 @@ void advance_encounter_actor_effect_phase(ActorRecord *actor, ObjectPosition *po
         s16 sprite_direction;
         s32 old_direction;
         common_page = g_game_work.view.camera_rotation.parts.viewAngle;
-        direction = (((s32)common_page + heading->facing + 0x100) >> 9) & 7;
+        direction = NEAREST_DIRECTION((s32)common_page + heading->facing);
         old_direction = actor->sprite_direction;
         sprite_direction = direction;
         if (old_direction != sprite_direction) {

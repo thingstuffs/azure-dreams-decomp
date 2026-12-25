@@ -7,6 +7,7 @@
 #include "sdk/libgpu_types.h"
 #include "sdk/libgte_matrix.h"
 #include "engine/graphics/sprite_scratch.h"
+#include "shared/vector.h"
 
 /* UNION: render_map_cell_mesh writes a vertex word to vtx and reads
  * its X and Y halves. project_and_queue_textured_quad reads both halves of the
@@ -68,6 +69,23 @@ typedef struct TerrainQuadPacket {
     ScratchPair xy3;
     Word uv3;
 } TerrainQuadPacket;
+
+/* The same with one color per corner (POLY_GT4). */
+typedef struct ShadedTexturedQuad {
+    Word tag;
+    SpriteColor color0;
+    ScratchPair xy0;
+    Word uv0;
+    SpriteColor color1;
+    ScratchPair xy1;
+    Word uv1;
+    SpriteColor color2;
+    ScratchPair xy2;
+    Word uv2;
+    SpriteColor color3;
+    ScratchPair xy3;
+    Word uv3;
+} ShadedTexturedQuad;
 
 /* Scratchpad slots of the effect renderers that project two to four world vertices with RotTransPers,
  * RotAverage3 or RotAverage4: the SVECTOR vertices at +0x64 give the screen XY words at +0xD8 (copied into the packet),

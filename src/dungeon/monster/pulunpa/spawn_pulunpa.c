@@ -30,8 +30,6 @@ ActorRecord *spawn_pulunpa_in_slot_g(s16 flags, s16 tile_x, s16 tile_y, s16 spaw
 {
     s32 kind;
     s32 random;
-    s32 alloc_id;
-    ObjectNodeHeader **list_head;
     ObjectNodeHeader *part;
     ActorRecord *work;
     ObjectPosition *coord;
@@ -39,9 +37,7 @@ ActorRecord *spawn_pulunpa_in_slot_g(s16 flags, s16 tile_x, s16 tile_y, s16 spaw
     ActorRecord *actor;
 
     work = 0;
-    alloc_id = 0x112;
-    list_head = &scene_object_list_anchor.next;
-    part = allocate_list_node(alloc_id, list_head);
+    part = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (part != 0) {
         work = NODE_BODY(part);
         work->species = MONSTER_PULUNPA;

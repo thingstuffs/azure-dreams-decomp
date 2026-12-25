@@ -11,9 +11,9 @@ void card_dev_init_view_defaults(MenuDisplayNode *node, MenuDisplayBlock *main_c
     main_config->words[1] = menu_primitive_defaults[1];
     main_config->words[2] = menu_primitive_defaults[2];
     main_config->words[3] = menu_primitive_defaults[3];
-    aux_config->words.unk0 = aux_default;
-    aux_config->words.unk4 = menu_settings_defaults[1];
-    aux_config->words.unk8 = menu_settings_defaults[2];
+    aux_config->words.rotation_xy = aux_default;
+    aux_config->words.rotation_z_offset_x = menu_settings_defaults[1];
+    aux_config->words.offset_yz = menu_settings_defaults[2];
     node->block = main_config;
     node->vector = aux_config;
     node->draw_commands = 0;

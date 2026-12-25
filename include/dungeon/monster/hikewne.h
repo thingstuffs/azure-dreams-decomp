@@ -24,7 +24,7 @@ void update_hovering_monster_recall(ActorRecord *body, ObjectPosition *position,
 void update_entity_behavior_movement_and_height(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite);
 
-void move_hikewne_to_tile(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *source, ActorRecord *target);
+void walk_hovering_monster_to_tile(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *source, ActorRecord *target);
 
 void update_hikewne_actor_behavior(ActorRecord *actor_arg, ObjectPosition *context_arg, SpriteFrameState *sprite_arg, ActorRecord *actor);
 
@@ -58,14 +58,15 @@ void func_8015F854(struct ActorRecord *, struct ObjectPosition *, struct SpriteF
 s16 func_8016066C(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, s32);
 s16 func_80173EAC(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *, s32);
 
-/* ActorRecord.action_phase of ACTOR_STATE_ASLEEP; Beldo uses the same routine. */
-enum HikewneSleepPhase {
-    HIKEWNE_SLEEP_BEGIN = 0, /* wait for the end of the running frames */
-    HIKEWNE_SLEEP_SINK = 1, /* wait for the height to reach 0 */
-    HIKEWNE_SLEEP_LIE_DOWN = 2, /* wait three ticks */
-    HIKEWNE_SLEEP_WAIT = 3, /* wait asleep; if it is off screen when the sleep ends, give control back at once */
-    HIKEWNE_SLEEP_WAKE = 4, /* wait for the end of the first frames after the sleep */
-    HIKEWNE_SLEEP_END = 5, /* wait five ticks, then give control back */
+/* ActorRecord.action_phase of ACTOR_STATE_ASLEEP in update_sleeping_hovering_monster_with_landing, which Hikewne and
+ * Beldo share. */
+enum HoveringSleepPhase {
+    HOVERING_SLEEP_BEGIN = 0, /* wait for the end of the running frames */
+    HOVERING_SLEEP_SINK = 1, /* wait for the height to reach 0 */
+    HOVERING_SLEEP_LIE_DOWN = 2, /* wait three ticks */
+    HOVERING_SLEEP_WAIT = 3, /* wait asleep; if it is off screen when the sleep ends, give control back at once */
+    HOVERING_SLEEP_WAKE = 4, /* wait for the end of the first frames after the sleep */
+    HOVERING_SLEEP_END = 5, /* wait five ticks, then give control back */
 };
 
 #endif

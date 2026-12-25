@@ -8,5 +8,5 @@ void clear_dungeon_menu_flag(void) {
     DungeonMenuSetupBody *state;
 
     state = NODE_BODY(dungeon_menu_object);
-    state->unk_54 &= ~1;
+    state->target_display_flags &= ~1;
 }

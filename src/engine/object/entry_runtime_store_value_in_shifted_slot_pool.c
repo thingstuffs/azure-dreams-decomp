@@ -6,7 +6,7 @@
 #include "engine/script.h"
 
 /* Queue a script address in variables 10 through 14, starting the service if needed. */
-s32 queue_pool_service_script(void *script) {
+s32 queue_pool_service_script(u8 *script) {
     s32 address = (s32)script;
     s32 entry_index;
 

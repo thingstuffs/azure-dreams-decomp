@@ -16,6 +16,7 @@
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/level/movement_limits.h"
+#include "shared/audio_commands.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
 /* ActorRecord.action_phase of the attack. */
@@ -63,7 +64,7 @@ void advance_nyuel_attack_lunge(ActorRecord *body, ObjectPosition *motion, Sprit
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }
-        play_sound_if_enabled(0x808);
+        play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         SELECT_VIEW_FRAMES(sprite, nyuel_frame_set_10, actor->facing);
         body->action_phase++;
         return;

@@ -67,17 +67,17 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
         if (node != 0) {
             s32 trans_z;
 
-            work->parent_vector.unk0 = node->vector->words.unk0;
-            work->parent_vector.unk4 = node->vector->words.unk4;
+            work->parent_vector.rotation_xy = node->vector->words.rotation_xy;
+            work->parent_vector.rotation_z_offset_x = node->vector->words.rotation_z_offset_x;
             parent_matrix = &work->parent_matrix;
-            work->parent_vector.unk8 = node->vector->words.unk8;
-            work->translation.vx = node->block->fields.x + (work->parent_vector.unk4 >> 16);
-            work->translation.vy = node->block->fields.y + (s16)work->parent_vector.unk8;
-            trans_z = node->block->fields.depth + (work->parent_vector.unk8 >> 16);
+            work->parent_vector.offset_yz = node->vector->words.offset_yz;
+            work->translation.vx = node->block->fields.x + (work->parent_vector.rotation_z_offset_x >> 16);
+            work->translation.vy = node->block->fields.y + (s16)work->parent_vector.offset_yz;
+            trans_z = node->block->fields.depth + (work->parent_vector.offset_yz >> 16);
             /* BYTES: two components are copied as one word; copied as members they are stored as halfwords. */
-            *(u32 *)&work->rotation.vx = work->parent_vector.unk0;
+            *(u32 *)&work->rotation.vx = work->parent_vector.rotation_xy;
             /* BYTES: two components are copied as one word; copied as members they are stored as halfwords. */
-            *(u32 *)&work->rotation.vz = work->parent_vector.unk4;
+            *(u32 *)&work->rotation.vz = work->parent_vector.rotation_z_offset_x;
             work->translation.vz = trans_z;
             RotMatrix(&work->rotation, parent_matrix);
             TransMatrix(parent_matrix, &work->translation);
@@ -100,13 +100,13 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
                 work->block.words[2] = node->block->words[2];
                 work->block.words[3] = node->block->words[3];
                 /* BYTES: two components are copied as one word; copied as members they are stored as halfwords. */
-                *(u32 *)&work->rotation.vx = node->vector->words.unk0;
+                *(u32 *)&work->rotation.vx = node->vector->words.rotation_xy;
                 /* BYTES: two components are copied as one word; copied as members they are stored as halfwords. */
-                *(u32 *)&work->rotation.vz = node->vector->words.unk4;
+                *(u32 *)&work->rotation.vz = node->vector->words.rotation_z_offset_x;
                 RotMatrix(&work->rotation, node_matrix);
-                work->translation.vx = (node->vector->words.unk4 >> 16);
-                work->translation.vy = (s16)node->vector->words.unk8;
-                work->translation.vz = (node->vector->words.unk8 >> 16) + work->block.fields.depth;
+                work->translation.vx = (node->vector->words.rotation_z_offset_x >> 16);
+                work->translation.vy = (s16)node->vector->words.offset_yz;
+                work->translation.vz = (node->vector->words.offset_yz >> 16) + work->block.fields.depth;
                 TransMatrix(node_matrix, &work->translation);
                 CompMatrix(&work->parent_matrix, node_matrix, sprite_matrix);
                 work->block_scale.vx = work->block.fields.scale_x;
@@ -126,12 +126,12 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
                     command_payload = ((u32 *)&work->command)[2] = ((u32 *)cmd)[2];
                     if (command_payload != 0) {
                         if (work->command.flags & 1) {
-                            s16 cx = work->block.fields.x - work->command.offset_x - work->translation.vx - ((u32)work->parent_vector.unk4 >> 16);
+                            s16 cx = work->block.fields.x - work->command.offset_x - work->translation.vx - ((u32)work->parent_vector.rotation_z_offset_x >> 16);
                             work->corners[0].vx = work->corners[2].vx = cx;
                             cx -= work->command.width;
                             work->corners[1].vx = work->corners[3].vx = cx;
                         } else {
-                            s16 cx = work->block.fields.x + work->command.offset_x - work->translation.vx - ((u32)work->parent_vector.unk4 >> 16);
+                            s16 cx = work->block.fields.x + work->command.offset_x - work->translation.vx - ((u32)work->parent_vector.rotation_z_offset_x >> 16);
                             work->corners[0].vx = work->corners[2].vx = cx;
                             cx += work->command.width;
                             work->corners[1].vx = work->corners[3].vx = cx;
@@ -139,13 +139,13 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
 
                         if (work->command.flags & 2) {
                             s16 cy = work->block.fields.y - work->command.offset_y - work->translation.vy
-                                - work->parent_vector.unk8;
+                                - work->parent_vector.offset_yz;
                             work->corners[0].vy = work->corners[1].vy = cy;
                             cy -= work->command.height;
                             work->corners[2].vy = work->corners[3].vy = cy;
                         } else {
                             s16 cy = work->block.fields.y + work->command.offset_y - work->translation.vy
-                                - work->parent_vector.unk8;
+                                - work->parent_vector.offset_yz;
                             work->corners[0].vy = work->corners[1].vy = cy;
                             cy += work->command.height;
                             work->corners[2].vy = work->corners[3].vy = cy;

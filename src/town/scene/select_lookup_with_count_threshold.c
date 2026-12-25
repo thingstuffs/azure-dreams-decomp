@@ -12,12 +12,12 @@ void *select_lookup_with_count_threshold(struct TownObjectSet *set, s32 check_va
         return &scene_result_fallback;
     }
     response = apply_entry_position(&fur_shop_count_threshold_response_entries, &scene_override_context, set, selector);
-    if (get_town_state_count() >= 10) {
+    if (get_deepest_floor() >= 10) {
         func_80019880();
         response = &fur_shop_count_threshold_response;
     }
     if (resolve_entry_flag(&fur_shop_count_threshold_response_entries, set, selector) != 0) {
-        response = select_response_by_town_state_count(set, check_value, selector);
+        response = select_response_by_deepest_floor(set, check_value, selector);
     }
     return response;
 }

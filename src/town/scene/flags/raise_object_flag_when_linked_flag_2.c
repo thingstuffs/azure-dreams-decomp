@@ -6,7 +6,7 @@
 #include "shared/object_node_flags.h"
 
 /* Retire a waiting label once the controller marks the scene complete. */
-void raise_object_flag_when_linked_flag_2(FallingSceneLabel *label) {
+void old_mole_retire_label_on_completion(TextGlyphBody *label) {
     FallingSceneController *owner;
 
     owner = label->owner;

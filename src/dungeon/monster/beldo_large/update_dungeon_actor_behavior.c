@@ -21,7 +21,7 @@
 void update_beldo_particle_burst(EncounterBurstBody *effect) {
     ActorRecord *beldo;
     s16 center[4];
-    RECT clip;
+    RECT clip = { 832, 256, 64, 64 };
     ObjectNodeHeader *burst_context;
     ActorRecord *render_state;
     SpriteFrameState *particle;
@@ -41,7 +41,6 @@ void update_beldo_particle_burst(EncounterBurstBody *effect) {
     s32 early_count;
     u32 flag_mask;
 
-    clip = beldo_burst_sprite_clip_rect;
     burst_context = &scene_object_list_anchor;
     state = effect->phase;
     render_state = NODE_BODY(burst_context);

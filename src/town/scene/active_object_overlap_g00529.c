@@ -1,6 +1,7 @@
 /* Active object overlap. */
 #include "town/scene/active_object_overlap_g00529.h"
 #include "town/scene.h"
+#include "shared/direction.h"
 
 /*
  * Adds each box origin to its supplied offset and returns one only when all three inclusive
@@ -24,7 +25,7 @@ s32 offset_boxes_overlap(CollisionBounds *box_a, ObjectPosition *position_a, Col
 
 /* Checks whether the low 12-bit values differ by at most 511. */
 s32 is_angle_within_tolerance(s32 value_a, s32 value_b) {
-    return (u32) (((value_a & 0xFFF) - (value_b & 0xFFF)) + 0x1FF) < 0x3FFU;
+    return (u32) (((value_a & ANGLE_MASK) - (value_b & ANGLE_MASK)) + 0x1FF) < 0x3FFU;
 }
 
 /*

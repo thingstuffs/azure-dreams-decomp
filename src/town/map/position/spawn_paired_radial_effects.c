@@ -8,10 +8,9 @@
 
 /* Process a position and its raised copy using a local vector pair. */
 void spawn_paired_radial_effects(struct TownObjectRecord *unused_owner, ObjectPosition *position) {
-    RadialSpreadPair pair;
+    RadialSpreadPair pair = { { 32, 0, 0 }, { 0, 0, 0 } };
     ObjectPosition raised_pos;
 
-    pair = paired_radial_effect_spreads;
     raised_pos.x.v = position->x.v;
     raised_pos.y.v = position->y.v;
     raised_pos.z.v = position->z.v + 0x100000;

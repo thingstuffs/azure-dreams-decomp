@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_list.h"
 #include "shared/object_node.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
@@ -52,7 +53,7 @@ void update_attached_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
         motion->z.w.i -= 0x80;
         effect->bounce_velocity.at00.v = 0x200000;
         sprite->scale_x = sprite->scale_y = ONE;
-        register_node(NODE_HEADER(effect), attached_fade_draw_address);
+        register_node(NODE_HEADER(effect), project_and_draw_sprite_node_chain);
         effect->phase_ticks = 0x10;
         effect->phase++;
     /* fallthrough */
@@ -60,7 +61,7 @@ void update_attached_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
         fade_frames = --effect->phase_ticks;
         if (fade_frames > 0) {
             brightness = sprite->color.c.b;
-            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness + ((0x80 - brightness) / fade_frames);
+            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness + ((COLOR_NEUTRAL_LEVEL - brightness) / fade_frames);
         } else {
             effect->phase++;
         }

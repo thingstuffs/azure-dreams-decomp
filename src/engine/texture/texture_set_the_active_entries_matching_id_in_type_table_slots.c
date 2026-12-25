@@ -10,12 +10,12 @@
  */
 void set_animation_child_source(SpriteFrameState *sprite, void *source, s32 entry_id) {
     SpriteBundle **resource = sprite->animation_resource;
-    SpritePartListEntry *entry = (SpritePartListEntry *)&(*resource)->parts.list[(*resource)->parts.index];
+    AnimationFrameEntry *entry = (AnimationFrameEntry *)&(*resource)->parts.list[(*resource)->parts.index];
     SpritePartCommand *part;
 
     for (; entry < (*resource)->parts.listEnd; entry++) {
         if (entry->kind == 2) {
-            part = entry->parts;
+            part = entry->source;
             do {
                 if ((part->flags & 0x20) && (s16)part->clut == entry_id) {
                     part->data.callback = source;

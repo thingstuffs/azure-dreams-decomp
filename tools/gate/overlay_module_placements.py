@@ -493,7 +493,7 @@ def build(p, m, out, root):
     if (any(syms.get(a['function']) != a['vma'] + a.get('body_offset', 0) for a in p['projected'] if 'function' in a)
             or any(syms.get(d['symbol']) != d['vma'] + displacement for d in m['owned_data'] if d.get('symbol'))):
         raise ValueError('natural complete-TU destination addresses differ')
-    if 'allocations' in p and any(syms.get(slot['symbol']) != a['vma'] + slot['offset'] for a in p['allocations'] for slot in a.get('slots', [])):
+    if 'allocations' in p and any(syms.get(slot['symbol']) != a['vma'] + slot['offset'] for a in p['allocations'] for slot in a.get('slots', []) if 'symbol' in slot):
         raise ValueError('natural destination storage symbol addresses differ')
     blob = (out / 'placement.bin').read_bytes()
     if blob != retail(p, root):

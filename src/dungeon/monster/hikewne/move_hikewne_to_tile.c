@@ -10,7 +10,7 @@
 #include "dungeon/actor/spend_actor_mp_api.h"
 
 /* Selects the state table after a successful target check and applies the flagged offset. */
-void move_hikewne_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+void walk_hovering_monster_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     if (update_actor_movement_to_tile(body, motion, sprite, actor) != 0) {
         spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
         advance_status_timers(actor);

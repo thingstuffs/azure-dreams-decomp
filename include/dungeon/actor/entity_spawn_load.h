@@ -27,7 +27,6 @@ typedef MonsterFactory SpawnFunc;
 
 extern s32 Control_CD(s32 event_code, void *event_data, void *payload);
 #include "engine/entity.h"
-extern void copy_entity_record();
 #include "engine/node.h"
 #include "engine/resource.h"
 #include "engine/graphics.h"

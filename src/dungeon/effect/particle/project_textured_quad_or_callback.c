@@ -575,7 +575,7 @@ void create_terrain_seeking_point_effect(
     u16 jitter;
     u16 effect_pos;
 
-    effect_obj = allocate_list_node(0x211, &source_obj->next);
+    effect_obj = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &source_obj->next);
     if (effect_obj != NULL) {
         effect_obj->update_callback = advance_point_effect_toward_terrain;
         jitter = rand() & 0x1F;
@@ -780,7 +780,7 @@ void update_effect_quad_and_completion(RotatingEffectQuadBody *effect, ObjectPos
         next_angle = angle - 0x64;
         effect->angle = next_angle;
         if (next_angle < 0) {
-            effect->angle = next_angle + 0x1000;
+            effect->angle = next_angle + ANGLE_FULL_TURN;
         }
         if (owner->spell.phase < WATER_PROTECT_WAIT_BURST) {
             return;
@@ -911,7 +911,7 @@ L0_adjust_z:
         effect->spell.phase++;
         for (i = 0; i < 8; i++) {
             ObjectNodeHeader *spawn;
-            spawn = allocate_flagged_object_node(0x12);
+            spawn = allocate_flagged_object_node(NODE_WITH_SPRITE);
             if (spawn != 0) {
                 s32 scale;
                 s32 alpha;
@@ -942,7 +942,7 @@ L0_adjust_z:
                 work = spawn->sprite;
                 scale = ONE;
                 work->scale_x = work->scale_y = scale;
-                alpha = 0x80;
+                alpha = COLOR_NEUTRAL_LEVEL;
                 work->color.c.r = work->color.c.g = work->color.c.b = alpha;
                 quad->sprite_source = animated_effect_burst_sprite_source;
                 work->source = &quad->sprite_source;
@@ -1017,7 +1017,7 @@ L1_calc:
             effect->sprite_part.u0 -= 0x18;
             effect->flicker_phase = 0;
         }
-        second_spawn = allocate_flagged_object_node(0x12);
+        second_spawn = allocate_flagged_object_node(NODE_WITH_SPRITE);
         if (second_spawn != 0) {
             particle = NODE_BODY(second_spawn);
             sphere = particle;

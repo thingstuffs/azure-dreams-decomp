@@ -47,7 +47,7 @@ void update_rotating_fading_effect(RandomizedTargetEffectBody *effect, ObjectPos
     effect->elapsed_ticks++;
     sprite->angle_z += 0x10;
     rot = sprite->angle_z;
-    sprite->angle_z = rot & 0xFFF;
+    sprite->angle_z = rot & ANGLE_MASK;
     switch (effect->phase) {
     case 0:
         if (effect->elapsed_ticks < effect->delay_ticks) {
@@ -184,7 +184,7 @@ ObjectNodeHeader *create_randomized_target_effect(TargetTravelStatusBody *owner,
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0xFF;
         sprite->scale_x = sprite->scale_y = 0x300;
         sprite->angle_z = rand() % 0x1000;
-        sprite->clut = 0x7E06;
+        sprite->clut = CLUT_ID(96, 504);
         sprite->source = randomized_target_effect_sprite_source;
         sprite->flags |= SPRITE_OWN_CLUT;
         sprite->tpage_abr |= BLEND_ADD_QUARTER;
@@ -214,7 +214,7 @@ enum TargetTravelSpellPhase {
    completion. */
 void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     ObjectPosition fallback;
-    GteOffset offset;
+    SVECTOR offset;
     ObjectPosition *destination;
     s32 target_x_dist;
     s32 index;
@@ -238,7 +238,7 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
     case TARGET_TRAVEL_AT_CASTER:
         source_record = NODE_HEADER(source);
         source_info = source_record->sprite;
-        if (resolve_record_orientation_or_fallback(source_info->source, source_info, &offset.orientation, 0) == 0) {
+        if (resolve_record_orientation_or_fallback(source_info->source, source_info, &offset, 0) == 0) {
             if (!(source_record->sprite->flags & SPRITE_OFFSCREEN)) {
                 effect->active_children = 0;
                 return;
@@ -249,9 +249,9 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
         motion->y.w.i = source_pos->y.w.i;
         motion->z.w.i = source_pos->z.w.i;
         if (!(source_record->sprite->flags & SPRITE_OFFSCREEN)) {
-            motion->x.w.i += offset.distance[0];
-            motion->y.w.i += offset.distance[1];
-            motion->z.w.i += offset.distance[2];
+            motion->x.w.i += offset.vx;
+            motion->y.w.i += offset.vy;
+            motion->z.w.i += offset.vz;
         } else {
             motion->z.w.i -= 0x40;
         }
@@ -268,21 +268,21 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
             if (target_x_dist < 0) {
                 target_x_dist = 0 - target_x_dist;
             }
-            offset.distance[0] = target_x_dist;
+            offset.vx = target_x_dist;
             axis_dist = destination->y.w.i;
             origin_coord = motion->y.w.i;
             axis_dist -= origin_coord;
             axis_dist = abs(axis_dist);
-            offset.distance[1] = axis_dist;
+            offset.vy = axis_dist;
             origin_coord = motion->z.w.i;
             origin_coord += 0x20;
             axis_dist = destination->z.w.i - origin_coord;
             axis_dist = abs(axis_dist);
-            offset.distance[2] = axis_dist;
+            offset.vz = axis_dist;
             effect->travel_ticks = target_x_dist;
             do {
-                if ((s16)offset.distance[index] > effect->travel_ticks) {
-                    effect->travel_ticks = offset.distance[index];
+                if ((&offset.vx)[index] > effect->travel_ticks) {
+                    effect->travel_ticks = (&offset.vx)[index];
                 }
                 index++;
             } while (index < 3);
@@ -316,7 +316,7 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
                 grid_y = path_y;
                 if (check_layer_offset_height(tile_origin(grid_x), tile_origin(grid_y),
                         source->ground_height,
-                        effect->direction << 9) != 0) {
+                        effect->direction << DIRECTION_SHIFT) != 0) {
                     break;
                 }
                 floor_height = sample_terrain_surface_height(tile_center(grid_x
@@ -338,13 +338,13 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
             dest_y = ((saved_y << 16) >> 10) + ((dir_step_y[effect->direction] + 1) << 5);
             destination->y.w.i = dest_y;
             destination->z.w.i = motion->z.w.i + 32;
-            offset.distance[0] = abs(destination->x.w.i - motion->x.w.i);
-            offset.distance[1] = abs(destination->y.w.i - motion->y.w.i);
-            offset.distance[2] = abs(destination->z.w.i - motion->z.w.i);
-            effect->travel_ticks = offset.distance[0];
+            offset.vx = abs(destination->x.w.i - motion->x.w.i);
+            offset.vy = abs(destination->y.w.i - motion->y.w.i);
+            offset.vz = abs(destination->z.w.i - motion->z.w.i);
+            effect->travel_ticks = offset.vx;
             for (index = 1; index < 3; index++) {
-                if ((s16)offset.distance[index] > effect->travel_ticks) {
-                    effect->travel_ticks = offset.distance[index];
+                if ((&offset.vx)[index] > effect->travel_ticks) {
+                    effect->travel_ticks = (&offset.vx)[index];
                 }
             }
             effect->travel_ticks = (effect->travel_ticks >> 4) + (effect->travel_ticks >> 5);

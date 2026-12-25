@@ -5,30 +5,12 @@
 #include "frontend/libcard.h"
 
 
-typedef struct {
-    u8 pad_00[4];
-    s32 field_04;
-    u8 pad_08[0x214];
-    s32 field_21C;
-    struct CardDevMenuEntry **entry_table;
-} Obj;
-
-typedef struct CardDevBackgroundObject {
-    u8 pad_00[0x0C];
-    MenuDisplayNode *sprite;
-    void (*update_callback)();
-    u8 pad_14[0x0A];
-    u16 flags;
-    Obj obj;
-} Root;
-
-/* This unit declares the static node through its entry-table slot. */
 /* Create or reset the card background object and initialize its callback. */
 void * init_card_background_object(ObjectNodeHeader *owner, s32 *selection_flag) {
-    Root *base;
+    ObjectNodeHeader *base;
     CardBackgroundBody *obj;
 
-    base = &card_background_object;
+    base = &card_background_object.node;
     obj = NODE_BODY(base);
 
     if (find_active_list_node_80047FD8(base) == 0) {
@@ -41,13 +23,13 @@ void * init_card_background_object(ObjectNodeHeader *owner, s32 *selection_flag)
     } else {
 
         card_dev_flag_object_dirty(NODE_HEADER(obj));
-        card_background_object.flags &= 0x7FFF;
+        card_background_object.node.flags &= 0x7FFF;
         bzero_8007BFE0(obj, 0x304);
     }
-    D_804F281B[0] = 8;
-    D_805030EF[0] = 8;
+    card_dev_draw_context[0].draw.b0 = 8;
+    card_dev_draw_context[1].draw.b0 = 8;
     card_background_init_entry_tables(obj, 7);
-    base->sprite = &obj->template_node;
+    base->sprite = (struct SpriteFrameState *)&obj->template_node;
     obj->template_node.next = card_background_bind_dialog_template(obj->entry_table);
     obj->selection_flag = selection_flag;
     card_dev_initialize_option_panel(obj, owner);

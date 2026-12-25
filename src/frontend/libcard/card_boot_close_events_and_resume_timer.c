@@ -17,7 +17,7 @@ void card_boot_close_events_and_resume_timer(void) {
     card_boot_close_events();
     open_timer_2_update_event();
     if (runtime_dispatch_state.mode == 1) {
-        SD_Call(0x200);
+        SD_Call(AUDIO_PLAY_SEQUENCE);
     } else {
         scene_music_hold = 0;
     }

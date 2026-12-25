@@ -24,7 +24,7 @@ void advance_beldo_large_particle(TimedOffsetMotionBody *obj, ObjectPosition *po
         NODE_MARK_REMOVE(obj);
     }
 
-    if (sprite->color.c.r < 0x80) {
+    if (sprite->color.c.r < COLOR_NEUTRAL_LEVEL) {
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = sprite->color.c.b + 8;
     }
 

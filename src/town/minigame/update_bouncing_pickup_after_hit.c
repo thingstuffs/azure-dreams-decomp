@@ -15,18 +15,15 @@
 #include "town/player/initialize_scene_for_mode.h"
 
 
-
-
 /* Updates a bouncing pickup, awards its value on collision, and expires it. */
 void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *pickup, ObjectPosition *motion, SpriteFrameState *sprite)
 {
-    TownRewardValues reward_values;
+    int reward_values[3] = { 1, 10, 100 };
     s32 sprite_data;
     s32 reward_amount;
     s32 reward_units;
     s32 sprite_flags;
 
-    reward_values = bouncing_pickup_after_hit_reward_units;
 
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
@@ -94,7 +91,7 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *pickup, Obje
             return;
         }
         SD_Call(0x516);
-        reward_units = reward_values.values[pickup->denomination];
+        reward_units = reward_values[pickup->denomination];
 
         {
             s32 reward_total, collected_total;
@@ -118,7 +115,7 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *pickup, Obje
             return;
         }
         SD_Call(0x516);
-        reward_units = reward_values.values[pickup->denomination];
+        reward_units = reward_values[pickup->denomination];
         {
             s32 reward_total, collected_total;
             reward_amount = reward_units * 100;
@@ -133,7 +130,7 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *pickup, Obje
     case 4:
         if (offset_boxes_overlap(minigame_pickup_bounds, motion, &view_reference_bounds, &view_reference_entity) != 0) {
             SD_Call(0x516);
-            reward_amount = reward_values.values[pickup->denomination] * 100;
+            reward_amount = reward_values[pickup->denomination] * 100;
             GAME_STATE->town_money += reward_amount;
             pickup_reward_total[0] += reward_amount;
             pickup->state = 255;

@@ -41,7 +41,7 @@ s32 queue_gouraud_textured_quad(s32 color0, s32 color1, s32 color2, s32 color3) 
     screen2 = &band->screen[2].word;
     screen3 = &band->screen[3].word;
     quad->tpage = texture_page;
-    quad->clut = 0x7DCF;
+    quad->clut = CLUT_ID(240, 503);
     quad->u0 = 0xC0;
     quad->v0 = 0x40;
     quad->u1 = 0xFF;

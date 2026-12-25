@@ -4,9 +4,6 @@
 #include "dungeon/level.h"
 
 
-/* In this image 0x80025340 is create_particle_burst_effect. */
-extern s32 queue_shaded_line_chain();
-
 /* Creates an object with height-adjusted endpoints and movement increments for 12 steps. */
 void create_interpolated_line_effect(PlacedEffectSpellBody *spell, ObjectPosition *start_pos, ObjectPosition *end_pos)
 {
@@ -54,6 +51,6 @@ void create_interpolated_line_effect(PlacedEffectSpellBody *spell, ObjectPositio
         step_y = (end_pos->y.v - start_pos->y.v) / 12;
         motion->step_z = step_z;
         motion->step_y = step_y;
-        queue_shaded_line_chain(obj);
+        create_particle_burst_effect(obj);
     }
 }

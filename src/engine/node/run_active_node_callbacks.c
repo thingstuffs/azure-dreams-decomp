@@ -1,9 +1,9 @@
 #include "common.h"
+#include "shared/object_flags.h"
 #include "shared/object_node.h"
 #include "engine/node.h"
 
-/* head of the active node list (8 bytes to D_800814A0; only the head word is read) */
-extern ObjectNodeHeader *active_node_list_head;
+/* head of the active node list (only the head word is read) */
 
 /* Calls the update routine of every active node, except while flag 0x400 is set or bit 31 of the routine's address is
  * clear: a suspended node keeps its routine with that bit off. */

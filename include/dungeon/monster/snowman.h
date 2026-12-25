@@ -91,7 +91,6 @@ extern const SnowmanDirectionTable oscillating_effect_directions;
 struct ActorRecord;
 #include "dungeon/actor/lifecycle.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-s16 check_movement_clearance_and_height(s16, void *, void *, s16);
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
 struct ObjectNodeHeader;

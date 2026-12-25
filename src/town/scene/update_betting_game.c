@@ -11,8 +11,9 @@
 
 
 #include "town/scene/value_total_data.h"
+#include "shared/direction.h"
 /* Updates the betting game, its animations, and payout or refund coins. */
-void update_betting_game(BettingGame *game) {
+void old_wheel_update_controller(BettingGame *game) {
     BettingCoinSpawnData spawn_data;
     s16 hundreds;
     s16 tens;
@@ -42,14 +43,14 @@ void update_betting_game(BettingGame *game) {
     s32 flags_or_z;
     s32 state_or_x;
     DevkitGameWork *input;
-    TownRoundAnimation *animated_sprite;
+    TownPlayerRecord *player;
     SpriteFrameState *sprite_data;
     CollectionCenterControlBody *game_data;
     ObjectNodeHeader *sprite;
     BettingScoreSprite *score_sprite;
 
     input = &devkit_game_work;
-    animated_sprite = &devkit_player_record;
+    player = &devkit_player_record;
     state_or_buttons = game->state;
     game_data = NODE_BODY(game->center);
     switch (game->state) {
@@ -80,7 +81,7 @@ void update_betting_game(BettingGame *game) {
                 spawn_data.position.x.v = state_or_x;
                 flags_or_z = 0 - (spawn_data.body.threshold << 0x13);
                 spawn_data.position.z.v = flags_or_z;
-                create_bouncing_score_sprite(&spawn_data.body, &spawn_data.position);
+                old_wheel_create_bouncing_pickup(&spawn_data.body, &spawn_data.position);
                 next_coin = --spawn_data.body.threshold;
             } while (next_coin >= 0);
             next_kind = --spawn_data.body.kind;
@@ -92,8 +93,8 @@ void update_betting_game(BettingGame *game) {
             sprite = allocate_list_node_800374FC(0x112, &scene_object_factory_data);
             if (sprite != NULL) {
                 sprite_data = sprite->sprite;
-                sprite->update_callback = animate_betting_game_sprite;
-                register_node_8003BC18(sprite, &score_sprite_draw_callback_address);
+                sprite->update_callback = old_wheel_update_hovering_sprite;
+                register_node_8003BC18(sprite, project_sprite_chain_8003C558);
                 sprite->position->x.v = (sprite_index << 0x17) + 0x04600000;
                 sprite->position->y.v = 0x03600000;
                 sprite->position->z.v = -0x2000000;
@@ -119,10 +120,10 @@ void update_betting_game(BettingGame *game) {
             game->odds = odds;
             if (service_script_controller_80052374(odds) == 0) {
                 town_motion_state.velocity_x.v = town_motion_state.velocity_y.v = town_motion_state.velocity_z.v = 0;
-                animated_sprite->angle = 0;
+                player->facing = 0;
                 apply_global_scene_value_802445FC(devkit_standing_direction_frames);
-                animated_sprite->action_callback = (s32)&invoke_object_state_callback_802483B8;
-                animated_sprite->sub_callback = fall_to_height_capped_at_zero;
+                player->action_callback = invoke_object_state_callback_802483B8;
+                player->sub_callback = fall_to_height_capped_at_zero;
             }
             game_data->phase = 1;
             game_data->phase_value = 0x10;
@@ -162,11 +163,11 @@ void update_betting_game(BettingGame *game) {
                 game_data->phase = 3;
             }
             game->state = 0xA;
-            initialize_scene_action_record_80244660(animated_sprite, &town_motion_state, &devkit_reference_tile_object);
+            initialize_scene_action_record_80244660(player, &town_motion_state, &devkit_reference_tile_object);
         }
         break;
     case 3:
-        animated_sprite->angle = (animated_sprite->angle + 0x200) & 0xFFF;
+        player->facing = (player->facing + ANGLE_STEP) & ANGLE_MASK;
         spin_delay = --game->timer;
         if (spin_delay <= 0) {
             game->timer = 0xA;
@@ -176,7 +177,7 @@ void update_betting_game(BettingGame *game) {
         }
         break;
     case 11:
-        animated_sprite->angle = (animated_sprite->angle + 0x200) & 0xFFF;
+        player->facing = (player->facing + ANGLE_STEP) & ANGLE_MASK;
         move_delay = --game->timer;
         if (move_delay <= 0) {
             town_motion_state.x.v = 0x03600000;
@@ -192,12 +193,12 @@ void update_betting_game(BettingGame *game) {
         s32 *position_z;
         position_z = &town_motion_state.z.v;
         landing_z = -0x1000000;
-        rotation = (animated_sprite->angle + 0x200) & 0xFFF;
-        animated_sprite->angle = rotation;
+        rotation = (player->facing + ANGLE_STEP) & ANGLE_MASK;
+        player->facing = rotation;
         if ((*position_z >= landing_z) && (rotation == 0)) {
             *position_z = landing_z;
             game->state = 4;
-            initialize_scene_action_record_80244660(animated_sprite, &town_motion_state, &devkit_reference_tile_object);
+            initialize_scene_action_record_80244660(player, &town_motion_state, &devkit_reference_tile_object);
             stop_scene_player_and_defer_action_setup_80244588();
         }
         break;
@@ -369,7 +370,7 @@ void update_betting_game(BettingGame *game) {
                     spawn_data.position.velocity_x.v = rsin_8006A3A4(coin_angle) * 0x140;
                     spawn_data.position.velocity_y.v = rcos_8006A470(coin_angle) * 0x140;
                     spawn_data.position.velocity_z.v = -0x80000;
-                    create_bouncing_score_sprite(&spawn_data.body, &spawn_data.position);
+                    old_wheel_create_bouncing_pickup(&spawn_data.body, &spawn_data.position);
                 } while (payout_or_index < coin_count);
             }
             game->state = 9;

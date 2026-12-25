@@ -34,7 +34,7 @@ void update_expanding_spiral_motion(ExpandingSpiralBody *motion, ObjectPosition 
     }
     next_angle = motion->angle + motion->angle_step;
     motion->angle = next_angle;
-    motion->angle = next_angle % 0x1000;
+    motion->angle = next_angle % ANGLE_FULL_TURN;
     motion->radius += 4;
     position->x.w.i =
         motion->center_x +

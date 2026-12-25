@@ -601,7 +601,7 @@ whole range "not shipped game code" and the images a scene-authoring / test tool
 - The zero-base images (link address 0, listed below as unrelocated) are older alternate builds of those same scenario scripts. Their text is a strict
   subset of the scene-table records and they call service slots `+0x64`/`+0x70` where retail uses `+0x68`/`+0x74`. No scene-table record, LBA or loader
   path reaches them. Each of the 25 scene-table records has such a base-0 twin (the link-at-0 images); both sets are admitted as code in the repository
-  under decision 52 of `docs/evidence/r97_decisions.md`, as static evidence of the build, not of what the retail game loads.
+  under decision 52 of `docs/history/decisions.md`, as static evidence of the build, not of what the retail game loads.
 - The pool table below is unchanged; only the "test tool" description and the "not shipped" claim are corrected.
 
 Link images in this range:

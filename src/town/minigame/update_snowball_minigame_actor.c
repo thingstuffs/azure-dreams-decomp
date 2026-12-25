@@ -362,12 +362,12 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
 
         if (best_score < score_total || score_total == 0x40) {
             sound_set_cd_cue_parameters(zero, 0x2C3D, 0x01000001, 0x01000271);
-            SD_Call(0x300);
+            SD_Call(AUDIO_PLAY_CD_CUE);
             GAME_STATE->snowball_best_score = score_total;
             set_resident_bit(0x5DA);
         } else {
             sound_set_cd_cue_parameters(zero, 0x2C3D, zero, 0x01000290);
-            SD_Call(0x300);
+            SD_Call(AUDIO_PLAY_CD_CUE);
             clear_resident_bit(0x5DA);
         }
         effect = snowball_actor_walk_frames;

@@ -1,0 +1,1 @@
+# page glob	token glob	reason. Each line lets docs_check.py pass one old, foreign or invented name. A line that allows nothing fails.

@@ -11,6 +11,7 @@
 #include "engine/scene.h"
 #include "dungeon/monster/cyclone/bobbing_motion.h"
 #include "shared/direction.h"
+#include "dungeon/level/movement_limits.h"
 
 /* Creates an object with a source-adjusted position and motion toward a directional target. */
 ObjectNodeHeader *create_source_adjusted_motion_object(ActorRecord *actor, ObjectPosition *start_pos, SpriteFrameState *source_sprite)
@@ -31,13 +32,13 @@ ObjectNodeHeader *create_source_adjusted_motion_object(ActorRecord *actor, Objec
 
     axis_step = dir_step_x[direction_index];
     target_pos.x.w.i +=
-        (axis_step * actor->tail.scratch.cyclone.offset * 0x40) +
-        (axis_step * 0x20);
+        (axis_step * actor->tail.scratch.cyclone.offset * TILE_SIZE) +
+        (axis_step * (TILE_SIZE / 2));
 
     axis_step = dir_step_y[direction_index];
     target_pos.y.w.i +=
-        (axis_step * actor->tail.scratch.cyclone.offset * 0x40) +
-        (axis_step * 0x20);
+        (axis_step * actor->tail.scratch.cyclone.offset * TILE_SIZE) +
+        (axis_step * (TILE_SIZE / 2));
 
     object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_EVICTABLE);
     if (object != 0) {

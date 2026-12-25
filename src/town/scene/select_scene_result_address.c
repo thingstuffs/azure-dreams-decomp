@@ -8,12 +8,12 @@
 
 #include "shared/object_node.h"
 
-/* Selects a result address after checking the object, its position, and state. */
-u8 *select_scene_result_address(TownObjectSet *set, s32 check_input_b, s32 check_input_c) {
+/* Selects the response by the target region of the player, the first visit, and the flag of the object set. */
+u8 *select_scene_result_address(TownObjectSet *set, s32 unused, s32 unused_entry_index) {
     const TownFlagDependency *pos;
 
-    if (lookup_with_override_fallback(set, check_input_b, check_input_c) != 0) {
-        return theater_override_match_response;
+    if (is_player_in_target_region() != 0) {
+        return theater_in_region_response;
     }
 
     pos = set->flag_dependencies;

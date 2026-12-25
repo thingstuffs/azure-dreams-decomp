@@ -12,6 +12,7 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/map_cell_flags.h"
+#include "shared/audio_commands.h"
 
 /* Copy the indexed record into storage, clear its owner slot, and trigger an effect. */
 void store_recalled_familiar(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *unused_arg2, ActorRecord *owner) {
@@ -70,5 +71,5 @@ void store_recalled_familiar(PlayerRecord *player, ObjectPosition *unused_positi
      * (adrando.com/guide/bugs.html).
      */
     update_map_cell_flags_with_item_limit(effect_x, effect_y, effect_mask);
-    play_sound_if_enabled(0x704);
+    play_sound_if_enabled(AUDIO_FAMILIAR_MAGIC);
 }

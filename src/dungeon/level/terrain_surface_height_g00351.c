@@ -14,9 +14,9 @@ s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height) {
     s32 cell_y;
     Primitive *primitive;
 
-    work->query.query_x = x & 0x3F;
-    cell_x = x >> 6;
-    work->query.query_y = y & 0x3F;
+    work->query.query_x = x & (TILE_SIZE - 1);
+    cell_x = x >> TILE_SHIFT;
+    work->query.query_y = y & (TILE_SIZE - 1);
     work->query.limit = min_height;
     work->query.cell_index = cell_x;
     tables = &g_game_work.map;
@@ -28,7 +28,7 @@ s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height) {
     } else if (cell_x >= 0x40) {
         work->query.cell_index = 0x3F;
     }
-    cell_y = y >> 6;
+    cell_y = y >> TILE_SHIFT;
     work->query.best_height = cell_y;
     if (cell_y < 0) {
         work->query.best_height = 0;
@@ -127,10 +127,10 @@ s32 is_point_in_quad(TerrainQueryScratch *poly) {
     p3_angle = ratan2(poly->p3.half.y, (s16) poly->p3.word);
     poly->turn.angles[3] = p3_angle;
     delta_1 = p3_angle - poly->turn.angles[0];
-    turn_1 = (0x1000 - delta_1) & 0xFFF;
+    turn_1 = (ANGLE_FULL_TURN - delta_1) & ANGLE_MASK;
     poly->turn.gaps[2] = turn_1;
     poly->turn.angles[3] = delta_1;
-    if (turn_1 >= 0x801) {
+    if (turn_1 > ANGLE_HALF_TURN) {
         return 0;
     }
     if (poly->p2.word == 0) {
@@ -139,10 +139,10 @@ s32 is_point_in_quad(TerrainQueryScratch *poly) {
     p2_angle = ratan2(poly->p2.half.y, (s16) poly->p2.word);
     poly->turn.angles[2] = p2_angle;
     delta_2 = p2_angle - poly->turn.angles[0];
-    turn_2 = (poly->turn.angles[3] - delta_2) & 0xFFF;
+    turn_2 = (poly->turn.angles[3] - delta_2) & ANGLE_MASK;
     poly->turn.gaps[1] = turn_2;
     poly->turn.angles[2] = delta_2;
-    if (turn_2 >= 0x801) {
+    if (turn_2 > ANGLE_HALF_TURN) {
         return 0;
     }
     if (poly->p1.word == 0) {
@@ -150,12 +150,12 @@ s32 is_point_in_quad(TerrainQueryScratch *poly) {
     }
     p1_angle = ratan2(poly->p1.half.y, (s16) poly->p1.word);
     poly->turn.angles[1] = p1_angle;
-    delta_3 = (p1_angle - poly->turn.angles[0]) & 0xFFF;
+    delta_3 = (p1_angle - poly->turn.angles[0]) & ANGLE_MASK;
     poly->turn.angles[1] = delta_3;
-    if (delta_3 >= 0x801) {
+    if (delta_3 > ANGLE_HALF_TURN) {
         return 0;
     }
-    turn_3 = (poly->turn.angles[2] - delta_3) & 0xFFF;
+    turn_3 = (poly->turn.angles[2] - delta_3) & ANGLE_MASK;
     poly->turn.gaps[0] = turn_3;
-    return turn_3 < 0x801;
+    return turn_3 <= ANGLE_HALF_TURN;
 }

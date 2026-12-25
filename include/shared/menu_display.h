@@ -16,7 +16,7 @@
 typedef union CardDisplayBlock {
     s32 words[4];
     struct {
-        s32 unk_00;
+        s32 tint; /* the colour word: the same bytes as words[0] and color */
         s16 scale_x; /* draw_tinted_node_sprites scales the head node's children by these (ScaleMatrix) */
         s16 scale_y;
         s16 x;

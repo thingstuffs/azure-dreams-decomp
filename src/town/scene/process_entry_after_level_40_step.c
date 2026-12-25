@@ -3,9 +3,9 @@
 #include "town/scene.h"
 #include "town/player.h"
 
-/* Runs func_800178D0 when get_town_state_count is at least 40, then forwards both values to func_80017978. */
+/* Runs func_800178D0 when get_deepest_floor is at least 40, then forwards both values to func_80017978. */
 void process_entry_after_level_40_step(TownObjectSet *first_value, s32 second_value, s32 unused_value) {
-    if (get_town_state_count() >= 40) {
+    if (get_deepest_floor() >= 40) {
         func_800178D0();
     }
     process_checked_entry(first_value, second_value);

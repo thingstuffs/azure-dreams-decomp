@@ -38,7 +38,7 @@ void create_cd_cue_effect(void)
         slots->child3 = 0;
         slots->group = 0;
         sound_set_cd_cue_parameters(0, 0x15B7C, 0, 0x10093C8);
-        SD_Call(0x300);
+        SD_Call(AUDIO_PLAY_CD_CUE);
 
         slot0 = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &node->next);
         if (slot0 != 0) {

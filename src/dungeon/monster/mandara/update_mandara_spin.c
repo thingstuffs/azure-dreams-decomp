@@ -111,7 +111,7 @@ void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             u32 color;
             s32 countdown;
             u16 motion_param;
-            color = 0x00808080;
+            color = COLOR_NEUTRAL;
             motion_param = motion->z.w.i;
             countdown = 0x3C;
             effect_data->color = color;
@@ -142,11 +142,11 @@ void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                 random = rand();
                 tile_x = actor->target_tile_x;
                 effect_alloc->position->x.w.i =
-                    (tile_x << 6) + (random % 64);
+                    (tile_x << TILE_SHIFT) + (random % 64);
                 random = rand();
                 tile_y = actor->target_tile_y;
                 effect_alloc->position->y.w.i =
-                    (tile_y << 6) + (random % 64);
+                    (tile_y << TILE_SHIFT) + (random % 64);
                 particle_pos = effect_alloc->position;
                 height = sample_terrain_surface_height(particle_pos->x.w.i, particle_pos->y.w.i, TERRAIN_FROM_TOP);
                 height_random = rand();

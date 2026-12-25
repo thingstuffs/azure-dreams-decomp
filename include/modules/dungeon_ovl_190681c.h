@@ -1,6 +1,7 @@
 #ifndef DUNGEON_OVL_190681C_H
 #define DUNGEON_OVL_190681C_H
 #include "dungeon/effect/sprite/fading_entries.h"
+#include "engine/node.h"
 #include "common.h"
 #include "dungeon/effect/particle.h"
 #include "shared/object_node.h"
@@ -18,9 +19,7 @@
 
 
 /* Queues a textured quad at the supplied world position. */
-ObjectNodeHeader *allocate_list_node(s32, void *);
 #include "engine/node/registration.h"
 #include "engine/scene.h"
-void unlink_node(void *);
 #include "dungeon/effect/sprite/offset_parent.h"
 #endif

@@ -124,8 +124,8 @@ fall:
         directions = barong_direction_vectors;
         motion->velocity_y = velocity_y;
         direction = &directions[motion->direction];
-        if ((motion->cell_x + direction->x) == (position->x.w.i / 64)) {
-            if ((motion->cell_y + direction->y) == (position->y.w.i / 64)) {
+        if ((motion->cell_x + direction->x) == (position->x.w.i / TILE_SIZE)) {
+            if ((motion->cell_y + direction->y) == (position->y.w.i / TILE_SIZE)) {
                 if ((check_left_tile_and_center_height(position->x.w.i, position->y.w.i,
                                    position->z.w.i) != 0) ||
                     sample_terrain_surface_height(position->x.w.i, position->y.w.i,

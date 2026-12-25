@@ -51,7 +51,7 @@ void move_actor_with_vertical_arc(ActorRecord *body, ObjectPosition *motion, Spr
         if (move_ticks != 0) {
             x_delta = sprite->tile_x;
             axis_pos = motion->x.w.i;
-            x_delta <<= 6;
+            x_delta <<= TILE_SHIFT;
             axis_pos -= TILE_SIZE / 2;
             x_delta -= axis_pos;
             x_delta <<= 16;

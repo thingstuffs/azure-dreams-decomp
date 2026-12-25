@@ -23,7 +23,7 @@
 
 
 /* Creates up to sixteen objects in two rows with a shared payload. */
-void create_two_row_object_group(void *payload, s16 value_scale) {
+void create_two_row_object_group(SVECTOR *origin, s16 value_scale) {
     s32 row = 1;
     s32 column;
     do {
@@ -31,12 +31,12 @@ void create_two_row_object_group(void *payload, s16 value_scale) {
             ObjectNodeHeader *object = allocate_flagged_object_node(NODE_SPRITE);
             if (object != 0) {
                 TwoRowObjectGroupBody *data = NODE_BODY(object);
-                data->unk_00 = 0;
-                data->unk_02 = 0x20;
+                data->color_phase = 0;
+                data->countdown = 0x20;
                 data->row = row;
                 data->angle = (column << 9) + (row == 0 ? 0x100 : 0);
-                __builtin_memcpy(&data->origin, payload, sizeof(data->origin));
-                data->unk_06 = GetClut(value_scale << 4, 0x1F8);
+                data->origin = *origin;
+                data->clut = GetClut(value_scale << 4, 0x1F8);
                 object->update_callback = update_rotating_effect_vertices;
                 register_node(object, draw_linked_textured_quads);
             }
@@ -82,15 +82,15 @@ s32 draw_linked_textured_quads(TwoRowObjectGroupBody *first_quad) {
         depth = (depth >> 2) - 8;
 
         if ((u32)depth < 0x1E0U) {
-            scratch = 0xFF - (s16)quad_data->unk_02;
+            scratch = 0xFF - (s16)quad_data->countdown;
             packet->colorCode = *(s32 *)&quad_data->color;
             SetPolyFT4(packet);
             SetSemiTrans(packet, 1);
 
-            packet->tpage = quad_data->unk_04;
-            packet->clut = quad_data->unk_06;
+            packet->tpage = quad_data->tpage;
+            packet->clut = quad_data->clut;
 
-            tile_index = (s16)quad_data->unk_02 % 8;
+            tile_index = (s16)quad_data->countdown % 8;
             scratch = tile_index;
 
             u_offset = (tile_index % 4) << 5;
@@ -148,13 +148,13 @@ void update_rotating_effect_vertices(TwoRowObjectGroupBody *effect_data) {
     work.vertices[0].vx = work.vertices[1].vx = 0;
     if (effect_data->row != 0) {
         work.vertices[0].vy = 0x30;
-        work.vertices[1].vy = effect_data->unk_02 + 0x30;
+        work.vertices[1].vy = effect_data->countdown + 0x30;
     } else {
-        phase_value_2 = effect_data->unk_02;
+        phase_value_2 = effect_data->countdown;
         work.vertices[1].vy = 0x30;
         work.vertices[0].vy = (phase_value_2 * 2) + 0x40;
     }
-    work.vertices[0].vz = rsin(((s16)effect_data->unk_02 - 0x20) << 6) >> 6;
+    work.vertices[0].vz = rsin(((s16)effect_data->countdown - 0x20) << 6) >> 6;
     work.source_vertices = work.vertices;
     work.vertices[1].vz = 0;
     work.vertex_count = 2;
@@ -176,64 +176,62 @@ void update_rotating_effect_vertices(TwoRowObjectGroupBody *effect_data) {
         effect_data->points[index].vz += effect_data->origin.vz;
     }
 
-    state = (s16)effect_data->unk_00;
+    state = (s16)effect_data->color_phase;
     switch (state) {
     case 0:
-        effect_data->color.at00.v = 0;
-        effect_data->unk_04 = GetTPage(0, 1, 0x2C0, 0x100);
+        effect_data->color.word = 0;
+        effect_data->tpage = GetTPage(0, 1, 0x2C0, 0x100);
         effect_data->color_step = 0x242424;
-        effect_data->unk_00++;
+        effect_data->color_phase++;
     /* fallthrough */
     case 1:
-        effect_data->color.at00.v = effect_data->color.at00.v
-            + effect_data->color_step;
+        effect_data->color.word += effect_data->color_step;
         color_step = 0;
-        if (effect_data->color.at03.v != 0) {
+        if (effect_data->color.c.code != 0) {
             phase_value = GetTPage(0, 3, 0x2C0, 0x100);
             color_value = 0xFFFFFF;
             color_step = 0x101010;
-            state = effect_data->unk_00;
-            effect_data->unk_04 = phase_value;
-            effect_data->color.at00.v = color_value;
+            state = effect_data->color_phase;
+            effect_data->tpage = phase_value;
+            effect_data->color.word = color_value;
 
             effect_data->color_step = color_step;
             state += 1;
-            effect_data->unk_00 = state;
+            effect_data->color_phase = state;
         }
         break;
     case 2:
-        effect_data->color.at00.v = effect_data->color.at00.v
-            - effect_data->color_step;
+        effect_data->color.word -= effect_data->color_step;
         color_step = 0;
-        if ((u8)effect_data->color.at00.v == 0x7F) {
+        if ((u8)effect_data->color.word == 0x7F) {
             phase_value = GetTPage(0, 3, 0x2C0, 0x100);
             color_value = 0xA0A0A0;
             color_step = 0x101010;
-            state = effect_data->unk_00;
-            effect_data->unk_04 = phase_value;
-            effect_data->color.at00.v = color_value;
+            state = effect_data->color_phase;
+            effect_data->tpage = phase_value;
+            effect_data->color.word = color_value;
 
             effect_data->color_step = color_step;
             state += 1;
-            effect_data->unk_00 = state;
+            effect_data->color_phase = state;
         }
         break;
     case 3:
         color_step = effect_data->color_step;
-        updated_value = effect_data->color.at00.v - color_step;
-        effect_data->color.at00.v = updated_value;
+        updated_value = effect_data->color.word - color_step;
+        effect_data->color.word = updated_value;
         color_value = effect_data->color_step;
         if (color_value > 0x80808) {
             effect_data->color_step = color_value + 0xFFFEFEFF;
         }
-        if (effect_data->color.at00.v < 0) {
-            effect_data->color.at00.v = 0;
+        if ((s32)effect_data->color.word < 0) {
+            effect_data->color.word = 0;
             NODE_MARK_REMOVE(effect_data);
         }
         break;
     }
 
-    phase_value = effect_data->unk_02;
+    phase_value = effect_data->countdown;
     phase_value <<= 0x10;
     updated_value = phase_value >> 0xE;
     phase_value >>= 0x11;
@@ -247,7 +245,7 @@ void update_rotating_effect_vertices(TwoRowObjectGroupBody *effect_data) {
 
     }
     effect_data->angle = updated_value;
-    effect_data->unk_02--;
+    effect_data->countdown--;
 }
 
 /* Create an object at the source position and initialize its data. */
@@ -432,7 +430,7 @@ void create_two_effect_groups(ObjectPosition *position, SpriteFrameState *source
                 visual->color.word = COLOR_NEUTRAL;
                 visual->flags = visual_flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
                 visual->clut =
-                    (source_offset - 0x80);
+                    (source_offset - CLUT_ROWS(2));
                 effect_state = NODE_BODY(effect);
                 effect_state->origin = position;
                 effect->position->x.w.i =

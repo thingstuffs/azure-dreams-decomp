@@ -27,9 +27,9 @@ typedef struct RandomizedOffsetObjectBody {
     u16 attach_offset_y;
     s16 attach_offset_z;
     u8 pad_10[0x18];
-    Fixed1616 unk_28;
-    Fixed1616 unk_2C;
-    Fixed1616 unk_30;
+    Fixed1616 target_x;
+    Fixed1616 target_y;
+    Fixed1616 target_z;
     s32 unk_34;
     s32 unk_38;
     s32 unk_3C;

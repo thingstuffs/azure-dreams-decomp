@@ -135,12 +135,12 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
 
         if (GAME_STATE->gym_high_score == controller->score) {
             sound_set_cd_cue_parameters(0, 0x2C3D, 0x01000001, 0x01000271);
-            SD_Call(0x300);
+            SD_Call(AUDIO_PLAY_CD_CUE);
             obj->timer = 7; obj->state++;
             return;
         }
         sound_set_cd_cue_parameters(0, 0x2C3D, 0, 0x01000290);
-        SD_Call(0x300);
+        SD_Call(AUDIO_PLAY_CD_CUE);
         obj->timer = 7; obj->state++;
         return;
     }

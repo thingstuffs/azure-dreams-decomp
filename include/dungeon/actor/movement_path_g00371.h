@@ -1,6 +1,7 @@
 #ifndef DUNGEON_ACTOR_MOVEMENT_PATH_G00371_H
 #define DUNGEON_ACTOR_MOVEMENT_PATH_G00371_H
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "shared/dungeon_height_query.h"
 /* Movement path shared declarations. */
 
 #include "dungeon/level/terrain_surface_height_api.h"
@@ -33,7 +34,6 @@ extern ActorActionHandler actor_contact_callbacks[];
 extern SpriteFrameState reference_tile_object_initial __asm__("D_80082E80");
 
 struct Dst; struct Elem;
-extern s16 check_movement_clearance_and_height(s16, SpriteFrameState *, ActorRecord *, s16);
 
 /* Functions defined in this file. */
 void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite);

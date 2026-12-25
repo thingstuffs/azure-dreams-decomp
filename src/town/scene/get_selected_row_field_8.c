@@ -4,7 +4,7 @@
 
 
 
-/* Returns unk8 from the currently selected town entry. */
+/* The name of the ordered dish. */
 s32 get_selected_row_field_8(void) {
-    return scene_rows[selected_scene_row_index].unk_08;
+    return restaurant_dishes[selected_dish_index].name;
 }

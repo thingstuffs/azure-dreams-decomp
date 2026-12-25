@@ -4,7 +4,7 @@
     python3 tools/tu/load_rowbase.py --images town/ll34_552000_80016000 ... [--write] [--out OUT.json]
     python3 tools/tu/load_rowbase.py --all-load-evidence [--write]
 
-A module placement (docs/LL5_MODULE_PLACEMENTS.md, tools/tu/tu_placements.py) needs every member byte inside
+A module placement (docs/MODULES.md, tools/tu/tu_placements.py) needs every member byte inside
 a PROVEN rowbase region at the destination image's delta.  LL4 placements in images that carry only a
 `load_evidence` record (ledger/instance_load_regions.jsonl, accepted by linklist.placement_vma) already link
 at that base, but no rowbase region records it.  This tool mints one region per image, ONLY when all hold:

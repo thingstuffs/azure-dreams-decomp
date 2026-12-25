@@ -42,7 +42,7 @@ ActorRecord *spawn_killer(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 
     saved_tile_x = tile_x;
     saved_tile_y = tile_y;
-    created = allocate_list_node(0x112, &scene_object_list_anchor.next);
+    created = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
     if (created != 0) {
         result = NODE_BODY(created);
         created->update_callback = update_monster_motion_and_facing;

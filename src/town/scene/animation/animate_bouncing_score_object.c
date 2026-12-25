@@ -14,7 +14,7 @@
 #include "shared/object_node_flags.h"
 
 /* Bounces a pickup, applies its reward on a successful position test, and handles blinking and removal. */
-void animate_bouncing_score_object(BouncingScoreBody *st, ObjectPosition *motion, SpriteFrameState *sprite)
+void old_wheel_update_bouncing_pickup(BouncingScoreBody *st, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     BettingGame *entity;
     s16 dispatch_a1;

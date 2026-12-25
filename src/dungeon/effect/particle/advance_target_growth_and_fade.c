@@ -91,12 +91,12 @@ void run_growing_target_effect(TimedSpellBody *effect_state, ObjectPosition *mot
         effect_state->ticks_left = 8;
         tile_coord = actor->target_tile_x;
         motion->velocity_x.w.i =
-            (tile_coord << 6) - ((u16)motion->x.w.i - TILE_SIZE / 2);
+            (tile_coord << TILE_SHIFT) - ((u16)motion->x.w.i - TILE_SIZE / 2);
         motion->velocity_x.v = motion->velocity_x.v /
             effect_state->ticks_left;
         tile_coord = actor->target_tile_y;
         motion->velocity_y.w.i =
-            (tile_coord << 6) - ((u16)motion->y.w.i - TILE_SIZE / 2);
+            (tile_coord << TILE_SHIFT) - ((u16)motion->y.w.i - TILE_SIZE / 2);
         motion->velocity_y.v = motion->velocity_y.v /
             effect_state->ticks_left;
         motion->velocity_z.w.i = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
@@ -125,7 +125,7 @@ void run_growing_target_effect(TimedSpellBody *effect_state, ObjectPosition *mot
             ObjectPosition *burst_position;
             s32 prim_color;
 
-            burst_obj = allocate_list_node(0x312, &scene_object_list_anchor.next);
+            burst_obj = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (burst_obj != 0) {
                 u16 prim_flags;
 
@@ -176,7 +176,7 @@ void run_growing_target_effect(TimedSpellBody *effect_state, ObjectPosition *mot
         }
         if (actor->target != 0) {
             ObjectNodeHeader *impact_obj;
-            impact_obj = allocate_list_node(0x201, &scene_object_list_anchor.next);
+            impact_obj = allocate_list_node(NODE_PLAIN_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (impact_obj != 0) {
                 GrowingTargetRipple *ripple;
                 u16 effect_y;

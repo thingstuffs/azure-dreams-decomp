@@ -2,8 +2,8 @@
 #include "shared/game_work.h"
 
 
-/* Returns the 32-bit field at offset 0x10 in the selected 24-byte record. */
+/* What is said before the price of the ordered dish. */
 s32 get_selected_row_field_10(void)
 {
-    return scene_rows[selected_scene_row_index].unk_10;
+    return restaurant_dishes[selected_dish_index].price_lead_in;
 }

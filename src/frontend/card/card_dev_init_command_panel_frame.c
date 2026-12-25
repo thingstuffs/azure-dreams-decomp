@@ -13,9 +13,9 @@ void card_dev_init_command_panel_frame(MenuDisplayNode *node, MenuDisplayBlock *
     block->words[1] = menu_primitive_defaults[1];
     block->words[2] = menu_primitive_defaults[2];
     block->words[3] = menu_primitive_defaults[3];
-    vector->words.unk0 = first_setting;
-    vector->words.unk4 = menu_settings_defaults[1];
-    vector->words.unk8 = menu_settings_defaults[2];
+    vector->words.rotation_xy = first_setting;
+    vector->words.rotation_z_offset_x = menu_settings_defaults[1];
+    vector->words.offset_yz = menu_settings_defaults[2];
     node->block = block;
     node->vector = vector;
     node->draw_commands = 0;

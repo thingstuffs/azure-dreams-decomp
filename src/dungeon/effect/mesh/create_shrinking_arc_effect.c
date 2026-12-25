@@ -15,6 +15,7 @@
 #include "dungeon/level/movement_limits.h"
 #include "sdk/libgpu_types.h"
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "shared/ot_link.h"
 void (*const dungeon_ovl_1930844_entry)(ApproachingImpactSpellBody *state, ObjectPosition *motion, SpriteFrameState *appearance) = update_approaching_impact_effect;
 
 /* Moves a rotating, shrinking sprite along its velocity with a sinusoidal height offset until its
@@ -72,7 +73,7 @@ void * create_shrinking_arc_effect(ApproachingImpactSpellBody *owner, ObjectPosi
         sprite = effect->sprite;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->source = shrinking_arc_sprite_source;
-        sprite->clut = 0x7E00;
+        sprite->clut = CLUT_ID(0, 504);
         sprite->flags |= SPRITE_OWN_CLUT;
         rounded_random = rand();
         random_value = rounded_random;
@@ -274,13 +275,11 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect, ObjectPosition *
     s32 target_x;
     s32 target_y;
     s32 radial_y;
+    u32 ot_index;
     s32 interpolate;
     SVECTOR *vertex_base;
-    u32 *link;
     s32 point_index;
     s32 row_off;
-    s32 first_ot_slot;
-    s32 second_ot_slot;
     ProjectedQuadScratch *scratch;
     GameWork *context_slot;
     SVECTOR *v1;
@@ -357,17 +356,15 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect, ObjectPosition *
         quad->y2 = scratch->screen[2].parts.y;
         quad->x3 = scratch->screen[3].parts.x;
         quad->y3 = scratch->screen[3].parts.y;
-        link = (u32 *)scratch->ot_index;
-        if ((u32)link < 0x1E0) {
+        ot_index = scratch->ot_index;
+        if (ot_index < 0x1E0) {
+            u32 ot_address = ot_index << 2;
 
-            first_ot_slot = (u32)link << 2;
             link_mask = 0xFF000000;
-            first_ot_slot += (unsigned long)scratch->ordering_table;
-            setaddr(quad, getaddr((u32 *)first_ot_slot));
-            link = (u32 *)scratch->ot_index;
-            link = (u32 *)((u32)link << 2);
-            link = (u32 *)((u8 *)link + (unsigned long)scratch->ordering_table);
-            *link = (*link & link_mask) | ((u32)quad & 0xFFFFFF);
+            ot_address += (u32)scratch->ordering_table;
+            OT_SETADDR(quad, OT_GETADDR(ot_address, 0xFFFFFF), link_mask, 0xFFFFFF);
+            ot_index = scratch->ot_index;
+            OT_SETADDR(&scratch->ordering_table[ot_index], quad, link_mask, 0xFFFFFF);
             mode = context_slot->draw_buffer->packetCursor;
             context_slot->draw_buffer->packetCursor = mode + 1;
             SetDrawMode(mode, 0, 0,
@@ -414,17 +411,15 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect, ObjectPosition *
         quad->y2 = scratch->screen[2].parts.y;
         quad->x3 = scratch->screen[3].parts.x;
         quad->y3 = scratch->screen[3].parts.y;
-        link = (u32 *)scratch->ot_index;
-        if ((u32)link < 0x1E0) {
+        ot_index = scratch->ot_index;
+        if (ot_index < 0x1E0) {
+            u32 ot_address = ot_index << 2;
 
-            second_ot_slot = (u32)link << 2;
             link_mask = 0xFF000000;
-            second_ot_slot += (unsigned long)scratch->ordering_table;
-            setaddr(quad, getaddr((u32 *)second_ot_slot));
-            link = (u32 *)scratch->ot_index;
-            link = (u32 *)((u32)link << 2);
-            link = (u32 *)((u8 *)link + (unsigned long)scratch->ordering_table);
-            *link = (*link & link_mask) | ((u32)quad & 0xFFFFFF);
+            ot_address += (u32)scratch->ordering_table;
+            OT_SETADDR(quad, OT_GETADDR(ot_address, 0xFFFFFF), link_mask, 0xFFFFFF);
+            ot_index = scratch->ot_index;
+            OT_SETADDR(&scratch->ordering_table[ot_index], quad, link_mask, 0xFFFFFF);
             mode = context_slot->draw_buffer->packetCursor;
             context_slot->draw_buffer->packetCursor = mode + 1;
             SetDrawMode(mode, 0, 0,
@@ -537,7 +532,7 @@ void update_five_point_orbit_effect(FivePointOrbitBody *effect, ObjectPosition *
         effect->angle += effect->angle_step;
         signed_angle = effect->angle;
         effect->quad_height += 0x10;
-        effect->angle = signed_angle % 0x1000;
+        effect->angle = signed_angle % ANGLE_FULL_TURN;
         build_and_enqueue_five_translucent_quads_between_interpolated_points(effect, position, 0, 0);
         queue_perimeter_vertical_quads(effect, position, 0, 0);
         if (effect->timer < effect->duration) {
@@ -661,7 +656,7 @@ enum ApproachingImpactPhase {
    delayed attack. */
 void update_approaching_impact_effect(ApproachingImpactSpellBody *body, ObjectPosition *motion, SpriteFrameState *sprite) {
     ObjectPosition fallback;
-    GteOffset offset;
+    SVECTOR offset;
     s16 floor_height;
     s32 phase;
     s32 x_distance;
@@ -706,7 +701,7 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *body, ObjectPo
     case APPROACHING_IMPACT_AT_CASTER:
         owner_links = NODE_HEADER(owner);
         source_sprite = owner_links->sprite;
-        if (resolve_record_orientation_or_fallback(source_sprite->source, source_sprite, &offset.orientation, 0) == 0
+        if (resolve_record_orientation_or_fallback(source_sprite->source, source_sprite, &offset, 0) == 0
             && !(owner_links->sprite->flags & SPRITE_OFFSCREEN)) {
             break;
         }
@@ -715,9 +710,9 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *body, ObjectPo
         motion->y.w.i = origin->y.w.i;
         motion->z.w.i = origin->z.w.i;
         if (!(owner_links->sprite->flags & SPRITE_OFFSCREEN)) {
-            motion->x.w.i += offset.orientation.vx;
-            motion->y.w.i += offset.orientation.vy;
-            motion->z.w.i += offset.orientation.vz;
+            motion->x.w.i += offset.vx;
+            motion->y.w.i += offset.vy;
+            motion->z.w.i += offset.vz;
         } else {
             motion->z.w.i -= 0x40;
         }
@@ -728,18 +723,18 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *body, ObjectPo
         if (target != NULL) {
             destination = NODE_HEADER(target)->position;
             x_distance = abs(destination->x.w.i - motion->x.w.i);
-            offset.distance[0] = x_distance;
-            offset.distance[1] = abs(destination->y.w.i - motion->y.w.i);
+            offset.vx = x_distance;
+            offset.vy = abs(destination->y.w.i - motion->y.w.i);
             entity = owner->target;
             distance_height_offset = entity_height_offsets[entity->species] << 0x10;
             z_distance = destination->z.w.i - distance_height_offset;
             distance_base_z = motion->z.w.i + 0x300000;
             z_distance -= distance_base_z;
-            offset.distance[2] = abs(z_distance);
+            offset.vz = abs(z_distance);
             body->travel_frames = x_distance;
             for (step_count = 1; step_count < 3; step_count++) {
-                if ((s16) offset.distance[step_count] > body->travel_frames) {
-                    body->travel_frames = offset.distance[step_count];
+                if ((&offset.vx)[step_count] > body->travel_frames) {
+                    body->travel_frames = (&offset.vx)[step_count];
                 }
             }
             body->travel_frames >>= 4;
@@ -767,7 +762,7 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *body, ObjectPo
             end_tile_y = tile_y;
             do {
                 if (check_layer_offset_height(tile_origin(tile_x), tile_origin(tile_y),
-                    owner->ground_height, body->direction << 9)
+                    owner->ground_height, body->direction << DIRECTION_SHIFT)
                     != 0) {
                     goto grid_hit;
                 }
@@ -812,14 +807,14 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *body, ObjectPo
             y_delta <<= 0x10;
             x_delta -= motion->x.w.i;
             x_delta = __builtin_abs(x_delta);
-            offset.distance[0] = x_delta;
+            offset.vx = x_delta;
             y_delta >>= 0x10;
             y_delta -= motion->y.w.i;
             y_delta = __builtin_abs(y_delta);
-            offset.distance[1] = y_delta;
+            offset.vy = y_delta;
             body->travel_frames = x_delta;
-            if ((s16) offset.distance[1] > (s16) x_delta) {
-                body->travel_frames = offset.distance[1];
+            if (offset.vy > (s16) x_delta) {
+                body->travel_frames = offset.vy;
             }
             body->travel_frames >>= 4;
             if (body->travel_frames == 0) {
@@ -858,7 +853,7 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *body, ObjectPo
             break;
         }
         apply_attack_power_and_element_effects(owner->target, 0x18, body->spell.variant, 1,
-            body->direction << 9, owner, 1);
+            body->direction << DIRECTION_SHIFT, owner, 1);
         body->timer = 0;
         body->spell.phase++;
         break;
