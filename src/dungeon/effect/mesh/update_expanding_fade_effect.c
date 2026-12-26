@@ -24,7 +24,7 @@ void update_expanding_fade_effect(ExpandingFadeEffectBody *effect, ObjectPositio
     effect->angle += 0x100;
     effect->radius++;
     effect->height_offset = (u16) (effect->height_offset - 8) - (rand() % 9);
-    if (sprite->scale_x < 0x400) {
+    if (sprite->scale_x < ONE / 4) {
         sprite->scale_x = sprite->scale_y = (sprite->scale_y + 0x40);
     }
     advance_sprite_animation_and_textures(sprite);

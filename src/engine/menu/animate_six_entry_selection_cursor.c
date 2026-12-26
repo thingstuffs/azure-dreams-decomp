@@ -39,12 +39,12 @@ void animate_six_entry_selection_cursor(MenuSelectionWidgets *widgets, MenuSelec
         highlight = anim->highlight[i];
         widgets->rows[SELECTION_FIRST_ENTRY + i]->block->fields.x = highlight;
         widgets->rows[SELECTION_SECONDARY_ENTRY + i]->block->fields.x = highlight + 0x1E;
-        widgets->rows[SELECTION_SECONDARY_ENTRY + i]->block->color.r = anim->highlight[i] * 5 + 0x58;
-        widgets->rows[SELECTION_SECONDARY_ENTRY + i]->block->color.g = anim->highlight[i] * 5 + 0x58;
-        widgets->rows[SELECTION_SECONDARY_ENTRY + i]->block->color.b = anim->highlight[i] * 5 + 0x58;
-        widgets->rows[SELECTION_FIRST_ENTRY + i]->block->color.r = anim->highlight[i] * 5 + 0x58;
-        widgets->rows[SELECTION_FIRST_ENTRY + i]->block->color.g = anim->highlight[i] * 5 + 0x58;
-        widgets->rows[SELECTION_FIRST_ENTRY + i]->block->color.b = anim->highlight[i] * 5 + 0x58;
+        widgets->rows[SELECTION_SECONDARY_ENTRY + i]->block->color.c.r = anim->highlight[i] * 5 + 0x58;
+        widgets->rows[SELECTION_SECONDARY_ENTRY + i]->block->color.c.g = anim->highlight[i] * 5 + 0x58;
+        widgets->rows[SELECTION_SECONDARY_ENTRY + i]->block->color.c.b = anim->highlight[i] * 5 + 0x58;
+        widgets->rows[SELECTION_FIRST_ENTRY + i]->block->color.c.r = anim->highlight[i] * 5 + 0x58;
+        widgets->rows[SELECTION_FIRST_ENTRY + i]->block->color.c.g = anim->highlight[i] * 5 + 0x58;
+        widgets->rows[SELECTION_FIRST_ENTRY + i]->block->color.c.b = anim->highlight[i] * 5 + 0x58;
     }
 
     if (anim->animation_tick < anim->animation_frames) {

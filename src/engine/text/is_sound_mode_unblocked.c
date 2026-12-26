@@ -6,8 +6,8 @@
 s32 is_sound_mode_unblocked(void) {
     s32 keys_clear = 0;
 
-    if (read_sound_mode_blocking_status(1) == 0) {
-        if (read_sound_mode_blocking_status(4) == 0) {
+    if (read_sound_mode_blocking_status(SOUND_KIND_SEQUENCE) == SOUND_STATUS_IDLE) {
+        if (read_sound_mode_blocking_status(SOUND_KIND_STREAM) == SOUND_STATUS_IDLE) {
             keys_clear = 1;
         }
     }

@@ -5,78 +5,56 @@
 #include "frontend/libcard/message_dialog.h"
 
 /* Builds four groups of display records and stores the padded layout dimensions. */
-void *card_boot_build_message_window_packets(ColorCommand *buffer, CardMessageDialogBody *layout)
+void *card_boot_build_message_window_packets(CommandSlot *buffer, CardMessageDialogBody *layout)
 {
-    u8 record_flags[4];
-    s32 group_index;
-    u32 row_count;
-    u32 height;
+    u8 ids[4];
+    s32 i;
     u32 width;
+    s32 height;
     s32 outer_width;
     u32 outer_height;
+    CardMenuEntry *entries;
     u32 fill_color;
-    u8 record_tag;
-    s32 line_color;
-    CardMenuEntry *table_base;
     CardMenuEntry *entry;
-    ColorCommand *record;
-    u8 *cursor;
-    ColorCommand *dimensions;
-    ShadedQuadCommand *fill;
-    u8 *flags;
+    CommandSlot *command;
 
-    record = buffer;
-    __builtin_memcpy(record_flags, card_dialog_window_packet_tags, sizeof(record_flags));
-    group_index = 0;
-    record_tag = 0x48;
-    line_color = 0x104058;
-    table_base = card_menu_entry_values;
-    entry = table_base + layout->entry_index;
-    row_count = entry->line_count;
+    command = buffer;
+    __builtin_memcpy(ids, card_dialog_window_packet_tags, sizeof(ids));
+    entries = card_menu_entry_values;
+    entry = entries + layout->entry_index;
     width = entry->max_chars * 4;
-    height = row_count * 0x11 + row_count - row_count;
+    height = entry->line_count * 17;
     outer_width = width + 10;
     layout->width = width + 8;
     layout->height = height + 8;
-    cursor = &buffer->flags;
-    cursor += height;
-    cursor -= height;
-    cursor += height;
-    cursor -= height;
-    dimensions = (ColorCommand *)cursor;
-    do {
-        dimensions->width = (width + 8) >> 1;
-        dimensions->height = (height + 8) >> 1;
-        dimensions->code = record_tag;
-        dimensions->color = line_color;
-        dimensions++;
+    for (i = 0; i < 4; i++) {
+        command->color.width = (width + 8) / 2;
+        command->color.height = (height + 8) / 2;
+        command->color.code = GPU_LINE_F3;
+        command->color.color = 0x104058;
+        command->color.flags = ids[i];
+        command++;
         fill_color = 0x90D0E0;
-        flags = &record_flags[group_index];
-        group_index++;
-        record->flags = *flags;
-        record++;
-        dimensions->width = outer_width / 2;
+        command->color.width = outer_width / 2;
         outer_height = height + 10;
         outer_height &= 0xFFFF;
-        dimensions->height = outer_height >> 1;
-        dimensions->code = record_tag;
-        dimensions->color = line_color;
-        dimensions++;
-        record->flags = *flags;
-        record++;
-        __builtin_memcpy(record, card_message_window_fill_template, sizeof(*fill));
-        fill = (ShadedQuadCommand *)dimensions;
-        fill->command.color = fill_color;
-        fill->colors.vertex1_color = fill_color;
-        fill->colors.vertex2_color = fill_color;
-        fill->colors.vertex3_color = fill_color;
-        dimensions->width = (width + 8) >> 1;
-        dimensions->height = (height + 8) >> 1;
-        record->flags = *flags;
-        dimensions += 2;
-        record += 2;
+        command->color.height = outer_height >> 1;
+        command->color.code = GPU_LINE_F3;
+        command->color.color = 0x104058;
+        command->color.flags = ids[i];
+        command++;
+        __builtin_memcpy(command, &card_message_window_fill_template, sizeof(card_message_window_fill_template));
+        command->color.color = fill_color;
+        command[1].colors.vertex1_color = fill_color;
+        command[1].colors.vertex2_color = fill_color;
+        command[1].colors.vertex3_color = fill_color;
+        command->color.width = (width + 8) / 2;
+        command->color.height = (height + 8) / 2;
+        command->color.flags = ids[i];
+        command += 2;
+        /* BYTES: with one store of the colour it is loaded before the loop. */
         fill_color = 0;
-    } while (group_index < 4);
-    record[-2].flags |= 0x80;
-    return record;
+    }
+    command[-2].color.flags |= DISPLAY_LAST;
+    return command;
 }

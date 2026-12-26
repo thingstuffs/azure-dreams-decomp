@@ -92,7 +92,7 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
             }
             if (slot != 0) {
                 slot--;
-                resource = find_or_retain_sprite_resource_slot(item->subtype, 3);
+                resource = find_or_retain_sprite_resource_slot(item->subtype, MONSTER_SLOT_FAMILIAR);
                 if (resource != NULL) {
                     if (find_valid_nearby_position(0, base_x, base_y, &place_x, &place_y) == 0) {
                         do {
@@ -114,7 +114,7 @@ void restore_inventory_and_familiars(PlayerRecord *dungeon, ActorRecord *actor, 
                         }
                         familiar_record_slots[item->flags & FAMILIAR_RECORD_MASK] = familiar;
                         update_owner_class_bits(familiar);
-                        retain_spawn_resource(item->subtype, 3);
+                        retain_spawn_resource(item->subtype, MONSTER_SLOT_FAMILIAR);
                         replay_actor_status_slots(familiar);
                         create_orbiting_teleport_effect(familiar, actor_event_values[get_entity_class(familiar)],
                                                         slot, 1);

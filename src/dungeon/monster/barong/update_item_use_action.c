@@ -97,7 +97,7 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
                 u8 item_id;
 
                 item_id = *item_slot;
-                if (item_action_definitions[item_id].kind == SPELL_AIM_TARGET) {
+                if (spell_definitions[item_id].kind == SPELL_AIM_TARGET) {
                     target = actor->target;
                     if (target != 0) {
                         target_sprite = NODE_HEADER(target)->sprite;
@@ -218,7 +218,7 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
 
             particle_sprite = particle->sprite;
 
-            particle_sprite->scale_x = particle_sprite->scale_y = 0x200;
+            particle_sprite->scale_x = particle_sprite->scale_y = ONE / 8;
             initial_color = COLOR_NEUTRAL_LEVEL;
             particle_sprite->color.c.r = particle_sprite->color.c.g = particle_sprite->color.c.b =
                 initial_color;
@@ -230,7 +230,7 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
             if (color_choice == 0) {
                 continue;
             }
-            particle_sprite->clut = color_roll + 0x7DC6;
+            particle_sprite->clut = color_roll + CLUT_ID(96, 503);
             particle_sprite->flags |= SPRITE_OWN_CLUT;
             switch (color_choice) {
             case 1:

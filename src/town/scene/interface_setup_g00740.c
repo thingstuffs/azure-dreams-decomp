@@ -5,7 +5,7 @@
 #include "shared/town_root.h"
 
 /* Calls func_800181C8 with the selected 24-byte entry and two forwarded values. */
-void *apply_selected_entry_position(TownObjectSet *firstValue, s32 unusedValue, s32 secondValue) {
+void *apply_selected_entry_position(SceneObjectSet *firstValue, s32 unusedValue, s32 secondValue) {
     s32 entryIndex;
     s32 twiceEntryIndex;
     s32 thriceEntryIndex;
@@ -16,7 +16,7 @@ void *apply_selected_entry_position(TownObjectSet *firstValue, s32 unusedValue, 
 
     return apply_entry_position(
         hospital_random_response_entries + thriceEntryIndex,
-        &scene_request_context,
+        scene_request_context,
         firstValue,
         secondValue);
 }
@@ -26,6 +26,6 @@ s32 reset_hospital_flags_and_pick_entry(void) {
     hospital_random_entry_index = town_scene_root->services->rand_sn(3);
     clear_script_flag_bit(F_hos_first_cheriru);
     clear_script_flag_bit(F_hos_first_hush);
-    town_scene_root->services->callback_2F8(0x10, 0x200);
+    town_scene_root->services->town_seq_reserve(0x10, 0x200);
     return 0;
 }

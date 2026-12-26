@@ -31,7 +31,7 @@ enum FacingTravelSpellPhase {
 };
 
 /* Advance an effect toward its target or along its facing direction, then handle its timed states. */
-void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motion, register SpriteFrameState *part) {
+void update_deforth_spell(FacingTravelSpell *state, ObjectPosition *motion, register SpriteFrameState *part) {
     ActorRecord *owner;
     ObjectNodeHeader *owner_meta;
     SpriteFrameState *owner_node;
@@ -93,7 +93,7 @@ void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motio
         } else {
             motion->z.w.i = source_z - 0x40;
         }
-        if (!(*state->spell.context & 0x80)) {
+        if (!(*state->spell.context & ACTION_SPELL_RELEASED)) {
             break;
         }
 

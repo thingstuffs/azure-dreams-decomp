@@ -22,7 +22,7 @@ void old_snowball_retire_text_on_completion(TextGlyphBody *text) {
             next_state = text->state;
             flags = text->flags;
             next_state++;
-            flags &= 0xFFFD;
+            flags &= ~TEXT_HIDDEN;
             text->flags = flags;
             text->state = next_state;
             return;

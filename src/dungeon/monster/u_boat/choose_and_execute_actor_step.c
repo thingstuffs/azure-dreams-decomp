@@ -52,7 +52,7 @@ void choose_and_execute_actor_step(ActorRecord *body, ObjectPosition *position, 
     near_target = 0;
 
     if ((state_flags & TURN_ACTORS_DONE) || ((s8)actor->movement_queue_state >= 0)) {
-        if ((actor->ai_mode >= 2) || body->tail.scratch.u_boat.submerged ||
+        if ((actor->ai_mode >= FAMILIAR_SUPPORTS) || body->tail.scratch.u_boat.submerged ||
             (try_turn_actor_toward_target(body, position, sprite, actor) == 0)) {
             update_actor_status_and_mp(actor);
             return;

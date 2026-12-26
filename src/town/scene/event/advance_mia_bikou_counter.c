@@ -11,7 +11,7 @@
 #include "town/scene.h"
 
 /* Advance the counter up to five and process the current floor unless an early exit applies. */
-s32 advance_mia_bikou_counter(TownObjectSet *fallback_arg_a, s32 fallback_arg_b) {
+s32 advance_mia_bikou_counter(SceneObjectSet *fallback_arg_a, s32 fallback_arg_b) {
     s32 count;
     s32 next_count;
     s32 capped_count;

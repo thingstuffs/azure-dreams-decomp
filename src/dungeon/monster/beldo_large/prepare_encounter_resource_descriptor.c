@@ -1,15 +1,15 @@
 #include "common.h"
 #include "dungeon/monster/beldo_large.h"
+#include "engine/scene/command_words.h"
 
+enum { ENCOUNTER_IMAGE_SECTORS = 9, ENCOUNTER_IMAGE_FIRST_SECTOR = 0x30B2 };
 
-#define INITIAL_VALUE ((s32)&D_04816000)
+/* Describes the read of one encounter image set: its sectors go to encounter_image_load_commands. */
+void *prepare_encounter_resource_descriptor(s32 image_set) {
+    CdReadCommand *descriptor = &beldo_encounter_cd_descriptor;
 
-/* Sets the global word pair to a fixed value and nine times the input plus an offset. */
-void *prepare_encounter_resource_descriptor(s32 input_value) {
-    s32 *state_words = &beldo_encounter_cd_descriptor;
-
-    /* BYTES: the value is the CD position word 0x04816000; as a number it is loaded with an OR in place of the addition. */
-    state_words[0] = INITIAL_VALUE;
-    state_words[1] = input_value * 9 + 0x30B2;
-    return state_words;
+    /* The sector count stands above the low 23 bits of the address. */
+    descriptor->sectors_and_destination = (u32)encounter_image_load_commands + 0x80000000 + (ENCOUNTER_IMAGE_SECTORS << 23);
+    descriptor->location = image_set * ENCOUNTER_IMAGE_SECTORS + ENCOUNTER_IMAGE_FIRST_SECTOR;
+    return descriptor;
 }

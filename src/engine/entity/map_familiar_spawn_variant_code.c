@@ -1,3 +1,5 @@
+#include "shared/monster_ids.h"
+#include "shared/item_ids.h"
 #include "common.h"
 #include "dungeon/entity_spawn_variant_data.h"
 #include "shared/dungeon_item_entries.h"
@@ -7,14 +9,14 @@
 /* Maps the selected entry's code from 0xD/0xF to 0xF/0xA for type 0x16. */
 void map_familiar_spawn_variant_code(DungeonItemEntry *entrySelector)
 {
-    if (entrySelector->subtype == 0x16) {
+    if (entrySelector->subtype == MONSTER_TROLL) {
         FamiliarRecord *entries = familiar_record_storage;
         u8 entryCode = entries[entrySelector->flags & FAMILIAR_RECORD_MASK].carried_item.subtype;
         u8 mappedCode;
 
-        if (entryCode == 0xD) {
+        if (entryCode == ITEM_TROLL_SWORD) {
             mappedCode = 0xF;
-        } else if (entryCode == 0xF) {
+        } else if (entryCode == ITEM_BOW_GUN) {
             mappedCode = 0xA;
         } else {
             return;

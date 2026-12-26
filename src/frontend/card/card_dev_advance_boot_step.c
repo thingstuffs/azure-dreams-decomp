@@ -11,15 +11,15 @@
 s32 card_dev_advance_boot_step(void) {
     s32 result;
 
-    result = 0;
+    result = CARD_STATUS_PENDING;
 
-    if (card_ui_operation_state == 2) {
+    if (card_ui_operation_state == CARD_OPERATION_CLEAR) {
         card_dev_drain_hw_events();
         if (_card_load_80408674(card_selected_channel) == 0) {
-            card_ui_operation_state = 0;
-            result = 5;
+            card_ui_operation_state = CARD_OPERATION_NONE;
+            result = CARD_STATUS_FAILED;
         } else {
-            card_ui_event_mode = 0;
+            card_ui_event_mode = CARD_EVENTS_SOFTWARE;
             card_ui_operation_state++;
         }
     }

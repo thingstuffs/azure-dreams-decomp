@@ -33,5 +33,5 @@ void init_shaded_line_effect(ObjectNodeHeader *node, s16 entry_index) {
     position = node->position;
     position->x.v = 0;
     position->y.v = 0;
-    position->z.v = 0x600000;
+    position->z.v = WORLD_UNITS(96);
 }

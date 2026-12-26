@@ -15,7 +15,7 @@
 
 /* Creates a Stealth actor, initializes its status and tile, and optionally unlinks its translucent render
  * node. */
-ActorRecord *spawn_stealth(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_stealth_slot_d(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     s32 mode;
@@ -52,7 +52,7 @@ ActorRecord *spawn_stealth(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
             if (!(result->flags14 & ACTOR_RESIST_SLEEP)) {
                 if (generate_random_value() & 1) {
                     result->flags1C |= ACTOR_ASLEEP;
-                    set_or_clear_actor_status_slot(result, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
+                    set_or_clear_actor_status_slot(result, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
                     part1->frameTable = stealth_slot_c_sleep_direction_frames;
                 }
             }

@@ -5,7 +5,7 @@
 #include "town/scene.h"
 
 /* Selects a value with a fallback and stores its converted result in the town entry. */
-s32 pick_enabled_entry_choice(TownObjectSet *set, s32 entry_index) {
+s32 pick_enabled_entry_choice(SceneObjectSet *set, s32 entry_index) {
     s32 selected_value;
     TownSpawnEntry *entry_value;
 
@@ -21,6 +21,6 @@ s32 pick_enabled_entry_choice(TownObjectSet *set, s32 entry_index) {
 
     entry_value = copy_indexed_entry_value(selected_value);
     scene_choice_index = selected_value;
-    set->choices[entry_index].value = entry_value;
+    set->choices.rows[entry_index].value = entry_value;
     return 0;
 }

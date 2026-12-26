@@ -13,7 +13,7 @@ static __inline__ s16 distance_exceeds(s32 limit, s32 distance) {
 }
 
 /* Advance the actor state on nearby activation or release, playing the activation sound. */
-void advance_actor_state_nearby_activation(TownObjectRecord *actor, ObjectPosition *position, s32 check_param, s32 check_mode) {
+void advance_actor_state_nearby_activation(TownObjectRecord *actor, ObjectPosition *position, SpriteFrameState *unused_sprite) {
     switch (actor->phase) {
     case 0:
     case 2:

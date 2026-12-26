@@ -5,7 +5,7 @@
 #include "town/scene/position_entry.h"
 
 /* Shared 16-byte context passed to town scene entry lookups. */
-extern u8 scene_event_lookup_context[16];
+extern s16 scene_event_lookup_context[8];
 
 extern ScenePositionEntry nico_house_low_id_override_entries[2];
 extern u8 nico_house_low_id_entry_11_override_response[16];

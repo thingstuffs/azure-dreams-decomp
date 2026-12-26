@@ -14,7 +14,7 @@ void sync_message_window_data(MessageWindow *window)
     u8 value_byte;
 
     return_zero_variadic(message_window_sync_trace_format);
-    return_zero_variadic(message_window_audio_sync_data, read_sound_mode_blocking_status(4));
+    return_zero_variadic(message_window_audio_sync_format, read_sound_mode_blocking_status(SOUND_KIND_STREAM));
     return_zero_variadic(message_window_sync_trace_format);
 
     window_controller = window->controller;

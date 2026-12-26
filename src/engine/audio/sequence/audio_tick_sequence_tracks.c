@@ -33,7 +33,7 @@ s32 audio_tick_sequence_tracks(void)
                 entity->tick_accumulator = tick_total & 0xFF;
                 if (delay_ticks == 0) {
                     do {
-                        if (audio_sequence_format != 2) {
+                        if (audio_sequence_format != SEQUENCE_FORMAT_KDT) {
                             dispatch_sequence_event(entity);
                             if (entity->track_finished != 0) {
                                 break;

@@ -7,6 +7,7 @@
 #include "dungeon/monster/ghosh_effect_direction_vectors_data.h"
 
 #include "dungeon/data.h"
+#include "shared/direction.h"
 struct ObjectNodeHeader;
 
 /* Creates an effect with direction-based position offsets and randomized velocity. */
@@ -24,8 +25,8 @@ void create_ghosh_spread_particle(ObjectNodeHeader *parent, s16 angle, s32 initi
         effect->position->x.w.i = parent->position->x.w.i;
         effect->position->y.w.i = parent->position->y.w.i;
         effect->position->z.w.i = parent->position->z.w.i - 0x14;
-        effect->position->x.w.i += direction_table.pair[(angle >> 9) & 7].x * 0x10;
-        effect->position->y.w.i += direction_table.pair[(angle >> 9) & 7].y * 0x10;
+        effect->position->x.w.i += direction_table.pair[FACING_DIRECTION(angle)].x * 0x10;
+        effect->position->y.w.i += direction_table.pair[FACING_DIRECTION(angle)].y * 0x10;
         effect->sprite->depth_bias = 6;
         fade = NODE_BODY(effect);
         if (spread_mode == 0) {
@@ -37,8 +38,8 @@ void create_ghosh_spread_particle(ObjectNodeHeader *parent, s16 angle, s32 initi
             effect->position->velocity_y.v = ((rand() & 0x7FFF) - 0x4000) << 6;
         }
         effect->position->velocity_z.v = ((rand() & 0x7FFF) - 0x4000) << 5;
-        effect->position->velocity_x.v += direction_table.pair[(angle >> 9) & 7].x * 0x160000;
-        effect->position->velocity_y.v += direction_table.pair[(angle >> 9) & 7].y * 0x160000;
+        effect->position->velocity_x.v += direction_table.pair[FACING_DIRECTION(angle)].x * 0x160000;
+        effect->position->velocity_y.v += direction_table.pair[FACING_DIRECTION(angle)].y * 0x160000;
         fade->spread_angle = angle;
         fade->steps = 7;
         fade->divisor = 7;

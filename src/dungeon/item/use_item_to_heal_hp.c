@@ -1,3 +1,4 @@
+#include "shared/item_ids.h"
 #include "shared/object_node.h"
 #include "dungeon/item.h"
 #include "shared/entity_action_selectors.h"
@@ -25,7 +26,7 @@
 
 
 /* Applies an item effect, selects its amount, and displays the result. */
-s32 use_random_healing_item(ActorRecord *actor, DungeonItemEntry *payload, s16 effect_arg) {
+s32 use_item_to_heal_hp(ActorRecord *actor, DungeonItemEntry *payload, s16 effect_arg) {
     s16 effect_state;
     s32 amount;
     s16 remaining;
@@ -42,7 +43,7 @@ s32 use_random_healing_item(ActorRecord *actor, DungeonItemEntry *payload, s16 e
     if ((u32)actor < KSEG1_BASE) {
         display_item_status_message(actor, payload, effect_arg);
         kind_flags = entity_action_selectors;
-        if (feed_actor_restore_mp(actor, (kind_flags[actor->species] >> 6) & 3, 0) == 0) {
+        if (feed_actor_restore_mp(actor, (kind_flags[actor->species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
             place_actor_item(actor, payload);
             return 1;
         }
@@ -55,7 +56,7 @@ s32 use_random_healing_item(ActorRecord *actor, DungeonItemEntry *payload, s16 e
     actor->hp_delta = amount;
     if (actor->hp == actor->max_hp) {
         effect_state = -1;
-        if (payload->subtype == 0xF) {
+        if (payload->subtype == ITEM_MEDICINAL_HERB_MAX_HP) {
             counter = actor->level_max_hp;
             if (counter < 0xFFU) {
                 actor->level_max_hp = counter + 1;

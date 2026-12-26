@@ -1,3 +1,4 @@
+#include "script_symbols.h"
 #include "engine/graphics.h"
 #include "shared/object_node.h"
 #include "dungeon/player/held_item_kind_data.h"
@@ -12,6 +13,7 @@
 #include "dungeon/effect/sprite.h"
 #include "shared/item_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "script_symbols.h"
 
 
 
@@ -41,11 +43,11 @@ void animate_and_schedule_dungeon_spawn(FloorAnimationBody *state, struct Object
         if (anim_offset >= 0x70) {
             state->row = 0;
         }
-        upload_vram_row_and_cache(spawn_animation_vram_rows + (state->row * 4), 0x7380, 1, 2);
+        upload_vram_row_and_cache(spawn_animation_vram_rows + (state->row * 2), CLUT_ID(0, 462), 1, PALETTES_NOT_KEPT);
     }
-    if ((test_resident_bit(0xA2) != 0) && (has_saved_entry_key(6, 3) == 0) && (has_active_dungeon_cell_key(6, 3) == 0)) {
+    if ((test_resident_bit(F_end_ending) != 0) && (has_saved_entry_key(ITEM_KIND_CRYSTAL, ITEM_WIND_CRYSTAL) == 0) && (has_active_dungeon_cell_key(ITEM_KIND_CRYSTAL, ITEM_WIND_CRYSTAL) == 0)) {
         DungeonItemEntry *item = &held_item_record;
-        if ((item->subtype != 3) || (item->kind != ITEM_KIND_CRYSTAL)) {
+        if ((item->subtype != ITEM_WIND_CRYSTAL) || (item->kind != ITEM_KIND_CRYSTAL)) {
             if (state->spawn_delay == 0) {
                 state->spawn_delay = 0x40;
             }
@@ -54,7 +56,7 @@ void animate_and_schedule_dungeon_spawn(FloorAnimationBody *state, struct Object
     if (state->spawn_delay != 0) {
         state->spawn_delay--;
         if (state->spawn_delay == 0) {
-            spawn_data.subtype = 3;
+            spawn_data.subtype = ITEM_WIND_CRYSTAL;
             spawn_data.kind = ITEM_KIND_CRYSTAL;
             spawn_data.amount = 0;
             spawn_data.flags = 0;

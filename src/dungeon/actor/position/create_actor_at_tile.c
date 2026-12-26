@@ -51,14 +51,14 @@ void *create_actor_at_tile(s16 spawn_kind, s16 tile_x, s16 tile_y, s16 height) {
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->tile_x = saved_x;
         sprite->tile_y = saved_y;
-        sprite->scale_x = sprite->scale_y = 0x1800;
+        sprite->scale_x = sprite->scale_y = ONE * 3 / 2;
         select_record_entry_and_value(sprite, &tile_actor_sprite_entries, 0);
         object->update_callback = &update_actor_floor_contact;
         state->action_callback.handler = &process_actor_status_transitions;
         sprite->room_index = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         state->ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i);
-        sprite->color.word = 0x2C808080;
+        sprite->color.word = GPU_COLOR_WORD(GPU_POLY_FT4, 0x808080);
         sprite->flags |= SPRITE_OFFSCREEN;
         insert_node_before_primary_actor(object);
         call_x = sprite->tile_x;

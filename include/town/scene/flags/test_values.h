@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-struct TownObjectSet;
+struct SceneObjectSet;
 s32 *get_flag_test_table_address(void);
 
 extern s32 scene_flag_test_table;

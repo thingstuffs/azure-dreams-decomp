@@ -25,23 +25,26 @@ s16 audio_configure_explicit_voice(s16 sound_id, s32 voice_id, s16 note, unsigne
             sound_reset_indexed_voice_envelope(voice_id);
             voice_masks = audio_voice_masks;
             voice_mask = &voice_masks[voice_id];
-            key_off_status = 2;
+            key_off_status = SPU_OFF_ENV_ON;
             do {
-                SpuSetKey(0, *voice_mask);
+                SpuSetKey(SPU_OFF, *voice_mask);
                 key_status = SpuGetKeyStatus(*voice_mask);
             }
-            while ((key_status != key_off_status) && (key_status != 0));
-            voice_attr.mask = 0x1FFEF;
-            voice_attr.a_mode = 1;
-            voice_attr.s_mode = 1;
-            voice_attr.r_mode = 3;
+            while ((key_status != key_off_status) && (key_status != SPU_OFF));
+            voice_attr.mask = SPU_VOICE_VOLL | SPU_VOICE_VOLR | SPU_VOICE_VOLMODEL | SPU_VOICE_VOLMODER | SPU_VOICE_NOTE |
+                SPU_VOICE_SAMPLE_NOTE | SPU_VOICE_WDSA | SPU_VOICE_ADSR_AMODE | SPU_VOICE_ADSR_SMODE |
+                SPU_VOICE_ADSR_RMODE | SPU_VOICE_ADSR_AR | SPU_VOICE_ADSR_DR | SPU_VOICE_ADSR_SR |
+                SPU_VOICE_ADSR_RR | SPU_VOICE_ADSR_SL | SPU_VOICE_LSAX;
+            voice_attr.a_mode = SPU_VOICE_LINEARIncN;
+            voice_attr.s_mode = SPU_VOICE_LINEARIncN;
+            voice_attr.r_mode = SPU_VOICE_LINEARDecN;
             voice_attr.ar = 0;
             voice_attr.dr = 0;
             voice_attr.sr = 0;
             voice_attr.rr = 0;
             voice_attr.sl = 0;
-            voice_attr.volmode.left = 0;
-            voice_attr.volmode.right = 0;
+            voice_attr.volmode.left = SPU_VOICE_DIRECT;
+            voice_attr.volmode.right = SPU_VOICE_DIRECT;
             sounds = audio_bank_slots;
             voice_slots = audio_voice_records;
             voice_attr.voice = *voice_mask;

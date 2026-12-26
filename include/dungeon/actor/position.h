@@ -10,7 +10,7 @@ struct ActorRecord;
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
 
-struct ActorTrailWork;
+struct LinkedGraphicTrailBody;
 
 struct ObjectPosition;
 struct SpriteFrameState;
@@ -70,7 +70,7 @@ typedef struct ActorStatusPanelNode {
 void update_attached_effect_position(ActorStatusPanel *panel, ObjectPosition *position, SpriteFrameState *anim_state);
 
 /* update_position_history_and_shading.c */
-void update_position_history_and_shading(struct ActorTrailWork *obj, ObjectPosition *coords_out, SpriteFrameState *sprite);
+void update_position_history_and_shading(struct LinkedGraphicTrailBody *obj, ObjectPosition *coords_out, SpriteFrameState *sprite);
 
 void update_actor_motion_and_brightness(ActorRecord *, ObjectPosition *, SpriteFrameState *);
 void advance_actor_status_turn_second(ActorRecord *actor, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *state);

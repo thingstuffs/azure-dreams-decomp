@@ -59,7 +59,7 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
         held_x = spawn_x;
         held_y = spawn_y;
         monster = load_monster_code_module(egg_bomb->item.subtype,
-            find_or_retain_sprite_resource_slot(egg_bomb->item.subtype, 2), 1)(2, held_x, held_y, position->z.w.i - 0x20);
+            find_or_retain_sprite_resource_slot(egg_bomb->item.subtype, MONSTER_SLOT_SUMMONED), 1)(2, held_x, held_y, position->z.w.i - 0x20);
         egg_bomb->monster = monster;
         if (monster != NULL) {
             void *body;
@@ -75,7 +75,7 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
             unmark_selected_item(egg_bomb);
             init_monster_from_stats(monster, monster->species);
             apply_actor_template_and_class(monster, monster->species, 0);
-            monster->town_monster_slot = 0xFE;
+            monster->town_monster_slot = TOWN_MONSTER_EGG_BOMB;
             body = monster;
             actor = body;
 
@@ -101,11 +101,11 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
                     <= (u32) monster->experience);
             }
             raw_first_result = get_unused_text_buffer();
-            first_call_mode = 8;
+            first_call_mode = SCRIPT_OP_CLEAR_TEXT_WINDOW;
             first_call_arg = raw_first_result;
             message_id = first_call_arg;
             raw_first_result = write_text_byte_and_advance(first_call_mode, first_call_arg);
-            clear_byte_and_advance(expand_text_control_codes(egg_bomb_spawn_suffix_text, write_text_byte_and_advance(0xA, append_entity_display_text(monster,
+            clear_byte_and_advance(expand_text_control_codes(egg_bomb_spawn_suffix_text, write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, append_entity_display_text(monster,
                 expand_text_control_codes(egg_bomb_spawn_prefix_text, raw_first_result)))));
             display_text_with_fullwidth_adjustment(message_id);
             call_obj = monster;
@@ -135,7 +135,7 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
                 action_id = choose_usable_ability_or_attack(monster, action_target, &action_parameter, 1);
                 monster->facing = action_parameter;
                 if (action_id >= 0) {
-                    monster->action_flags = action_id | 0x8000;
+                    monster->action_flags = action_id | ACTOR_ACTION_PENDING;
                 }
             }
         }

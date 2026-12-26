@@ -35,7 +35,7 @@ DungeonItemEntry *get_selected_item_data(void);
 
 /* Functions defined in this file. */
 s32 get_element_advantage(u16 left_mask, u16 right_mask);
-s32 get_spell_range(s16 entry_index);
+s32 get_spell_range(s16 spell_id);
 
 
 s32 has_empty_status_slot(ActorRecord *actor);

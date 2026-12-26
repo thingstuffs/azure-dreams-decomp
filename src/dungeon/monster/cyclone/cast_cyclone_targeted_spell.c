@@ -52,7 +52,7 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
     ActorRecord *main_actor;
     void *child;
     SpriteBundle **frame_groups;
-    AnimationFrameEntry **frame_table;
+    SpriteFrameGroup *frame_table;
     AnimationFrameEntry *selected_frame;
 
     state = body->action_phase;
@@ -115,7 +115,7 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
                 target_sprite = NODE_HEADER(effect)->sprite;
                 actor->target_tile_x = target_sprite->tile_x;
                 actor->target_tile_y = target_sprite->tile_y;
-            } else if (item_action_definitions[*effect_id].kind == SPELL_AIM_TARGET) {
+            } else if (spell_definitions[*effect_id].kind == SPELL_AIM_TARGET) {
                 effect = actor->target;
                 if (effect != 0) {
                     target_sprite = NODE_HEADER(effect)->sprite;
@@ -178,13 +178,13 @@ void cast_cyclone_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
         body->action_work.effect_node = create_directional_render_object(body, motion, sprite);
 
         frame_groups = sprite->animation_resource;
-        frame_table = (*frame_groups)->parts.list;
+        frame_table = (*frame_groups)->parts.list.groups;
         selected_frame =
-            frame_table[cyclone_view_direction_entries[VIEW_DIRECTION(actor->facing)]];
+            frame_table[cyclone_view_direction_entries[VIEW_DIRECTION(actor->facing)]].entries;
 
         sprite->frame_entry = selected_frame;
 
-        sprite->source = selected_frame->source;
+        sprite->source = selected_frame->source.commands;
         offset.vx = offset.vy = offset.vz = 0;
         if (resolve_record_orientation_or_fallback(
                 sprite->source, sprite, &offset, 0) != 0) {

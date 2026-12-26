@@ -6,6 +6,7 @@
 #include "shared/entity.h"
 #include "dungeon/monster/golem.h"
 #include "dungeon/monster/golem_frames.h"
+#include "shared/pad_state.h"
 
 
 
@@ -41,7 +42,7 @@ void update_directional_transition_state(ActorRecord *entity, ObjectPosition *po
          * familiar to leave its tile, but this Golem still cannot move while Select blocks completion, so Koh can
          * enter its tile. Found and documented by the Azure Dreams community (adrando.com/guide/bugs.html).
          */
-        if (!(scene_flags & 0x100) && (scene_flags & 0xFFFF)) {
+        if (!(scene_flags & PAD_SELECT) && (scene_flags & 0xFFFF)) {
             sprite->frameTable = golem_direction_frames;
             select_sprite_entry(sprite,
                 golem_direction_frames[NEAREST_DIRECTION(scene_data->view.camera_rotation.parts.viewAngle + actor->facing)], 0);

@@ -9,7 +9,7 @@
 
 
 /* Emit GPU packets, link them into the ordering table, and optionally clear the anchor. */
-void *emit_gpu_packets(u32 *ot, SpriteFrameState *sprite, DisplayCommand **anchor, u8 *packet) {
+void *emit_gpu_packets(u32 *ot, SpriteFrameState *sprite, DisplayCommand **anchor, GpuLinkTag *packet) {
     DisplayCommand descriptor;
     s32 packets_left;
     DisplayCommand *anchor_value;
@@ -20,10 +20,10 @@ void *emit_gpu_packets(u32 *ot, SpriteFrameState *sprite, DisplayCommand **ancho
 
     while (--packets_left != -1) {
         addPrim(ot, packet);
-        packet = packet + (packet[3] << 2) + 4;
+        packet = packet + packet->len + 1;
     }
 
-    if (descriptor.flags & 0x80) {
+    if (descriptor.flags & DISPLAY_LAST) {
         anchor_value = 0;
     } else {
         anchor_value = *anchor;

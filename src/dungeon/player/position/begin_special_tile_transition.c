@@ -14,6 +14,8 @@
 #include "engine/graphics.h"
 #include "engine/scene.h"
 #include "dungeon/player/action_handlers_data.h"
+#include "dungeon/level/floor_flags.h"
+#include "shared/dungeon_floor.h"
 
 
 /* Initializes action state and animation, then handles the current tile type. */
@@ -30,15 +32,15 @@ void begin_special_tile_transition(ActorRecord *body, ObjectPosition *unused_pos
         set_sprite_animation_frame(sprite, player_wait_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
     }
     tile_type = lookup_definition_pair_value(sprite->tile_x, sprite->tile_y);
-    if (tile_type == 3) {
-        slot_index = reserve_transition_slot(6, 0x20);
+    if (tile_type == FLOOR_MARKER_WAY_OUT) {
+        slot_index = reserve_transition_slot(SCREEN_FADE_OUT, 0x20);
         transition_runtime_slot_index = slot_index;
         runtime_transition_slots[slot_index].blend_mode = 1;
         body->action_phase = FLOOR_EXIT_LEAVE_TOWER;
         return;
     }
-    if (tile_type == 4) {
-        GAME_STATE->dungeon_mode_state = 2;
-        mark_category_items(2);
+    if (tile_type == FLOOR_MARKER_SECOND_TOWER) {
+        GAME_STATE->dungeon_mode_state = DUNGEON_MODE_SECOND_TOWER;
+        mark_category_items(DUNGEON_MODE_SECOND_TOWER);
     }
 }

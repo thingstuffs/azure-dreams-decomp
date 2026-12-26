@@ -64,7 +64,7 @@ ActorRecord *spawn_clown_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spa
                     query_attributes = attributes;
                     kind_or_bits = generate_random_value();
                     if (kind_or_bits & 1) {
-                        set_or_clear_actor_status_slot(actor_state, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
+                        set_or_clear_actor_status_slot(actor_state, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
                         placement->frameTable = clown_slot_d_alt_direction_frames;
                     }
                 }

@@ -59,7 +59,7 @@ void initialize_hardware_and_game_state(void)
     reset_game_state_preserving_session_fields();
 
     {
-        u32 config_word = 0x2A080808;
+        u32 config_word = GPU_COLOR_WORD(GPU_POLY_F4 | GPU_CODE_SEMI_TRANS, 0x080808);
         u8 config_byte4, config_byte6;
 
         GAME_STATE->options.option_color = config_word; /* D_80013180 */
@@ -72,7 +72,7 @@ void initialize_hardware_and_game_state(void)
         runtime_saved_state_byte_06 = config_byte6;
         GAME_STATE->familiar_direction[0] = 5;   /* D_80012094 */
         GAME_STATE->message_speed = 0;    /* D_80012D6E */
-        GAME_STATE->familiar_ai_mode[0] = 2;   /* D_80012098 */
+        GAME_STATE->familiar_ai_mode[0] = FAMILIAR_SUPPORTS;   /* D_80012098 */
     }
     build_cubic_cumulative_table();
 
@@ -82,7 +82,7 @@ void initialize_hardware_and_game_state(void)
     }
     *stream_slot = stream_state;
     stream_state->packetCursor = stream_state->packets;
-    default_textured_quad_color[0] = 0x2C808080;
+    default_textured_quad_color[0] = GPU_COLOR_WORD(GPU_POLY_FT4, 0x808080);
     reset_scene_sprite_history();
 
     buffer_ptrs = frame_packet_limit_pointers;

@@ -31,7 +31,7 @@ void update_player_eating_action(PlayerRecord *player, ObjectPosition *target_po
 
     switch (player->actor.action_phase) {
     case PLAYER_EAT_BEGIN:
-        if (VIEW_DIRECTION(actor->facing) == 2) {
+        if (VIEW_DIRECTION(actor->facing) == VIEW_DIRECTION_FRONT) {
             animation_table = player_eating_direction_frames;
             sprite->frameTable = animation_table;
             animation_entry = VIEW_DIRECTION(actor->facing) + animation_table;
@@ -72,7 +72,7 @@ void update_player_eating_action(PlayerRecord *player, ObjectPosition *target_po
             spawned_state->item = &player->shown_item;
             text_cursor = get_unused_text_buffer();
             text_start = text_cursor;
-            text_cursor = write_text_byte_and_advance(8, text_cursor);
+            text_cursor = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, text_cursor);
             text_cursor = append_entity_display_text(actor, text_cursor);
             text_cursor = expand_text_control_codes(dungeon_player_eating_ate_infix_message, text_cursor);
             text_cursor = append_item_name_with_value(

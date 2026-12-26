@@ -7,7 +7,7 @@
 #include "shared/record_ptrs.h"
 #include "town/scene/position_entries.h"
 
-struct TownObjectSet;
+struct SceneObjectSet;
 
 
 extern s32 hospital_random_entry_index;
@@ -17,7 +17,7 @@ extern ScenePositionEntry hospital_random_response_entries[];
 extern s32 func_80018BD0(s32);
 
 /* Functions defined in this file. */
-void *apply_selected_entry_position(struct TownObjectSet *firstValue, s32 unusedValue, s32 secondValue);
+void *apply_selected_entry_position(struct SceneObjectSet *firstValue, s32 unusedValue, s32 secondValue);
 s32 reset_hospital_flags_and_pick_entry(void);
 
 #endif

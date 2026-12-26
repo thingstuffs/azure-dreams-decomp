@@ -24,15 +24,22 @@ typedef struct MenuLinePanel {
     s16 width;
     s16 height;
     s16 blend_mode;
-    u16 flags;
+    u16 flags; /* enum MenuLineFlags */
 } MenuLinePanel;
+
+enum MenuLineFlags {
+    MENU_LINE_SEMI_TRANS = 0x1, /* the tile is blended with what lies behind it */
+    MENU_LINE_HIDDEN = 0x2      /* the packets are built but not put into the ordering table */
+};
 
 /* Node body of a panel or line drawn by build_menu_line_tile_packets. What stands before the panel belongs to the
  * routine that updates the node. */
 typedef struct MenuLineBody {
     s16 state;
     s16 timer;      /* ticks until the panel shows, or until its node goes */
-    void *owner;    /* body of the game or scene the panel belongs to; it tells when the panel goes */
+    void *owner;    /* body of the game or scene that made the panel. The maker stores it and installs an update routine
+                     * that knows its type; only that routine reads it, for the place and for when the panel goes.
+                     * The same games as in TextGlyphBody, and TitleMenuBody */
     MenuLinePanel panel;
     u8 pad_18[0x10]; /* the copied start values are 0x28 bytes long */
 } MenuLineBody;
@@ -47,11 +54,10 @@ typedef struct AnimatedSelectionMenuOwnerBody {
 typedef struct SevenEntryMenuBackdropBody {
     /* 0x00 */ struct ObjectNodeHeader *owner;
     /* 0x04 */ s32 *selection;
-    /* 0x008 */ EllipseGlowBuffer ellipse_glow;
-    /* 0x080 */ EllipseGlowBuffer upper_glow;
-    /* 0x0F8 */ EllipseGlowBuffer lower_glow;
-    /* 0x170 */ Prim12 tile_page_commands[4];
-    /* 0x1A0 */ u8 pad_1A0[0x48];
+    /* 0x008 */ CommandSlot ellipse_glow[BACKDROP_COMMAND_SLOTS]; /* a fan, its colours and a draw mode, as the next two */
+    /* 0x080 */ CommandSlot upper_glow[BACKDROP_COMMAND_SLOTS];
+    /* 0x0F8 */ CommandSlot lower_glow[BACKDROP_COMMAND_SLOTS];
+    /* 0x170 */ Prim12 tile_page_commands[BACKDROP_COMMAND_SLOTS];
     /* 0x1E8 */ MenuDisplayBlock template_block;
     /* 0x1F8 */ StorageVector template_vector;
     /* 0x204 */ StorageVector display_position;

@@ -111,7 +111,7 @@ void update_actor_action_target_and_animation(ActorRecord *body, ObjectPosition 
                 target_sprite = NODE_HEADER(owner)->sprite;
                 actor->target_tile_x = target_sprite->tile_x;
                 actor->target_tile_y = target_sprite->tile_y;
-            } else if (item_action_definitions[*entry].kind == SPELL_AIM_TARGET) {
+            } else if (spell_definitions[*entry].kind == SPELL_AIM_TARGET) {
                 target_owner = actor->target;
                 if (target_owner != 0) {
                     void *owner = target_owner;
@@ -132,7 +132,7 @@ void update_actor_action_target_and_animation(ActorRecord *body, ObjectPosition 
                 actor->target_tile_y = abs_y;
             }
             anim_table = kraken_item_use_direction_frames;
-            visual->flags &= 0x7FFF;
+            visual->flags &= ~BLOCK_SPRITES_HIDDEN;
             SELECT_VIEW_FRAMES(effect_sprite, anim_table, actor->facing);
             if (create_actor_spell_effect(actor, entry, is_special, &body->action_state_flags) == 0) {
                 return;
@@ -188,7 +188,7 @@ void update_actor_action_target_and_animation(ActorRecord *body, ObjectPosition 
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable != kraken_frame_set_1) {
             if (sprite->flags & SPRITE_ANIM_DONE) {
-                visual->flags |= 0x8000;
+                visual->flags |= BLOCK_SPRITES_HIDDEN;
                 body->tail.scratch.kraken.unk_A8 = 0;
                 SELECT_VIEW_FRAMES(sprite, kraken_frame_set_1, actor->facing);
             }

@@ -1,3 +1,4 @@
+#include "shared/item_ids.h"
 #include "common.h"
 #include "dungeon/monster/troll.h"
 #include "shared/actor_action_flags.h"
@@ -40,13 +41,13 @@ void advance_timed_action_and_effects(ActorRecord *body, ObjectPosition *motion,
         body->action_timer = 0;
         body->action_phase++;
         switch (entity->carried_item.subtype) {
-        case TROLL_SWORD_THIRD:
+        case ITEM_TROLL_SWORD:
             SELECT_VIEW_FRAMES(sprite, troll_slot_d_form_13_attack_direction_frames, entity->facing);
             return;
-        case TROLL_SWORD_FIRST:
+        case ITEM_HAMMER:
             SELECT_VIEW_FRAMES(sprite, troll_slot_d_form_14_attack_direction_frames, entity->facing);
             return;
-        case TROLL_SWORD_SECOND:
+        case ITEM_BOW_GUN:
             SELECT_VIEW_FRAMES(sprite, troll_slot_d_ranged_form_attack_direction_frames, entity->facing);
             body->action_phase = TROLL_ATTACK_SHOOT;
             play_sound_if_enabled(0x60C);

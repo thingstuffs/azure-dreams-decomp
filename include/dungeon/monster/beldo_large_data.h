@@ -32,6 +32,6 @@ extern s16 beldo_large_direction_offsets[16];
 extern EncounterScriptStep *multi_form_action_scripts[];
 extern SpritePartCommand beldo_action_offset_sprite_source[];
 extern u8 beldo_initial_direction_frames[];
-extern u8 beldo_large_pixels[];
+extern u16 beldo_large_pixels[];
 
 #endif

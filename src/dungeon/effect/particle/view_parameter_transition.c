@@ -36,7 +36,7 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/data.h"
 
-void (*const dungeon_188e800_entry)(MovingColorWork *, ObjectPosition *, SpriteFrameState *) = update_moving_effect_particles_and_cleanup;
+void (*const dungeon_188e800_entry)(MovingColorWork *, ObjectPosition *, SpriteFrameState *) = update_deawall_spell;
 
 
 const EffectDirectionOffsets transition_direction_offsets = {{
@@ -65,7 +65,7 @@ void try_apply_fire_protect_status(ActorRecord *entity, s32 effect_param, ActorR
     void *message_end;
     void *message_start;
 
-    if (try_trigger_target_record_effect(entity, 1, actor) == 0) {
+    if (try_trigger_target_record_effect(entity, ACTOR_ELEMENT_FIRE, actor) == 0) {
         /*
          * BUG: set_or_clear_actor_status_slot returns a slot index (0..3), or -1 on
          * failure. Testing it as nonzero misreports slot 0 as failure and -1 as success.
@@ -117,25 +117,25 @@ s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *firs
         scratch->position.vy = position->y.w.i;
         scratch->position.vz = position->z.w.i;
         scratch->packet_cursor = tile + 1;
-        scratch->sort_depth = RotTransPers(&scratch->position, &tile->data,
+        scratch->sort_depth = RotTransPers(&scratch->position, &tile->xy,
                                        &scratch->depth_cue, &scratch->gte_flag);
 
-        if (scratch->sort_depth < 0x1E0U) {
-            *(u32 *)&tile->r = point->color; /* BYTES: Channel stores change brightness scaling. */
+        if (scratch->sort_depth < GPU_ORDER_DEPTH_LIMIT) {
+            tile->color.word = point->color;
 
-            tile->r = tile->r * point->brightness / 256;
+            tile->color.c.r = tile->color.c.r * point->brightness / 256;
 
-            tile->g = tile->g * point->brightness / 256;
+            tile->color.c.g = tile->color.c.g * point->brightness / 256;
 
-            tile->b = tile->b * point->brightness / 256;
+            tile->color.c.b = tile->color.c.b * point->brightness / 256;
 
-            setlen(tile, 2);
-            tile->code = 0x6A;
+            setlen(tile, GPU_TILE_1_LENGTH);
+            tile->color.c.code = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
             addPrim(&scratch->ordering_table[scratch->sort_depth], tile);
 
             draw_mode = scratch->packet_cursor;
             scratch->packet_cursor = draw_mode + 1;
-            draw_page = GetTPage(0, 1, 0, 0);
+            draw_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0);
             SetDrawMode(draw_mode, 0, 0, draw_page, 0);
 
             addPrim(&scratch->ordering_table[scratch->sort_depth], draw_mode);
@@ -197,7 +197,7 @@ void spawn_parent_attached_effect(ObjectNodeHeader *parent, s16 field_34, s32 fi
     ObjectPosition *dest_z;
 
     /* the parent's next slot is the list head the new node links behind */
-    spawned = allocate_list_node(0x211, &parent->next);
+    spawned = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (spawned != 0) {
         spawned->update_callback = lift_attached_particle_above_terrain_and_age;
         jitter_x = rand() & 0x1F;
@@ -346,7 +346,7 @@ enum FireProtectSpellPhase {
 };
 
 /* Updates a moving effect, its particles, target color animation, and cleanup. */
-void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, ObjectPosition *effect_pos, SpriteFrameState *effect_display) {
+void update_deawall_spell(MovingColorWork *effect_data, ObjectPosition *effect_pos, SpriteFrameState *effect_display) {
     SVECTOR origin_offset;
     EffectDirectionOffsets direction_offsets;
     ActorRecord *owner;
@@ -383,7 +383,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
         s16 timer_copy;
         s32 duration_squared;
         SpriteFrameState *record = entity->sprite;
-        struct SpriteAttachmentEntry *attachment;
+        struct SpritePartCommand *attachment;
 
         attachment = get_sprite_attachment_vector(record->source, record, &origin_offset, 0);
         if (attachment == 0 && !(entity->sprite->flags & SPRITE_OFFSCREEN)) {
@@ -427,7 +427,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
             }
         }
 
-        if (!(*effect_data->spell.context & 0x80)) {
+        if (!(*effect_data->spell.context & ACTION_SPELL_RELEASED)) {
             break;
         }
 

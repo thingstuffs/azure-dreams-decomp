@@ -25,7 +25,7 @@
 /* Spawn the overlay's 0x112 object: put it at the given tile and height, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or, with all flags clear, put it to sleep half of the time unless it resists sleep), and run the two setup calls. */
 /* Creates Glacier with default frames at glacier_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-ActorRecord *spawn_glacier_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_glacier(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     s32 flags0;
@@ -73,7 +73,7 @@ ActorRecord *spawn_glacier_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_he
         } else if ((flags & -4) == 0) {
             if ((result->flags14 & ACTOR_RESIST_SLEEP) == 0) {
                 if ((generate_random_value() & 1) != 0) {
-                    set_or_clear_actor_status_slot(result, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
+                    set_or_clear_actor_status_slot(result, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
                     part1->frameTable = glacier_frame_set_2;
                 }
             }

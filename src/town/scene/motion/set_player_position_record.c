@@ -17,6 +17,6 @@ void set_player_position_record(void) {
     output = &town_player_fixed_position;
     output->z = 0;
     output->y = position_y << 16;
-    context->services->callback_208(0);
-    town_scene_root->services->callback_224(output);
+    context->services->tcame_chase_set(0);
+    town_scene_root->services->tcame_chase_fix(output);
 }

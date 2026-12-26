@@ -5,7 +5,7 @@
 #include "town/scene/object.h"
 
 /* Scenes 27 and 33 install their object-set table with the same routine. */
-extern TownObjectSet sbs27_object_sets[];
-extern TownObjectSet *sbs27_active_object_sets;
+extern SceneObjectSet sbs27_object_sets[];
+extern SceneObjectSet *sbs27_active_object_sets;
 
 #endif

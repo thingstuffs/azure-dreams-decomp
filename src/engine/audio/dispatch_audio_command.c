@@ -4,6 +4,7 @@
 
 /* Dispatches a status transition or queues a packed selection for playback. */
 #include "engine/audio/commands.h"
+#include "shared/audio_commands.h"
 
 void dispatch_audio_command(s32 code)
 {
@@ -25,20 +26,20 @@ void dispatch_audio_command(s32 code)
         if (code != 0) {
             state->pending_selection = low_byte | code;
         }
-        if (sound_playback_state.flags00 & 0x100) {
-            set_sound_task_priority(0xB1, &sound_sequence_task);
+        if (sound_playback_state.flags00 & SOUND_SEQUENCE_PLAYING) {
+            set_sound_task_priority(AUDIO_FADE_SEQUENCE_FAST, &sound_sequence_task);
             return;
         }
         start_pending_selection();
         return;
     case 0x1000:
-        control = 0x71;
+        control = AUDIO_STOP_SEQUENCE;
         break;
     case 0x2000:
-        control = 0xE1;
+        control = AUDIO_PAUSE_SEQUENCE;
         break;
     case 0x4000:
-        control = 0xF1;
+        control = AUDIO_RESUME_SEQUENCE;
         break;
     default:
         return;

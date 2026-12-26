@@ -1,3 +1,4 @@
+#include "shared/town_person_ids.h"
 #include "common.h"
 #include "town/scene/choice_data.h"
 
@@ -5,10 +6,10 @@
 #include "town/data.h"
 
 /* Returns a helper result or a value from the first-use or subsequent-use table. */
-void *select_first_or_later_use_value(s32 unused_0, s32 unused_1, s32 selector) {
+void *select_first_or_later_use_value(s32 unused_0, s32 unused_1, s32 person_id) {
     void **repeat_table;
 
-    if (selector == 1) {
+    if (person_id == TOWN_PERSON_PLAYER) {
         return return_zero_event_value(scene_choice_index);
     }
     if (town_repeat_value_selected == 0) {

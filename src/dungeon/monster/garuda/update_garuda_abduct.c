@@ -116,14 +116,14 @@ void update_garuda_abduct(ActorRecord *actor, ObjectPosition *motion, SpriteFram
             return;
         }
         motion->velocity_x.v = motion->velocity_y.v = 0;
-        motion->velocity_z.v = -0x40000;
+        motion->velocity_z.v = WORLD_UNITS(-4);
         play_sound_if_enabled(0x802);
         actor->action_timer = 0x10;
         SELECT_VIEW_FRAMES(sprite, garuda_abduct_flight_frames, entity->facing);
         actor->action_phase++;
         return;
     case GARUDA_ABDUCT_CARRY_OFF:
-        motion->velocity_z.v += -0x20000;
+        motion->velocity_z.v += WORLD_UNITS(-2);
         height_adjust = entity_height_offsets[target->species];
         target_actor->height_offset.parts.high = (motion->z.w.i + height_adjust) - 0x10;
         actor->action_timer--;

@@ -55,6 +55,7 @@ void advance_status_opening(struct ShopFirstCallbackObject *state);
 void layout_cached_opening_icons(ItemMenuPart **parts, s32 display_mode);
 void release_status_entries(ItemMenuPart **entries);
 void initialize_status_state(struct ShopFirstCallbackObject *state, ActorRecord *actor, s32 slot_index);
-void change_status_display_target(struct ObjectNodeHeader *object, ActorRecord *actor, s16 slot_index);
+struct AnimatedSelectionEntry;
+void change_status_display_target(struct AnimatedSelectionEntry *entry, ActorRecord *actor, s16 slot_index);
 
 #endif

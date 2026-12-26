@@ -26,11 +26,11 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
     s32 facing_or_flags;
     u16 turn_flags;
     s16 turn_index;
-    s32 step_offset;
+    s32 direction;
     ActorRecord *blocker;
 
     if ((dungeon_flags & TURN_ACTORS_DONE) || (s8)actor->movement_queue_state >= 0) {
-        if (actor->ai_mode >= 2 ||
+        if (actor->ai_mode >= FAMILIAR_SUPPORTS ||
             return_zero_beldo_hook(body, position, sprite, actor) == 0) {
             func_800A86C4(actor);
             return;
@@ -189,10 +189,10 @@ void step_beldo_old_toward_target(ActorRecord *body, ObjectPosition *position, S
                 (actor->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
 
             x_step = beldo_old_direction_tile_x_steps;
-            step_offset = (actor->facing >> 8) & 0xE;
-            x_step += step_offset >> 1;
+            direction = FACING_DIRECTION(actor->facing);
+            x_step += direction;
             sprite->tile_x += *x_step;
-            sprite->tile_y += beldo_old_direction_tile_y_steps[step_offset >> 1];
+            sprite->tile_y += beldo_old_direction_tile_y_steps[direction];
 
             func_8009900C(
                 sprite->tile_x, sprite->tile_y,

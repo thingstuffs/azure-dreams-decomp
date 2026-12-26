@@ -70,6 +70,19 @@ char *write_char_pair(char *buffer, char *code, s32 slot_index);
 void initialize_text_entity_templates(MenuDisplayNode *entity, MenuDisplayBlock *main_data, StorageVector *aux_data);
 
 /* Flags per byte value: bits 0x10 and 0x20 select range A, 0x40 range B, 0x80 range C. */
+/* glyph_code_flags: where the picture of a character lies */
+#define GLYPH_DIGIT 0x10
+#define GLYPH_ASCII 0x20
+#define GLYPH_KATAKANA 0x40
+#define GLYPH_FROM_TABLE 0x80 /* glyph_code_values holds place and size: small signs in place of the lower case letters */
+
+/* Small signs */
+#define GLYPH_SMALL_DIGITS 'a' /* the ten digits, 'a' to 'j' */
+#define GLYPH_SMALL_PLUS 'k'
+#define GLYPH_SMALL_MINUS 'l'
+#define GLYPH_ITEM_IN_USE 'y'
+#define GLYPH_BAD_MARK 'z' /* a cursed item, a familiar without HP */
+
 extern u8 glyph_code_flags[0x100];
 
 #endif

@@ -6,7 +6,7 @@
 #include "town/scene/state_data.h"
 
 /* Publishes the selected entry byte and clears it if process_checked_entry returns nonzero. */
-s32 process_entry_and_clear_cell_code(TownObjectSet *set, s32 entry_index) {
+s32 process_entry_and_clear_cell_code(SceneObjectSet *set, s32 entry_index) {
     s32 handlerResult;
 
     scene_cell_dispatch_code = town_scene_root->event_data[town_scene_root->entry_index].progress.state;

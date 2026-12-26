@@ -34,7 +34,7 @@ s32 use_item_to_enrage_actor(ActorRecord *actor, DungeonItemEntry *action, s16 a
     }
     if ((u32)actor < KSEG1_BASE) {
         display_item_status_message(actor, action, action_type);
-        if (feed_actor_restore_mp(actor, (entity_action_selectors[actor->species] >> 6) & 3, 0) == 0) {
+        if (feed_actor_restore_mp(actor, (entity_action_selectors[actor->species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
             place_actor_item(actor, action);
             return 1;
         }

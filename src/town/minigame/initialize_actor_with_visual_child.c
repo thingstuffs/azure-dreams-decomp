@@ -32,12 +32,12 @@ void initialize_actor_with_visual_child(TownObjectRecord *object, ObjectPosition
     NODE_HEADER(object)->update_callback = advance_actor_state_nearby_activation;
     object->state_callback = 0;
     register_node(NODE_HEADER(object), project_sprite_chain);
-    position->x.v = 0x0F200000;
-    position->y.v = 0x02600000;
+    position->x.v = WORLD_UNITS(0xF20);
+    position->y.v = WORLD_UNITS(0x260);
     position->z.v = 0;
     init_scene_node_mode_1(&object->collider.head, position, &nearby_activation_actor_bounds[0]);
     select_record_entry_and_value(sprite, &nearby_activation_actor_sprite_sources[0], 0);
-    object->creation_argument = nearby_activation_interaction_script_pointer[0];
+    object->creation_argument.script = nearby_activation_interaction_script_pointer[0];
     child = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (child != 0) {
         child_data = NODE_BODY(child);
@@ -51,8 +51,8 @@ void initialize_actor_with_visual_child(TownObjectRecord *object, ObjectPosition
         child_visual->color.word = COLOR_NEUTRAL;
         child_visual->source = 0x75;
         child_position = child->position;
-        child_position->x.v = 0x0FA00000;
-        child_position->y.v = 0x02300000;
+        child_position->x.v = WORLD_UNITS(0xFA0);
+        child_position->y.v = WORLD_UNITS(0x230);
         child_position->z.v = 0;
         child_data->linked_object = object;
     }

@@ -24,7 +24,7 @@ void update_item_target_selection(PlayerRecord *player, ObjectPosition *unused_p
 
     switch (player->actor.action_phase) {
     case ITEM_TARGET_OPEN:
-        operation = create_item_target_selector(selected_item_record_alias.item);
+        operation = create_item_target_selector(selected_item_record_alias.subject.item);
         player->wait_object = operation;
         if (operation == 0) {
             break;

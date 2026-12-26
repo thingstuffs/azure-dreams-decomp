@@ -1,4 +1,6 @@
 /* Handler state and command requests */
+#include "shared/item_ids.h"
+#include "shared/town_building_ids.h"
 #include "town/scene.h"
 #include "town/scene/service/selected_building_data.h"
 
@@ -18,7 +20,7 @@ s32 select_carpenter_building_and_query_price(void) {
 
     context = town_scene_root;
     callback_table = context->services;
-    carpenter_selected_building_id = 9;
+    carpenter_selected_building_id = TOWN_BUILDING_ARCADE;
     return scene_command_result = callback_table->get_item_buy_money(&callback_args);
 }
 
@@ -28,7 +30,7 @@ s32 request_handler_command_17(void) {
     void *state_word = &carpenter_selected_building_id;
     u8 *state_byte = state_word;
 
-    command_args[1] = 0x17;
+    command_args[1] = ITEM_KIND_BUILDING;
     command_args[0] = *state_byte;
     return scene_command_result = town_scene_root->services->get_item_buy_money(command_args);
 }

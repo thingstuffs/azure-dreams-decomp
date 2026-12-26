@@ -8,17 +8,14 @@ void relocate_resource_type_lists(u8 *data_base, s16 type_index)
 {
     GameWork *work = &g_game_work;
     MapGrid *map = &work->map;
-    u32 *entry;
-    u32 *list;
+    void **entry;
     s32 i;
 
-    list = (u32 *)(data_base + resource_type_list_layouts[type_index]->off8 * 4);
-    map->cell_faces = (void **)list;
-    entry = list;
-    for (i = resource_type_list_layouts[type_index]->relocation_count; i > 0; i--) {
+    entry = map->cell_faces = (void **)(data_base + resource_type_list_layouts[type_index]->cell_faces_word * 4);
+    for (i = resource_type_list_layouts[type_index]->face_list_count; i > 0; i--) {
         *entry++ += (u32)data_base;
     }
-    map->vertices = data_base + resource_type_list_layouts[type_index]->offA * 4;
-    map->surface_planes = data_base + resource_type_list_layouts[type_index]->offC * 4;
-    map->tile_kind_flags = data_base + resource_type_list_layouts[type_index]->offE * 4;
+    map->vertices = data_base + resource_type_list_layouts[type_index]->vertices_word * 4;
+    map->surface_planes = data_base + resource_type_list_layouts[type_index]->surface_planes_word * 4;
+    map->tile_kind_flags = data_base + resource_type_list_layouts[type_index]->tile_kind_flags_word * 4;
 }

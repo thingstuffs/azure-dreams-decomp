@@ -1,38 +1,39 @@
+#include "shared/town_building_ids.h"
 #include "common.h"
 #include "shared/game_state.h"
 #include "town/map.h"
 
-/* BuildLandBuilding: store the selected palette and preserve the previous common palette. */
-void BuildLandBuilding(s32 slot, s16 palette)
+/* BuildLandBuilding: order a building for a lot. All but the homes and huts are also entered as the one ordered last. */
+void BuildLandBuilding(s32 lot, s16 building_id)
 {
-    s16 palette_offset = slot;
+    s16 lot_index = lot;
 
-    switch (palette) {
+    switch (building_id) {
     default:
         {
             GameState *state = GAME_STATE;
-            s32 index = palette_offset;
-            u8 previous_palette;
+            s32 index = lot_index;
+            u8 previous_building;
 
-            state->building_slots[index][1] = palette;
-            previous_palette = GAME_STATE->building_palette[1][0];
-            GAME_STATE->building_palette[1][0] = palette;
-            GAME_STATE->building_palette[1][1] = previous_palette;
+            state->building_slots[index][1] = building_id;
+            previous_building = GAME_STATE->recent_building_ids[1][0];
+            GAME_STATE->recent_building_ids[1][0] = building_id;
+            GAME_STATE->recent_building_ids[1][1] = previous_building;
             return;
         }
-    case 1:
-    case 2:
-    case 3:
+    case TOWN_BUILDING_PLAYER_HOME:
+    case TOWN_BUILDING_PLAYER_HOME_EXPANDED:
+    case TOWN_BUILDING_PLAYER_HOME_EXPANDED_2:
         {
-            GAME_STATE->building_slots[(s16)slot][1] = palette;
+            GAME_STATE->building_slots[(s16)lot][1] = building_id;
             return;
         }
-    case 37:
-    case 38:
-    case 39:
-    case 40:
-    case 41:
-        GAME_STATE->building_slots[33][1] = palette;
+    case TOWN_BUILDING_MONSTER_HUT:
+    case TOWN_BUILDING_HUT:
+    case TOWN_BUILDING_HUT_2:
+    case TOWN_BUILDING_HUT_3:
+    case TOWN_BUILDING_HUT_4:
+        GAME_STATE->building_slots[TOWN_LOT_MONSTER_HUT][1] = building_id;
         return;
     }
 }

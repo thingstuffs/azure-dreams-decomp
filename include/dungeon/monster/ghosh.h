@@ -26,6 +26,40 @@ extern struct ActionLogEntry ghosh_boss_script_log_data[2];
 /* Signed tile steps used for item velocity and the landing tile. */
 extern SignedPair16 ghosh_effect_direction_offsets[8];
 
+/* ActorRecord.action_id in advance_scripted_actor_motion: the U-Boat in the scene with Ghosh.
+ * advance_ghosh_script_step ends the steps that wait for the scene. */
+enum GhoshSceneStep {
+    GHOSH_SCENE_WAIT = 0, /* 31 updates, one second */
+    GHOSH_SCENE_SLIDE_LEFT = 1,
+    GHOSH_SCENE_HIDDEN = 2, /* until the scene goes on */
+    GHOSH_SCENE_APPEAR = 3,
+    GHOSH_SCENE_HOLD = 4, /* until the scene goes on */
+    GHOSH_SCENE_SURFACE = 5,
+    GHOSH_SCENE_END_SURFACE = 6,
+    GHOSH_SCENE_RISE = 7,
+    GHOSH_SCENE_HOVER = 8, /* until the scene goes on */
+    GHOSH_SCENE_SET_OFF = 9,
+    GHOSH_SCENE_FLY_PATH = 10, /* along ghosh_motion_path */
+    GHOSH_SCENE_LEAVE_PATH = 11,
+    GHOSH_SCENE_LOOK_ROUND = 12,
+    GHOSH_SCENE_HOVER_AGAIN = 13, /* until the scene goes on */
+    GHOSH_SCENE_SET_DRIVE_FRAMES = 14,
+    GHOSH_SCENE_GET_READY = 15,
+    GHOSH_SCENE_CHARGE = 16, /* two blows are shown before the turn back */
+    GHOSH_SCENE_TUMBLE_BACK = 17, /* thrown back, spinning */
+    GHOSH_SCENE_LIE = 18,
+    GHOSH_SCENE_DIVE = 19,
+    GHOSH_SCENE_GONE = 20
+};
+
+/* ConditionalSourceEffectBody.phase */
+enum GhoshItemPhase {
+    GHOSH_ITEM_FLY = 0, /* until it reaches the height of the ground */
+    GHOSH_ITEM_SETTLE = 1, /* slides to a free place on the floor and becomes an item there */
+    GHOSH_ITEM_LOSE = 2, /* there is no free place: falls and shrinks */
+    GHOSH_ITEM_WAIT = 3, /* hidden for 56 ticks */
+};
+
 /* Motion, item payload, and owner state carried by the two linked Ghosh effects. */
 typedef struct ConditionalSourceEffectBody {
     u8 pad_00[0x12];
@@ -101,10 +135,10 @@ typedef struct GhoshBrightenBody {
     SpritePartTexture sprite_source;
 } GhoshBrightenBody;
 
-void brighten_scene_tint(GhoshBrightenBody *effect);
+void brighten_scene_tint(GhoshBrightenBody *effect, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
 struct GhoshFadeMessageBody;
-void fade_scene_for_message(struct GhoshFadeMessageBody *effect);
-void select_boss_direction_frame(void *record_data);
+void fade_scene_for_message(struct GhoshFadeMessageBody *effect, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
+void select_boss_direction_frame(void *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
 void update_object_motion_and_landing(ConditionalSourceEffectBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* begin_ghosh_front_attack.c and its imports. */

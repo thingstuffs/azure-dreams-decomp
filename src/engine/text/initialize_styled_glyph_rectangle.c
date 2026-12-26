@@ -10,12 +10,12 @@ void initialize_styled_glyph_rectangle(s32 data_id, s32 style_flags, SpritePartT
 {
     s32 style_index = style_flags & 0xF;
 
-    glyph->code = 0x2C;
+    glyph->code = GPU_POLY_FT4;
     glyph->tpage = 0x1F;
     glyph->flags = 0;
-    glyph->clut = style_index + 0x7C80;
+    glyph->clut = style_index + CLUT_ID(0, 498);
     if (style_flags & 0x10) {
-        glyph->clut = style_index + 0x7C88;
+        glyph->clut = style_index + CLUT_ID(128, 498);
     }
     glyph_id_to_rect(data_id & 0xFF, &glyph->u0);
 }

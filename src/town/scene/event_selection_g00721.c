@@ -36,13 +36,13 @@ s32 start_event_or_init_selection(s32 fallback_first, s32 fallback_second) {
     }
 
     if (town_event_state->dispatchState == 0) {
-        town_scene_root->services->callback_2EC(indexed_values[town_scene_root->services->callback_2D4(0)], 0x100);
-        town_scene_root->services->callback_2F8(0x27, 0x200);
+        town_scene_root->services->town_rain_in(indexed_values[town_scene_root->services->get_player_homerank(0)], 0x100);
+        town_scene_root->services->town_seq_reserve(0x27, 0x200);
         town_scene_root->position->default_script = home_default_script;
 
-        if (town_scene_root->services->callback_2D4(0) == 2) {
-            *town_scene_root->services->callback_314(0xC20, 0x4A0) = 0x25;
-            *town_scene_root->services->callback_314(0xD20, 0x4A0) = 0x25;
+        if (town_scene_root->services->get_player_homerank(0) == 2) {
+            *town_scene_root->services->town_map_mod_read_p(0xC20, 0x4A0) = 0x25;
+            *town_scene_root->services->town_map_mod_read_p(0xD20, 0x4A0) = 0x25;
         }
         return 1;
     }

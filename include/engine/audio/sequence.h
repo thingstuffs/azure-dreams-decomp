@@ -5,6 +5,7 @@
 
 #include "common.h"
 #include "engine/audio/channel_voice.h"
+#include "engine/audio/midi.h"
 #include "sdk/libsnd.h"
 
 /* The VAB program directory has 128 entries. Only populated programs have
@@ -15,6 +16,15 @@ typedef struct SoundBankData {
     VagAtr tones[0];
 } SoundBankData;
 
+/* SoundSequenceSlot.state, and what get_sequence_play_state returns */
+enum SequenceSlotState {
+    SEQUENCE_SLOT_FREE = 0,
+    SEQUENCE_SLOT_PLAYS = 1,
+    SEQUENCE_SLOT_LOADED = 2,
+    SEQUENCE_SLOT_ENDED = 3, /* all tracks are at their end */
+    SEQUENCE_SLOT_PAUSED = 4
+};
+
 /* Shared 0x9C-byte entry of audio_channel_controls. The modulation loop passes
  * each entry to sound_step_clamped_signed_ramp; start_channel_note uses the
  * same table for note settings. */
@@ -23,15 +33,15 @@ typedef struct AudioChannelControl {
     /* 0x04 */ s32 pan; /* pan term read by audio_compute_voice_stereo_volumes */
     /* 0x08 */ s32 vibrato_rate;
     /* 0x0C */ s32 volume;
-    /* 0x10 */ s32 f10;
+    /* 0x10 */ s32 last_velocity; /* written with each note, not read */
     /* 0x14 */ s32 expression;
-    /* 0x18 */ s32 f18;
-    /* 0x1C */ s32 f1C;
+    /* 0x18 */ s32 sustain_hold;
+    /* 0x1C */ s32 pitch_bend;
     /* 0x20 */ s32 f20;
     /* 0x24 */ s32 f24;
-    /* 0x28 */ u32 f28;
+    /* 0x28 */ u32 start_at_plain_pitch; /* below 0x40 a note starts with the bend and portamento offsets, else on its plain pitch */
     /* 0x2C */ s32 volume_squaring;
-    /* 0x30 */ u8 f30;
+    /* 0x30 */ u8 reverb; /* MIDI_CONTROL_REVERB */
     u8 pad31[0x34 - 0x31];
     /* 0x34 */ s32 vibrato_rising;
     /* 0x38 */ s16 vibrato_step;
@@ -41,7 +51,7 @@ typedef struct AudioChannelControl {
     u8 pad42[2];
     /* 0x44 */ s32 vibrato_divisor;
     /* 0x48 */ s32 vibrato_mode;
-    /* 0x4C */ u8 tone_operation;
+    /* 0x4C */ u8 tone_operation; /* enum ToneOperation */
     /* 0x4D */ u8 tone_parameter;
     /* 0x4E */ u8 tone_value;
     u8 pad4F;
@@ -50,37 +60,37 @@ typedef struct AudioChannelControl {
     /* 0x54 */ s16 portamento_step;
     /* 0x56 */ u16 portamento_span;
     /* 0x58 */ s32 portamento_rising;
-    /* 0x5C */ u8 f5C;
-    /* 0x5D */ u8 f5D;
+    /* 0x5C */ u8 last_note; /* where portamento to the next note starts */
+    /* 0x5D */ u8 note_vibrato_configured; /* set with the depth, copied to the voice and not read there */
     u8 pad5E;
-    /* 0x5F */ u8 f5F;
-    /* 0x60 */ u8 f60;
-    /* 0x61 */ u8 f61;
+    /* 0x5F */ u8 note_vibrato_delay_ticks; /* this and the next two are cleared with the channel and not read: the voice counts for itself */
+    /* 0x60 */ u8 note_vibrato_phase;
+    /* 0x61 */ u8 note_vibrato_ramp_ticks;
     u8 pad62[2];
-    /* 0x64 */ s32 f64;
-    /* 0x68 */ s32 f68;
-    /* 0x6C */ u8 f6C;
-    /* 0x6D */ u8 f6D;
-    /* 0x6E */ u8 f6E;
+    /* 0x64 */ s32 note_vibrato_depth; /* set together with the target, not read */
+    /* 0x68 */ s32 note_vibrato_target_depth; /* the voice ramps to it */
+    /* 0x6C */ u8 note_vibrato_delay;
+    /* 0x6D */ u8 note_vibrato_ramp_length;
+    /* 0x6E */ u8 note_vibrato_rate;
     u8 pad6F;
-    /* 0x70 */ s32 f70;
+    /* 0x70 */ s32 note_vibrato_depth_step;
     u8 pad74[0x78 - 0x74];
-    /* 0x78 */ u8 f78;
+    /* 0x78 */ u8 tremolo_configured; /* as note_vibrato_configured */
     u8 pad79;
-    /* 0x7A */ u8 f7A;
-    /* 0x7B */ u8 f7B;
-    /* 0x7C */ u8 f7C;
+    /* 0x7A */ u8 tremolo_delay_ticks; /* this and the next two are cleared with the channel and not read */
+    /* 0x7B */ u8 tremolo_phase;
+    /* 0x7C */ u8 tremolo_ramp_ticks;
     u8 pad7D[3];
-    /* 0x80 */ s32 f80;
-    /* 0x84 */ s32 f84;
-    /* 0x88 */ u8 f88;
-    /* 0x89 */ u8 f89;
-    /* 0x8A */ u8 f8A;
+    /* 0x80 */ s32 tremolo_depth; /* set together with the target, not read */
+    /* 0x84 */ s32 tremolo_target_depth;
+    /* 0x88 */ u8 tremolo_delay;
+    /* 0x89 */ u8 tremolo_ramp_length;
+    /* 0x8A */ u8 tremolo_rate;
     u8 pad8B;
-    /* 0x8C */ s32 f8C;
+    /* 0x8C */ s32 tremolo_depth_step;
     u8 pad90[4];
     /* 0x94 */ s32 f94;
-    /* 0x98 */ u8 f98;
+    /* 0x98 */ u8 mono; /* nonzero: a new note takes the voice the channel already has */
     u8 pad99[0x9C - 0x99];
 } AudioChannelControl;
 
@@ -115,7 +125,7 @@ typedef struct SoundVoiceRecord {
     /* 0x21 */ u8 pitch_bend_down;
     /* 0x22 */ u8 center_note;
     /* 0x23 */ u8 center_fine;
-    /* 0x24 */ u8 unk_24;
+    /* 0x24 */ u8 vibrato_configured; /* copied from the channel, not read */
     /* 0x25 */ s8 vibrato_restart; /* cleared on each vibrato step */
     /* 0x26 */ u8 vibrato_delay_ticks; /* counts up to vibrato_delay before the vibrato starts */
     /* 0x27 */ s8 vibrato_phase; /* triangle phase, advanced by vibrato_rate */
@@ -129,7 +139,7 @@ typedef struct SoundVoiceRecord {
     /* 0x37 */ u8 pad_37;
     /* 0x38 */ s32 vibrato_depth_step;
     /* 0x3C */ s32 vibrato_offset;
-    /* 0x40 */ u8 unk_40;
+    /* 0x40 */ u8 tremolo_configured; /* copied from the channel, not read */
     /* 0x41 */ u8 unk_41;
     /* 0x42 */ u8 tremolo_delay_ticks;
     /* 0x43 */ s8 tremolo_phase;
@@ -151,7 +161,7 @@ typedef struct SoundVoiceRecord {
     /* 0x6C */ s16 applied_tremolo_offset;
     /* 0x6E */ u8 pad_6E[0x2];
     /* 0x70 */ s32 last_pitch_bend;
-    /* 0x74 */ s32 unk_74;
+    /* 0x74 */ s32 pitch_bend; /* the pitch bend of the channel when the note starts; copied, not read */
 } SoundVoiceRecord;
 
 extern SoundVoiceRecord audio_voice_records[24];
@@ -208,8 +218,17 @@ void scale_value_with_remainder(SequenceTrack *track);
 
 void sound_apply_indexed_voice_envelope(s32 table_index, SoundVoiceRecord *voice);
 
+/* UNION: a sequence is known by its first word (allocate_sequence_bank_slot); the SEQp and MThd formats are read byte by byte
+ * (read_sequence_byte), and the KDT format starts with a packed header (init_sequence_playback) and is read byte by byte
+ * after it (audio_read_compact_sequence_event). */
+typedef union SequenceData {
+    u32 identifier;
+    u8 bytes[4]; /* the first of all bytes of the sequence */
+    PackedSequenceHeader packed;
+} SequenceData;
+
 /* audio_sequence_slots: allocate_sequence_bank_slot registers a recognized
- * sequence header, and sound_activate_loaded_sequence_slot reads that same
+ * sequence header, and sound_activate_loaded_sequence_slot copies that
  * header word into audio_sequence_data_base. All table walks use 0x0C-byte
  * records. reset_sound_slots initializes all 16 entries; ordinary callers
  * use the first eight. The gain fields retain unsigned
@@ -217,7 +236,7 @@ void sound_apply_indexed_voice_envelope(s32 table_index, SoundVoiceRecord *voice
 typedef struct SoundSequenceSlot {
     /* 0x00 */ s16 sequence_id; /* -1 marks a free entry */
     /* 0x02 */ s16 state;
-    /* 0x04 */ u8 *data_address; /* recognized sequence header retained by this slot */
+    /* 0x04 */ SequenceData *data; /* recognized sequence header retained by this slot */
     /* 0x08 */ s16 left_gain;
     /* 0x0A */ s16 right_gain;
 } SoundSequenceSlot;
@@ -226,14 +245,14 @@ typedef struct SoundSequenceSlot {
 extern SoundSequenceSlot audio_sequence_slots[16];
 
 /* Working sequence bytes; element zero holds the currently selected header. */
-extern u8 *audio_sequence_data_base;
+extern SequenceData *audio_sequence_data_base;
 
 
 /* activate_sequence_slot.c */
 void activate_sequence_slot(s16 slot_index);
 
 /* audio_apply_channel_control.c */
-void audio_apply_channel_control(u8 channel, u8 control, u32 value);
+void audio_apply_channel_control(s16 channel_number, s32 control_number, u32 value);
 
 /* audio_configure_explicit_voice.c */
 s16 audio_configure_explicit_voice(s16 sound_id, s32 voice_id, s16 note, unsigned short note_offset, u16 pitch, u16 left_volume, u16 right_volume);

@@ -2,6 +2,7 @@
 #define SDK_LIBGPU_TYPES_H
 
 #include "common.h"
+#include "sdk/gpu_codes.h"
 
 /* DMA/GPU packet tag: addr is the next packet's low 24-bit address,
  * len is the command-word count in the high byte. The existing bitfield

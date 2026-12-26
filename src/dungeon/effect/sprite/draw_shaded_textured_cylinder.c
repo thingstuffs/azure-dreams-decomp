@@ -43,15 +43,15 @@ s32 draw_shaded_textured_cylinder(OrbitBurstSpell *spell, MovingPosition *center
         prim = context->packetCursor;
 
         context->packetCursor = prim + 1;
-        setlen(prim, 12);
-        prim->code = 0x3C;
+        setlen(prim, GPU_POLY_GT4_LENGTH);
+        prim->code = GPU_POLY_GT4;
 
         if (blend_mode == 4) {
-            prim->tpage = GetTPage(0, 0, 0x280, 0x100);
+            prim->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0x280, 0x100);
         } else {
-            prim->code = 0x3E;
+            prim->code = GPU_POLY_GT4 | GPU_CODE_SEMI_TRANS;
             prim->tpage =
-                GetTPage(0, blend_mode, 0x280, 0x100);
+                GetTPage(TEXTURE_4BIT, blend_mode, 0x280, 0x100);
         }
 
         prim->clut = CLUT_ID(0, 504);
@@ -115,7 +115,7 @@ s32 draw_shaded_textured_cylinder(OrbitBurstSpell *spell, MovingPosition *center
 
         depth = scratch->ot_index;
 
-        if (depth < 0x1E0U) {
+        if (depth < GPU_ORDER_DEPTH_LIMIT) {
             addPrim(&scratch->ordering_table[scratch->ot_index], prim);
         }
     }

@@ -24,7 +24,7 @@
 /* Creates an actor and initializes its parts and flags for the selected kind. */
 /* Creates Griffon with default frames at griffon_slot_a_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-ActorRecord *create_actor_for_selected_kind(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_griffon_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *obj;
@@ -62,7 +62,7 @@ ActorRecord *create_actor_for_selected_kind(s16 spawn_flags, s16 tile_x, s16 til
         } else if ((spawn_flags & ~3) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
             if (generate_random_value() & 1) {
                 work->flags1C |= ACTOR_ASLEEP;
-                set_or_clear_actor_status_slot(work, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
+                set_or_clear_actor_status_slot(work, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
                 part_b->frameTable = griffon_slot_a_sleep_direction_frames;
             }
         }

@@ -55,7 +55,7 @@ void draw_window_rects(DRAW_DESC *desc) {
         SetPolyFT4(tex_quad);
 
         tex_quad->clut = GetClut(textured->clut_x, textured->clut_y);
-        tex_quad->tpage = GetTPage(0, 0, textured->page.x, textured->page.y);
+        tex_quad->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, textured->page.x, textured->page.y);
         tex_quad->r0 = tex_quad->g0 = tex_quad->b0 = textured->color;
 
         page_u = (textured->page.x % 64) * 4;
@@ -116,7 +116,7 @@ void draw_window_rects(DRAW_DESC *desc) {
         display = displays[0];
         draw_mode = display->packetCursor;
         display->packetCursor = draw_mode + 1;
-        SetDrawMode(draw_mode, 0, 0, GetTPage(0, 0, 0x140, 0), 0);
+        SetDrawMode(draw_mode, 0, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0x140, 0), 0);
         AddPrim(&displays[0]->orderTag[owner->ordering_depth], draw_mode);
     }
 }

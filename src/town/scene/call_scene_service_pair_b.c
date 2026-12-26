@@ -8,5 +8,5 @@ void call_scene_service_pair_b(void)
 {
     TownResourceContext *scene_root;
     scene_root = town_scene_root;
-    scene_root->services->callback_238(0x11, 0x200);
+    scene_root->services->tw_sd_sq_ld_call(0x11, 0x200);
 }

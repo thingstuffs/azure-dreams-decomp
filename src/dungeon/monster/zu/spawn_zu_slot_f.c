@@ -72,7 +72,7 @@ ActorRecord *spawn_zu_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_
                 if (left & 1) {
                     work->flags1C |= ACTOR_ASLEEP;
                     set_or_clear_actor_status_slot(work, STATUS_SLEEP,
-                                  (generate_random_value() & 0x3F) | 0x20);
+                                  NEW_MONSTER_SLEEP_TIME());
                     part_b->frameTable = zu_slot_f_sleep_direction_frames;
                 }
             }

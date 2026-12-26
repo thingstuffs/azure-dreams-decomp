@@ -107,13 +107,13 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
     SetRotMatrix(&scratch->matrix_50);
     scratch->sprite_flags = sprite->flags;
     do {
-        if (!(frame->flags & 0x20)) {
+        if (!(frame->flags & SPRITE_PART_CALLBACK)) {
 
             scratch->uv_u_start = frame->data.texture.u0;
             scratch->uv_v_start = frame->data.texture.v0;
             scratch->uv_u_extent = frame->data.texture.width;
             scratch->uv_v_extent = frame->data.texture.height;
-            if ((frame->flags ^ scratch->sprite_flags) & 1) {
+            if ((frame->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_X) {
                 mirrored_x = (0 - frame->offset_x) - scratch->extent_x;
                 scratch->vertices[0].vx = scratch->vertices[2].vx = mirrored_x;
                 mirrored_x = mirrored_x - scratch->uv_u_extent;
@@ -125,7 +125,7 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
                 quad_x = quad_x + scratch->uv_u_extent;
                 scratch->vertices[1].vx = scratch->vertices[3].vx = quad_x;
             }
-            if ((frame->flags ^ scratch->sprite_flags) & 2) {
+            if ((frame->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_Y) {
                 mirrored_y = (0 - frame->offset_y) - scratch->extent_y;
                 scratch->vertices[0].vy = scratch->vertices[1].vy = mirrored_y;
                 mirrored_y = mirrored_y - scratch->uv_v_extent;
@@ -155,7 +155,7 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
                 + scratch->screen_origin.x);
             projected_y = scratch->projected_vertices[3].y;
             screen_y = scratch->screen_origin.y;
-            setlen(packet, 9);
+            setlen(packet, GPU_POLY_FT4_LENGTH);
             packet->y3 = (projected_y + screen_y);
             width_minus_one = scratch->uv_u_extent - 1;
             edge_value = width_minus_one + scratch->uv_u_start;
@@ -173,7 +173,7 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
             scratch->uv_v_start <<= 8;
             clut_offset = sprite->clut;
             if (clut_offset != 0) {
-                if (scratch->sprite_flags & 0x100) {
+                if (scratch->sprite_flags & SPRITE_OWN_CLUT) {
                     packet->tex0.halves.attr = clut_offset;
                 } else {
                     texture_word = clut_offset + frame->clut;
@@ -187,7 +187,7 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
             packet->tex1.halves.uv = scratch->uv_v_start + scratch->uv_u_extent;
             tpage_offset = sprite->tpage_abr;
             if (tpage_offset != 0) {
-                packet->tex1.halves.attr = tpage_offset + (frame->tpage & 0xFF9F);
+                packet->tex1.halves.attr = tpage_offset + (frame->tpage & ~BLEND_MASK);
             }
             else {
                 packet->tex1.halves.attr = frame->tpage;
@@ -203,12 +203,12 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
             prim_code = frame->code;
             sprite->color.c.code = prim_code;
             draw_flags = scratch->sprite_flags;
-            if (draw_flags & 8) {
-                if (draw_flags & 4) {
-                    sprite->color.c.code = prim_code | 2;
+            if (draw_flags & SPRITE_SET_SEMI_TRANS) {
+                if (draw_flags & SPRITE_SEMI_TRANS) {
+                    sprite->color.c.code = prim_code | GPU_CODE_SEMI_TRANS;
                 }
                 else {
-                    sprite->color.c.code = prim_code & 0xFD;
+                    sprite->color.c.code = prim_code & ~GPU_CODE_SEMI_TRANS;
                 }
             }
             packet->color.word = sprite->color.word;
@@ -218,7 +218,7 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
             wave_phase = effect->ramp_level;
             do {
 
-                setlen(packet, 9);
+                setlen(packet, GPU_POLY_FT4_LENGTH);
                 *packet = quad_copies[0];
                 packet->x0 += (rsin(wave_phase) * effect->values[row_index]) >> 0x10;
                 packet->x1 += (rsin(wave_phase) * effect->values[row_index]) >> 0x10;
@@ -271,43 +271,34 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
 }
 
 /* Queues clipping packets around the effect draw and optionally clears the supplied rectangle. */
-void draw_effect_and_restore_clip(OrbChildEffect *draw_data, RECT *clip_rect, SignedPair16 *screen_pos, u16 clear_rect, s16 draw_param)
+void draw_effect_and_restore_clip(OrbChildEffect *draw_data, GpuRectBuffer *clip_rect, SignedPair16 *screen_pos, u16 clear_rect, s16 draw_param)
 {
     SignedPair16 draw_pos;
     s32 draw_y;
     s32 rect_y;
     DR_AREA *clip_packet;
-    GameWork *page_ptr;
 
     u32 *order_table;
+    GpuContext **state_slot = &g_game_work.draw_buffer;
     GpuContext *draw_page;
     GpuContext *packet_page;
     s16 offset_y;
-    SignedPair16 *call_pos;
-    u32 *call_order_table;
-    s32 call_param;
 
     draw_page = g_game_work.draw_buffer;
     clip_packet = draw_page->packetCursor;
     offset_y = draw_page != upper_draw_context;
     draw_page->packetCursor = clip_packet + 1;
-    page_ptr = &g_game_work;
     SetDrawArea(clip_packet, &g_game_work.draw_buffer->draw.clip);
-
-
-    addPrim(&draw_page->orderTag[528], clip_packet);
+    order_table = &draw_page->orderTag[528];
+    addPrim(order_table, clip_packet);
 
     draw_pos.x = screen_pos->x;
     draw_y = screen_pos->y;
-    order_table = &draw_page->orderTag[528];
     if (offset_y != 0) {
         draw_y -= 0xE0;
     }
-    call_pos = &draw_pos;
-    call_param = draw_param;
-    call_order_table = order_table;
     draw_pos.y = draw_y;
-    render_rotated_effect_quads(call_pos, draw_data, call_order_table, call_param);
+    render_rotated_effect_quads(&draw_pos, draw_data, order_table, draw_param);
 
     if (clear_rect != 0) {
         SpriteClipFillPacket *fill_packet;
@@ -315,22 +306,21 @@ void draw_effect_and_restore_clip(OrbChildEffect *draw_data, RECT *clip_rect, Si
         packet_page = g_game_work.draw_buffer;
         fill_packet = packet_page->packetCursor;
         packet_page->packetCursor = fill_packet + 1;
-        fill_packet->command = 0x60000000;
-        fill_packet->tag.len = 3;
-        fill_packet->x = clip_rect->x;
-        rect_y = clip_rect->y;
+        fill_packet->command = GPU_COLOR_WORD(GPU_TILE, 0);
+        fill_packet->tag.len = GPU_TILE_LENGTH;
+        fill_packet->x = clip_rect->rect.x;
+        rect_y = clip_rect->rect.y;
         if (offset_y != 0) {
             rect_y -= 0xE0;
         }
         fill_packet->y = rect_y;
-        /* BYTES: Packing the width and height separately changes the fill command. */
-        fill_packet->size = *(s32 *)&clip_rect->w;
+        fill_packet->size = clip_rect->words[1];
         addPrim(order_table, fill_packet);
     }
 
-    packet_page = page_ptr->draw_buffer;
+    packet_page = *state_slot;
     clip_packet = packet_page->packetCursor;
     packet_page->packetCursor = clip_packet + 1;
-    SetDrawArea(clip_packet, clip_rect);
+    SetDrawArea(clip_packet, &clip_rect->rect);
     addPrim(order_table, clip_packet);
 }

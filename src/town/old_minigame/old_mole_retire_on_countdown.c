@@ -4,6 +4,7 @@
 #include "shared/object_node.h"
 #include "town/data.h"
 #include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
 
 /* Decrement the countdown and set record and global flags when it expires. */
 void old_mole_retire_on_countdown(TextGlyphBody *label) {
@@ -13,6 +14,6 @@ void old_mole_retire_on_countdown(TextGlyphBody *label) {
     if ((countdown << 0x10) <= 0) {
         u16 *flags = &NODE_HEADER(label)->flags;
         *flags |= NODE_REMOVE;
-        scene_object_flags |= 0x8000;
+        scene_object_flags |= OBJECT_REMOVE_PENDING;
     }
 }

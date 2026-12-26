@@ -101,7 +101,7 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
                 u8 item_id;
 
                 item_id = *item_slot;
-                if (item_action_definitions[item_id].kind == SPELL_AIM_TARGET) {
+                if (spell_definitions[item_id].kind == SPELL_AIM_TARGET) {
                     target = actor->target;
                     if (target != 0) {
                         target_sprite = NODE_HEADER(target)->sprite;

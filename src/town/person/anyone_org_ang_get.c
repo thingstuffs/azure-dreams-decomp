@@ -6,7 +6,7 @@
 #include "town/person.h"
 
 /* anyone_org_ang_get: store the actor's converted original angle in the script variables. */
-void anyone_org_ang_get(s32 actor_id, void *script_context) {
+void anyone_org_ang_get(s32 actor_id, s32 unused_argument) {
     ScriptController *controller = &runtime_script_state;
     ObjectNodeHeader *node;
 

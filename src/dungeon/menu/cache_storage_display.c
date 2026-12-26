@@ -228,8 +228,8 @@ void poll_storage_panel_input(CachedStoragePanel *panel)
 /* Build the panel for the short or tall display and mark its closing command. */
 void initialize_storage_rectangle(CachedStoragePanelPacket *packet, s32 height_index)
 {
-    build_panel_rectangle_packets(&packet->commands, &cached_storage_panel_rectangles[height_index]);
-    packet->commands.end.flags |= 0x80;
+    build_panel_rectangle_packets(packet->commands.slots, &cached_storage_panel_rectangles[height_index]);
+    packet->commands.slots[5].mode.flags |= DISPLAY_LAST;
 }
 
 void cancel_storage_selection(CachedStoragePanel *panel)
@@ -240,8 +240,8 @@ void cancel_storage_selection(CachedStoragePanel *panel)
         schedule_menu_pair_close(panel->owner);
     } else {
         list->script_pending = 0;
-        selected_item_record_alias.item->flags &= ~ITEM_MARKED;
-        selected_item_record_alias.item = 0;
+        selected_item_record_alias.subject.item->flags &= ~ITEM_MARKED;
+        selected_item_record_alias.subject.item = 0;
         selected_item_record_alias.request = 0;
         refresh_storage_panel(panel);
     }
@@ -273,7 +273,7 @@ void populate_storage_panel_rows(CachedStoragePanel *panel)
             DungeonItemEntry *item = panel->extra_entries[index];
             const ItemRecord *records = categories[item->kind].records.full;
 
-            if ((records[item->subtype].flags & 0x800) && (item->flags & ITEM_MARKED)) {
+            if ((records[item->subtype].flags & ITEM_ASKS_SECOND_ITEM) && (item->flags & ITEM_MARKED)) {
                 mode = 6;
             }
             flag_optional_object_for_removal(panel->parts[index + 6]->handler);
@@ -381,7 +381,7 @@ void confirm_storage_selection(CachedStoragePanel *panel)
         }
     } else {
         DungeonMenuItemSelection *selection = &selected_item_record_alias;
-        DungeonItemEntry *selected = selection->item;
+        DungeonItemEntry *selected = selection->subject.item;
 
         selection->secondary_item = panel->extra_entries[panel->selected_extra_index];
         selected->flags &= ~ITEM_MARKED;

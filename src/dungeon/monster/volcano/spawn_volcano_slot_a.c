@@ -12,7 +12,7 @@
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
 /* Creates Volcano with default frames at volcano_frame_set, applies spawn flags, and attempts valid tile
  * placement. */
-ActorRecord *spawn_volcano(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_volcano_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     SpriteFrameState *arg3_part;
     ActorRecord *arg2_work;
@@ -42,13 +42,13 @@ ActorRecord *spawn_volcano(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
         arg2_work = result;
 
         if (kind == 1) {
-            result->action_callback.address = func_80158E5C;
+            result->action_callback.handler = func_80158E5C;
             result->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
             result->flags1C |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
             arg3_part->frameTable = volcano_slot_c_frame_set;
         } else {
             if (kind >= 2) {
-                result->action_callback.address = func_80158E5C;
+                result->action_callback.handler = func_80158E5C;
                 result->flags14 |= ACTOR_CLASS_ENABLED;
                 result->flags1C |= ACTOR_PLAYER_SIDE;
                 arg3_part->frameTable = volcano_slot_c_frame_set;
@@ -57,14 +57,14 @@ ActorRecord *spawn_volcano(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
                     if (!(result->flags14 & ACTOR_RESIST_SLEEP)) {
                         spawn_flags = generate_random_value();
                         if (spawn_flags & 1) {
-                            set_or_clear_actor_status_slot(result, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
+                            set_or_clear_actor_status_slot(result, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
                             arg3_part->frameTable = volcano_slot_c_sleep_direction_frames;
                         }
                     }
-                    arg2_work->action_callback.address = func_80158E5C;
+                    arg2_work->action_callback.handler = func_80158E5C;
                     arg3_part->frameTable = volcano_slot_c_frame_set;
                 } else {
-                    result->action_callback.address = func_80158E5C;
+                    result->action_callback.handler = func_80158E5C;
                     arg3_part->frameTable = volcano_slot_c_frame_set;
                 }
 

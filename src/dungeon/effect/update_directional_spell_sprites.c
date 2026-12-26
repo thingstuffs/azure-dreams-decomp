@@ -22,8 +22,9 @@
 #include "shared/direction.h"
 #include "shared/audio_commands.h"
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "shared/spell_ids.h"
 
-void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_sled_spell(DirectionalSpell *spell, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *caster = spell->effect.caster;
     ObjectNodeHeader *caster_node;
     SpriteFrameState *caster_sprite = NODE_HEADER(caster)->sprite;
@@ -49,17 +50,17 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
         position->velocity_x.v = dx << 19;
         position->velocity_y.v = dy << 19;
         caster->target = scan_actor_along_heading(caster, caster_sprite->tile_x,
-            caster_sprite->tile_y, caster->facing, get_spell_range(4));
+            caster_sprite->tile_y, caster->facing, get_spell_range(SPELL_SLED));
         if (!caster->target) {
-            endpoint.x.w.i = ((caster_sprite->tile_x + dx * get_spell_range(4)) << TILE_SHIFT) + TILE_SIZE / 2;
+            endpoint.x.w.i = ((caster_sprite->tile_x + dx * get_spell_range(SPELL_SLED)) << TILE_SHIFT) + TILE_SIZE / 2;
             /* BUG: The no-target endpoint uses tile_x as the origin for both axes. */
-            endpoint.y.w.i = ((caster_sprite->tile_x + dy * get_spell_range(4)) << TILE_SHIFT) + TILE_SIZE / 2;
+            endpoint.y.w.i = ((caster_sprite->tile_x + dy * get_spell_range(SPELL_SLED)) << TILE_SHIFT) + TILE_SIZE / 2;
             endpoint.z.w.i = sample_terrain_surface_height(endpoint.x.w.i, endpoint.y.w.i,
                                                             caster_node->position->z.w.i - 48);
             if (endpoint.z.w.i > 0) {
                 endpoint.z.w.i = 0;
             }
-            for (distance = 0; get_spell_range(4) > distance; distance++) {
+            for (distance = 0; get_spell_range(SPELL_SLED) > distance; distance++) {
                 i = tile_center(caster_sprite->tile_x + dx * distance);
                 j = tile_center(caster_sprite->tile_y + dy * distance);
                 /* The callee's last parameter is an integer in its other callers; the target pointer is passed as its value. */
@@ -209,8 +210,8 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
         }
         break;
     case 2:
-        if (spell->flags & 0x8000) {
-            spell->flags &= 0x7fff;
+        if (spell->flags & SPELL_PART_ALIVE) {
+            spell->flags &= ~SPELL_PART_ALIVE;
         } else if (spell->timer <= 0) {
             ObjectFlagBlock *status = &object_flag_block;
             g_dungeon_status.active_actor = 0;

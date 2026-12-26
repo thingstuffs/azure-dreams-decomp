@@ -4,6 +4,7 @@
 /* Plays the selected movie and restores the display. */
 #include "engine/cd_commands.h"
 #include "ovmovie/game_movie_playback_g01063.h"
+#include "shared/runtime_dispatch.h"
 #include "shared/audio_commands.h"
 
 /* Plays the selected movie and resets both frame buffers afterward. */
@@ -264,7 +265,7 @@ void wait_for_movie_strip_completion(MovieBuffer *entity, s32 unused) {
 
 /* Start operation 0x15 and wait for the 0x1C0 completion check. */
 void start_movie_cd_stream_and_wait_ready(MovieState *movie) {
-    Control_CD(CdlSeekL, func_80061350(&movie->cd_position), 0);
+    Control_CD(CdlSeekL, (void *)func_80061350(&movie->cd_position), 0);
     drain_cd_command_queue();
     do {
 
@@ -272,12 +273,12 @@ void start_movie_cd_stream_and_wait_ready(MovieState *movie) {
 }
 
 /*
- * Accepts any held button in scene modes 30, 32, or 1; other modes require a newly pressed button
+ * Accepts any held button in SCENE_ATTRACT_MOVIE_1, SCENE_ATTRACT_MOVIE_2 and SCENE_BOOT_MOVIE; other scenes require a newly pressed button
  * in mask 0x9F0.
  */
 static inline s32 movie_skip_requested(s32 buttons, s32 previous) {
     s32 requested = 0;
-    if (scene_mode_code == 30 || scene_mode_code == 32 || scene_mode_code == 1) {
+    if (scene_mode_code == SCENE_ATTRACT_MOVIE_1 || scene_mode_code == SCENE_ATTRACT_MOVIE_2 || scene_mode_code == SCENE_BOOT_MOVIE) {
         if (buttons) requested = 1;
     } else if (~previous & buttons & 0x9F0) requested = 1;
     return requested;

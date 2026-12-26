@@ -23,6 +23,7 @@
 #include "shared/gpu_packets.h"
 #include "dungeon/player/familiar_frames.h"
 #include "shared/actor_status_flags.h"
+#include "shared/audio_commands.h"
 
 
 #line 1 "a"
@@ -124,7 +125,7 @@ void update_lift_object(PlayerRecord *effect_state, ObjectPosition *unused_posit
         return;
     }
     animation->flags &= ~SPRITE_ANIM_PAUSED;
-    play_sound_if_enabled(0x506);
+    play_sound_if_enabled(AUDIO_REFUSED);
 
     effect_result = get_unused_text_buffer();
     message_actor = effect_state->message_actor;

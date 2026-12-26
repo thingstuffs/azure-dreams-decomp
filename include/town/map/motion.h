@@ -39,7 +39,7 @@ void update_fading_effect_motion(FadingEffectMotionObject *effect, ObjectPositio
 /* update_player_minigame_motion.c */
 void update_player_minigame_motion(struct TownPlayerRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite);
 
-extern const u8 *random_wander_interaction_script_pointer;
+extern u8 *random_wander_interaction_script_pointer;
 
 extern SpriteSourceEntry *town_wander_walk_sprite_sources[4];
 extern SpriteSourceEntry town_wander_state_64_start_sprites[];

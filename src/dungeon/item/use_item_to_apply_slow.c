@@ -31,7 +31,7 @@ s32 use_item_to_apply_slow(ActorRecord *target, DungeonItemEntry *item, s16 use_
     if ((u32)target < KSEG1_BASE) {
         display_item_status_message(target, item, use_kind);
         if (feed_actor_restore_mp(
-                target, (entity_action_selectors[target->species] >> 6) & 3, 0) == 0) {
+                target, (entity_action_selectors[target->species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
             place_actor_item(target, item);
             return 1;
         }

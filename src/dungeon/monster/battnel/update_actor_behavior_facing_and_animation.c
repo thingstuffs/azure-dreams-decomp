@@ -134,17 +134,17 @@ void update_battnel_turn_action(ActorRecord *body, ObjectPosition *position, Spr
             }
         }
 
-        switch ((actor->action_flags & ACTOR_ACTION_CODE_MASK) - 1) {
-        case TURN_ACTION_ATTACK - 1:
-        case TURN_ACTION_SPECIAL - 1:
+        switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+        case TURN_ACTION_ATTACK:
+        case TURN_ACTION_SPECIAL:
             if (try_monster_attack(body, position, sprite, actor) == 0) {
                 begin_monster_attack(body, position, sprite, actor);
             }
             return;
 
-        case TURN_ACTION_COMBINED_1 - 1:
-        case TURN_ACTION_COMBINED_2 - 1:
-        case TURN_ACTION_COMBINED_3 - 1:
+        case TURN_ACTION_COMBINED_1:
+        case TURN_ACTION_COMBINED_2:
+        case TURN_ACTION_COMBINED_3:
             {
                 ActorRecord *global_actor;
                 s32 direction;
@@ -162,19 +162,19 @@ void update_battnel_turn_action(ActorRecord *body, ObjectPosition *position, Spr
             }
 
         /* fallthrough */
-        case TURN_ACTION_WAIT - 1:
+        case TURN_ACTION_WAIT:
             update_actor_status_and_mp(actor);
             return;
 
-        case TURN_ACTION_ABILITY_1 - 1:
-        case TURN_ACTION_ABILITY_2 - 1:
-        case TURN_ACTION_ABILITY_3 - 1:
+        case TURN_ACTION_ABILITY_1:
+        case TURN_ACTION_ABILITY_2:
+        case TURN_ACTION_ABILITY_3:
             begin_actor_spell_action(body, position, sprite, battnel_spell_direction_frames, update_battnel_turn_action);
             return;
 
-        case TURN_ACTION_UNUSED - 1:
-        case TURN_ACTION_SPECIAL_2 - 1:
-        case TURN_ACTION_MOVE - 1:
+        case TURN_ACTION_UNUSED:
+        case TURN_ACTION_SPECIAL_2:
+        case TURN_ACTION_MOVE:
         default:
             choose_arachne_move(body, position, sprite, actor);
             return;

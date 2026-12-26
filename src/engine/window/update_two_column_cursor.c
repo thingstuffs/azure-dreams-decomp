@@ -18,7 +18,7 @@ void handle_two_column_menu_input(WindowOverlayBody *menu, ObjectPosition *posit
     GameWork *input_state;
 
     input_state = &g_game_work;
-    cursor = menu->cursor_state[WINDOW_CHOICE_CURSOR];
+    cursor = menu->head.child_state[WINDOW_CHOICE_CURSOR];
     buttons = input_state->pressed_buttons;
     change_column = buttons & PAD_RIGHT;
     if (!change_column) {
@@ -59,9 +59,9 @@ void handle_two_column_menu_input(WindowOverlayBody *menu, ObjectPosition *posit
         }
     }
 
-    if (menu->cursor_state[WINDOW_CHOICE_CURSOR] != cursor) {
+    if (menu->head.child_state[WINDOW_CHOICE_CURSOR] != cursor) {
         SD_Call(AUDIO_CURSOR_MOVE);
-        menu->cursor_state[WINDOW_CHOICE_CURSOR] = cursor;
+        menu->head.child_state[WINDOW_CHOICE_CURSOR] = cursor;
     }
     if (input_state->pressed_buttons & PAD_CROSS) {
         confirm_list_menu_choice(menu, position, sprite);

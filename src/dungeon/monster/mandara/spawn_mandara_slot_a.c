@@ -73,7 +73,7 @@ ActorRecord *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 s
             if ((actor_state->flags14 & ACTOR_RESIST_SLEEP) == 0) {
                 if ((generate_random_value() & 1) != 0) {
                     actor_state->flags1C |= ACTOR_ASLEEP;
-                    set_or_clear_actor_status_slot(actor_state, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
+                    set_or_clear_actor_status_slot(actor_state, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
                     monster->frameTable = mandara_slot_a_sleep_direction_frames;
                 }
             }
@@ -90,7 +90,7 @@ ActorRecord *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 s
 
         entry = monster->source;
         while (1) {
-            if (!(entry[entry_index].flags & 0x20)) {
+            if (!(entry[entry_index].flags & SPRITE_PART_CALLBACK)) {
                 entry = monster->source;
                 palette_strip.y = entry[entry_index].clut >> 6;
                 break;

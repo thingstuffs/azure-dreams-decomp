@@ -58,9 +58,9 @@ void load_catalog_adjacent_detail_texture(CatalogDisplay *display) {
 
     state_value = state_value < display->previous_entry;
     if (state_value == 0) {
-        display->phase = 0xB;
+        display->phase = CATALOG_NEXT_DETAIL;
     } else {
-        display->phase = 0xA;
+        display->phase = CATALOG_PREVIOUS_DETAIL;
     }
     display->transition_frame = 1;
     display->texture_load_phase = 0;

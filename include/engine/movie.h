@@ -21,7 +21,7 @@ u8 *reverse_buffer_bytes(u8 *buffer, u16 length);
 void town_movie_exe(s32 table_index, s32 frame);
 
 /* upload_town_movie_pixel_data.c */
-void upload_pixel_rectangle(s16 x, s16 y, s16 width, s16 height, const void *pixels);
+void upload_pixel_rectangle(s16 x, s16 y, s16 width, s16 height, void *pixels);
 
 /* zero_word_buffer.c */
 void zero_word_buffer(s32 *words, s32 count);

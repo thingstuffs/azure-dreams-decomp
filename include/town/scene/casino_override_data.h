@@ -3,6 +3,6 @@
 
 #include "common.h"
 
-extern u8 casino_override_required_entry_flags[];
+extern s16 casino_override_required_entry_flags[];
 
 #endif

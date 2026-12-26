@@ -162,19 +162,19 @@ void dispatch_death_actions(ActorRecord *body, ObjectPosition *position, SpriteF
         }
 
         action_state = actor->action_flags & ACTOR_ACTION_CODE_MASK;
-        switch (action_state - 1) {
+        switch (action_state) {
 
-        case TURN_ACTION_ATTACK - 1:
-        case TURN_ACTION_SPECIAL - 1:
+        case TURN_ACTION_ATTACK:
+        case TURN_ACTION_SPECIAL:
             if (try_death_attack(body, position, sprite, actor) != 0) {
                 return;
             }
             begin_death_attack(body, position, sprite, actor);
             return;
 
-        case TURN_ACTION_COMBINED_1 - 1:
-        case TURN_ACTION_COMBINED_2 - 1:
-        case TURN_ACTION_COMBINED_3 - 1:
+        case TURN_ACTION_COMBINED_1:
+        case TURN_ACTION_COMBINED_2:
+        case TURN_ACTION_COMBINED_3:
         {
             ActorRecord *player;
             s16 heading;
@@ -192,19 +192,19 @@ void dispatch_death_actions(ActorRecord *body, ObjectPosition *position, SpriteF
         }
 
         /* fallthrough */
-        case TURN_ACTION_WAIT - 1:
+        case TURN_ACTION_WAIT:
             update_actor_status_and_mp(actor);
             return;
 
-        case TURN_ACTION_ABILITY_1 - 1:
-        case TURN_ACTION_ABILITY_2 - 1:
-        case TURN_ACTION_ABILITY_3 - 1:
+        case TURN_ACTION_ABILITY_1:
+        case TURN_ACTION_ABILITY_2:
+        case TURN_ACTION_ABILITY_3:
             begin_actor_spell_action(body, position, sprite, death_frame_set_8, dispatch_death_actions);
             return;
 
-        case TURN_ACTION_UNUSED - 1:
-        case TURN_ACTION_SPECIAL_2 - 1:
-        case TURN_ACTION_MOVE - 1:
+        case TURN_ACTION_UNUSED:
+        case TURN_ACTION_SPECIAL_2:
+        case TURN_ACTION_MOVE:
         default:
             choose_hovering_monster_move(body, position, sprite, actor);
             return;

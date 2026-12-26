@@ -4,6 +4,6 @@
 #include "common.h"
 
 extern char dialogue_close_default_script[];
-extern u8 hal_house_entry_required_flags[9];
+extern s16 hal_house_entry_required_flags[];
 
 #endif

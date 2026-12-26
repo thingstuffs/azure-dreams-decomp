@@ -48,7 +48,7 @@ void choose_hovering_monster_move(ActorRecord *body, ObjectPosition *position, S
     ActorRecord *blocker;
 
     if ((dungeon_flags & TURN_ACTORS_DONE) || (s8)actor_data->movement_queue_state >= 0) {
-        if (actor_data->ai_mode >= 2 ||
+        if (actor_data->ai_mode >= FAMILIAR_SUPPORTS ||
             try_hikewne_attack(body, position, sprite, actor_data) == 0) {
             update_actor_status_and_mp(actor_data);
             return;

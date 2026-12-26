@@ -4,7 +4,7 @@ struct TownPlayerRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 struct IntVector3;
-struct TownObjectSet;
+struct SceneObjectSet;
 
 #include "common.h"
 
@@ -16,7 +16,7 @@ struct TownObjectRecord;
 void fade_effect_and_mark_cleanup(struct TownObjectRecord *object, s32 unused, struct SpriteFrameState *sprite);
 
 /* Functions and data declared for other files. */
-void *set_item_w0(s8 item_byte_0, s8 item_byte_1, s8 item_byte_2, s8 item_byte_3);
+void *set_item_w0(s8 item_id, s8 item_kind, s8 amount, s8 flags);
 
 #include "shared/town_object.h"
 void init_flagged_entity_action(struct TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
@@ -29,12 +29,12 @@ void init_sound_threshold_action(struct TownPlayerRecord *player, struct ObjectP
 
 void init_height_interpolation_action(struct TownPlayerRecord *player, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
-s32 forward_context_request_to_handler_b(struct TownObjectSet *set, s32 entry_index);
-s32 forward_context_request_to_handler_c(struct TownObjectSet *set, s32 entry_index);
-s32 forward_context_request_to_handler_d(struct TownObjectSet *set, s32 entry_index);
-s32 forward_context_request_to_handler_e(struct TownObjectSet *set, s32 entry_index);
-s32 forward_context_request_to_handler_f(struct TownObjectSet *set, s32 entry_index);
-s32 forward_context_request_to_handler_g(struct TownObjectSet *set, s32 entry_index);
+s32 forward_context_request_to_handler_b(struct SceneObjectSet *set, s32 entry_index);
+s32 forward_context_request_to_handler_c(struct SceneObjectSet *set, s32 entry_index);
+s32 forward_context_request_to_handler_d(struct SceneObjectSet *set, s32 entry_index);
+s32 forward_context_request_to_handler_e(struct SceneObjectSet *set, s32 entry_index);
+s32 forward_context_request_to_handler_f(struct SceneObjectSet *set, s32 entry_index);
+s32 forward_context_request_to_handler_g(struct SceneObjectSet *set, s32 entry_index);
 void set_scene_entry_flag_k(void);
 void initialize_entity_handlers_and_position(s32 entity_id, s32 x, s32 y);
 void update_timed_state_transition(TownObjectRecord *object);
@@ -62,7 +62,7 @@ s16 *town_map_mod_read_p(s16 world_x, s16 world_y);
 struct TownObjectRecord;
 
 struct TownFlaggedSceneEntryTable;
-struct TownFlaggedSceneEntryTable *init_scene_entry_table_defaults(struct TownFlaggedSceneEntryTable *table);
+struct TownFlaggedSceneEntryTable *init_weapon_shop_goods(struct TownFlaggedSceneEntryTable *table);
 
 s32 town_pair_table_has_first(s32 target_value);
 

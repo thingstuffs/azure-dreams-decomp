@@ -49,8 +49,8 @@ void update_glacier_hop_animation(ActorRecord *body, ObjectPosition *motion, Spr
                         /* fallthrough */
     case ACTOR_HOP_AIRBORNE:
         body->height_offset.value -= body->action_data.height;
-        sprite->scale_x = 0xC00;
-        sprite->scale_y = 0x1400;
+        sprite->scale_x = ONE * 3 / 4;
+        sprite->scale_y = ONE * 5 / 4;
         move_frames = body->action_count;
         if (move_frames != 0) {
             target_x = sprite->tile_x;
@@ -84,8 +84,8 @@ void update_glacier_hop_animation(ActorRecord *body, ObjectPosition *motion, Spr
             body->action_state_flags &= ~ACTION_NO_GRAVITY;
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-            sprite->scale_x = 0x1400;
-            sprite->scale_y = 0xC00;
+            sprite->scale_x = ONE * 5 / 4;
+            sprite->scale_y = ONE * 3 / 4;
             SELECT_VIEW_FRAMES(sprite, glacier_hop_landing_frames, actor->facing);
             body->action_phase++;
         }

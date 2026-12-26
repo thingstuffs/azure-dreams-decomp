@@ -72,7 +72,7 @@ typedef struct FlameRingSegment {
     s16 vertices[4][3];
 } FlameRingSegment;
 
-extern s32 Control_CD(s32 event_code, void *event_data, void *payload);
+#include "modules/control_cd.h"
 struct ActorRecord;
 #include "dungeon/actor/lifecycle.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
@@ -101,7 +101,7 @@ extern s32 flame_transition_effect_offsets[];
 extern u8 flame_image_load_done[];
 extern u8 flame_effect_load_done[];
 extern ObjectNodeHeader *flame_transition_object;
-struct ActorRecord *spawn_flame_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_flame(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void update_flame_motion_and_facing(struct ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite);
 void dispatch_flame_actions(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *creature);
 void advance_flame_path_step(ActorRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *sprite, ActorRecord *actor);

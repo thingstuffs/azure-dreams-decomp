@@ -18,7 +18,7 @@ s32 feed_egg_to_monster(ActorRecord *target, DungeonItemEntry *item) {
     if ((u32)target < KSEG1_BASE) {
         display_actor_item_status_message(target, item);
         type_flags = entity_action_selectors[target->species];
-        if (feed_actor_restore_mp(target, (type_flags >> 2) & 3, 0) == 0) {
+        if (feed_actor_restore_mp(target, (type_flags >> FEED_EGG_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
             place_actor_item(target, item);
             return 1;
         }

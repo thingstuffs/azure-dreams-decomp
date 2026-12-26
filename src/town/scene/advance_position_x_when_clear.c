@@ -11,8 +11,8 @@ s32 advance_position_x_when_clear(void) {
     TownPositionState *object_state;
 
     context_ref = &town_scene_root;
-    (*context_ref)->services->callback_248(1);
-    (*context_ref)->services->callback_244(1);
+    (*context_ref)->services->player_now_pos_get(1);
+    (*context_ref)->services->player_now_ang_get(1);
 
     object_state = (*context_ref)->position;
     if (object_state->script_var_0 != 0) {

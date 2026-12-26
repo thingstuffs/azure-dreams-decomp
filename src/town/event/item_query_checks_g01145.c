@@ -1,4 +1,5 @@
 /* Item query checks g01145. */
+#include "shared/town_person_ids.h"
 #include "town/data.h"
 #include "slus/map_state.h"
 #include "town/player/record.h"
@@ -101,32 +102,32 @@ s32 filter_entry_by_kind(s32 unused, DungeonItemEntry *item) {
     s32 k = item->kind;
 
     if (k == ITEM_KIND_TOWN_ITEM) {
-        if (item->subtype == 4) {
+        if (item->subtype == ITEM_MUSIC_BOX) {
             return 1;
         }
-        if (item->subtype == 3) {
+        if (item->subtype == ITEM_OCTOPUS_DUMPLINGS) {
             return 1;
         }
         return 0;
     }
-    if (k == 1) {
-        return item->subtype != 8;
+    if (k == ITEM_KIND_HERB) {
+        return item->subtype != ITEM_HEALING_HERB;
     }
     return 1;
 }
 
 /* Returns the table entry for a group and record, with a special-case override. */
-u8 *get_group_record_table_entry(s32 group_id, DungeonItemEntry *item) {
+u8 *get_group_record_table_entry(s32 person_id, DungeonItemEntry *item) {
     s32 table_index;
     u8 ***table_slot;
     u8 ***tables;
     s32 row_index;
     s32 column;
 
-    table_index = find_sentinel_table_value_index(group_id);
-    if ((table_index != -1) && (filter_entry_by_kind(group_id, item) != 0)) {
-        if ((item->kind == ITEM_KIND_TOWN_ITEM) && (group_id == 9)) {
-            if (item->subtype == 3) {
+    table_index = find_sentinel_table_value_index(person_id);
+    if ((table_index != -1) && (filter_entry_by_kind(person_id, item) != 0)) {
+        if ((item->kind == ITEM_KIND_TOWN_ITEM) && (person_id == TOWN_PERSON_FUR)) {
+            if (item->subtype == ITEM_OCTOPUS_DUMPLINGS) {
                 if (test_resident_bitmap_bit(F_takoyaki_morau) != 0) {
                     u8 *special_result;
 
@@ -158,9 +159,9 @@ void increment_query_group_count_capped_at_three(s32 entry_index) {
     }
 }
 
-/* Returns whether the current location is scene 12, map 13. */
+/* Returns whether the current location is SCENE_PLACE, map 13. */
 s32 is_expected_movie_state(void) {
-    return map_runtime_state.scene_selector == 12 && map_runtime_state.map_index == 13;
+    return map_runtime_state.scene_selector == SCENE_PLACE && map_runtime_state.map_index == 13;
 }
 
 /* Passes 0x11FA to test_resident_bitmap_bit. */
@@ -204,7 +205,7 @@ void delete_carry_item_and_retry_sound(void) {
     if ((get_linked_carry_item_data(state_base, node->position,
                        node->sprite) != 0) &&
         ((carried = state_base->carried_object) != NULL) &&
-        (carried->item.kind == 0xD) && (carried->item.subtype == 4)) {
+        (carried->item.kind == ITEM_KIND_TOWN_ITEM) && (carried->item.subtype == ITEM_MUSIC_BOX)) {
         retry_sound_sequence_when_ready();
     }
     plt_carry_item_del_ext();
@@ -213,7 +214,7 @@ void delete_carry_item_and_retry_sound(void) {
 /* Selects a response for the source and target, storing any associated text. */
 void *select_response_text(struct SceneCollider *person_collider, TownObjectRecord *object) {
     TownObjectRecord *person = (TownObjectRecord *)person_collider;
-    s32 response_kind;
+    s32 person_id;
     void *update;
 
     if ((person_collider != 0) && (object != 0)) {
@@ -224,19 +225,19 @@ void *select_response_text(struct SceneCollider *person_collider, TownObjectReco
              (update == update_object_motion_and_flags) ||
              ((update == finalize_transform_object_or_callback) &&
               (person->slot != 0)))) {
-            response_kind = person->slot;
-            if (response_kind == 4) {
+            person_id = person->slot;
+            if (person_id == TOWN_PERSON_WREATH) {
                 return person_slot_4_response_script;
             }
-            if (response_kind == 5) {
-                if (object->item.kind == 0xB && object->item.subtype == 5) {
+            if (person_id == TOWN_PERSON_WEEDY) {
+                if (object->item.kind == ITEM_KIND_GIFT && object->item.subtype == ITEM_TOY_DUCK) {
                     group_response_text_slot[0] = person_slot_5_special_item_response_text;
                 } else {
                     group_response_text_slot[0] = person_slot_5_default_item_response_text;
                 }
                 return carried_object_response_script;
             }
-            group_response_text_slot[0] = get_group_record_table_entry(response_kind, &object->item);
+            group_response_text_slot[0] = get_group_record_table_entry(person_id, &object->item);
             if (group_response_text_slot[0] == 0) {
                 return 0;
             }

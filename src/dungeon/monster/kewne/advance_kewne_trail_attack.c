@@ -27,7 +27,7 @@ void advance_kewne_trail_attack(ActorRecord *body, ObjectPosition *motion, Sprit
     u32 step_x;
     s32 step_y;
     u8 state;
-    s32 direction_offset;
+    s32 direction;
     s32 arc;
     s16 *directions_x;
     s16 *directions_y;
@@ -71,9 +71,8 @@ void advance_kewne_trail_attack(ActorRecord *body, ObjectPosition *motion, Sprit
         return;
 
     case KEWNE_TRAIL_ATTACK_LEAP:
-        direction_offset = (actor->facing >> 8) & 0xE;
-        step_x = dir_step_x[direction_offset >> 1] << 16;
-        step_y = dir_step_y[direction_offset >> 1] << 16;
+        step_x = dir_step_x[FACING_DIRECTION(actor->facing)] << 16;
+        step_y = dir_step_y[FACING_DIRECTION(actor->facing)] << 16;
         motion->velocity_x.v += step_x;
         motion->velocity_y.v += step_y;
         arc = -rsin(body->action_timer * (ANGLE_HALF_TURN / 12));
@@ -92,10 +91,10 @@ void advance_kewne_trail_attack(ActorRecord *body, ObjectPosition *motion, Sprit
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
         }
         directions_x = dir_step_x;
-        direction_offset = FACING_DIRECTION(actor->facing);
-        direction_x_ptr = &directions_x[direction_offset];
+        direction = FACING_DIRECTION(actor->facing);
+        direction_x_ptr = &directions_x[direction];
         directions_y = dir_step_y;
-        direction_y_ptr = &directions_y[direction_offset];
+        direction_y_ptr = &directions_y[direction];
         x_direction = *direction_x_ptr;
         y_direction_or_arc = *direction_y_ptr;
         step_x = x_direction << 16;

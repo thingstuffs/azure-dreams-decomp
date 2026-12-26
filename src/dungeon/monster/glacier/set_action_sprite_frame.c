@@ -11,7 +11,7 @@
 void set_action_sprite_frame(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     body->action_id = ACTOR_STATE_HOP_TO_TILE;
     body->action_phase = 0;
-    sprite->scale_x = 0x1400;
-    sprite->scale_y = 0xC00;
+    sprite->scale_x = ONE * 5 / 4;
+    sprite->scale_y = ONE * 3 / 4;
     SELECT_VIEW_FRAMES(sprite, glacier_hop_start_frames, actor->facing);
 }

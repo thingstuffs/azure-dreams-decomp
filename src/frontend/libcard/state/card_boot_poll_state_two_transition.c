@@ -7,14 +7,14 @@ s32 card_boot_poll_state_two_transition(void)
 {
     s32 status;
 
-    status = 0;
-    if (card_operation_state[0] == 2) {
+    status = CARD_STATUS_PENDING;
+    if (card_operation_state[0] == CARD_OPERATION_CLEAR) {
         card_boot_drain_software_events();
         if (func_80069C08(card_selected_channel_alias[0]) == 0) {
-            card_operation_state[0] = 0;
-            status = 5;
+            card_operation_state[0] = CARD_OPERATION_NONE;
+            status = CARD_STATUS_FAILED;
         } else {
-            card_event_backend_mode[0] = 0;
+            card_event_backend_mode[0] = CARD_EVENTS_SOFTWARE;
             card_operation_state[0]++;
         }
     }

@@ -62,7 +62,7 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
         return 0;
     }
     message_handle = get_unused_text_buffer();
-    message = write_text_byte_and_advance(8, message_handle);
+    message = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_handle);
     if (held_item_kind_alias != 0) {
         clear_byte_and_advance(expand_text_control_codes(dungeon_ground_item_underfoot_message_suffix, append_item_name_with_value(&dungeon_ground_items[item_id], expand_text_control_codes(dungeon_ground_item_you_are_on_first_lead_message,
             message))));
@@ -104,7 +104,7 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
         special_item = &special_items[item_id];
         item_kind = special_item->kind;
         if (item_kind == ITEM_KIND_GOODS) {
-            message = expand_text_control_codes(dungeon_ground_item_two_familiars_second_line_message, write_text_byte_and_advance(10, expand_text_control_codes(dungeon_ground_item_two_familiars_first_line_message, write_text_byte_and_advance(10,
+            message = expand_text_control_codes(dungeon_ground_item_two_familiars_second_line_message, write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, expand_text_control_codes(dungeon_ground_item_two_familiars_first_line_message, write_text_byte_and_advance(SCRIPT_OP_NEW_LINE,
                 message))));
             player->familiar_slot_state[1] = 1;
             if (GAME_STATE->familiar_direction[0] != 3) {
@@ -112,7 +112,7 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
             } else {
                 GAME_STATE->familiar_direction[1] = 5;
             }
-            GAME_STATE->familiar_ai_mode[1] = 0;
+            GAME_STATE->familiar_ai_mode[1] = FAMILIAR_USES_ALL;
         } else if (item_kind == ITEM_KIND_COIN) {
             pickup_value = get_scaled_byte_value(special_item);
             player->dungeon_money += pickup_value;
@@ -133,7 +133,7 @@ s16 collect_ground_item(PlayerRecord *player, ObjectPosition *position, SpriteFr
         entry_index = free_entry;
         if ((slot_index < 0) || (entry_index < 0)) {
             message = expand_text_control_codes(dungeon_ground_item_underfoot_message_suffix, append_item_name_with_value(&dungeon_ground_items[item_id], expand_text_control_codes(dungeon_ground_item_you_are_on_third_lead_message,
-                write_text_byte_and_advance(10, expand_text_control_codes(dungeon_ground_item_bag_full_message, message)))));
+                write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, expand_text_control_codes(dungeon_ground_item_bag_full_message, message)))));
         } else {
             stored_id = item_id;
             stored_item = &dungeon_ground_items[stored_id];

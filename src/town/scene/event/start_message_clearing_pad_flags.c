@@ -16,6 +16,6 @@ s32 start_message_clearing_pad_flags(void) {
     clear_script_flag_bit(F_sbs32_pad11);
     clear_script_flag_bit(F_sbs32_pad12);
     town_scene_root->position->default_script = bar_event_message_script;
-    town_scene_root->services->callback_2F8(0xE, 0x200);
+    town_scene_root->services->town_seq_reserve(0xE, 0x200);
     return 0;
 }

@@ -199,6 +199,6 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
     entry_index++;
     name_buffer[entry_index] = 1;
     /* Every prop record keeps its script at the same place. */
-    body->creation_argument = (s32)name_buffer;
+    body->creation_argument.script = name_buffer;
     init_scene_node_mode_1(&body->collider.head, object->position, &yorozu_prop_collision_bounds[yorozu_prop_bounds_indices[object_type]]);
 }

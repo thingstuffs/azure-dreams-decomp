@@ -15,6 +15,7 @@
 #include "dungeon/actor.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/monster/nyuel_frames.h"
 
 /* Creates a Nyuel actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
@@ -43,30 +44,30 @@ ActorRecord *spawn_nyuel_slot_g(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_hei
         secondary = result;
 
         if ((flags & 3) == 1) {
-            result->action_callback.address = update_nyuel_behavior;
+            result->action_callback.handler = update_nyuel_behavior;
             result->flags14 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
             result->flags1C |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
-            part_b->frameTable = func_80174ED8;
+            part_b->frameTable = nyuel_direction_frames;
         } else {
             if ((flags & 3) >= 2) {
-                result->action_callback.address = update_nyuel_behavior;
+                result->action_callback.handler = update_nyuel_behavior;
                 result->flags14 |= ACTOR_CLASS_ENABLED;
                 result->flags1C |= ACTOR_PLAYER_SIDE;
-                part_b->frameTable = func_80174ED8;
+                part_b->frameTable = nyuel_direction_frames;
             } else {
                 if ((flags & -4) == 0) {
                     if ((result->flags14 & ACTOR_RESIST_SLEEP) == 0) {
                         if ((generate_random_value() & 1) != 0) {
                             set_or_clear_actor_status_slot(result, STATUS_SLEEP,
                                           (generate_random_value() & 0x3F) | 0x20);
-                            part_b->frameTable = func_80174F00;
+                            part_b->frameTable = nyuel_frame_set_1;
                         }
                     }
-                    secondary->action_callback.address = update_nyuel_behavior;
-                    part_b->frameTable = func_80174ED8;
+                    secondary->action_callback.handler = update_nyuel_behavior;
+                    part_b->frameTable = nyuel_direction_frames;
                 } else {
-                    result->action_callback.address = update_nyuel_behavior;
-                    part_b->frameTable = func_80174ED8;
+                    result->action_callback.handler = update_nyuel_behavior;
+                    part_b->frameTable = nyuel_direction_frames;
                 }
             }
         }

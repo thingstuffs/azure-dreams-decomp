@@ -4,6 +4,7 @@
 #include "slus/stream_cue.h"
 #include "sdk/libspu.h"
 
+union CommandSlot;
 struct MenuSelectionBody;
 struct AnimatedSelectionMenuBody;
 struct ObjectNodeHeader;
@@ -19,7 +20,9 @@ struct ColorCommand;
 struct RECT;
 struct ActorRecord;
 struct ObjectPosition;
+struct LitMeshSprite;
 struct SpriteFrameState;
+union SequenceData;
 struct SpritePartTexture;
 struct Dst;
 struct Elem;
@@ -48,7 +51,7 @@ int count_null_terminated_pointers(void **entries);
 void append_terminated_runtime_word(void (*value)(void));
 #include "shared/timed_stream.h"
 void apply_actor_template_and_class(struct ActorRecord *entity, int species, struct DungeonItemEntry *item);
-int draw_linked_lit_meshes(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+int draw_linked_lit_meshes(void *body, struct ObjectPosition *position, struct LitMeshSprite *mesh);
 short draw_linked_sprites_and_narrow_result(void *payload, struct ObjectPosition *coords, struct SpriteFrameState *sprite);
 void clear_sprite_work_table(void);
 void *get_sprite_resource_slot_buffer(s32 index);
@@ -61,7 +64,7 @@ struct SpriteBundle **load_town_sprite_bundle(void);
 struct SpriteBundle **load_alternate_town_sprite_bundle(void);
 void *read_display_spacing_word(int index);
 s32 read_display_spacing_byte(s32 index);
-s32 count_nonzero_word_prefix(u16 **entries, s32 limit);
+s32 count_nonzero_word_prefix(void **entries, s32 limit);
 void append_linked_chain(struct ItemMenuPart *tail, struct ItemMenuPart *node);
 int is_lifted_familiar_index(int type);
 s32 get_enabled_record_flag_priority(struct ActorRecord *actor);
@@ -96,8 +99,8 @@ void clear_win_sw0_resident_bit(void);
 void set_glyph_style_index(struct SpritePartTexture *glyph, int index);
 unsigned char *read_decimal_digit_value(unsigned char *text, int *digit);
 void format_reversed_decimal_space_padded(int value, unsigned short width, char *buf);
-void noop_release_notification(void *text);
-void flag_optional_object_for_removal(void *object);
+void noop_release_notification(struct SpritePartTexture *glyphs);
+void flag_optional_object_for_removal(struct SpritePartTexture *glyphs);
 void flag_optional_object_for_removal_b(unsigned short *object);
 void noop_display_setup_hook(void);
 void clear_card_server_initialized_flag(void);
@@ -146,7 +149,7 @@ void service_audio_timer_callback(void);
 void set_audio_timer_state(int value);
 void run_enabled_sound_sequence_update(void);
 void audio_disable_mono_mix(void);
-void noop_audio_init_hook(u8 *unused_data, s32 unused_arg1, s32 unused_arg2);
+void noop_audio_init_hook(char *unused_table, s16 unused_1, s16 unused_2);
 void shut_down_spu_audio(void);
 void set_sound_flag_update_suppression(short value);
 void flush_pending_sound_voice_flags(void);
@@ -197,13 +200,13 @@ s32 find_runtime_table_key_index(struct CdReadCommand *key);
 s32 find_or_load_runtime_resource_key(struct CdReadCommand *key);
 void initialize_runtime_resource_directory(void);
 
-/* konami_runtime_w_80034EC4.c */
+/* initialize_script_controller.c */
 void initialize_script_controller(struct ScriptController *controller);
 
 /* konami_runtime_w_80038AB8.c */
 s32 interpret_script_opcodes(struct MessageWindow *window, struct ScriptController *controller);
 
-/* konami_runtime_w_80038C40.c */
+/* is_message_byte_in_lookup_set.c */
 s32 is_message_byte_in_lookup_set(s8 value);
 
 /* sound_key_buffer.c */
@@ -228,7 +231,7 @@ s32 get_cd_flags_with_retry_bit(void);
 /* w_8003F624.c */
 void cd_set_mode_with_retry(void);
 
-/* w_80041094.c */
+/* request_scene_state_with_parameters.c */
 void request_scene_state_with_parameters(u16 notify_value, s16 state_10, s16 state_12, s16 state_14, s32 state_16);
 
 /* w_80041134.c */
@@ -258,14 +261,14 @@ void dispatch_control_string_with_suffix(const char *text);
 /* w_8004E130.c */
 void enqueue_script_message_command(void);
 
-/* w_8004EF90.c */
-void *build_ellipse_glow_commands(void *cursor);
+/* build_ellipse_glow_commands.c */
+union CommandSlot *build_ellipse_glow_commands(union CommandSlot *slot);
 
-/* w_8004EFF4.c */
-void *build_menu_backdrop_corner_glow(void *cursor);
+/* build_menu_backdrop_corner_glow.c */
+union CommandSlot *build_menu_backdrop_corner_glow(union CommandSlot *slot);
 
-/* w_8004F068.c */
-void *build_menu_backdrop_corner_glow_mirrored(void *cursor);
+/* build_menu_backdrop_corner_glow_mirrored.c */
+union CommandSlot *build_menu_backdrop_corner_glow_mirrored(union CommandSlot *slot);
 
 /* w_80050DA8.c */
 void begin_selection_menu_teardown_and_fade(struct ObjectNodeHeader *object);
@@ -273,15 +276,15 @@ void begin_selection_menu_teardown_and_fade(struct ObjectNodeHeader *object);
 /* w_80050E20.c */
 void destroy_selection_menu_and_release_owner(struct ObjectNodeHeader *object);
 
-/* w_80053EF0.c */
+/* read_sound_mode_blocking_status.c */
 /* mode 1: the sequence, 4: the stream. Returns 0 when idle and -1 for another mode; likely 1 while it plays, 2 when paused or ready, 3 while a start is pending. */
 s32 read_sound_mode_blocking_status(s32 mode);
 
-/* w_8005ACDC.c */
+/* drain_ready_sound_voice_flags.c */
 void drain_ready_sound_voice_flags(void);
 
 /* w_8005AE08.c */
-s16 allocate_sequence_bank_slot(u32 *header, s32 sequence_id);
+s16 allocate_sequence_bank_slot(union SequenceData *header, s32 sequence_id);
 
 /* Data declarations. */
 #include "engine/scene/cd_state.h"

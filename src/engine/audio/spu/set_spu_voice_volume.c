@@ -12,7 +12,7 @@ s32 set_spu_voice_volume(s32 flag_index, s32 first_value, s32 second_value)
     SpuVoiceAttr_ request;
     s32 flags;
 
-    request.mask = 3;
+    request.mask = SPU_VOICE_VOLL | SPU_VOICE_VOLR;
     flags = audio_voice_masks[(s16)flag_index];
     request.volume.left = (first_value & 0x7F) << 7;
     request.volume.right = (second_value & 0x7F) << 7;

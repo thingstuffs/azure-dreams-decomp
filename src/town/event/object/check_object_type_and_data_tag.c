@@ -8,7 +8,7 @@ s32 check_object_type_and_data_tag(DungeonItemEntry *item) {
 
     matches = 0;
     if (item->kind == ITEM_KIND_TOWN_ITEM) {
-        matches = item->subtype == 4;
+        matches = item->subtype == ITEM_MUSIC_BOX;
     }
     return matches;
 }

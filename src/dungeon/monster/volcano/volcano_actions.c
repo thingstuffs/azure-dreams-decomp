@@ -29,14 +29,14 @@
 #include "dungeon/level/room_flags.h"
 #include "dungeon/actor/animation.h"
 
-ActorRecord *(*const e0365c_spawn_entry)(s16,s16,s16,s16) = spawn_mode_dependent_112_object;
+ActorRecord *(*const e0365c_spawn_entry)(s16,s16,s16,s16) = spawn_volcano_slot_g;
 #include "dungeon/monster/volcano.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
 /* Creates a Volcano actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-ActorRecord *spawn_mode_dependent_112_object(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
+ActorRecord *spawn_volcano_slot_g(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     SpriteFrameState *sprite;
     ActorRecord *state;
     ActorRecord *actor = 0;
@@ -808,7 +808,7 @@ s32 try_begin_action_on_tile_ahead(ActorRecord *body, ObjectPosition *source_pos
     s32 step_x;
     s32 update_flags;
     void *output;
-    s16 next_x;   /* never assigned: read only in the decision-46 dead arm below */
+    s16 next_x;   /* never assigned: read only in the arm below that never runs */
     s16 next_y;
     u16 result = 0;
     u16 flags;
@@ -887,7 +887,7 @@ return_tail:
     /* BYTES: this branch leaves no code but is needed to match; its body is a guess. */
     if (result != 0) {
         x_delta += next_x;
-        try_claim_dungeon_action_slot(next_y + *x_delta);
+        find_eligible_entry_at_coordinates(actor, x + *x_delta, next_y);
     }
     update_flags = CAMERA_FOLLOW_DEPTH;
     step_y = CAMERA_FOLLOW_FRAMES;
@@ -1017,7 +1017,7 @@ void update_actor_hop_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteF
         }
 
         if (check_actor_floor_trap(actor, actor_state) > 0) {
-            body->action_callback.address = update_volcano_turn_action;
+            body->action_callback.handler = update_volcano_turn_action;
             on_actor_status_updated(actor_state);
         }
     }
@@ -1030,7 +1030,7 @@ void update_actor_hop_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteF
  */
 void update_linked_actor_motion_and_trap(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if ((update_linked_actor_motion(body, position, sprite, actor) != 0) && (check_actor_floor_trap(sprite, actor) > 0)) {
-        body->action_callback.address = &update_volcano_turn_action;
+        body->action_callback.handler = update_volcano_turn_action;
     }
 }
 #include "dungeon/monster/volcano.h"
@@ -1123,7 +1123,7 @@ void update_actor_spell_action(ActorRecord *body, ObjectPosition *position, Spri
                 target_position = NODE_HEADER(target_link)->sprite;
                 actor->target_tile_x = target_position->tile_x;
                 actor->target_tile_y = target_position->tile_y;
-            } else if (item_action_definitions[*action_entry].kind == SPELL_AIM_TARGET) {
+            } else if (spell_definitions[*action_entry].kind == SPELL_AIM_TARGET) {
                 target_link = actor->target;
                 if (target_link != NULL) {
                     target_position = NODE_HEADER(target_link)->sprite;
@@ -1283,7 +1283,7 @@ void dampen_actor_movement_to_tile(ActorRecord *body, ObjectPosition *motion, Sp
             if (tracked_entity == (s32)NODE_HEADER(entity)) {
                 g_dungeon_status.pending_display_owner = tracked_entity & ~DISPLAY_OWNER_BUSY;
             }
-            body->action_callback.address = update_volcano_turn_action;
+            body->action_callback.handler = update_volcano_turn_action;
             return;
         }
 
@@ -1329,7 +1329,6 @@ void update_sleeping_monster_and_resume_at_once(ActorRecord *body, ObjectPositio
 
     saved_context = context;
 #define context saved_context
-#define sprite sprite
 
     switch (body->action_phase) {
     case ACTOR_REST_BEGIN:
@@ -1420,7 +1419,7 @@ void update_sleeping_monster_and_resume_at_once(ActorRecord *body, ObjectPositio
         direction_anims_2 = volcano_frame_set_1;
         SELECT_VIEW_FRAMES(sprite, direction_anims_2, entity->facing);
         entity->flags1C &= ~ACTOR_ASLEEP;
-        body->action_callback.address = update_volcano_turn_action;
+        body->action_callback.handler = update_volcano_turn_action;
     }
 }
 #include "dungeon/monster/volcano.h"
@@ -1447,7 +1446,7 @@ void wait_for_monster_mp_and_resume_at_once(ActorRecord *body, ObjectPosition *c
     case ACTOR_REST_WAIT:
         if (actor->mp != 0) {
             SELECT_VIEW_FRAMES(sprite, volcano_frame_set_1, actor->facing);
-            body->action_callback.address = update_volcano_turn_action;
+            body->action_callback.handler = update_volcano_turn_action;
             actor->flags1C &= ~ACTOR_ASLEEP;
             return;
         }
@@ -1485,7 +1484,7 @@ void wait_for_monster_mp_and_resume_at_once(ActorRecord *body, ObjectPosition *c
             return;
         }
         SELECT_VIEW_FRAMES(sprite, volcano_frame_set_1, actor->facing);
-        body->action_callback.address = update_volcano_turn_action;
+        body->action_callback.handler = update_volcano_turn_action;
         actor->flags1C &= ~ACTOR_ASLEEP;
     }
 }
@@ -1511,7 +1510,7 @@ void update_actor_landing_and_trap(ActorRecord *body, ObjectPosition *motion, Sp
  */
 void update_thrown_actor_and_trap(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if ((update_thrown_actor_travel(body, position, sprite, actor) != 0) && (check_actor_floor_trap(sprite, actor) > 0)) {
-        body->action_callback.address = &update_volcano_turn_action;
+        body->action_callback.handler = update_volcano_turn_action;
     }
 }
 #include "dungeon/monster/volcano.h"
@@ -1651,7 +1650,7 @@ void advance_actor_state_with_child(ActorRecord *actor, ObjectPosition *context,
         spend_actor_mp(creature, MP_POINTS(4));
         set_record_integer_tile_center(context, sprite->tile_x,
                       sprite->tile_y);
-        actor->action_callback.address = update_volcano_turn_action;
+        actor->action_callback.handler = update_volcano_turn_action;
         g_dungeon_status.active_actor = 0;
         creature->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         return;

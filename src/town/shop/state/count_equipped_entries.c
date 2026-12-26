@@ -1,3 +1,4 @@
+#include "shared/item_ids.h"
 #include "common.h"
 #include "town/shop/state.h"
 
@@ -14,7 +15,7 @@ s32 count_equipped_entries(DungeonItemEntry *entries) {
     if (entry_id != 0) {
         entry = entries;
         do {
-            if ((entry->flags & SHOP_ENTRY_SELECTED) && (entry_id < 0x17 || entry_id > 0x18)) {
+            if ((entry->flags & SHOP_ENTRY_SELECTED) && (entry_id < ITEM_KIND_BUILDING || entry_id > ITEM_KIND_FURNITURE)) {
                 count += 1;
             }
             entry++;

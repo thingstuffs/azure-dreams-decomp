@@ -15,7 +15,7 @@ void start_item_object_motion(TownObjectRecord *object, TownObjectRecord *state,
     state->collider.head.active = 1;
     position->velocity_x.v = 0;
     position->velocity_y.v = 0;
-    position->velocity_z.v = -0xE0000;
+    position->velocity_z.v = WORLD_UNITS(-14);
     add_motion_deltas_to_position(position);
     object->state_callback = update_falling_motion;
 }
@@ -40,7 +40,7 @@ ObjectNodeHeader *create_item_object_at(DungeonItemEntry *config, ObjectPosition
     coords->z.w.i = position->z.w.i;
     render->scale_x = render->scale_y = ONE;
     render->color.word = COLOR_NEUTRAL;
-    state->creation_argument = 0;
+    state->creation_argument.number = 0;
     state->spawn_entry = 0;
     state->shared_animation = 0;
     state->item.subtype = config->subtype;

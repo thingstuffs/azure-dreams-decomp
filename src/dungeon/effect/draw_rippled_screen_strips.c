@@ -89,7 +89,7 @@ s32 draw_rippled_screen_strips(GrowingTargetRipple *ripple) {
         h = high.parts.y - y;
         area.y = frame_y;
         area.h = h;
-        if (depth >= 0 && depth < 480) {
+        if (depth >= 0 && depth < GPU_ORDER_DEPTH_COUNT) {
             /* The box may not run past the bottom of its frame. */
             limit = area.y + area.h;
             if (area.y / 224 != limit / 224) {
@@ -134,7 +134,7 @@ s32 draw_rippled_screen_strips(GrowingTargetRipple *ripple) {
                     *(s32 *)&poly->r0 = colour;
                     SetPolyFT4(poly);
                     SetSemiTrans(poly, 1);
-                    poly->tpage = GetTPage(2, 3, page_x, page_y);
+                    poly->tpage = GetTPage(TEXTURE_16BIT, BLEND_RATE_ADD_QUARTER, page_x, page_y);
                     poly->u0 = poly->u1 = (area.w >> 3) + (area.w >> 4);
                     poly->u2 = poly->u3 = area.w - poly->u0;
                     poly->v0 = poly->v2 = i - area.y;
@@ -154,7 +154,7 @@ s32 draw_rippled_screen_strips(GrowingTargetRipple *ripple) {
                     *(s32 *)&poly->r0 = 0x808080;
                     SetPolyFT4(poly);
                     SetSemiTrans(poly, 1);
-                    poly->tpage = GetTPage(2, 0, page_x, page_y);
+                    poly->tpage = GetTPage(TEXTURE_16BIT, BLEND_RATE_HALF, page_x, page_y);
                     poly->x0 = poly->x1 = area.x + rand() % 5 - 2;
                     poly->x2 = poly->x3 = poly->x0 + area.w;
                     poly->y0 = poly->y2 = area.y % 224 + rand() % 5 - 2;
@@ -179,7 +179,7 @@ s32 draw_rippled_screen_strips(GrowingTargetRipple *ripple) {
             /* BYTES: Store the complete color word before SetPolyFT4 writes the command byte. */
             *(s32 *)&poly->r0 = 0x808080;
             SetPolyFT4(poly);
-            poly->tpage = GetTPage(2, 0, page_x, page_y);
+            poly->tpage = GetTPage(TEXTURE_16BIT, BLEND_RATE_HALF, page_x, page_y);
             poly->x0 = poly->x1 = area.x;
             poly->x2 = poly->x3 = poly->x0 + area.w;
             poly->y0 = poly->y2 = area.y % 224;

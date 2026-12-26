@@ -7,13 +7,13 @@
 #include "dungeon/monster/glacier/projected_depth.h"
 
 /* Initialize object rendering and copy the three supplied parameter fields. */
-void initialize_depth_sprite_object(ObjectNodeHeader *object, void *state_value, ObjectPosition *origin)
+void initialize_depth_sprite_object(ObjectNodeHeader *object, ActorRecord *owner, ObjectPosition *origin)
 {
     SpriteFrameState *render_state;
     ObjectPosition *dest_params;
     GlacierProjectedDepthBody *body = NODE_BODY(object);
 
-    body->reference_position = state_value;
+    body->reference_position = (ObjectPosition *)owner; /* the one caller stores the position it wants here right after the call */
     register_node(object, project_sprite_chain);
     render_state = object->sprite;
     render_state->tpage_abr = BLEND_ADD;

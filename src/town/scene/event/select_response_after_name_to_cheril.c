@@ -10,12 +10,12 @@
 
 
 /* Sets F_s24_door_open and applies the entry position if either response flag is set. */
-void *select_response_after_name_to_cherrl(TownObjectSet *primary_input, s32 unused, s32 secondary_input)
+void *select_response_after_name_to_cherrl(SceneObjectSet *primary_input, s32 unused, s32 secondary_input)
 {
     set_script_flag_bit(F_s24_door_open);
     if ((get_script_flag_mask(Ft_name_to_cheril) == 0) &&
         (get_script_flag_mask(F_cheriru_first_nadia2) == 0)) {
         return 0;
     }
-    return apply_entry_position(&cherrl_house_name_response_entries, &scene_state_dispatch_context, primary_input, secondary_input);
+    return apply_entry_position(&cherrl_house_name_response_entries, scene_state_dispatch_context, primary_input, secondary_input);
 }

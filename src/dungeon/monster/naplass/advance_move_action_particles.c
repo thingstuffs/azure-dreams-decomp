@@ -116,7 +116,7 @@ void advance_move_action_particles(ActorRecord *body, ObjectPosition *position, 
                 record = NODE_HEADER(move_object)->sprite;
                 actor->target_tile_x = record->tile_x;
                 actor->target_tile_y = record->tile_y;
-            } else if (item_action_definitions[*move_slot].kind == SPELL_AIM_TARGET) {
+            } else if (spell_definitions[*move_slot].kind == SPELL_AIM_TARGET) {
                 move_object = actor->target;
                 if (move_object != 0) {
                     record = NODE_HEADER(move_object)->sprite;
@@ -214,7 +214,7 @@ void advance_move_action_particles(ActorRecord *body, ObjectPosition *position, 
                         offset_z = attachment.vz;
                         particle_fields->frames_left = 4;
                         particle_fields->target_z = source_z + offset_z;
-                        particle_data->scale_x = particle_data->scale_y = 0x600;
+                        particle_data->scale_x = particle_data->scale_y = ONE * 3 / 8;
                         particle_data->tpage_abr = BLEND_ADD_QUARTER;
                         particle_data->frame_entry = effect_base;
                         particle_data->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;

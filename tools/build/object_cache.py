@@ -445,6 +445,32 @@ def atomic_copy(source, target):
         Path(temporary).unlink(missing_ok=True)
 
 
+def readable_manifest(directory, key, entry):
+    """The manifest of an entry, or None when a crash left it empty or cut off: the entry is set aside and is a miss.
+
+    That is a file never written to the disk, not a wrong object. A manifest that reads well but does not match its key
+    or its blobs still stops the build. The caller holds the lock."""
+    path = entry/'manifest.json'
+    try:
+        return json.loads(path.read_text())
+    except (FileNotFoundError, ValueError) as error:
+        aside = directory/'broken'
+        aside.mkdir(exist_ok=True)
+        target = Path(tempfile.mkdtemp(prefix=entry.name[:16] + '-', dir=aside))/entry.name
+        entry.rename(target)
+        print('object cache: unreadable manifest of %s (%s), entry set aside in %s, compiled again'
+              % (key, type(error).__name__, target), file=sys.stderr, flush=True)
+        return None
+
+
+def sync(path):
+    descriptor = os.open(path, os.O_RDONLY)
+    try:
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+
+
 def restore(directory, key, inputs, root, outputs):
     with locked(directory):
         outer = directory/key
@@ -455,7 +481,9 @@ def restore(directory, key, inputs, root, outputs):
         for entry in sorted(outer.iterdir()):
             if not re.fullmatch('[0-9a-f]{64}', entry.name) or not entry.is_dir() or entry.is_symlink():
                 raise ValueError('invalid object cache variant: ' + key)
-            manifest = json.loads((entry/'manifest.json').read_text())
+            manifest = readable_manifest(directory, key, entry)
+            if manifest is None:
+                continue
             if (not isinstance(manifest, dict) or manifest.get('key_inputs') != cache_identity(inputs)
                     or not isinstance(manifest.get('outputs'), dict)
                     or set(manifest['outputs']) != set(outputs) or 'name_witness' not in manifest
@@ -528,12 +556,17 @@ def publish(directory, key, inputs, root, outputs):
                         verified_expansions=[inputs.get('full_preprocessed', {})],
                         outputs=values, name_witness=witness)
         (temporary/'manifest.json').write_bytes(encode(manifest))
+        # The rename below may reach the disk before the data: after a crash the entry would stand there with empty files.
+        for path in [*temporary.iterdir(), temporary]:
+            sync(path)
         with locked(directory):
             outer = directory/key
             if outer.is_symlink():
                 raise ValueError('unsafe object cache entry: ' + key)
             outer.mkdir(exist_ok=True)
             target = outer/variant_key(key, witness)
+            if target.exists():
+                readable_manifest(directory, key, target)  # a broken one makes room
             if not target.exists():
                 counter = directory/'bytes'
                 added = sum(p.stat().st_size for p in temporary.iterdir())

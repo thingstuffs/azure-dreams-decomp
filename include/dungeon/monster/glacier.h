@@ -79,7 +79,6 @@ struct ObjectNodeHeader *find_eligible_actor_on_tile(ActorRecord *cursor, s32 wa
 void grow_terrain_colliding_sprite(CollidingSpriteParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 void glacier_object_callback_2(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void update_relative_depth_and_expire(struct SelectedItemActionEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 extern ActorActionHandler glacier_callbacks[];
 

@@ -30,8 +30,9 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/tile.h"
 #include "shared/monster_ids.h"
+#include "shared/audio_commands.h"
 
-ActorRecord *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 height);
+#include "modules/dungeon_engine_tile_map_fragment_b5d50.h"
 
 /* ActorRecord.action_phase of the change into an actor or an item. */
 enum ManoevaTransformPhase {
@@ -53,7 +54,7 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
     void *node_storage;
     s32 target_x;
     s32 target_y;
-    s32 direction_offset;
+    s32 direction;
     u8 *text_start;
     u8 *text_end;
     u8 *text_buffer;
@@ -98,9 +99,9 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
             return;
         }
 
-        direction_offset = (actor->facing >> 8) & 0xE;
-        target_x = sprite->tile_x + (u16)dir_step_x[direction_offset >> 1];
-        target_y = sprite->tile_y + (u16)dir_step_y[direction_offset >> 1];
+        direction = FACING_DIRECTION(actor->facing);
+        target_x = sprite->tile_x + (u16)dir_step_x[direction];
+        target_y = sprite->tile_y + (u16)dir_step_y[direction];
         actor->target = 0;
 
         if (body->tail.scratch.manoeva.action.parts.mode == 0) {
@@ -116,10 +117,10 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
                     clear_byte_and_advance(
                         expand_text_control_codes(dungeon_manoeva_transform_refused_period_message,
                             append_entity_display_text(target,
-                                write_text_byte_and_advance(0xA,
+                                write_text_byte_and_advance(SCRIPT_OP_NEW_LINE,
                                     expand_text_control_codes(manoeva_transform_refused_lead_text, text_end)))));
                     display_text_with_fullwidth_adjustment(text_start);
-                    play_sound_if_enabled(0x506);
+                    play_sound_if_enabled(AUDIO_REFUSED);
                     actor->target = 0;
                 }
             }
@@ -170,7 +171,7 @@ void update_manoeva_transform(ActorRecord *body, ObjectPosition *position, Sprit
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             unlink_entity_node(actor);
             callback_flags = node_storage;
-            *(u32 *)&callback_flags->update_callback |= 0x80000000;
+            *(u32 *)&callback_flags->update_callback |= NODE_CALLBACK_RUNS;
             body->action_phase++;
             return;
         }

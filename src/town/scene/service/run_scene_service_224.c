@@ -3,5 +3,5 @@
 #include "town/data.h"
 
 void run_scene_service_224(void) {
-    town_scene_root->services->callback_224(&birth_service_224_argument);
+    town_scene_root->services->tcame_chase_fix(&birth_service_224_argument);
 }

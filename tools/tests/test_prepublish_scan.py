@@ -87,6 +87,19 @@ class ProvenanceRule(unittest.TestCase):
             self.assertEqual(ps.main(["--root", d, "--no-allowlist"]), 0)
 
 
+class NamedFiles(unittest.TestCase):
+    def test_only_the_files_of_the_list_are_scanned(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "src").mkdir()
+            for name in "ab":
+                (Path(d) / "src" / (name + ".c")).write_text("/* (lane r901w_sample) */\n")
+            for names, want in (("src/a.c\n", ["src/a.c"]), ("src/a.c\nsrc/b.c\nsrc/gone.c\n", ["src/a.c", "src/b.c"]), ("", [])):
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out), mock.patch.object(sys, "stdin", io.StringIO(names)):
+                    rc = ps.main(["--root", d, "--no-allowlist", "--json", "--files-from", "-"])
+                self.assertEqual((rc, [f["path"] for f in json.loads(out.getvalue())["findings"]]), (int(bool(want)), want))
+
+
 class LargeFiles(unittest.TestCase):
     """A file that may be large is still held against the other rules."""
     LONG = "x" * 200 + "\n"

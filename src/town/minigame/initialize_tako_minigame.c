@@ -59,10 +59,10 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
             child_state = NODE_BODY(object);
             draw_state = object->sprite;
             packet = object->position;
-            packet->x.v = 0x05600000;
+            packet->x.v = WORLD_UNITS(0x560);
             packet->y.v = (index << 0x16) + 0x03E00000;
-            packet->z.v = 0x00800000;
-            packet->velocity_z.v = -0x40000;
+            packet->z.v = WORLD_UNITS(128);
+            packet->velocity_z.v = WORLD_UNITS(-4);
             child_state->parent = parent_state;
             child_state->column_index = index;
             draw_state->scale_x = draw_state->scale_y = ONE;
@@ -80,7 +80,7 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
             object->update_callback = retire_scene_label_after_exit_flag;
             register_node(object, build_text_glyph_sprites);
             left_state->x = 0x20;
-            left_state->blend_mode = 3;
+            left_state->blend_mode = BLEND_RATE_ADD_QUARTER;
             left_state->clut = CLUT_ID(0, 498);
             left_state->y = index * 0xC + 0x20;
             left_state->color = COLOR_NEUTRAL;
@@ -100,7 +100,7 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
             object->update_callback = update_value_text_entry;
             register_node(object, build_text_glyph_sprites);
             right_state->x = 0x50;
-            right_state->blend_mode = 3;
+            right_state->blend_mode = BLEND_RATE_ADD_QUARTER;
             right_state->clut = CLUT_ID(0, 498);
             right_state->y = index * 0xC + 0x20;
             right_state->color = COLOR_NEUTRAL;
@@ -127,8 +127,8 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
         final_state->panel.y = final_extent;
         final_state->panel.width = 0x48;
         final_state->panel.height = final_extent;
-        final_state->panel.blend_mode = 2;
-        final_state->panel.flags |= 1;
+        final_state->panel.blend_mode = BLEND_RATE_SUBTRACT;
+        final_state->panel.flags |= MENU_LINE_SEMI_TRANS;
         final_state->panel.color = 0x00404040;
         final_state->owner = parent_state;
     }

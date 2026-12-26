@@ -22,6 +22,7 @@
 #include "dungeon/level/map_cell_flags.h"
 #include "shared/monster_ids.h"
 #include "dungeon/actor/state_ids.h"
+#include "shared/audio_commands.h"
 
 
 
@@ -61,8 +62,8 @@ s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, str
         sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         entity->flags1C = entity->flags1C | ACTOR_NO_STATUS_TINT;
         entity_type = entity->species;
-        if ((entity_type == MONSTER_IFRIT) || (sound_id = 0x805, (entity_type == MONSTER_MANOEVA))) {
-            sound_id = 0x806;
+        if ((entity_type == MONSTER_IFRIT) || (sound_id = AUDIO_DEFEAT, (entity_type == MONSTER_MANOEVA))) {
+            sound_id = AUDIO_DEFEAT_2;
         }
         play_sound_if_enabled(sound_id);
         sprite->color.word = COLOR_NEUTRAL;

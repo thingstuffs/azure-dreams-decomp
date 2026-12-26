@@ -202,7 +202,7 @@ which calculates every one of these bytes again.
 
 The [ledger](../../ledger/unreferenced_routines.tsv) lists the routines for which no
 reference was found in the source, in the disc data or in the decoded scripts,
-about 150 at present. It records a search, not a proof. An address that the game calculates in an
+about 160 at present. It records a search, not a proof. An address that the game calculates in an
 unusual way would be missed. The grouping below was made by name and folder.
 
 | Kind, largest group first | Examples |

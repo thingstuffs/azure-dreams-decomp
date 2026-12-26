@@ -30,7 +30,7 @@ void invoke_enabled_entry_callback(s32 slot_id)
             mode = entry[1];
             x = (entry[0] << 6) + position[0] + 0x20;
             y = position[1] - 0x40;
-            town_scene_root->services->callback_264(
+            town_scene_root->services->mia_storker_set(
                 0xF,
                 mode,
                 x,

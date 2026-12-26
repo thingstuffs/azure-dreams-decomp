@@ -44,7 +44,7 @@ void begin_multi_form_ring_script(void) {
         if (familiar != 0) {
             unlink_entity_node(familiar);
             object_header = NODE_HEADER(dungeon_actor_ring_anchor->tail.player.familiars[slot_index]);
-            *(u32 *)&object_header->update_callback |= 0x80000000;
+            *(u32 *)&object_header->update_callback |= NODE_CALLBACK_RUNS;
         }
         slot_index += 1;
     } while (slot_index < 2);

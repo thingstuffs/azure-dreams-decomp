@@ -24,7 +24,7 @@ struct DungeonItemEntry;
 
 struct DroppedObjectMotionBody;
 /* Applies an entity action to a target and updates the pending count. */
-s32 apply_monster_equipment_item(ActorRecord *entity, DungeonItemEntry *item, s16 action,
+s32 use_item_to_arm_troll(ActorRecord *entity, DungeonItemEntry *item, s16 action,
     struct DroppedObjectMotionBody *thrown) {
     u8 *entity_value;
     u8 *event_value;
@@ -49,7 +49,7 @@ s32 apply_monster_equipment_item(ActorRecord *entity, DungeonItemEntry *item, s1
 
         if (entity->species != MONSTER_TROLL) {
             display_actor_item_status_message(entity, item);
-            if (feed_actor_restore_mp(entity, (entity_action_selectors[entity->species] >> 4) & 3, 0) == 0) {
+            if (feed_actor_restore_mp(entity, (entity_action_selectors[entity->species] >> FEED_EQUIPMENT_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
                 place_actor_item(entity, item);
                 return 1;
             }

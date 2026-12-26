@@ -7,7 +7,7 @@
 /* The selector-52 burst installs this callback and links each child to its action. */
 void update_drifting_effect(DriftingEffect *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     motion->z.v += motion->velocity_z.v;
-    effect->parent->flags |= 0x8000;
+    effect->parent->flags |= SPELL_PART_ALIVE;
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
         ObjectFlagBlock *status = &object_flag_block;

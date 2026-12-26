@@ -1,3 +1,4 @@
+#include "shared/actor_status_ids.h"
 #include "engine/graphics.h"
 #include "dungeon/monster/tyrant/update_tyrant_actor.h"
 #include "shared/actor_status_flags.h"
@@ -51,7 +52,7 @@ void update_tyrant_go_wild(ActorRecord *body, ObjectPosition *motion, SpriteFram
         }
         SELECT_VIEW_FRAMES(part_b, tyrant_hop_start_direction_frames, actor->facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
-        motion->velocity_z.v = -0x100000;
+        motion->velocity_z.v = WORLD_UNITS(-16);
         actor->flags1C &= ~ACTOR_GROUNDED;
         body->action_work.height = 0;
         body->action_timer = 10;
@@ -63,7 +64,7 @@ void update_tyrant_go_wild(ActorRecord *body, ObjectPosition *motion, SpriteFram
         body->height_offset.value -= body->action_work.height;
         if (timer != 0) {
             body->action_work.height += motion->velocity_z.v;
-            motion->velocity_z.v += 0x30000;
+            motion->velocity_z.v += WORLD_UNITS(3);
         }
         timer = body->action_timer;
         body->height_offset.value += body->action_work.height;
@@ -102,7 +103,7 @@ void update_tyrant_go_wild(ActorRecord *body, ObjectPosition *motion, SpriteFram
         body->action_callback.handler = update_dungeon_actor_behavior;
         body->action_state_flags |= TYRANT_WILD;
         body->tail.scratch.tyrant.duration = (generate_random_value() & 7) + 8;
-        set_or_clear_actor_status_slot(actor, 0x1A, body->tail.scratch.tyrant.duration);
+        set_or_clear_actor_status_slot(actor, STATUS_GO_WILD, body->tail.scratch.tyrant.duration);
         return;
     default:
         return;

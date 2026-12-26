@@ -3,10 +3,6 @@
 #include "common.h"
 #include "frontend/libcard.h"
 
-/* S_80082E60: shared global state struct; field_16 (u16) has bit 0x2 set here.
- * Same struct family as src/code2.c / src/w_80041818.c's D_80082E60. */
-
-
 #include "frontend/libcard/interfaces.h"
 #include "engine/entity.h"
 #include "engine/resource.h"
@@ -27,12 +23,12 @@ void card_boot_finish_slot_load_and_change_scene(CardSlotMenuState *menu) {
     }
     state_flags = runtime_dispatch_state.flags16;
     gs->log.head.flags = object_mode;
-    runtime_dispatch_state.flags16 = state_flags | 2;
+    runtime_dispatch_state.flags16 = state_flags | TOWN_ENTRY_SAVE_LOADED;
     card_boot_destroy_slot_selection_menu(NODE_HEADER(menu));
     swap_saved_state_block();
-    global_mode = 6;
+    global_mode = SCENE_TOWN_ENTRY;
     if (gs->dungeon_save_marker != 0) {
-        global_mode = 5;
+        global_mode = SCENE_DUNGEON_RESUME;
     }
     request_scene_dispatch_state(global_mode);
 }

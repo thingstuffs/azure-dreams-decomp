@@ -3,6 +3,7 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
 #include "town/scene/effect.h"
+#include "town/scene/object.h"
 #include "town/scene/score_sprite_data.h"
 #include "town/devkit/old_minigame_imports.h"
 #include "town/scene/motion.h"
@@ -15,7 +16,7 @@ void old_tako_create_brief_particle(ObjectPosition *source_motion) {
     ObjectNodeHeader *slot;
     ScatteredSeedEffectBody *effect;
 
-    slot = allocate_flagged_object_node_800373DC(0x136);
+    slot = allocate_flagged_object_node_800373DC(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (slot != 0) {
         slot->update_callback = old_tako_advance_particle_until_timeout;
         register_node_8003BC18(slot, project_sprite_chain_8003C558);
@@ -33,7 +34,7 @@ void old_tako_create_brief_particle(ObjectPosition *source_motion) {
         effect = NODE_BODY(slot);
         effect->ticks = 3;
         sprite->scale_x = sprite->scale_y = ONE;
-        sprite->source = func_8028E170;
+        sprite->source = rising_score_sprite_source;
         sprite->frame_index = 0;
         sprite->frame_ticks = 0;
         sprite->color.word = COLOR_NEUTRAL;

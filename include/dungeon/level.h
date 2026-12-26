@@ -69,12 +69,16 @@ extern void clear_dungeon_object_entries(void);
 void apply_state_index_tile_masks(void);
 s32 measure_directional_stopping_distance(u32 direction_flags, ObjectPosition *origin, SpriteFrameState *sprite, u16 max_steps);
 
-void clear_thirty_six_table_fields(void);
+void clear_dungeon_room_flags(void);
 
 /* get_lift_target_at_tile: the non-null result when no lift target node could be created. */
 #define LIFT_TARGET_NOT_CREATED ((void *)1)
 
 /* Floor generation state shared by the generator (generate.c) and the spawner (spawn.c). */
+/* floor_loaded_content_flags: a list of a floor that comes from the disc ended with FLOOR_LIST_COMPLETE, not with 0 */
+#define FLOOR_ITEMS_COMPLETE 2 /* nothing is added to the items of the list */
+#define FLOOR_OBJECTS_COMPLETE 8 /* the same for traps and other objects */
+#define FLOOR_LIST_COMPLETE 99
 extern s32 floor_loaded_content_flags[];
 extern u8 floor_species_pool[];
 /* Nonzero: the next frame takes the view outline as computed, without easing toward it. */

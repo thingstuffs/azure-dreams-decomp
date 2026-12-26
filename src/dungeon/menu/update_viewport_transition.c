@@ -87,7 +87,7 @@ void update_viewport_transition(InactiveTypeTwelveObjectBody *transition, Object
         if (transition->frames_left <= 0) {
             center->x.w.i = 0xA0;
             center->y.w.i = 0x78;
-            sprite->scale_x = sprite->scale_y = 0x3000;
+            sprite->scale_x = sprite->scale_y = ONE * 3;
             sprite->offset_y = sprite->offset_x = 0x20;
             sprite->color.word = COLOR_NEUTRAL;
             transition->view_width = 0x140;
@@ -139,10 +139,10 @@ void update_viewport_transition(InactiveTypeTwelveObjectBody *transition, Object
                 sprite->scale_x = sprite->scale_y = transition->target_scale;
                 sprite->offset_x = reference_tile_object.tile_x;
                 sprite->offset_y = reference_tile_object.tile_y;
-                GAME_STATE->map_view.rect[0] = transition->view_x = transition->target_x;
-                GAME_STATE->map_view.rect[1] = transition->view_y = transition->target_y;
-                GAME_STATE->map_view.rect[2] = transition->view_width = transition->target_width;
-                GAME_STATE->map_view.rect[3] = transition->view_height = transition->target_height;
+                GAME_STATE->map_view.corner.parts.x = transition->view_x = transition->target_x;
+                GAME_STATE->map_view.corner.parts.y = transition->view_y = transition->target_y;
+                GAME_STATE->map_view.size.parts.x = transition->view_width = transition->target_width;
+                GAME_STATE->map_view.size.parts.y = transition->view_height = transition->target_height;
             }
         } else {
             sprite->offset_x = reference_tile_object.tile_x;

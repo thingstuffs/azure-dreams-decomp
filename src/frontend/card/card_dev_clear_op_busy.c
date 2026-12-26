@@ -10,10 +10,10 @@
 s32 card_dev_clear_op_busy(void) {
     s32 status;
 
-    status = 0;
-    if (card_ui_operation_state != 0) {
-        status = 4;
-        card_ui_operation_state = 0;
+    status = CARD_STATUS_PENDING;
+    if (card_ui_operation_state != CARD_OPERATION_NONE) {
+        status = CARD_STATUS_NO_CARD;
+        card_ui_operation_state = CARD_OPERATION_NONE;
     }
     return status;
 }

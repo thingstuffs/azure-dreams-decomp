@@ -18,5 +18,5 @@ void initialize_object_sprite(TownObjectRecord *object, ObjectPosition *position
     init_scene_list_node(&object->collider.head, position, &common_object_bounds);
     initialize_optional_object_state(object, position, sprite, common_object_state_handlers);
     object->item.kind = ITEM_KIND_TOWN_ITEM;
-    object->item.subtype = 7;
+    object->item.subtype = ITEM_CHAPPIE;
 }

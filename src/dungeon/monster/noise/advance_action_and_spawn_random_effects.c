@@ -71,7 +71,7 @@ void advance_action_and_spawn_random_effects(ActorRecord *body, ObjectPosition *
         spawn_tick = body->action_timer;
         if (spawn_tick >= 9 && spawn_tick <= 13) {
             if ((s16) spawn_tick == 9) {
-                play_sound_if_enabled(0x810);
+                play_sound_if_enabled(AUDIO_NOISE_ATTACK);
             }
             for (spawn_count = 0; spawn_count < 2; spawn_count++) {
                 effect = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
@@ -79,7 +79,7 @@ void advance_action_and_spawn_random_effects(ActorRecord *body, ObjectPosition *
                 if (effect != NULL) {
                     effect_data->remaining = 0x19;
                     effect_data->initial_count = 0x19;
-                    effect->update_callback = (void (*)())damp_and_fade_effect_sprite;
+                    effect->update_callback = damp_and_fade_effect_sprite;
                     effect_data->anchor = motion;
                     effect_data->facing = actor->facing;
                     effect_sprite = effect->sprite;

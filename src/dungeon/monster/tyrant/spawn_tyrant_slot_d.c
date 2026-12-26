@@ -22,7 +22,7 @@
 
 /* Creates a Tyrant actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-ActorRecord *spawn_tyrant_in_slot_d(s16 input0, s16 tile_x, s16 tile_y, s16 spawn_height) {
+ActorRecord *spawn_tyrant_slot_d(s16 input0, s16 tile_x, s16 tile_y, s16 spawn_height) {
     ActorRecord *record;
     ActorRecord *body;
     s32 value;
@@ -71,7 +71,7 @@ ActorRecord *spawn_tyrant_in_slot_d(s16 input0, s16 tile_x, s16 tile_y, s16 spaw
                     call_a0 = allocation;
                     if (value & 1) {
                         record->flags1C |= ACTOR_ASLEEP;
-                        set_or_clear_actor_status_slot(record, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
+                        set_or_clear_actor_status_slot(record, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
                         child_0C->frameTable = tyrant_slot_d_sleep_direction_frames;
                     }
                 }

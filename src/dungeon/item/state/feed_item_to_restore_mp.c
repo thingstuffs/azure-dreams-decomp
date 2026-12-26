@@ -20,9 +20,10 @@ struct ObjectNodeHeader;
 #include "dungeon/item.h"
 #include "dungeon/effect/shade.h"
 #include "dungeon/system.h"
+#include "shared/audio_commands.h"
 
 /* Applies an entity action, updates its state, and displays the result. */
-s32 apply_item_and_update_matching_actor_state(ActorRecord *entity, DungeonItemEntry *action_id, s16 action_arg) {
+s32 feed_item_to_restore_mp(ActorRecord *entity, DungeonItemEntry *action_id, s16 action_arg) {
     s16 match_state;
     void *message_id;
     u16 type_flags;
@@ -43,7 +44,7 @@ s32 apply_item_and_update_matching_actor_state(ActorRecord *entity, DungeonItemE
         }
 
         type_flags = entity_action_selectors[entity->species];
-        if ((s16)feed_actor_restore_mp(entity, (type_flags >> 8) & 3, action_id) == 0) {
+        if ((s16)feed_actor_restore_mp(entity, (type_flags >> FEED_FOOD_SHIFT) & FEED_GAIN_MASK, action_id) == 0) {
             place_actor_item(entity, action_id);
             return 1;
         }
@@ -81,7 +82,7 @@ s32 apply_item_and_update_matching_actor_state(ActorRecord *entity, DungeonItemE
         clear_item_slot(action_id);
     } else {
         display_formatted_context_message(item_invalid_target_message);
-        play_sound_if_enabled(0x506);
+        play_sound_if_enabled(AUDIO_REFUSED);
     }
     g_dungeon_status.activity_counts.parts.pending_action_count--;
     return 1;

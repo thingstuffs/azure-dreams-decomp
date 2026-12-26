@@ -12,19 +12,19 @@
 void update_cursor_blink_colors(WindowCursorBody *cursor, ObjectPosition *position, SpriteFrameState *sprite) {
     u8 entry_flags;
 
-    if (unlink_cursor_when_finished(&cursor->render) != 0) {
+    if (unlink_cursor_when_finished(&cursor->head) != 0) {
         return;
     }
 
-    copy_texture_descriptor_with_page_offsets(&cursor->overlay->draw.textured, cursor_texture_template_0, cursor_texture_descriptor_0);
-    copy_texture_descriptor_with_page_offsets(&cursor->overlay->draw.textured, cursor_texture_template_1, cursor_texture_descriptor_1);
-    copy_texture_descriptor_with_page_offsets(&cursor->overlay->draw.textured, cursor_texture_template_2, cursor_texture_descriptor_2);
-    copy_texture_descriptor_with_page_offsets(&cursor->overlay->draw.textured, cursor_texture_template_3, cursor_texture_descriptor_3);
-    copy_texture_descriptor_with_page_offsets(&cursor->overlay->draw.textured, cursor_texture_template_4, cursor_texture_descriptor_4);
-    copy_texture_descriptor_with_page_offsets(&cursor->overlay->draw.textured, cursor_texture_template_5, cursor_texture_descriptor_5);
+    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_0, cursor_texture_descriptor_0);
+    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_1, cursor_texture_descriptor_1);
+    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_2, cursor_texture_descriptor_2);
+    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_3, cursor_texture_descriptor_3);
+    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_4, cursor_texture_descriptor_4);
+    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, cursor_texture_template_5, cursor_texture_descriptor_5);
 
-    entry_flags = cursor->overlay->cursor_state[cursor->cursor_offset];
-    if (entry_flags & 0x80) {
+    entry_flags = cursor->head.parent->child_state[cursor->head.index];
+    if (entry_flags & WINDOW_CURSOR_CONFIRMED) {
         s32 t;
         cursor->blink_frame++;
         t = cursor->blink_frame;
@@ -38,5 +38,5 @@ void update_cursor_blink_colors(WindowCursorBody *cursor, ObjectPosition *positi
     }
 
     sprite->source =
-        cursor_blink_variant_values[(entry_flags & 0x7F) + cursor->variant_offset];
+        cursor_blink_variant_values[(entry_flags & WINDOW_CURSOR_SELECTION_MASK) + cursor->variant_offset];
 }

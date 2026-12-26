@@ -18,21 +18,9 @@ enum {
 };
 
 typedef struct ItemMenuTransition {
-    void (*callback)(struct ItemMenuTransition *state);
-    s32 duration;
-    s32 progress;
-    s16 start_x;
-    s16 start_y;
-    struct { s16 low, high; } start_depth;
-    struct { s16 low, high; } delta_xy;
-    s16 delta_z;
-    u8 pad_1A[2];
-    s32 end_row;
-    s32 start_row;
-    s32 animation_step;
-    s32 entry_count;
+    ItemMenuListMotion motion;
     u8 pad_2C[8];
-    s32 unk_34;
+    s32 display_config; /* of the menu that made it; copied, not read */
     u8 *entry_ids; /* selected callback indices in the display controller */
     struct ObjectNodeHeader *owner;
     OutlinedGradientCommands row_panel; /* +0x40: drawn behind every text row */
@@ -42,7 +30,7 @@ typedef struct ItemMenuTransition {
     ItemMenuDisplayLinks position_links;
     ItemMenuPart *chain; /* head of the part draw chain */
     ItemMenuPart **parts; /* the row part pool; the loaders and release paths pass it as the part list */
-    u16 *allocations[6]; /* entry table, two buffers per bank and null terminator */
+    void *allocations[6]; /* entry table, two buffers per bank and null terminator */
 } ItemMenuTransition;
 
 void style_item_menu_entry_records(ItemMenuTransition *collection);

@@ -54,7 +54,7 @@ void create_expand_fade_sprite_effect(void)
         render_data->color.c.b = (height_or_shade = COLOR_NEUTRAL_LEVEL);
         render_data->color.c.r = render_data->color.c.g = height_or_shade;
         select_record_entry_and_value(render_data, render_config, 0);
-        render_data->scale_x = render_data->scale_y = 0x200;
+        render_data->scale_x = render_data->scale_y = ONE / 8;
         render_data->flags = render_data->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         render_data->tpage_abr |= BLEND_ADD;
         position = obj->position;

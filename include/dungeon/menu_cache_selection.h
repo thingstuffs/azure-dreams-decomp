@@ -27,7 +27,7 @@ typedef struct CachedSelectionPanel {
     ItemMenuDisplayLinks links;
     ItemMenuPart *chain;
     ItemMenuPart **parts;
-    u16 *resources[1];
+    void *resources[1];
 } CachedSelectionPanel;
 
 extern char *cached_selection_row_indicator_texts[2];

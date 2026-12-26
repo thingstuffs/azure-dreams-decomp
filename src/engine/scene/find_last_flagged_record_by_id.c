@@ -1,13 +1,13 @@
-#include "engine/graphics/sprite_attachments.h"
+#include "shared/sprite_part_command.h"
 #include "common.h"
 #include "engine/scene.h"
 
 
 /* Return the last ID match with flag 0x20 (or NULL) and subtract half the entry count from its index (or zero). */
-SpriteAttachmentEntry *find_last_flagged_record_by_id(SpriteAttachmentEntry *entry, s32 want, u16 *idx_out)
+SpritePartCommand *find_last_flagged_record_by_id(SpritePartCommand *entry, s32 want, u16 *idx_out)
 {
     u32 entry_count;
-    SpriteAttachmentEntry *match_address;
+    SpritePartCommand *match_address;
     u8 entry_flags;
 
     match_address = 0;
@@ -15,8 +15,8 @@ SpriteAttachmentEntry *find_last_flagged_record_by_id(SpriteAttachmentEntry *ent
     entry_count = 0;
 
     do {
-        if (entry->flags & 0x20) {
-            if (entry->id == want) {
+        if (entry->flags & SPRITE_PART_CALLBACK) {
+            if (entry->clut == want) {
                 match_address = entry;
                 *idx_out = entry_count;
             }
@@ -24,7 +24,7 @@ SpriteAttachmentEntry *find_last_flagged_record_by_id(SpriteAttachmentEntry *ent
         entry_count++;
         entry_flags = entry->flags;
         entry++;
-    } while (!(entry_flags & 0x80));
+    } while (!(entry_flags & SPRITE_PART_LAST));
 
     *idx_out = *idx_out - (entry_count >> 1);
     return match_address;

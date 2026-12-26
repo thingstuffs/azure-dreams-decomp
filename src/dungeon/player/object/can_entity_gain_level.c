@@ -312,7 +312,7 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
         if (actor->species != 0) {
             u8 *gained_base;
             s32 gained_flag;
-            DefEntry *ability_table;
+            SpellDefinition *ability_table;
             s32 levels_left;
             u8 *ability_slot;
             u8 *gained;
@@ -320,7 +320,7 @@ s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
 
             slot = 2;
             gained_base = ability_gained;
-            ability_table = item_action_definitions;
+            ability_table = spell_definitions;
             gained_flag = 1;
             levels_left = 100 - level;
             /* BYTES: A loop over the ability array changes the order of the values set before it. */
@@ -331,7 +331,7 @@ loop_0:
             ability_value = ability_slot[8];
             if (ability_value != 0) {
                 s32 type_mask = ability_table[ability_value].element_flags >> 4;
-                if ((type_mask & actor->flags14) || !(type_mask & 7)) {
+                if ((type_mask & actor->flags14) || !(type_mask & ACTOR_ELEMENT_MASK)) {
                     s32 ability_level = ability_slot[10];
                     if ((u32) ability_level < 99U) {
                         s32 new_level;
@@ -371,7 +371,7 @@ loop_0:
 
             message = get_unused_text_buffer();
             text_end = expand_text_control_codes(dungeon_level_up_banner_message, message);
-            text_end = write_text_byte_and_advance(0xA, text_end);
+            text_end = write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, text_end);
             text_end = append_entity_display_text(actor, text_end);
             text_end = expand_text_control_codes(dungeon_level_now_level_infix_message, text_end);
             text_end = format_fullwidth_decimal(actor->level, text_end);
@@ -380,8 +380,8 @@ loop_0:
             if (actor->species != 0 && ((actor->flags14 & ACTOR_PARTY_MEMBER) != 0)) {
                 for (slot = 0; slot < 3; slot++) {
                     if (ability_gained[slot] != 0) {
-                        text_end = write_text_byte_and_advance(0xA, text_end);
-                        text_end = expand_text_control_codes(item_action_definitions[actor->abilities[slot].id].normal_name, text_end);
+                        text_end = write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, text_end);
+                        text_end = expand_text_control_codes(spell_definitions[actor->abilities[slot].id].normal_name, text_end);
                         text_end = expand_text_control_codes(dungeon_level_stat_level_infix_message, text_end);
                         text_end = expand_text_control_codes(dungeon_level_increased_tail_message, text_end);
                     }
@@ -389,9 +389,9 @@ loop_0:
             }
 
             if (!(system_update_flags & LOG_PLAYBACK)) {
-                text_end = write_text_byte_and_advance(0x11, text_end);
-                text_end = write_text_byte_and_advance(0x4C, text_end);
-                text_end = copy_four_text_bytes(familiar_defeat_text, text_end);
+                text_end = write_text_byte_and_advance(SCRIPT_OP_WAIT_BUTTON, text_end);
+                text_end = write_text_byte_and_advance(SCRIPT_OP_CALL_NATIVE, text_end);
+                text_end = copy_four_text_bytes(clear_counted_action_address, text_end);
             }
             clear_byte_and_advance(text_end);
             display_text_with_fullwidth_adjustment(message);
@@ -602,13 +602,13 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
 
     if (body->species != 0) {
         u8 *spell_flags;
-        DefEntry *spell_table;
+        SpellDefinition *spell_table;
         u8 *lowered_flag;
         s32 lowered_value;
 
         spell_index = 2;
         spell_flags = spell_lowered;
-        spell_table = item_action_definitions;
+        spell_table = spell_definitions;
         lowered_value = 1;
         while (spell_index >= 0) {
             lowered_flag = spell_flags + spell_index;
@@ -653,7 +653,7 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
 
     message_start = get_unused_text_buffer();
     message_end = expand_text_control_codes(dungeon_level_down_banner_message, message_start);
-    message_end = write_text_byte_and_advance(0xA, message_end);
+    message_end = write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, message_end);
     message_end = append_entity_display_text(body, message_end);
     message_end = expand_text_control_codes(dungeon_level_demoted_to_level_infix_message, message_end);
     message_end = format_fullwidth_decimal(body->level, message_end);
@@ -663,8 +663,8 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
         spell_index = 0;
         do {
             if (spell_lowered[spell_index] != 0) {
-                message_end = write_text_byte_and_advance(0xA, message_end);
-                message_end = expand_text_control_codes(item_action_definitions[body->abilities[spell_index].id].normal_name, message_end);
+                message_end = write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, message_end);
+                message_end = expand_text_control_codes(spell_definitions[body->abilities[spell_index].id].normal_name, message_end);
                 message_end = expand_text_control_codes(dungeon_level_stat_decrease_level_infix_message, message_end);
                 message_end = expand_text_control_codes(dungeon_level_decreased_tail_message, message_end);
             }
@@ -672,9 +672,9 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
     }
 
     if (!(system_update_flags & LOG_PLAYBACK)) {
-        message_end = write_text_byte_and_advance(0x11, message_end);
-        message_end = write_text_byte_and_advance(0x4C, message_end);
-        message_end = copy_four_text_bytes(familiar_defeat_text, message_end);
+        message_end = write_text_byte_and_advance(SCRIPT_OP_WAIT_BUTTON, message_end);
+        message_end = write_text_byte_and_advance(SCRIPT_OP_CALL_NATIVE, message_end);
+        message_end = copy_four_text_bytes(clear_counted_action_address, message_end);
     }
     clear_byte_and_advance(message_end);
     display_text_with_fullwidth_adjustment(message_start);
@@ -1013,8 +1013,8 @@ void * detach_record_and_update_slot_state(ActorRecord *actor) {
 
     update_mode = 0;
     entry = 0;
-    clear_slots_of_type(actor, 0x1A);
-    clear_slots_of_type(actor, 0x1C);
+    clear_slots_of_type(actor, STATUS_GO_WILD);
+    clear_slots_of_type(actor, STATUS_REVERSAL);
     clear_slots_of_type(actor, STATUS_DAMAGE_GUARD);
     if (!(actor->flags14 & ACTOR_STAND_IN)) {
         mark_owned_linked_actor_actions(actor);
@@ -1028,7 +1028,7 @@ void * detach_record_and_update_slot_state(ActorRecord *actor) {
                 entry = player->familiar_items[slot_index];
                 entry->flags &= ~ITEM_IN_USE;
                 ((PlayerRecord *)primary_actor_record)->familiar_items[slot_index] = 0;
-                update_mode = 3;
+                update_mode = MONSTER_SLOT_FAMILIAR;
                 record_index = entry->flags & FAMILIAR_RECORD_MASK;
                 familiar_record_slots[record_index] = saved = &familiar_record_storage[record_index];
                 __builtin_memcpy(saved, actor, sizeof(*saved));
@@ -1038,21 +1038,21 @@ void * detach_record_and_update_slot_state(ActorRecord *actor) {
     }
     if (update_mode == 0) {
         state_flags = actor->flags14;
-        update_mode = 3;
+        update_mode = MONSTER_SLOT_FAMILIAR;
         if (!(state_flags & ACTOR_PARTY_MEMBER)) {
             if (state_flags & ACTOR_CLASS_ENABLED) {
                 counter_base = &g_dungeon_status;
                 if (counter_base->monster_count != 0) {
                     counter_base->monster_count--;
                 }
-                update_mode = 2;
+                update_mode = MONSTER_SLOT_SUMMONED;
             } else {
                 DungeonGlobalStatus *end_counter;
                 end_counter = &g_dungeon_status;
                 if (end_counter->monster_count != 0) {
                     end_counter->monster_count--;
                 }
-                update_mode = 1;
+                update_mode = MONSTER_SLOT_FLOOR;
             }
         }
     }

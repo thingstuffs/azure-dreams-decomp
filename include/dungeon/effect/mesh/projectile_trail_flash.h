@@ -4,7 +4,7 @@
 #include "common.h"
 #include "shared/sprite_part_command.h"
 
-/* Body of a trail flash node allocated by update_projectile_trail_and_hit_effect. */
+/* Body of a trail flash node allocated by update_deowall_spell. */
 typedef struct ProjectileTrailFlashBody {
     u8 pad_00[0x2];
     s16 remaining_ticks;

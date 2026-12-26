@@ -7,6 +7,7 @@
 #include "town/map/motion.h"
 #include "engine/window.h"
 #include "town/data.h"
+#include "shared/direction.h"
 
 /* Creates an effect behind the source with randomized reverse motion and launch speed. */
 ObjectNodeHeader *create_reverse_motion_effect(ReverseMotionSource *source_motion, u32 flags) {
@@ -21,7 +22,7 @@ ObjectNodeHeader *create_reverse_motion_effect(ReverseMotionSource *source_motio
     FadingEffectMotionObject *launch;
     ObjectNodeHeader *effect;
 
-    direction = (flags >> 9) & 7;
+    direction = FACING_DIRECTION(flags);
     effect = allocate_flagged_object_node(NODE_WITH_SPRITE | NODE_EVICTABLE);
     if (effect != NULL) {
         motion = effect->position;

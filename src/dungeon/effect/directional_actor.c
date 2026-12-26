@@ -18,10 +18,20 @@
 #include "dungeon/effect/motion.h"
 #include "dungeon/system.h"
 #include "slus.h"
+#include "shared/spell_ids.h"
+
+/* SpellEffectHeader.phase of update_spiraling_paralysis_spell. */
+enum SpiralParalysisPhase {
+    SPIRAL_PARALYSIS_WAIT_RELEASE = 0, /* wait until the caster lets the spell go, then aim at the first actor ahead */
+    SPIRAL_PARALYSIS_FLY = 1, /* eight ticks to the target tile */
+    SPIRAL_PARALYSIS_SPIRAL = 2, /* new spiraling sprites every tick */
+    SPIRAL_PARALYSIS_HIT = 0xF0, /* change the size of the target, try to paralyse it when two ticks are left; only a target of fire can be */
+    SPIRAL_PARALYSIS_WAIT_PARTS = 0xFF, /* wait until no part is left, then remove */
+};
 
 /* Moves to a directional target, emits spiraling particles, and attempts a timed target effect before
    cleanup. */
-void update_spiraling_paralysis_spell(TimedSpellBody *effect_arg, ObjectPosition *motion, SpriteFrameState *effect_sprite)
+void update_lebind_spell(TimedSpellBody *effect_arg, ObjectPosition *motion, SpriteFrameState *effect_sprite)
 {
     ActorRecord *actor;
     ObjectNodeHeader *actor_base;
@@ -47,7 +57,7 @@ void update_spiraling_paralysis_spell(TimedSpellBody *effect_arg, ObjectPosition
     initial_state = effect_arg->effect.phase; effect_arg->ticks_left--;
     actor_base = NODE_HEADER(actor);
 
-    if (initial_state == 2) {
+    if (initial_state == SPIRAL_PARALYSIS_SPIRAL) {
         target = actor->target;
         if (target == 0) {
             motion->x.v =
@@ -99,14 +109,14 @@ void update_spiraling_paralysis_spell(TimedSpellBody *effect_arg, ObjectPosition
 
     dispatch_state = effect_arg->effect.phase;
     switch (dispatch_state) {
-    case 0:
-        if (!(*effect_arg->effect.context & 0x80)) {
+    case SPIRAL_PARALYSIS_WAIT_RELEASE:
+        if (!(*effect_arg->effect.context & ACTION_SPELL_RELEASED)) {
             return;
         }
         found_target = scan_actor_along_heading(
             actor, actor_data->tile_x, actor_data->tile_y,
             actor->facing,
-            get_spell_range(0x23));
+            get_spell_range(SPELL_LEBIND));
         actor->target = found_target;
         if (found_target == 0) {
             actor->target_tile_x = actor_data->tile_x;
@@ -115,7 +125,7 @@ void update_spiraling_paralysis_spell(TimedSpellBody *effect_arg, ObjectPosition
             render_state = NODE_HEADER(found_target)->sprite;
             if (render_state->flags & SPRITE_OFFSCREEN) {
                 if (effect_sprite->flags & SPRITE_OFFSCREEN) {
-                    effect_arg->effect.phase = 0xF0;
+                    effect_arg->effect.phase = SPIRAL_PARALYSIS_HIT;
                     return;
                 }
             }
@@ -150,7 +160,7 @@ void update_spiraling_paralysis_spell(TimedSpellBody *effect_arg, ObjectPosition
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         effect_arg->effect.phase += 1;
         return;
-    case 1:
+    case SPIRAL_PARALYSIS_FLY:
     {
         s32 next_timer;
         motion->x.v += motion->velocity_x.v;
@@ -168,7 +178,7 @@ void update_spiraling_paralysis_spell(TimedSpellBody *effect_arg, ObjectPosition
         effect_arg->effect.phase += 1;
         return;
     }
-    case 2:
+    case SPIRAL_PARALYSIS_SPIRAL:
     {
         s32 sound_id;
         void *active_target;
@@ -179,18 +189,18 @@ void update_spiraling_paralysis_spell(TimedSpellBody *effect_arg, ObjectPosition
         sound_id = 8;
         if (active_target == 0) {
             effect_arg->ticks_left = 10;
-            effect_arg->effect.phase = 0xFF;
+            effect_arg->effect.phase = SPIRAL_PARALYSIS_WAIT_PARTS;
             return;
         }
         initialize_timed_motion_step(sound_id, 0x10);
         effect_arg->ticks_left = 6;
-        effect_arg->effect.phase = 0xF0;
+        effect_arg->effect.phase = SPIRAL_PARALYSIS_HIT;
         return;
     }
-    case 0xF0:
+    case SPIRAL_PARALYSIS_HIT:
         select_target_sprite_scale(actor->target, effect_arg->ticks_left);
         if (effect_arg->ticks_left == 2 &&
-            !try_trigger_target_record_effect(actor->target, 2, actor)) {
+            !try_trigger_target_record_effect(actor->target, ACTOR_ELEMENT_WATER, actor)) {
             if (actor->target->flags14 & ACTOR_ELEMENT_FIRE) {
                 if (actor->target != 0) {
                     hit_effect = (current_spell_effect_variant == 0xFF) ? 0xFF : 0x10;
@@ -201,11 +211,11 @@ void update_spiraling_paralysis_spell(TimedSpellBody *effect_arg, ObjectPosition
         if (effect_arg->ticks_left > 0) {
             return;
         }
-        effect_arg->effect.phase = 0xFF;
+        effect_arg->effect.phase = SPIRAL_PARALYSIS_WAIT_PARTS;
         return;
-    case 0xFF:
-        if (effect_arg->particle_flags & 0x8000) {
-            effect_arg->particle_flags &= 0x7FFF;
+    case SPIRAL_PARALYSIS_WAIT_PARTS:
+        if (effect_arg->particle_flags & SPELL_PART_ALIVE) {
+            effect_arg->particle_flags &= ~SPELL_PART_ALIVE;
             return;
         }
         if (effect_arg->ticks_left > 0) {
@@ -231,7 +241,7 @@ void shrink_spiraling_sprite_effect(SpiralingSpriteEffectBody *effect, ObjectPos
     u16 size;
     s8 shade;
 
-    effect->parent->particle_flags |= 0x8000;
+    effect->parent->particle_flags |= SPELL_PART_ALIVE;
     effect->ticks++;
 
     size = sprite->scale_y - 0x50;

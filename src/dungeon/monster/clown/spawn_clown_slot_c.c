@@ -53,7 +53,7 @@ ActorRecord *spawn_clown_slot_c(s16 init_flags, s16 tile_x, s16 tile_y, s16 spaw
         } else if ((init_flags & ~3) == 0) {
             if (!(state->flags14 & ACTOR_RESIST_SLEEP)) {
                 if (generate_random_value() & 1) {
-                    set_or_clear_actor_status_slot(state, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
+                    set_or_clear_actor_status_slot(state, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
                     placement_data->frameTable = clown_slot_c_sleep_direction_frames;
                 }
             }

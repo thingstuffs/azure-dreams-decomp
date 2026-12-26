@@ -6,6 +6,8 @@
 #include "common.h"
 
 struct ActorRecord;
-struct ActorRecord *spawn_stealth(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_stealth_slot_f(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_stealth_slot_d(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_stealth_slot_c(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 #endif

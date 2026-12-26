@@ -308,15 +308,6 @@
     }
   },
   "runtime_views": {
-    "D_800120A2": {
-      "symbol": "D_800120A2",
-      "kind": "runtime_data",
-      "vma": 2147557538,
-      "view_bytes": 2,
-      "owner": "resident_runtime:slus",
-      "evidence": "docs/evidence/dungeon_engine_effect_dispatch.imports.json",
-      "declaration": "src/dungeon/effect/dispatch.c"
-    },
     "D_80082E6B": {
       "symbol": "D_80082E6B",
       "kind": "runtime_data",

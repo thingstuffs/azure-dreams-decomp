@@ -68,7 +68,7 @@ void update_u_boat_scouting(ActorRecord *body, ObjectPosition *position, SpriteF
         }
         if (body->height_offset.parts.high == 0) {
             SELECT_VIEW_FRAMES(sprite, uboat_dive_frames, actor->facing);
-            play_sound_if_enabled(0x800);
+            play_sound_if_enabled(AUDIO_DIVE);
             body->action_timer = 2;
             body->action_phase++;
             sprite->depth_bias = 6;
@@ -97,7 +97,7 @@ void update_u_boat_scouting(ActorRecord *body, ObjectPosition *position, SpriteF
         effect_position->y.w.i = position->y.w.i;
         effect_position->z.w.i = actor->ground_height;
         effect_sprite = effect->sprite;
-        effect_sprite->scale_x = effect_sprite->scale_y = 0xA00;
+        effect_sprite->scale_x = effect_sprite->scale_y = ONE * 5 / 8;
         effect_sprite->color.c.r = effect_sprite->color.c.g = effect_sprite->color.c.b = 0;
         effect_sprite->source = uboat_dark_spot_sprite_source;
         return;
@@ -126,7 +126,7 @@ void update_u_boat_scouting(ActorRecord *body, ObjectPosition *position, SpriteF
         body->tail.scratch.u_boat.step = 0;
         body->tail.scratch.u_boat.substep = 0;
         body->tail.scratch.u_boat.mode = 0;
-        body->tail.scratch.u_boat.phase = 0;
+        body->tail.scratch.u_boat.phase = U_BOAT_WALL_SEARCH;
         next_phase += 1;
         body->action_phase = next_phase;
         return;
@@ -167,7 +167,7 @@ void update_u_boat_scouting(ActorRecord *body, ObjectPosition *position, SpriteF
             body->tail.scratch.u_boat.step++;
             SELECT_VIEW_FRAMES(sprite, uboat_surface_frames, actor->facing);
             sprite->flags &= ~(SPRITE_HIDDEN | SPRITE_ANIM_DONE);
-            play_sound_if_enabled(0x801);
+            play_sound_if_enabled(AUDIO_SURFACE);
             return;
         case 2:
             if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {

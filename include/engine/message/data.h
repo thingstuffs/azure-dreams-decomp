@@ -8,9 +8,9 @@
 struct ScriptController;
 extern struct ScriptController runtime_script_state;
 extern u8 message_window_state_data[];
-extern const char message_window_primary_sync_data[0x10];
-extern const char message_window_tail_sync_data[0x10];
-extern const char message_window_detail_sync_data[0x10];
+extern const char message_window_primary_sync_format[0x10];
+extern const char message_window_tail_sync_format[0x10];
+extern const char message_window_detail_sync_format[0x10];
 struct MessageWindowImage;
 extern struct MessageWindowImage message_window_object_template;
 /* The two update routines of a person object. */

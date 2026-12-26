@@ -8,6 +8,7 @@
 
 /* Updates the object transition state, height, and display values. */
 #include "town/minigame.h"
+#include "town/scene/animation.h"
 
 void update_minigame_transition(MinigameTransitionObject *digit, ObjectPosition *position, LitMeshSprite *display) {
     s16 transition_pending;
@@ -17,8 +18,8 @@ void update_minigame_transition(MinigameTransitionObject *digit, ObjectPosition 
 
     owner = digit->owner;
     transition = 0;
-    if (owner->state == 0) {
-        digit->state = 0;
+    if (owner->state == WHEEL_RESET) {
+        digit->state = WHEEL_FIELD_COME;
     }
     if (GAME_STATE->town_money >= 100U) {
         if (test_three_axis_box_overlap(casino_digit_bounds, position) != 0) {
@@ -29,47 +30,47 @@ void update_minigame_transition(MinigameTransitionObject *digit, ObjectPosition 
     }
 
     switch (digit->state) {
-    case 0:
-        position->z.v += -0x80000;
+    case WHEEL_FIELD_COME:
+        position->z.v += WORLD_UNITS(-8);
         if (position->z.v > 0) {
             return;
         }
         position->z.v = 0;
         display->color.word = COLOR_NEUTRAL;
-        digit->state = 1;
+        digit->state = WHEEL_FIELD_OPEN;
         return;
 
-    case 1:
+    case WHEEL_FIELD_OPEN:
         transition_pending = transition;
         if (transition_pending) {
-            if (digit->owner->phase == 3) {
-                owner->flags |= 1;
+            if (digit->owner->phase == WHEEL_NO_FIELD) {
+                owner->flags |= WHEEL_CHOICE_MADE;
                 display->mesh_index = casino_digit_source_ids[digit->index];
                 owner->phase = digit->index;
             }
         }
-        if (owner->phase == 3) {
+        if (owner->phase == WHEEL_NO_FIELD) {
             return;
         }
         if (digit->owner->phase == digit->index) {
-            digit->state = 3;
+            digit->state = WHEEL_FIELD_CHOSEN;
             return;
         }
-        digit->state = 2;
+        digit->state = WHEEL_FIELD_GO;
         return;
 
-    case 2:
-        position->z.v += 0x80000;
+    case WHEEL_FIELD_GO:
+        position->z.v += WORLD_UNITS(8);
         if (position->z.v > 0x3FFFFF) {
-            position->z.v = 0x400000;
+            position->z.v = WORLD_UNITS(64);
             return;
         }
         return;
 
-    case 3:
+    case WHEEL_FIELD_CHOSEN:
         flags = owner->flags;
-        if (flags & 1) {
-            owner->flags = flags | 1;
+        if (flags & WHEEL_CHOICE_MADE) {
+            owner->flags = flags | WHEEL_CHOICE_MADE;
             display->mesh_index = casino_digit_source_ids[digit->index];
         }
         return;

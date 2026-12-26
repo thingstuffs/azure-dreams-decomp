@@ -11,6 +11,20 @@
 #include "engine/script.h"
 #include "shared/object_node.h"/* Updates randomized movement, animation, and landing states for a town actor. */
 #include "town/person/position.h"
+/* TownObjectRecord.phase of the bird that update_randomized_actor_movement runs. */
+enum ToriPhase {
+    TORI_CHOOSE = 0, /* look for the ground and choose what to do next */
+    TORI_STAND = 0x10, /* play the standing animation two or three times */
+    TORI_HOP = 0x20, /* two or three hops to one side */
+    TORI_TAKE_OFF = 0x30,
+    TORI_CLIMB = 0x31,
+    TORI_CLIMB_SLOWLY = 0x32, /* half as fast, then turn round */
+    TORI_DESCEND = 0x33, /* eight ticks, to 16 units above the ground */
+    TORI_LAND = 0x34,
+    TORI_PAUSE = 0x40, /* never entered, see the choice */
+    TORI_REMOVE = 0xFF, /* nothing sets it */
+};
+
 void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, s32 update_mode)
 {
     s32 *sequence;
@@ -27,7 +41,7 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
     }
 
     switch (actor->phase) {
-    case 0:
+    case TORI_CHOOSE:
     {
         motion->z.w.i = query_lowered_transform_position(motion);
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
@@ -36,19 +50,19 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
         switch (rand() % 4) {
         case 0:
             sequence = paired_actor_sprite_entries;
-            actor->phase = 0x10;
+            actor->phase = TORI_STAND;
             actor->timer = (rand() % 2) + 2;
             break;
 
         case 1:
         {
-            actor->phase = 0x20;
+            actor->phase = TORI_HOP;
             sprite->flags |= SPRITE_ANIM_PAUSED;
             actor->timer = (rand() & 1) + 2;
-            motion->velocity_z.v = -0x30000;
+            motion->velocity_z.v = WORLD_UNITS(-3);
             home_dx = motion->x.v - actor->tail.bird.home_x;
             if (__builtin_abs(home_dx) < 0x200000) {
-                motion->velocity_x.v = 0x10000;
+                motion->velocity_x.v = WORLD_UNITS(1);
                 if (rand() & 1) {
                     motion->velocity_x.v = -motion->velocity_x.v;
                 }
@@ -66,7 +80,7 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
         case 2:
         {
             sequence = tori_takeoff_sprite_entries;
-            actor->phase = 0x30;
+            actor->phase = TORI_TAKE_OFF;
             motion->velocity_x.v = (rand() & 0x1FF) << 8;
             home_dx = motion->x.v - actor->tail.bird.home_x;
             if (__builtin_abs(home_dx) < 0x100000) {
@@ -79,37 +93,37 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
             } else {
                 sprite->flags &= ~SPRITE_FLIP_X;
             }
-            motion->velocity_z.v = -0x20000;
+            motion->velocity_z.v = WORLD_UNITS(-2);
             break;
         }
 
-        /* BUG: the choice is a remainder of 4, so it is never 4: this arm and phase 0x40 are never used, and a
+        /* BUG: the choice is a remainder of 4, so it is never 4: this arm and TORI_PAUSE are never used, and a
          * choice of 3 does nothing. */
         case 4:
-            actor->phase = 0x40;
+            actor->phase = TORI_PAUSE;
             actor->timer = 0x14;
             sprite->flags |= SPRITE_ANIM_PAUSED;
         }
         break;
     }
 
-    case 0x10:
+    case TORI_STAND:
     {
         if (sprite->flags & SPRITE_ANIM_DONE) {
             actor->timer--;
             if (actor->timer <= 0) {
-                actor->phase = 0;
+                actor->phase = TORI_CHOOSE;
             }
             sequence = paired_actor_sprite_entries;
         }
         break;
     }
 
-    case 0x20:
+    case TORI_HOP:
     {
         motion->x.v += motion->velocity_x.v;
         motion->z.v += motion->velocity_z.v;
-        motion->velocity_z.v += 0x10000;
+        motion->velocity_z.v += WORLD_UNITS(1);
         home_dx = query_lowered_transform_position(motion);
         if (home_dx < motion->z.w.i) {
             motion->z.w.i = home_dx;
@@ -117,28 +131,28 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
             if (actor->timer <= 0) {
                 motion->velocity_x.v = motion->velocity_z.v = 0;
                 sprite->flags &= ~SPRITE_ANIM_PAUSED;
-                actor->phase = 0;
+                actor->phase = TORI_CHOOSE;
             } else {
-                motion->velocity_z.v = -0x30000;
+                motion->velocity_z.v = WORLD_UNITS(-3);
             }
         }
         break;
     }
 
-    case 0x30:
+    case TORI_TAKE_OFF:
     {
         motion->x.v += motion->velocity_x.v;
         motion->z.v += motion->velocity_z.v;
-        motion->velocity_z.v -= 0x4000;
+        motion->velocity_z.v -= WORLD_UNITS(1) / 4;
         if (sprite->flags & SPRITE_ANIM_DONE) {
             sequence = tori_descend_sprite_entries;
-            actor->phase = 0x31;
+            actor->phase = TORI_CLIMB;
             actor->timer = 3;
         }
         break;
     }
 
-    case 0x31:
+    case TORI_CLIMB:
     {
         motion->x.v += motion->velocity_x.v;
         motion->z.v += motion->velocity_z.v;
@@ -146,16 +160,16 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
             actor->timer--;
             if (actor->timer <= 0) {
                 sequence = tori_descend_sprite_entries;
-                motion->velocity_z.v = -0x10000;
+                motion->velocity_z.v = WORLD_UNITS(-1);
                 motion->velocity_x.v >>= 1;
-                actor->phase = 0x32;
+                actor->phase = TORI_CLIMB_SLOWLY;
                 actor->timer = (rand() & 3) + 3;
             }
         }
         break;
     }
 
-    case 0x32:
+    case TORI_CLIMB_SLOWLY:
     {
         s32 height;
         s32 floor_fixed;
@@ -180,13 +194,13 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
                     (floor_fixed - height) /
                     actor->timer;
                 sequence = tori_ascend_sprite_entries;
-                actor->phase = 0x33;
+                actor->phase = TORI_DESCEND;
             }
         }
         break;
     }
 
-    case 0x33:
+    case TORI_DESCEND:
     {
         motion->x.v += motion->velocity_x.v;
         motion->z.v += motion->velocity_z.v;
@@ -197,34 +211,34 @@ void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *m
         if (actor->timer <= 0) {
             sequence = tori_land_sprite_entries;
             motion->velocity_x.v = motion->velocity_z.v = 0;
-            actor->phase = 0x34;
+            actor->phase = TORI_LAND;
         }
         break;
     }
 
-    case 0x34:
+    case TORI_LAND:
     {
 
         motion->x.v += motion->velocity_x.v;
         motion->z.w.i += (query_lowered_transform_position(motion) - motion->z.w.i) >> 1;
         if (sprite->flags & SPRITE_ANIM_DONE) {
             sequence = paired_actor_sprite_entries;
-            actor->phase = 0;
+            actor->phase = TORI_CHOOSE;
         }
         break;
     }
 
-    case 0x40:
+    case TORI_PAUSE:
     {
         actor->timer--;
         if (actor->timer <= 0) {
-            actor->phase = 0;
+            actor->phase = TORI_CHOOSE;
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
         }
         break;
     }
 
-    case 0xFF:
+    case TORI_REMOVE:
         unlink_scene_list_node(actor);
         unlink_node_if_registered(actor);
         (NODE_HEADER(actor)->flags) |= NODE_REMOVE;
@@ -254,13 +268,13 @@ void init_paired_actor_motion(TownObjectRecord *object, ObjectPosition *position
     case 0:
         init_scene_node_mode_1(&object->collider.head, position, town_map_motion_defaults);
         select_record_entry_and_value((sprite), (paired_actor_sprite_entries), 0);
-        object->phase = 0;
-        object->creation_argument = paired_actor_interaction_script_pointer;
+        object->phase = TORI_CHOOSE;
+        object->creation_argument.script = paired_actor_interaction_script_pointer;
         return;
 
     case 1:
         select_record_entry_and_value((sprite), (paired_actor_sprite_entries), 0);
-        object->phase = 0;
+        object->phase = TORI_CHOOSE;
         break;
     }
 }

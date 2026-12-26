@@ -15,11 +15,13 @@
 #include "shared/action_log_codes.h"
 #include "shared/direction.h"
 #include "dungeon/actor/spell_effect_cache_data.h"
+#include "shared/disc_layout.h"
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "shared/spell_ids.h"
 
 /*
- * Looks up the spell resource and, when the player's weapon has a nonzero kind, substitutes 0x33,
- * 0x3A, and 0x42 for IDs 0x32, 0x39, and 0x40.
+ * Returns the effect module of a spell put on the weapon. The finger spells belong to the bare hand: with a weapon in the
+ * hand their module is the one of the sword of the same element.
  */
 s16 resolve_spell_effect_resource_id(s16 index) {
     s32 compare;
@@ -27,52 +29,53 @@ s16 resolve_spell_effect_resource_id(s16 index) {
     index = spell_resource_ids[index];
     if (dungeon_actor_ring_anchor->weapon->kind != 0) {
         compare = index;
-        if (compare == 0x32) {
-            return 0x33;
+        if (compare == SPELL_MODULE_FLAY_FINGER) {
+            return SPELL_MODULE_FLAME_SWORD;
         }
-        if (compare == 0x39) {
-            return 0x3A;
+        if (compare == SPELL_MODULE_ICE_FINGER) {
+            return SPELL_MODULE_BLIZZARD_SWORD;
         }
-        if (compare == 0x40) {
-            return 0x42;
+        if (compare == SPELL_MODULE_THUNDER_FINGER) {
+            return SPELL_MODULE_WIND_CUTTER;
         }
     }
     return index;
 }
 
-/* Maps special tile codes to mode-dependent values, otherwise returning the tile index. */
+/* Returns the spell whose alternate name and element apply when a spell is put on the weapon: all spells with a finger module
+ * act as Breath with the bare hand and as Brid with a weapon, the others stay what they are. */
 
-s16 resolve_alternate_spell_id(s32 tile_index)
+s16 get_weapon_spell_id(s32 spell_id)
 {
-    s16 index;
-    s32 tile_code;
+    s16 weapon_spell_id;
+    s32 module_id;
 
-    index = tile_index;
-    tile_code = *(spell_resource_ids + (s16)tile_index);
+    weapon_spell_id = spell_id;
+    module_id = *(spell_resource_ids + (s16)spell_id);
 
     if (dungeon_actor_ring_anchor->weapon->kind != 0) {
-        if (tile_code == 0x32) {
-            return 7;
+        if (module_id == SPELL_MODULE_FLAY_FINGER) {
+            return SPELL_BRID;
         }
-        if (tile_code == 0x39) {
-            return 8;
+        if (module_id == SPELL_MODULE_ICE_FINGER) {
+            return SPELL_NEABRID;
         }
-        if (tile_code == 0x40) {
-            return 9;
+        if (module_id == SPELL_MODULE_THUNDER_FINGER) {
+            return SPELL_NOABRID;
         }
     } else {
-        if (tile_code == 0x32) {
-            return 1;
+        if (module_id == SPELL_MODULE_FLAY_FINGER) {
+            return SPELL_BREATH;
         }
-        if (tile_code == 0x39) {
-            return 2;
+        if (module_id == SPELL_MODULE_ICE_FINGER) {
+            return SPELL_NEABREATH;
         }
-        if (tile_code == 0x40) {
-            return 3;
+        if (module_id == SPELL_MODULE_THUNDER_FINGER) {
+            return SPELL_NOABREATH;
         }
     }
 
-    return index;
+    return weapon_spell_id;
 }
 
 /* Creates an effect for an actor, sets its position and scale, and builds its message. */
@@ -169,11 +172,11 @@ void *create_actor_spell_effect(ActorRecord *actor, void *record_data, s16 mode,
             message = append_entity_display_text(actor, new_text_context);
             message = expand_text_control_codes(spell_cast_verb_text, message);
             if (mode != 0) {
-                effect_id = resolve_alternate_spell_id(effect_id);
-                name_text = item_action_definitions[effect_id].alternate_name;
+                effect_id = get_weapon_spell_id(effect_id);
+                name_text = spell_definitions[effect_id].alternate_name;
                 message = expand_text_control_codes(name_text, message);
             } else {
-                name_text = item_action_definitions[effect_id].normal_name;
+                name_text = spell_definitions[effect_id].normal_name;
                 message = expand_text_control_codes(name_text, message);
             }
             clear_byte_and_advance(expand_text_control_codes(spell_period, message));
@@ -207,12 +210,12 @@ SpellEffectUpdate load_spell_effect_code(s16 selection_id, s16 alternate_table, 
         change_result = changed;
         if (change_result != 0) {
             if (alternate_table != 0) {
-                message_offset = (resolve_spell_effect_resource_id(selection_id) * 0xC) + 0x607F;
+                message_offset = (resolve_spell_effect_resource_id(selection_id) * SPELL_EFFECT_SECTORS) + DISC_SPELL_EFFECTS;
             } else {
-                message_offset = ((selection_id - 1) * 0xC) + 0x607F;
+                message_offset = ((selection_id - 1) * SPELL_EFFECT_SECTORS) + DISC_SPELL_EFFECTS;
             }
             message_data = &spell_effect_module_read_descriptor;
-            pack_tagged_resource_descriptor(0xC, module, message_data, message_offset);
+            pack_tagged_resource_descriptor(SPELL_EFFECT_SECTORS, module, message_data, message_offset);
             Control_CD(CdlReadN, message_data, 0);
             Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &spell_resource_load_state);
             spell_effect_selector_cache = selection_id | (alternate_table << 6);
@@ -220,7 +223,7 @@ SpellEffectUpdate load_spell_effect_code(s16 selection_id, s16 alternate_table, 
 
         if (alternate_table != 0) {
             selection_table = alternate_spell_audio_cues;
-            index_hi = resolve_alternate_spell_id(selection_id) << 16;
+            index_hi = get_weapon_spell_id(selection_id) << 16;
             doubled_index = index_hi >> 15;
             state_value = cd_cue_base;
         } else {

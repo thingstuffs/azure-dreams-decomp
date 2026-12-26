@@ -42,12 +42,12 @@ s32 draw_depth_sorted_gradient_lines(TownMapFallingObject *body)
         mean_depth = (start_depth + RotTransPers(&body->tail, &line->xy1, &projection_param,
                                                  &projection_flags)) >> 1;
         zero = 0;
-        if ((u16)mean_depth < 0x1E0U) {
+        if ((u16)mean_depth < GPU_ORDER_DEPTH_LIMIT) {
             addPrim(&town->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + mean_depth], line);
             render = town->draw_buffer;
             draw_mode = render->packetCursor;
             render->packetCursor = draw_mode + 1;
-            SetDrawMode(draw_mode, 0, 0, GetTPage(zero, 1, zero, zero) & 0xFFFF, 0);
+            SetDrawMode(draw_mode, 0, 0, GetTPage(zero, BLEND_RATE_ADD, zero, zero) & 0xFFFF, 0);
             addPrim(&town->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + mean_depth], draw_mode);
         }
         next_node = NODE_HEADER(body)->chain_next;

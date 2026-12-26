@@ -21,7 +21,7 @@ typedef struct Brief { short pad; short icon; } Brief;
 typedef Long Again;
 """
 UNION = '    union { Long *full; Brief *brief; } items;\n'
-BOX = 'typedef struct Box {\n    u8 format;\n    u8 *names;\n%s    int last;\n} Box;\ntypedef struct Other { u8 format; int n; } Other;\nextern Box boxes[];\n'
+BOX = 'typedef struct Box {\n    u8 format;\n    u8 *names;\n    struct Long *header;\n    Long *(*call)(void);\n    union { Long *left; int right; } other;\n%s    int last;\n} Box;\ntypedef struct Other { u8 format; int n; } Other;\nextern Box boxes[];\n'
 IF = """int %s(Box *box, Other *other, int i)
 {
     int n;
@@ -84,6 +84,28 @@ class Selected(unittest.TestCase):
         for name in ('missing', 'names', 'items', 'flags'):
             with self.subTest(name):
                 self.refused('no plain integer member of Box', selector=name)
+
+    def test_a_pointer_selects_by_being_null_or_not(self):
+        two = (CHOICE % 'second').replace('format', 'header')
+        for test in ('box->header == 0', 'box->header != NULL', '!box->header', 'box->header'):
+            with self.subTest(test):
+                one = (IF % 'first').replace('box->format == 0', test)
+                self.assertEqual(self.judge(one=one, two=two, selector='header')[1], [(SITE, 'header', ['first', 'second'])])
+        for value in ('KIND', '1', 'other'):
+            with self.subTest(value):
+                self.refused('^.*; second test', one=(IF % 'first').replace('box->format == 0', 'box->header == ' + value),
+                             two=two, selector='header')
+
+    def test_a_pointer_that_nothing_tests(self):
+        self.refused('no function test', selector='header')
+        self.refused('^.*; first test', one=(IF % 'first').replace('format', 'header'), selector='header')
+
+    def test_no_function_pointer_and_no_arm_selects(self):
+        for name in ('call', 'left', 'right', 'other', 'full'):
+            with self.subTest(name):
+                member = 'items.full' if name == 'full' else 'other.' + name if name in ('left', 'right') else name
+                self.refused('no plain integer member of Box, and no pointer in it to a named record', selector=name,
+                             one=(IF % 'first').replace('format', member), two=(CHOICE % 'second').replace('format', member))
 
     def test_test_of_another_record_with_the_same_member(self):
         self.refused('^.*; second test', one=(IF % 'first').replace('box->format', 'other->format'))

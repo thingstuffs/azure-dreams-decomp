@@ -36,7 +36,7 @@ s32 old_tako_initialize(void)
     old_tako_create_timed_sound(0x5A);
     func_800351A8(0x3B, 0);
 
-    obj = allocate_flagged_object_node_800373DC(2);
+    obj = allocate_flagged_object_node_800373DC(NODE_SPRITE);
     copy_src = shop_display_counter_text_template;
     i = 2;
     if (obj != 0) {
@@ -47,7 +47,7 @@ s32 old_tako_initialize(void)
 
     scale = ONE;
     do {
-        obj = allocate_flagged_object_node_800373DC(0x136);
+        obj = allocate_flagged_object_node_800373DC(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
         /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null counter pointer
          * here; the low 64 KB is mapped on the console, so the store does not fault. */
         base->panels[i] = (RisingScorePanelNode *)obj;
@@ -60,10 +60,10 @@ s32 old_tako_initialize(void)
             part = obj->sprite;
             position = obj->position;
             panel = NODE_BODY(obj);
-            position->x.v = 0x05600000;
+            position->x.v = WORLD_UNITS(0x560);
             position->y.v = (i << 22) + 0x03E00000;
-            position->z.v = 0x00800000;
-            position->velocity_z.v = -0x40000;
+            position->z.v = WORLD_UNITS(128);
+            position->velocity_z.v = WORLD_UNITS(-4);
             panel->score = base;
             panel->column = i;
             part->scale_y = scale;
@@ -85,7 +85,7 @@ s32 old_tako_initialize(void)
             obj->update_callback = old_tako_retire_label_on_exit;
             register_node_8003BC18(obj, build_text_glyph_sprites_8005860C);
             label->x = 0x20;
-            label->blend_mode = 3;
+            label->blend_mode = BLEND_RATE_ADD_QUARTER;
             label->clut = CLUT_ID(0, 498);
             label->y = y;
             label->color = COLOR_NEUTRAL;
@@ -121,7 +121,7 @@ s32 old_tako_initialize(void)
             obj->update_callback = old_tako_update_value_text;
             register_node_8003BC18(obj, build_text_glyph_sprites_8005860C);
             label->x = 0x50;
-            label->blend_mode = 3;
+            label->blend_mode = BLEND_RATE_ADD_QUARTER;
             label->clut = CLUT_ID(0, 498);
             label->y = label_y;
             label->color = COLOR_NEUTRAL;
@@ -154,10 +154,10 @@ s32 old_tako_initialize(void)
         fade->panel.y = final_dim;
         fade->panel.width = 0x48;
         fade->panel.height = final_dim;
-        fade->panel.blend_mode = 2;
+        fade->panel.blend_mode = BLEND_RATE_SUBTRACT;
         fade->panel.color = final_color;
         fade->owner = base;
-        fade->panel.flags |= 1;
+        fade->panel.flags |= MENU_LINE_SEMI_TRANS;
     }
     return 0;
 }

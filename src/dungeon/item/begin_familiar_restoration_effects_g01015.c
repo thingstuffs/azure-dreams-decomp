@@ -40,7 +40,7 @@ s32 begin_familiar_restoration_effects(void)
 
 struct DroppedObjectMotionBody;
 /* Dispatches a target action according to its type and address. */
-s32 use_item_to_draw_full_recovery_circle(ActorRecord *target, DungeonItemEntry *action_id, s16 action_type,
+s32 use_item_to_restore_familiars(ActorRecord *target, DungeonItemEntry *action_id, s16 action_type,
     struct DroppedObjectMotionBody *action_arg) {
     SpriteFrameState *target_data;
 
@@ -54,7 +54,7 @@ s32 use_item_to_draw_full_recovery_circle(ActorRecord *target, DungeonItemEntry 
     }
     if ((u32)target < KSEG1_BASE) {
         display_actor_item_status_message(target, action_id);
-        if (feed_actor_restore_mp(target, entity_action_selectors[target->species] & 3, action_id) == 0) {
+        if (feed_actor_restore_mp(target, entity_action_selectors[target->species] & FEED_GAIN_MASK, action_id) == 0) {
             place_actor_item(target, action_id);
             return 1;
         }
@@ -62,7 +62,7 @@ s32 use_item_to_draw_full_recovery_circle(ActorRecord *target, DungeonItemEntry 
     } else {
         target_data = NODE_HEADER(target)->sprite;
         if (create_five_point_effect(target_data->tile_x, target_data->tile_y,
-            target->ground_height, &full_recovery_circle_sprite_sources, 0x2800, 0x802020, begin_familiar_restoration_effects) == 0) {
+            target->ground_height, full_recovery_circle_sprite_sources, 0x2800, 0x802020, begin_familiar_restoration_effects) == 0) {
             return 0;
         }
         display_formatted_context_message(full_recovery_circle_message);

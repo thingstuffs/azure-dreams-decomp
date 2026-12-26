@@ -10,7 +10,7 @@
 void select_building_and_request_scene(s32 building_index)
 {
     town_map_selection_state[6] = building_index;
-    request_scene_state_with_parameters(0xC, ((town_map_selection_state[0] + 1) << 6) | 0x20,
+    request_scene_state_with_parameters(SCENE_PLACE, ((town_map_selection_state[0] + 1) << 6) | 0x20,
                   ((town_map_selection_state[1] + 1) << 6) | 0x20, -0x100,
                   runtime_dispatch_state.flags16);
 }
@@ -25,14 +25,14 @@ void update_map_cursor_from_input(void) {
     if (input_flags < 0) {
         town_map_cursor_secondary_index += 0x20;
     }
-    if (input_flags & 0x20000000) {
+    if (input_flags & PAD_SECOND(PAD_RIGHT)) {
         town_map_cursor_secondary_index++;
     }
     town_map_cursor_secondary_index %= 33;
-    if (input_flags & 0x40000000) {
+    if (input_flags & PAD_SECOND(PAD_DOWN)) {
         town_map_cursor_building_index += 0x42;
     }
-    if (input_flags & 0x10000000) {
+    if (input_flags & PAD_SECOND(PAD_UP)) {
         town_map_cursor_building_index++;
     }
     buttons = town_map_cursor_building_index;

@@ -32,7 +32,7 @@ extern u8 main_assert_format[16];
 extern u8 main_source_file_name[16];
 extern u8 status_flag_clear_response[];
 extern u8 status_flag_set_response[];
-extern u8 status_override_context[];
+extern s16 status_override_context[];
 extern u8 status_override_response_entries[];
 extern u8 theater_position_flag_clear_response[];
 extern u8 theater_position_flag_set_response[];

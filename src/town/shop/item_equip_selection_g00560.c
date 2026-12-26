@@ -25,7 +25,7 @@ s32 set_item_equip_00(s32 first, s32 second) {
     DungeonItemEntry *item;
     s32 result;
 
-    item = find_item_by_kind_and_type(first, second);
+    item = find_carried_item(first, second);
     if (item == 0) {
         result = -1;
     } else {

@@ -1,14 +1,16 @@
 #include "common.h"
+#include "shared/town_building_ids.h"
 #include "town/scene.h"
 #include "town/scene/flags.h"
 
-/* Returns 0 when the group of the object set equals the town state value and the state byte is below three, else 1. */
-s32 is_state_at_least_three(struct TownObjectSet *set, s32 choice_index) {
-    s32 less_than_three;
+/* Returns 0 when the object set stands in the chosen building and the home of the player has not been expanded
+ * twice yet, else 1. */
+s32 passes_home_level_three_check(struct SceneObjectSet *set, s32 choice_index) {
+    s32 too_small;
 
-    if (match_input_low_bits_to_state(set) != 0) {
-        less_than_three = get_state_record_byte() < 3;
-        if (less_than_three != 0) {
+    if (is_object_set_in_chosen_building(set) != 0) {
+        too_small = get_finished_player_home_id() < TOWN_BUILDING_PLAYER_HOME_EXPANDED_2;
+        if (too_small != 0) {
             return 0;
         }
     }

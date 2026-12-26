@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "engine/window/cursor_source.h"
+#include "engine/window/cursor_body.h"
 
 struct MessageWindow;
 
@@ -11,23 +12,21 @@ enum {
     WINDOW_CHOICE_CURSOR
 };
 
+/* The byte of the choice cursor in head.child_state of the overlay, while it is not WINDOW_PART_REMOVE */
+enum WindowCursorState {
+    WINDOW_CURSOR_SELECTION_MASK = 0x7F,
+    WINDOW_CURSOR_CONFIRMED = 0x80 /* the cursor blinks */
+};
+
 /* Body of the window overlay node create_window_overlay_object makes (node + 0x20; the same node class as the
  * window object and cursor bodies). Its handler slot runs scroll_window_y, then
  * select_menu_initializer_from_message_handler, which picks the menu initializer by the linked message
- * window's handler; the menu handlers after it move the cursor, confirm and hand back to the selector.
+ * window's handler; the menu handlers after it move the cursor, confirm and hand back to the selector. The choice
+ * cursor's state byte holds the selection, bit 0x80 confirms it and 0xFF ends the cursor.
  * The creator links the script controller's message window at +0x74; the cursor initializers take the
  * overlay body itself. */
 typedef struct WindowOverlayBody {
-    DRAW_DESC draw;
-    WindowObjectBody *parent; /* the window object body that made this overlay; index selects its state and finished bytes */
-    u8 active;
-    u8 pad_49;
-    s16 index;
-    u8 cursor_state[2]; /* the choice cursor holds the selection, bit 0x80 confirms it and 0xFF ends it */
-    u8 pad_4E[2];
-    u8 finished[2]; /* a linked object sets the byte at its index to 1 once the state byte at its index is 0xFF */
-    u8 pad_52[2];
-    RuntimeLinkedNode owner_link;
+    WindowNodeHead head;
     u8 pad_60[4];
     s16 countdown;
     u8 pad_66[2];

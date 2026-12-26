@@ -1124,15 +1124,6 @@
     }
   },
   "runtime_views": {
-    "D_80012090": {
-      "symbol": "D_80012090",
-      "kind": "runtime_data",
-      "vma": 2147557520,
-      "view_bytes": 12,
-      "owner": "resident_runtime:slus",
-      "declaration": "include/dungeon/level/generate.h",
-      "evidence": "docs/evidence/dungeon_floor_generate.imports.json"
-    },
     "D_80082E60": {
       "symbol": "D_80082E60",
       "vma": 2148019808,

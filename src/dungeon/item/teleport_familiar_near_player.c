@@ -17,7 +17,8 @@
 #include "dungeon/level/tile.h"
 #include "dungeon/level/movement_limits.h"
 
-/* Creates a relocation task and updates the object's tile and height. */
+/* Puts an actor on a free tile near the player, or leaves it on its own when there is none, and creates the task that
+ * sets its ground height when the teleport is over. */
 void *teleport_familiar_near_player(ActorRecord *actor, s16 action_arg) {
     s16 tile_x;
     s16 tile_y;
@@ -25,8 +26,8 @@ void *teleport_familiar_near_player(ActorRecord *actor, s16 action_arg) {
     s16 target_height;
     u16 source_height;
     u8 source_y;
-    ActorRecord *task_object;
-    SpriteFrameState *position;
+    ActorRecord *target_actor;
+    SpriteFrameState *actor_sprite;
     HeightRestoreTask *task_data;
     ObjectNodeHeader *task;
     u8 old_x;
@@ -37,18 +38,18 @@ void *teleport_familiar_near_player(ActorRecord *actor, s16 action_arg) {
         create_orbiting_teleport_effect(actor, actor_event_values[get_entity_class(actor)], action_arg, 3);
         tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
-        position = NODE_HEADER(actor)->sprite;
+        actor_sprite = NODE_HEADER(actor)->sprite;
         task_data = NODE_BODY(task);
-        old_x = position->tile_x;
-        old_y = position->tile_y;
+        old_x = actor_sprite->tile_x;
+        old_y = actor_sprite->tile_y;
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
         }
         update_map_cell_flags_with_item_limit(old_x, old_y, tile_mask);
         if (find_valid_nearby_position(0, reference_tile_object.tile_x, reference_tile_object.tile_y, &tile_x, &tile_y) == 0) {
-            tile_x = position->tile_x;
+            tile_x = actor_sprite->tile_x;
             source_height = actor->ground_height;
-            source_y = position->tile_y;
+            source_y = actor_sprite->tile_y;
             tile_y = source_y;
             task_data->height = source_height;
         } else {
@@ -60,17 +61,17 @@ void *teleport_familiar_near_player(ActorRecord *actor, s16 action_arg) {
                                                         TERRAIN_FROM_TOP);
             }
         }
-        position->tile_x = tile_x;
-        position->tile_y = tile_y;
+        actor_sprite->tile_x = tile_x;
+        actor_sprite->tile_y = tile_y;
         actor->ground_height = task_data->height;
         task->update_callback = tick_height_restore_effect;
         task_data->target = actor;
         task_data->remaining_ticks = 0x20;
-        task_data->tile_x = position->tile_x;
-        task_object = task_data->target;
-        task_data->tile_y = position->tile_y;
-        cycle_map_cell_flags(position->tile_x, position->tile_y,
-                      (task_object->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
+        task_data->tile_x = actor_sprite->tile_x;
+        target_actor = task_data->target;
+        task_data->tile_y = actor_sprite->tile_y;
+        cycle_map_cell_flags(actor_sprite->tile_x, actor_sprite->tile_y,
+                      (target_actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
     }
     return task;
 }

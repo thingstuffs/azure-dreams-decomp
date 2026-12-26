@@ -4,5 +4,5 @@
 #include "town/scene/service.h"
 
 void call_scene_service_2f4_fixed(void) {
-    town_scene_root->services->callback_2F4(-1, -5);
+    town_scene_root->services->town_se_reserve(-1, -5);
 }

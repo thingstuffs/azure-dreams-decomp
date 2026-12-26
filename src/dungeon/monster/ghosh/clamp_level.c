@@ -97,7 +97,7 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
                 if (linked_actor != NULL) {
                     clear_actor_action_markers(linked_actor);
                     actor_header = NODE_HEADER(dungeon_actor_ring_anchor->tail.player.familiars[actor_index]);
-                    *(u32 *)&actor_header->update_callback |= 0x80000000;
+                    *(u32 *)&actor_header->update_callback |= NODE_CALLBACK_RUNS;
                 }
             }
         }

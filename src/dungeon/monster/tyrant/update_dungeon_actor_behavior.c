@@ -1,3 +1,4 @@
+#include "shared/actor_status_ids.h"
 #include "dungeon/monster/kewne.h"
 #include "dungeon/monster/tyrant/update_tyrant_actor.h"
 #include "dungeon/monster/tyrant/begin_tyrant_defeat.h"
@@ -55,7 +56,7 @@ void update_dungeon_actor_behavior(ActorRecord *body, ObjectPosition *position, 
             SELECT_VIEW_FRAMES(sprite, inactive_anims, actor->facing);
         }
         body->tail.scratch.tyrant.duration = 0;
-        clear_slots_of_type(actor, 0x1A);
+        clear_slots_of_type(actor, STATUS_GO_WILD);
         return;
     }
 

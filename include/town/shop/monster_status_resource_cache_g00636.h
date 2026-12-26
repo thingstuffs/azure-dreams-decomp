@@ -14,7 +14,7 @@
 
 #include "engine/resource.h"
 extern void *bzero(void *dst, s32 size);
-extern s32 Control_CD(s32 event_code, void *event_data, void *payload);
+#include "modules/control_cd.h"
 #include "slus/display_resource_cache_keys_data.h"
 
 

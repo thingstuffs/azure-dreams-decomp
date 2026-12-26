@@ -55,12 +55,12 @@ typedef struct OwnerFollowingWork {
 
 void spawn_randomized_textured_particles(struct OwnerFollowingWork *source, s32 center_x, s16 center_y, s16 center_z);
 /* Retail callers pass promoted scalar words; the callee reads their low halves. */
-s32 func_80025CE8(s32, s32, s32, s32);
+ObjectNodeHeader *func_80025CE8(s32, s32, s32, s32);
 void copy_effect_transform(MATRIX *dst, AnimEntry *src);
 void step_entry_index_clamped(SpriteFrameState *sprite, s16 *index_step, s32 min_index, s32 max_index);
 void select_mesh_entry(SpriteFrameState *sprite, s16 entry_index);
 void create_impact_particle_at_offset(struct ObjectNodeHeader *,s32,s32,s32,s16,s16,s16,s16,s16,s16);
-void advance_particle_fade_and_cleanup(ImpactFadeSpell *effect);
+void update_dark_shoot_spell(ImpactFadeSpell *effect);
 #include "engine/node/registration.h"
 extern s16 impact_effect_update_flag;
 extern ObjectPosition *impact_chain_head_position;
@@ -108,11 +108,13 @@ void scale_effect_by_phase(struct ScalingImpactBody *effect);
 void update_impact_particle_slow_shrink(ImpactParticleWork *, struct ObjectPosition *, struct SpriteFrameState *);
 /* Countdown and target written by create_shrinking_entry_particle_effect. */
 typedef struct ShrinkingEntryEffectBody {
+    /* PAD: Bytes 0x00-0x1F, 0x24-0x27 keep the body layout.
+     * Nothing uses them after the node is cleared. Observed from creation to removal. */
     u8 pad_00[0x20];
     ObjectNodeHeader *target;
     u8 pad_24[4];
     s16 ticks_left;
-    s16 initial_ticks;
+    s16 initial_ticks; /* written, never read */
 } ShrinkingEntryEffectBody;
 
 void shrink_effect_and_spawn_particles(struct ShrinkingEntryEffectBody *, ObjectPosition *);

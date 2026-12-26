@@ -34,15 +34,15 @@ void old_slots_initialize(void) {
     void (*child_handler)();
 
     parent = NULL;
-    object = allocate_flagged_object_node_800373DC(0x32);
+    object = allocate_flagged_object_node_800373DC(NODE_WITH_SPRITE | 0x20);
     interaction_script = devkit_slot_machine_empty_interaction_script;
     if (object != NULL) {
         controller = object;
         parent = NODE_BODY(controller);
         position = object->position;
         controller->update_callback = old_slots_update_machine;
-        position->x.v = 0x04600000;
-        position->y.v = 0x03600000;
+        position->x.v = WORLD_UNITS(0x460);
+        position->y.v = WORLD_UNITS(0x360);
         parent->interaction_script = interaction_script;
         func_8023FA58(parent, position, devkit_slot_machine_trigger_bounds);
     }
@@ -50,7 +50,7 @@ void old_slots_initialize(void) {
     child_handler = old_slots_update_reel_scroll;
     i = 2;
     do {
-        object = allocate_flagged_object_node_800373DC(2);
+        object = allocate_flagged_object_node_800373DC(NODE_SPRITE);
         /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null parent pointer
          * here; the low 64 KB is mapped on the console, so the store does not fault. */
         parent->reels[i] = (SlotReelNode *)object;
@@ -63,7 +63,7 @@ void old_slots_initialize(void) {
         i--;
     } while (i >= 0);
 
-    object = allocate_flagged_object_node_800373DC(0x136);
+    object = allocate_flagged_object_node_800373DC(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (object != NULL) {
         /* rgb is initialized from i only to match the original; the value is overwritten below. */
         /* UNION: The initialized rgb local receives the color copied to the new display state. */
@@ -94,8 +94,8 @@ void old_slots_initialize(void) {
             mesh->frame_ticks = 0;
             rgb.v = COLOR_NEUTRAL;
             mesh->color.word = rgb.v;
-            position->x.v = 0x04400000;
-            position->y.v = 0x02C00000;
+            position->x.v = WORLD_UNITS(0x440);
+            position->y.v = WORLD_UNITS(0x2C0);
             position->z.v = 0;
             gauge->interaction_script = interaction_script;
             func_8023FA58(gauge->mode_record, object->position, town_hud_gauge_collision_bounds, position);
@@ -103,7 +103,7 @@ void old_slots_initialize(void) {
     }
 
     for (i = 4; i >= 0; i--) {
-        object = allocate_flagged_object_node_800373DC(0x100);
+        object = allocate_flagged_object_node_800373DC(NODE_ANIMATION);
         if (object != NULL) {
             indicator = NODE_BODY(object);
             register_node_8003BC18(object, old_slots_draw_pay_lines);

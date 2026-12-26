@@ -275,7 +275,7 @@ void clear_six_devkit_bitmap_bits(void);
 void stop_card_services(void);
 
 /* init_card_services.c */
-void init_card_services(void *context);
+void init_card_services(s32 shared);
 
 /* start_card_services.c */
 void start_card_services(void);
@@ -357,9 +357,6 @@ s32 update_flagged_selection_index(s32 initial_index);
 /* update_selection_mask_and_status.c */
 s32 update_selection_mask_and_status(s32 index);
 
-/* Address-qualified entries of distinct diagnostic devkit builds. */
-s32 check_devkit_secondary_condition_8070021c(s32 value_index);
-
 extern DevkitPageState *devkit_state_block_pointer;
 extern u8 devkit_block_assert_format[];
 extern u8 devkit_block_assert_filename[];
@@ -367,8 +364,8 @@ extern s32 devkit_scene_resource_entry[];
 extern s32 devkit_stored_runtime_word;
 extern s32 devkit_special_value;
 /* The first slot is the list owner in the copied work record at +0x0C. */
-extern TownSceneListRow devkit_block_override_scene_rows[];
-extern TownSceneListRow *devkit_block_scene_row_tables[];
+extern TownSpawnEntry devkit_block_override_scene_rows[];
+extern TownSpawnEntry *devkit_block_scene_row_tables[];
 extern s32 devkit_block_list_busy_flag;
 extern OvWork devkit_scene_overlay_work;
 extern OvWork devkit_scene_copy_buffer; /* the copy another build of the scene image keeps */

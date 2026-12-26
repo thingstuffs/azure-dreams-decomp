@@ -13,7 +13,7 @@
 #include "dungeon/system.h"
 
 /* Selector bank entry calls the complete native initialization member. */
-void (*const random_particle_field_entry_pointer)(FallingParticleFieldSpellBody *, ObjectPosition *) = update_random_particle_field;
+void (*const random_particle_field_entry_pointer)(FallingParticleFieldSpellBody *, ObjectPosition *) = update_acid_rain_spell;
 /* Decrements the amounts of flagged entries in the object's two item slots and returns how many changed. */
 s32 decrement_flagged_item_parameters(ActorRecord *actor) {
     s32 changed_count;
@@ -28,7 +28,7 @@ s32 decrement_flagged_item_parameters(ActorRecord *actor) {
         u8 category = entry->kind;
         u8 column = entry->subtype;
         ItemRecord *records = item_category_groups[category].records.full;
-        if (((s16)records[column].flags & 0x8000) != 0 &&
+        if (((s16)records[column].flags & ITEM_METAL) != 0 &&
             entry->amount >= -0x62) {
             entry->amount--;
             changed_count = 1;
@@ -39,7 +39,7 @@ s32 decrement_flagged_item_parameters(ActorRecord *actor) {
         u8 category = entry->kind;
         u8 column = entry->subtype;
         ItemRecord *records = item_category_groups[category].records.full;
-        if (((s16)records[column].flags & 0x8000) != 0) {
+        if (((s16)records[column].flags & ITEM_METAL) != 0) {
             if (entry->amount >= -0x62) {
                 entry->amount--;
                 changed_count += 1;
@@ -57,7 +57,7 @@ enum ParticleFieldSpellPhase {
 
 /* Emits a field of falling particles, attacks nearby eligible actors, and reduces their flagged item
    amounts. */
-void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPosition *position)
+void update_acid_rain_spell(FallingParticleFieldSpellBody *self, ObjectPosition *position)
 {
     ActorRecord *effect;
     ObjectPosition *output_data;
@@ -78,7 +78,7 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPos
     switch (state) {
     case PARTICLE_FIELD_WAIT_RELEASE:
     {
-        if ((*self->spell.context & 0x80) == 0) {
+        if ((*self->spell.context & ACTION_SPELL_RELEASED) == 0) {
             return;
         }
         *output_data = view_reference_entity;
@@ -141,7 +141,7 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPos
                 ActorRecord *lookup_origin = target;
                 while ((target = find_eligible_nearby_entry(reference_tile_object.tile_x, reference_tile_object.tile_y, lookup_origin, target)) != NULL) {
                     if ((target->flags1C & ACTOR_PLAYER_SIDE) == 0) {
-                        apply_attack_power_and_element_effects(target, 0x20, self->spell.variant, 0xA,
+                        apply_attack_power_and_element_effects(target, 0x20, self->spell.variant, ACTOR_ELEMENT_WATER | HIT_NOT_REFLECTED,
                                       effect->facing, effect, 2);
                     }
                     decrement_flagged_item_parameters(target);
@@ -163,8 +163,8 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPos
             return;
         }
         value = (s16)self->particle_flags;
-        if ((value & 0x8000) != 0) {
-            self->particle_flags &= 0x7FFF;
+        if ((value & SPELL_PART_ALIVE) != 0) {
+            self->particle_flags &= ~SPELL_PART_ALIVE;
             return;
         }
         g_dungeon_status.active_actor = 0;
@@ -187,16 +187,16 @@ void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody *effect
 
     owner = effect->owner;
     effect->ticks_left--;
-    owner->particle_flags |= 0x8000;
+    owner->particle_flags |= SPELL_PART_ALIVE;
     switch (effect->phase) {
-    case 0:
+    case FALLING_PARTICLE_BEGIN:
         effect->ticks_left = 3;
         effect->velocity_x.w.i = -4;
         effect->velocity_z.w.i = 0x10;
         effect->phase++;
 
                         /* fallthrough */
-    case 1:
+    case FALLING_PARTICLE_GROW:
         effect->pos_x.v += effect->velocity_x.v;
         ticks_left = effect->ticks_left;
         effect->pos_z.v += effect->velocity_z.v;
@@ -205,7 +205,7 @@ void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody *effect
         }
         effect->phase++;
         return;
-    case 2:
+    case FALLING_PARTICLE_FALL:
         effect->pos_x.v += effect->velocity_x.v;
         effect->tail.vx += (effect->velocity_x.w.i * 3) >> 2;
         effect->tail.vz += (effect->velocity_z.w.i * 3) >> 2;
@@ -213,7 +213,7 @@ void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody *effect
         surface_height = sample_terrain_surface_height(effect->pos_x.w.i, effect->pos_y.w.i, TERRAIN_FROM_TOP);
         if (surface_height > TERRAIN_NO_FLOOR) {
             if (effect->pos_z.w.i > 0) {
-                effect->phase = 0xFF;
+                effect->phase = FALLING_PARTICLE_END;
                 return;
             }
         }
@@ -248,16 +248,16 @@ void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody *effect
         }
         effect->phase++;
         return;
-    case 3:
+    case FALLING_PARTICLE_LAND:
         effect->tail.vx += (effect->velocity_x.w.i * 3) >> 2;
         final_display_y = effect->tail.vz + ((effect->velocity_z.w.i * 3) >> 2);
         effect->tail.vz = final_display_y;
         if (effect->pos_z.w.i < final_display_y) {
             effect->tail.vz = effect->pos_z.w.i;
-            effect->phase = 0xFF;
+            effect->phase = FALLING_PARTICLE_END;
         }
         return;
-    case 0xFF:
+    case FALLING_PARTICLE_END:
         NODE_MARK_REMOVE(effect);
         return;
     default:

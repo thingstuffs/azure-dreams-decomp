@@ -5,7 +5,7 @@
  * inside these objects and do not show separate data. */
 extern SoundPlaybackState sound_playback_state;
 extern SoundTask sound_stream_task;
-/* Sector base stored by sound_set_cd_cue_parameters and added to the stream endpoints. */
+/* First sector of STR/MERGE.STR, the sound of the tower: the base that sound_set_cd_cue_parameters gets there. */
 extern int cd_cue_base;
 extern SoundTask sound_sequence_task;
 /* The +0x0C word is declared on its own on purpose, and only word 0 is used. Declared without a size on

@@ -2,6 +2,7 @@
 #define DUNGEON_EFFECT_SCREEN_H
 struct SpriteFrameState;
 struct StripScreenPoint;
+struct SpriteSourceEntry;
 
 /* Prototypes of the functions defined in src/dungeon/effect/screen/. */
 #include "common.h"
@@ -75,7 +76,7 @@ void *resolve_attack_damage_and_effects(struct ActorRecord *attacker, struct Spr
 void draw_textured_ellipse(void *parameters, GpuRectBuffer *rectangle, u16 fill_rect, u16 draw_mode);
 void draw_transformed_sprite_with_clip_rect(void *sprite, void *clip_rect, void *screen_pos, s32 clear_bg, s16 draw_flags);
 
-void *create_five_point_effect(s16 tile_x, s16 tile_y, s16 pos_z, void *transform_data, s16 scale, s32 setup_word_5c, s32 (*completion_routine)(void));
+void *create_five_point_effect(s16 tile_x, s16 tile_y, s16 pos_z, struct SpriteSourceEntry *sprite_sources, s16 scale, s32 setup_word_5c, s32 (*completion_routine)(void));
 void *create_orbiting_color_particle(s16 x, s16 y, s16 z, s16 angle, s16 value_50, s16 value_58, s32 state_word, s16 value_48);
 
 #include "shared/object_node.h"
@@ -144,7 +145,7 @@ void update_selection_tile_markers(ActorRecord *entity, s32 selection);
 struct ScreenTransitionSpellBody;
 struct ObjectPosition;
 struct SpriteFrameState;
-void advance_screen_transition(struct ScreenTransitionSpellBody *body);
+void update_fire_shoot_spell(struct ScreenTransitionSpellBody *body, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 void process_global_buffer_and_submit(void);

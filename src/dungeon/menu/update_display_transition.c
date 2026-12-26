@@ -43,7 +43,7 @@ void update_display_transition(DungeonMenuSetupBody *transition, MenuDisplayNode
         switch (stage) {
         case DISPLAY_TURN_FIRST_QUARTER:
             if (((node->vector->position.rotation_x >> 0xA) & 3) == 1) {
-                SD_Call(0x504);
+                SD_Call(AUDIO_PANEL_TURN);
                 flag_or_delay = transition->label_pending;
                 stage = transition->turn_stage;
                 flag_or_delay ^= 1;
@@ -63,7 +63,7 @@ void update_display_transition(DungeonMenuSetupBody *transition, MenuDisplayNode
             break;
         case DISPLAY_TURN_THIRD_QUARTER:
             if (((node->vector->position.rotation_x >> 0xA) & 3) == 3) {
-                SD_Call(0x504);
+                SD_Call(AUDIO_PANEL_TURN);
                 transition->turn_stage = DISPLAY_TURN_FIRST_QUARTER;
                 transition->label_shown ^= 1;
                 transition->label_pending ^= 1;
@@ -101,11 +101,11 @@ void update_display_transition(DungeonMenuSetupBody *transition, MenuDisplayNode
         } else {
             shade = (phase_offset >> 3) - 0x80;
         }
-        red_channel->color.r = green_channel->color.g = blue_channel->color.b = shade;
+        red_channel->color.c.r = green_channel->color.c.g = blue_channel->color.c.b = shade;
         shade_source = node->block;
         paired_color = transition->tables.nodes[8].block;
-        paired_shade = shade_source->color.r;
-        paired_color->color.r = paired_color->color.g = paired_color->color.b = paired_shade;
+        paired_shade = shade_source->color.c.r;
+        paired_color->color.c.r = paired_color->color.c.g = paired_color->color.c.b = paired_shade;
         flag_or_delay = transition->turn_delay;
         if (flag_or_delay == 0) {
             angle_step = &node->vector->position.rotation_x;
@@ -119,10 +119,10 @@ void update_display_transition(DungeonMenuSetupBody *transition, MenuDisplayNode
                 transition->tables.nodes[8].vector->position.rotation_x = ANGLE_HALF_TURN;
                 neutral_shade = COLOR_NEUTRAL_LEVEL;
                 color_reset = node->block;
-                color_reset->color.r = color_reset->color.g = color_reset->color.b = neutral_shade;
+                color_reset->color.c.r = color_reset->color.c.g = color_reset->color.c.b = neutral_shade;
                 paired_color_reset = transition->tables.nodes[8].block;
-                paired_color_reset->color.r = paired_color_reset->color.g =
-                    paired_color_reset->color.b = neutral_shade;
+                paired_color_reset->color.c.r = paired_color_reset->color.c.g =
+                    paired_color_reset->color.c.b = neutral_shade;
             }
         } else {
             transition->turn_delay = flag_or_delay - 1;

@@ -34,7 +34,7 @@ void project_depth_sliced_quads(RadialEffectSegmentBody *geometry, ObjectPositio
 
     PushMatrix();
 
-    scratch->scale.vx = scratch->scale.vy = scratch->scale.vz = 0x2000;
+    scratch->scale.vx = scratch->scale.vy = scratch->scale.vz = ONE * 2;
     scratch->angles.vx = render_state->angle_x;
     scratch->angles.vz = render_state->angle_z;
     scratch->angles.vy = render_state->angle_y;
@@ -77,7 +77,7 @@ void project_depth_sliced_quads(RadialEffectSegmentBody *geometry, ObjectPositio
                                      &scratch->depth_cue, &scratch->gte_flag) - depth_bias - 6;
             scratch->ot_index = ot_index;
 
-            if ((u32)ot_index < 0x1E0) {
+            if ((u32)ot_index < GPU_ORDER_DEPTH_COUNT) {
                 if (SPRITE_ON_SCREEN(packet->x0, packet->y0) |
                     SPRITE_ON_SCREEN(packet->x1, packet->y1) |
                     SPRITE_ON_SCREEN(packet->x2, packet->y2) |
@@ -117,7 +117,7 @@ void project_depth_sliced_quads(RadialEffectSegmentBody *geometry, ObjectPositio
                                  &scratch->depth_cue, &scratch->gte_flag) - depth_bias - 6;
         scratch->ot_index = ot_index;
 
-        if ((u32)ot_index < 0x1E0) {
+        if ((u32)ot_index < GPU_ORDER_DEPTH_COUNT) {
             if (SPRITE_ON_SCREEN(packet->x0, packet->y0) |
                 SPRITE_ON_SCREEN(packet->x1, packet->y1) |
                 SPRITE_ON_SCREEN(packet->x2, packet->y2) |

@@ -52,7 +52,7 @@ void advance_actor_path(ActorRecord *body, ObjectPosition *position, SpriteFrame
     near_target = 0;
 
     if ((state_flags & TURN_ACTORS_DONE) || ((s8)actor->movement_queue_state >= 0)) {
-        if ((actor->ai_mode >= 2) ||
+        if ((actor->ai_mode >= FAMILIAR_SUPPORTS) ||
             (begin_ghosh_front_attack(body, position, sprite, actor) == 0)) {
             update_actor_status_and_mp(actor);
             return;

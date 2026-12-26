@@ -16,6 +16,7 @@
 #include "sdk/libc.h"
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
+#include "dungeon/actor/state_ids.h"
 #include "dungeon/monster/beldo_large.h"
 #include "dungeon/actor/motion.h"
 #include "dungeon/actor/state.h"
@@ -61,7 +62,7 @@ void update_multi_form_actor_control(ActorRecord *actor, ObjectPosition *positio
     s32 state_changed;
 
     if (g_dungeon_status.flags & TURN_ACTORS_MOVE) {
-        actor->action_id = 0xE;
+        actor->action_id = ACTOR_STATE_NO_OP;
         advance_multi_form_turn_path(actor, position, sprite, entity);
         if (actor->tail.scratch.beldo_large.state != 1) {
             return;
@@ -129,7 +130,7 @@ void update_multi_form_actor_control(ActorRecord *actor, ObjectPosition *positio
             }
 select_sleep_pose:
             clear_mask = ~ACTOR_HOVERING & 0xFFFF0000U;
-            actor->action_id = 0xD;
+            actor->action_id = ACTOR_STATE_ASLEEP;
             state_changed = 1;
 commit_sleep_pose:
             actor->action_phase = state_changed;
@@ -151,33 +152,33 @@ check_idle_state:
             begin_pushed_actor_move(actor, position, sprite, entity);
             return;
         }
-        idle_state = 0xE;
+        idle_state = ACTOR_STATE_NO_OP;
         anim_state = actor->action_id;
         if (anim_state != idle_state) {
             anim_state = actor->tail.scratch.beldo_large.pose;
             switch (anim_state) {
-            case 0:
+            case BELDO_FORM_FIRST:
                 if (sprite->frameTable != beldo_large_frame_set_2) {
                     SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_2, entity->facing);
                 }
                 break;
-            case 1:
+            case BELDO_FORM_UNUSED:
                 if (sprite->frameTable != beldo_large_frame_set_5) {
                     SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_5, entity->facing);
                 }
                 break;
-            case 2:
+            case BELDO_FORM_SECOND:
                 if (sprite->frameTable != beldo_large_frame_set_1) {
                     SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_1, entity->facing);
                 }
                 break;
-            case 3:
+            case BELDO_FORM_THIRD:
                 if (sprite->frameTable != beldo_large_frame_set_3) {
                     SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_3, entity->facing);
                 }
                 break;
             }
-            actor->action_id = 0xE;
+            actor->action_id = ACTOR_STATE_NO_OP;
             actor->action_count = 0;
             actor->action_work.parts.ticks = (rand() & 0x1F) + 0xF;
         }
@@ -185,22 +186,22 @@ check_idle_state:
         if (entity->hp_delta != 0) {
             active_pose = actor->tail.scratch.beldo_large.pose;
             switch (active_pose) {
-            case 0:
+            case BELDO_FORM_FIRST:
                 if (begin_ready_actor_directional_action(actor, position, sprite, beldo_large_frame_set_19) != 0) {
                     return;
                 }
                 break;
-            case 1:
+            case BELDO_FORM_UNUSED:
                 if (begin_ready_actor_directional_action(actor, position, sprite, beldo_variant_form_hurt_direction_frames) != 0) {
                     return;
                 }
                 break;
-            case 2:
+            case BELDO_FORM_SECOND:
                 if (begin_ready_actor_directional_action(actor, position, sprite, beldo_mid_form_hurt_direction_frames) != 0) {
                     return;
                 }
                 break;
-            case 3:
+            case BELDO_FORM_THIRD:
                 if (begin_ready_actor_directional_action(actor, position, sprite, beldo_final_form_hurt_direction_frames) != 0) {
                     return;
                 }
@@ -288,7 +289,7 @@ check_idle_state:
                 reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
             ActorRecord *owner = primary_actor_record;
             entity->facing = angle;
-            if (owner->action_id != 0x11) {
+            if (owner->action_id != ACTOR_STATE_ATTACK) {
                 update_actor_status_and_mp(entity);
                 return;
             }
@@ -299,16 +300,16 @@ check_idle_state:
         case TURN_ACTION_ABILITY_3:
             action_pose = actor->tail.scratch.beldo_large.pose;
             switch (action_pose) {
-            case 0:
+            case BELDO_FORM_FIRST:
                 begin_actor_spell_action(actor, position, sprite, beldo_large_frame_set_6, &update_multi_form_actor_control);
                 return;
-            case 1:
+            case BELDO_FORM_UNUSED:
                 begin_actor_spell_action(actor, position, sprite, beldo_large_frame_set_17, &update_multi_form_actor_control);
                 return;
-            case 2:
+            case BELDO_FORM_SECOND:
                 begin_actor_spell_action(actor, position, sprite, beldo_large_frame_set_18, &update_multi_form_actor_control);
                 return;
-            case 3:
+            case BELDO_FORM_THIRD:
                 begin_actor_spell_action(actor, position, sprite, beldo_final_form_spell_direction_frames, &update_multi_form_actor_control);
                 return;
             }
@@ -347,7 +348,7 @@ check_idle_state:
     }
     idle_pose = pose_actor->tail.scratch.beldo_large.pose;
     switch (idle_pose) {
-    case 0:
+    case BELDO_FORM_FIRST:
         next_table = beldo_large_frame_set_2;
         current_table = sprite->frameTable;
         if (current_table == next_table) {
@@ -358,7 +359,7 @@ check_idle_state:
         frame = table_index + next_table;
         select_sprite_entry(sprite, *frame, 0);
         return;
-    case 1:
+    case BELDO_FORM_UNUSED:
         current_table = sprite->frameTable;
         next_table = beldo_large_frame_set_5;
         if (current_table == next_table) {
@@ -369,7 +370,7 @@ check_idle_state:
         frame = table_index + next_table;
         select_sprite_entry(sprite, *frame, 0);
         return;
-    case 2:
+    case BELDO_FORM_SECOND:
         pose2_table = sprite->frameTable;
         if (pose2_table != beldo_large_frame_set_1 && pose2_table != beldo_large_frame_set_12) {
             SELECT_VIEW_FRAMES(sprite, beldo_large_frame_set_1, entity->facing);
@@ -398,7 +399,7 @@ check_idle_state:
         pose_actor->action_count = 0;
         pose_actor->action_work.parts.ticks = (rand() & 0x3F) + 0x3C;
         return;
-    case 3:
+    case BELDO_FORM_THIRD:
         pose3_table = sprite->frameTable;
         idle_table = beldo_large_frame_set_3;
         if (pose3_table != idle_table && pose3_table != beldo_large_frame_set_9) {

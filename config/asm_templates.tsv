@@ -34,7 +34,5 @@ template	"swc2 $24, 0(%0)"
 template	"swc2 $7, 0(%0)"
 template	"swc2 $8, 0(%0)"
 block	".include \"include/labels.inc\"\n"	include/labels.inc	9011fb521abe02bf51d16d3ae8ec1667ccd899a26affb6a5fe00b842ab421dc5
-section	".text.saber_slot_g_callback_table"
-block	".size saber_slot_g_callback_table, 644"	-	-
 section	".text.func_8094ECC4"
 block	".size func_8094ECC4, 880"	-	-

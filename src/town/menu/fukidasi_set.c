@@ -13,7 +13,7 @@
 #include "town/menu/effect.h"
 
 /* fukidasi_set: create a speech bubble object and initialize its part and body from indexed data. */
-void fukidasi_set(s32 entry_index, s32 part_index, s32 body_index, s32 body_value) {
+void fukidasi_set(s32 person_id, s32 part_index, s32 body_index, s32 body_value) {
     void *entry_or_body;
     void *entry_data;
     void *object_template;
@@ -26,8 +26,8 @@ void fukidasi_set(s32 entry_index, s32 part_index, s32 body_index, s32 body_valu
 
     entry_or_body = NULL;
     entry_data = entry_or_body;
-    if (entry_index != 0) {
-        entry = object_index_slots[entry_index].object;
+    if (person_id != 0) {
+        entry = object_index_slots[person_id].object;
         if (entry != NULL) {
             entry_or_body = entry;
             entry_data = entry->position;

@@ -7,11 +7,11 @@
 
 extern void func_80018570(void);
 extern s32 *restaurant_marked_mode_response_pointers[];
-extern s32 select_mode_response_or_none(s32, s32, s32, s32);
+extern s32 select_mode_response_or_none(s32, s32, s32 person_id, s32);
 extern s32 process_event_ids_and_succeed(void);
 
 /* Functions defined in this file. */
-s32 select_mode_response_and_mark_entry(s32 unused_context, s32 unused_arg, s32 event_kind);
+s32 select_mode_response_and_mark_entry(s32 unused_context, s32 unused_arg, s32 person_id);
 s32 dispatch_by_global_mode(s32 handler_input_a, s32 handler_input_b, s32 handler_input_c, s32 handler_input_d);
 
 #endif

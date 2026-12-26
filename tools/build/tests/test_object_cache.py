@@ -1,4 +1,6 @@
 """Cache portability, invalidation, atomic publication, integrity and LRU bounds."""
+import contextlib
+import io
 import json
 import multiprocessing
 import os
@@ -303,6 +305,47 @@ class CacheTests(unittest.TestCase):
         (self.entry(key)/'0').write_bytes(b'wrong')
         with self.assertRaisesRegex(ValueError, 'corrupt'):
             C.restore(self.directory, key, inputs, self.root, outputs)
+
+    def test_an_entry_a_crash_left_unreadable_is_a_miss_and_set_aside(self):
+        for left in (b'', b'\0' * 64, b'{"key_inputs": ', b'\xff\xfe', None):
+            with self.subTest(left=left):
+                key, inputs, outputs = self.fixture()
+                entry = self.entry(key)
+                if left is None:
+                    (entry/'manifest.json').unlink()
+                else:
+                    (entry/'manifest.json').write_bytes(left)
+                before = len(list(self.directory.glob('broken/*/*')))
+                said = io.StringIO()
+                with contextlib.redirect_stderr(said):
+                    self.assertIsNone(C.restore(self.directory, key, inputs, self.root, outputs))
+                self.assertIn(key, said.getvalue())
+                self.assertEqual(len(list(self.directory.glob('broken/*/*'))), before + 1)
+                C.publish(self.directory, key, inputs, self.root, outputs)
+                self.assertTrue(C.restore(self.directory, key, inputs, self.root, outputs))
+
+    def test_publish_replaces_an_unreadable_entry(self):
+        key, inputs, outputs = self.fixture()
+        (self.entry(key)/'manifest.json').write_bytes(b'')
+        with contextlib.redirect_stderr(io.StringIO()):
+            C.publish(self.directory, key, inputs, self.root, outputs)
+        self.assertTrue(C.restore(self.directory, key, inputs, self.root, outputs))
+
+    def test_a_manifest_that_reads_but_does_not_match_still_stops(self):
+        key, inputs, outputs = self.fixture()
+        (self.entry(key)/'manifest.json').write_text('{}')
+        with self.assertRaisesRegex(ValueError, 'does not match key'):
+            C.restore(self.directory, key, inputs, self.root, outputs)
+        self.assertFalse((self.directory/'broken').exists())
+
+    def test_the_files_are_on_the_disk_before_the_entry_has_its_name(self):
+        synced, rename = [], Path.rename
+        def renamed(path, target):
+            self.assertEqual({p.name for p in path.iterdir()} | {path.name}, {p.name for p in synced})
+            return rename(path, target)
+        with patch.object(C, 'sync', side_effect=synced.append), patch.object(Path, 'rename', renamed):
+            self.fixture()
+        self.assertIn('manifest.json', {p.name for p in synced})
 
     def test_lru_prune_respects_access_and_cap(self):
         first, inputs, outputs = self.fixture()

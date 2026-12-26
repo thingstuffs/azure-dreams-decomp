@@ -39,7 +39,7 @@ void reset_map_state_and_process_entries(s32 unused_0, s32 unused_1, s32 unused_
     active_object = ghosh_actor_node;
     sys_work->log.head.flags = (sys_work->log.head.flags | (LOG_SCRIPTED_SCENE | LOG_PLAYBACK)) & ~LOG_SCRIPT_ENDED;
     lookup_key = actor_direction_dispatch_key;
-    sys_work->log.data = ghosh_direction_log_scripts[(lookup_key >> 9) & 7];
+    sys_work->log.data = ghosh_direction_log_scripts[FACING_DIRECTION(lookup_key)];
     map_object = active_object->sprite;
     spell_effect_selector_cache = -1;
     map_data = NODE_BODY(active_object);
@@ -56,7 +56,7 @@ void reset_map_state_and_process_entries(s32 unused_0, s32 unused_1, s32 unused_
             clear_actor_action_markers(actor);
             unlink_entity_node(dungeon_actor_ring_anchor->tail.player.familiars[entry_slot]);
             entry = NODE_HEADER(dungeon_actor_ring_anchor->tail.player.familiars[entry_slot]);
-            *(u32 *)&entry->update_callback |= 0x80000000;
+            *(u32 *)&entry->update_callback |= NODE_CALLBACK_RUNS;
         }
     }
 

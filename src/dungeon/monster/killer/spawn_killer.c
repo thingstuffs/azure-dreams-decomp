@@ -27,7 +27,7 @@
 /* Spawn this overlay's 0x112 object: put it at the given tile and height, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or, with all flags clear, put it to sleep half of the time unless it resists sleep), and run the two setup calls. */
 /* Creates Killer with default frames at killer_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-ActorRecord *spawn_killer(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_killer_slot_g(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ActorRecord *result = 0;
     ObjectNodeHeader *created;
@@ -72,7 +72,7 @@ ActorRecord *spawn_killer(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
                     if (generate_random_value() & 1) {
                         result->flags1C |= ACTOR_ASLEEP;
                         set_or_clear_actor_status_slot(result, STATUS_SLEEP,
-                            (generate_random_value() & 0x3F) | 0x20);
+                            NEW_MONSTER_SLEEP_TIME());
                         part_b->frameTable = killer_frame_set_2;
                     }
                 }

@@ -11,9 +11,9 @@ void upload_entry_textures_wide(SpritePartCommand *entries, SpriteBundle **bundl
     u16 *data_offsets = (u16 *)entries;
 
     do {
-        if (!(entry->flags & 0x60)) {
+        if (!(entry->flags & (SPRITE_PART_CALLBACK | SPRITE_PART_OTHER_PAGE))) {
             data_offsets--;
             pack_texture_into_vram_wide(entry, *source_record, *data_offsets);
         }
-    } while (!((entry++)->flags & 0x80));
+    } while (!((entry++)->flags & SPRITE_PART_LAST));
 }

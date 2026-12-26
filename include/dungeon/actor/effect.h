@@ -75,7 +75,7 @@ typedef struct DroppedObjectMotionBody {
     ObjectPosition *source_position;
     SpriteFrameState *source_sprite;
     u8 pad_94[4];
-    s32 item_copy;
+    DungeonItemEntry item_copy; /* the item this object carries, copied from the entry it came from */
     DungeonItemEntry *item;
     s16 state;
     s16 carried;
@@ -108,7 +108,9 @@ void advance_effect_fade_scale_and_pulse(OffsetSpritePulseBody *effect, ObjectPo
 /* The two endpoints move by the full step and half the step respectively. */
 typedef struct AngularSegmentBody {
     /* PAD: Bytes 0x00-0x0B, 0x18-0x65, 0x68-0x73 keep the body layout.
-     * Nothing uses them after the node is cleared. Observed from creation to removal. */
+     * No routine of this effect uses them after the node is cleared. Observed from creation to removal. The trail
+     * routine update_position_history_and_shading can read 0x2C-0x31 here through ActorTrailWork.follow, when that
+     * still points at a node that was freed and used again for this effect: those reads belong to the trail. */
     u8 pad_00[0xC];
     s32 step_x;
     s32 step_y;

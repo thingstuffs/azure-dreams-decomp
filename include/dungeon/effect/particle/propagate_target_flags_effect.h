@@ -107,7 +107,7 @@ void count_down_effect_by_eight(PointRecord *point);
 void advance_terrain_colliding_sprite(LingeringBallisticSpriteBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
 void create_staged_rectangle_sprite(StagedParticleSpell *spell, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void create_timed_rectangle_effect(StagedRectangleSpriteBody *owner);
-void update_staged_particle_effect(StagedParticleSpell *work, ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_ice_finger_spell(StagedParticleSpell *work, ObjectPosition *position, struct SpriteFrameState *sprite);
 void create_brief_ballistic_sprite(StagedParticleSpell *spell, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, s16 x, s16 y, s16 z);
 void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, struct ObjectPosition *position, SpriteFrameState *sprite);
 void fade_staged_rectangle_sprite(StagedRectangleSpriteBody *effect, s32 unused, SpriteFrameState *sprite);

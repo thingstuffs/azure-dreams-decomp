@@ -53,7 +53,7 @@ typedef struct CachedFamiliarBehaviorPanel {
     ItemMenuDisplayLinks links;
     ItemMenuPart *draw_chain;
     ItemMenuPart **parts;
-    u16 *resources[12];
+    void *resources[12];
 } CachedFamiliarBehaviorPanel;
 
 typedef struct CachedPartyChoice {

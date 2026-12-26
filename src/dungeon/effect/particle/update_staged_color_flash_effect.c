@@ -13,9 +13,11 @@
 
 #include "shared/dungeon_sprite_data.h"
 #include "shared/game_work.h"
+#include "shared/actor_property_flags.h"
 #include "dungeon/actor/ability_eligibility.h"
+#include "shared/spell_ids.h"
 /* The module's entry pointer. The state table of its switch comes after it. */
-void (*const dungeon_1864800_entry)(FadingProjectileSpellBody *, ObjectPosition *, SpriteFrameState *) = run_fading_target_projectile;
+void (*const dungeon_1864800_entry)(FadingProjectileSpellBody *, ObjectPosition *, SpriteFrameState *) = update_noabrid_spell;
 
 /*
  * Returns the signed 16-bit difference between the target grid coordinate scaled by 64 and the
@@ -39,7 +41,7 @@ enum ColorFlashSpellPhase {
 };
 
 /* Updates a staged effect, moves it toward its target, and emits particles. */
-void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosition *motion, SpriteFrameState *source_render) {
+void update_noabrid_spell(FadingProjectileSpellBody *effect, ObjectPosition *motion, SpriteFrameState *source_render) {
     ActorRecord *owner;
     SVECTOR delta;
     s32 target_timer;
@@ -101,7 +103,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
     {
         s32 target_x;
         ActorRecord *target;
-        if ((*effect->spell.context & 0x80) == 0) {
+        if ((*effect->spell.context & ACTION_SPELL_RELEASED) == 0) {
             return;
         }
         target = scan_actor_along_heading(
@@ -109,7 +111,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
             owner_sprite->tile_x,
             owner_sprite->tile_y,
             owner->facing,
-            get_spell_range(9));
+            get_spell_range(SPELL_NOABRID));
         owner->target = target;
         if (target == 0) {
             owner->target_tile_x = owner_sprite->tile_x;
@@ -122,7 +124,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
                         owner->target,
                         10,
                         effect->spell.variant,
-                        4,
+                        ACTOR_ELEMENT_WIND,
                         owner->facing,
                         owner,
                         2);
@@ -191,7 +193,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
     }
 
     case COLOR_FLASH_SPELL_HIT:
-        if ((effect->flags & 0x7FFF) == 0) {
+        if ((effect->flags & ~SPELL_PART_ALIVE) == 0) {
             spawned = allocate_list_node(NODE_PLAIN_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
             if (spawned != 0) {
                 StagedColorFlashBody *burst_data = NODE_BODY(spawned);
@@ -212,7 +214,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
                 owner->target,
                 10,
                 effect->spell.variant,
-                4,
+                ACTOR_ELEMENT_WIND,
                 owner->facing,
                 owner,
                 2);
@@ -269,8 +271,8 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
         return;
 
     case COLOR_FLASH_SPELL_WAIT_PARTS:
-        if (((s16)effect->flags & 0x8000) != 0) {
-            effect->flags &= 0x7FFF;
+        if (((s16)effect->flags & SPELL_PART_ALIVE) != 0) {
+            effect->flags &= ~SPELL_PART_ALIVE;
             return;
         }
         g_dungeon_status.active_actor = 0;
@@ -289,7 +291,7 @@ void update_staged_color_flash_effect(StagedColorFlashBody *effect) {
     s32 i;
     s32 elapsed;
 
-    effect->owner->flags |= 0x8000;
+    effect->owner->flags |= SPELL_PART_ALIVE;
     effect->position.vx += effect->step_x;
     effect->position.vy += effect->step_y;
     effect->ticks--;
@@ -352,7 +354,7 @@ s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *node)
         }
         height = points[0].y - points[1].y;
 
-        if ((u32)depth < 0x1E0) {
+        if ((u32)depth < GPU_ORDER_DEPTH_COUNT) {
             u16 x;
             u16 half_width;
             u8 frame;
@@ -363,7 +365,7 @@ s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *node)
             *(u32 *)&prim->r0 = COLOR_NEUTRAL;
             SetPolyFT4(prim);
             SetSemiTrans(prim, 1);
-            prim->tpage = GetTPage(0, 0, 0x2C0, 0x100);
+            prim->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0x2C0, 0x100);
             prim->clut = GetClut(0xA0, 0x1F7);
             scratch = height / 6;
             x = points[0].x;
@@ -389,7 +391,7 @@ s32 draw_layered_vertical_sprite_chain(StagedColorFlashBody *node)
         *(u32 *)&prim->r0 = 0x00161616;
         SetPolyFT4(prim);
         SetSemiTrans(prim, 1);
-        prim->tpage = GetTPage(0, 3, 0x2C0, 0x100);
+        prim->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD_QUARTER, 0x2C0, 0x100);
         prim->clut = GetClut((rand() & 0xF) << 4, 0x1F8);
         i = rand() & 1;
         prim->u0 = prim->u2 = u_choices[i];
@@ -421,7 +423,7 @@ void fade_effect_sprite_to_black(FadingProjectileEffectBody *effect, ObjectPosit
     FadingProjectileSpellBody *owner = effect->owner;
     s32 z_velocity;
 
-    owner->flags |= 0x8000;
+    owner->flags |= SPELL_PART_ALIVE;
 
     z_velocity = motion->velocity_z.v;
     if (z_velocity != 0) {

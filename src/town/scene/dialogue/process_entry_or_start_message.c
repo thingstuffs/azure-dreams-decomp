@@ -5,7 +5,7 @@
 
 /* Returns one when func_80019928 (process_checked_entry) accepts the entry; otherwise runs
  * func_800187AC and returns zero. */
-s32 process_entry_or_start_message(TownObjectSet *set, s32 entry_index) {
+s32 process_entry_or_start_message(SceneObjectSet *set, s32 entry_index) {
     if (process_checked_entry(set, entry_index) != 0) {
         return 1;
     }

@@ -4,7 +4,11 @@
 /* Byte IDs in four actor status slots at +0x2C; 0 means empty, these values are not bit masks.
  * The next byte is a signed duration/value: nonzero counts toward zero per status update, zero does not time out.
  * get_entity_effect_value returns 0x100 for an active zero value and 0 for an absent named status.
- * Used in the code but not understood yet: 0xE, 0x15 to 0x18, 0x1A and 0x1C. */
+ * Two numbers stay without a name, as none was found in the texts and tables of the game:
+ * 0xE: use_item_to_revive_selected_actor revives only a familiar that has it. No call in the source sets it by number, and
+ * no spell in spell_definitions gives it.
+ * 0x18: the shrinking effect of impact.c sets it for 20 updates when it ends and takes the actor's HP to 0. While it lasts,
+ * process_selected_actor_record.c does not count a familiar of level 20 or more as eligible. */
 enum ActorStatusId {
     /* Behavioral slots: player-side conversion and tile occupancy suppression.
      * Anorexia is named explicitly by the feeding refusal text. */
@@ -26,8 +30,16 @@ enum ActorStatusId {
     STATUS_FIRE_PROTECT = 0x12, /* fire-protection slot; end_status_effect_message selects its elemental recovery text */
     STATUS_WATER_PROTECT = 0x13, /* water-protection slot; end_status_effect_message selects its elemental recovery text */
     STATUS_WIND_PROTECT = 0x14, /* wind-protection slot; end_status_effect_message selects its elemental recovery text */
+    STATUS_FIRE_MIRROR = 0x15, /* set by the technique of this name; change.c asks for it when magic of fire strikes */
+    STATUS_WATER_MIRROR = 0x16, /* the same for water */
+    STATUS_WIND_MIRROR = 0x17, /* the same for wind */
+    STATUS_GO_WILD = 0x1A, /* the rage of a tyrant: set by update_tyrant_go_wild, ended when its action ends */
+    STATUS_REVERSAL = 0x1C, /* the view is turned over: set by the reversal trap */
     STATUS_DAMAGE_GUARD = 0x1D, /* checked by HP-delta handling to suppress negative damage; uses the ordinary slot timer */
     STATUS_NO_MP_DRAIN = 0x20, /* sets base MP reduction to zero in spend_actor_mp; the end handler may print the recovery text */
 };
+
+/* How long a wild monster sleeps that is asleep when it is created: 32 to 63 updates of its status slots. */
+#define NEW_MONSTER_SLEEP_TIME() ((generate_random_value() & 0x3F) | 0x20)
 
 #endif

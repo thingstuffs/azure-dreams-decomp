@@ -14,6 +14,7 @@
 
 #include "shared/gpu_packets.h"
 #include "shared/object_node.h"
+#include "shared/audio_commands.h"
 
 /* Starts Stealth's fade once no activity is pending, and marks it unseen in action_data.halves.high; a confused Stealth
  * first turns at random. */
@@ -49,7 +50,7 @@ void begin_stealth_disappear(ActorRecord *body, ObjectPosition *unused_position,
         part->frameTable = stealth_disappear_direction_frames;
         part->color.word = 0xFFFFFF;
         part->tpage_abr = BLEND_ADD_QUARTER;
-        play_sound_if_enabled(0x811);
+        play_sound_if_enabled(AUDIO_STEALTH_VANISH);
         facing_frames = part->frameTable;
         select_sprite_entry(part,
             facing_frames[

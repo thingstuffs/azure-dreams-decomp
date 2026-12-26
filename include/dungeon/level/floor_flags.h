@@ -44,6 +44,7 @@ extern DungeonFloorMarker dungeon_floor_marker_entries[4];
 /* DungeonFloorMarker.kind. */
 enum FloorMarkerKind {
     FLOOR_MARKER_ELEVATOR = 2, /* elevator */
+    FLOOR_MARKER_WAY_OUT = 3, /* leads out of the tower; only the ready-made floors have it */
     FLOOR_MARKER_SECOND_TOWER = 4, /* way into the second tower */
 };
 

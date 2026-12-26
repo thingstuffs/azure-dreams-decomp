@@ -4,9 +4,9 @@
 
 /* Looks up a table value using the signed low 16 bits of the index. */
 AnimationFrameEntry *get_town_record_by_index(s32 index) {
-    AnimationFrameEntry **table = (*reference_tile_object.animation_resource)->parts.list;
+    SpriteFrameGroup *table = (*reference_tile_object.animation_resource)->parts.list.groups;
     index = (s16)index;
-    return table[index];
+    return table[index].entries;
 }
 
 /* Walks active records and installs the callback in each command carrying flag 0x20. */
@@ -21,10 +21,10 @@ void set_flagged_record_values(AnimationFrameEntry *records, SpritePartCallback 
         entryIndex = 0;
         do {
             /* BYTES: the callback flag is tested in the whole first word; tested as the member it is loaded as a byte. */
-            if (*(u32 *)&records[i].source[entryIndex].flags & 0x20) {
-                records[i].source[entryIndex].data.callback = callback;
+            if (*(u32 *)&records[i].source.commands[entryIndex].flags & 0x20) {
+                records[i].source.commands[entryIndex].data.callback = callback;
             }
-            lastEntryFlag = records[i].source[entryIndex].flags & 0x80;
+            lastEntryFlag = records[i].source.commands[entryIndex].flags & 0x80;
             entryIndex++;
         } while (!lastEntryFlag);
     }
@@ -41,9 +41,9 @@ void apply_pending_indexed_value(s32 index, SpritePartCallback callback) {
 /* Apply the table entry selected by the signed low-halfword index and clear pending state. */
 void apply_pending_table_entry(s32 index, SpritePartCallback callback) {
     s32 shifted_index = (s16)index;
-    AnimationFrameEntry **entries;
-    entries = (*loaded_town_resource_attributes[0])->parts.list;
+    SpriteFrameGroup *entries;
+    entries = (*loaded_town_resource_attributes[0])->parts.list.groups;
 
-    set_flagged_record_values(entries[shifted_index], callback);
+    set_flagged_record_values(entries[shifted_index].entries, callback);
     pending_record_value[0] = 0;
 }

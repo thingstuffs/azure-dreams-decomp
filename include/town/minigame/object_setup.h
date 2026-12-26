@@ -23,7 +23,7 @@ extern const u8 *cursor_animation_interaction_script_pointer[3];
 extern CollisionBounds proximity_triggered_object_bounds[];
 extern const u8 *proximity_triggered_interaction_script_pointer;
 extern CollisionBounds nearby_activation_actor_bounds[];
-extern s32 nearby_activation_interaction_script_pointer[];
+extern u8 *nearby_activation_interaction_script_pointer[];
 extern s32 snowball_target_sprite_sources[3];
 extern u8 nearby_activation_actor_sprite_sources[];
 extern SpritePartCommand minigame_paired_indicator_sprite_source[1];

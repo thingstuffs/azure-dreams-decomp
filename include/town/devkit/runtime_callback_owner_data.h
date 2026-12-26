@@ -8,7 +8,7 @@
 
 extern DevkitCachedServiceTable *devkit_runtime_callback_owner[3];
 
-extern TownSceneListRow devkit_scene_list_rows[];
+extern TownSpawnEntry devkit_scene_list_rows[];
 extern s32 devkit_entry_list_busy_flag;
 extern u8 devkit_redraw_assert_format[16];
 extern s32 * devkit_row_key_remap_table_ptr[];

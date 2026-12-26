@@ -18,24 +18,25 @@ s32 menu_has_familiar(void)
     return active;
 }
 
+/* The index into cached_paged_item_action_labels, the words of the menu, and into cached_paged_menu_actions. */
 enum CachedItemOption {
     OPTION_USE = 1,
-    OPTION_HOLD = 2,
-    OPTION_DETAILS = 3,
-    OPTION_CHANGE_FAMILIAR_SLOT = 4,
-    OPTION_DEPLOY_TOWN_FAMILIAR = 5,
-    OPTION_DEPLOY_DUNGEON_FAMILIAR = 6,
-    OPTION_OPEN_PARTY_MENU = 8,
-    OPTION_OPEN_LINKED_ACTORS = 9,
-    OPTION_EQUIP = 10,
-    OPTION_UNEQUIP = 11,
-    OPTION_USE_WITH_TARGET = 12,
-    OPTION_FAMILIAR_CONFIRMATION = 13,
-    OPTION_REGISTER_SOURCE_TWO = 14,
-    OPTION_REGISTER_SOURCE_ONE = 15,
-    OPTION_USE_MARKED = 16,
-    OPTION_SELECT_FAMILIAR_TARGET = 17,
-    OPTION_USE_SIMPLE = 18,
+    OPTION_HAVE = 2,
+    OPTION_NAME = 3,
+    OPTION_COLLAR = 4,
+    OPTION_RETURN = 5,
+    OPTION_FREE = 6,
+    OPTION_LINE_UP = 8,
+    OPTION_COMMAND = 9,
+    OPTION_EQUIPMENT = 10,
+    OPTION_TAKE_OFF = 11,
+    OPTION_HEAT_UP = 12,
+    OPTION_SELECT = 13,
+    OPTION_PICK_UP = 14,
+    OPTION_PUT_IN = 15,
+    OPTION_USE_ON_ITEM = 16,
+    OPTION_GIVE = 17,
+    OPTION_STEP = 18,
 };
 
 /* Populate the available actions for the current item and its source. */
@@ -45,79 +46,79 @@ void build_item_action_options(CachedPagedMenu *menu)
     s32 format = itemCategoryTable[menu->item->kind].name_format;
 
     bzero(menu->entry_ids, sizeof(menu->entry_ids));
-    if (format == 0) {
+    if (format == ITEM_FORMAT_PLAIN) {
         if (menu->source_mode == 2) {
-            menu->entry_ids[index++] = OPTION_REGISTER_SOURCE_TWO;
+            menu->entry_ids[index++] = OPTION_PICK_UP;
         } else if (menu->source_mode == 1) {
-            menu->entry_ids[index++] = OPTION_REGISTER_SOURCE_ONE;
+            menu->entry_ids[index++] = OPTION_PUT_IN;
         }
-        if (itemCategoryTable[menu->item->kind].records.full[menu->item->subtype].flags & 0x800) {
-            menu->entry_ids[index++] = OPTION_USE_MARKED;
+        if (itemCategoryTable[menu->item->kind].records.full[menu->item->subtype].flags & ITEM_ASKS_SECOND_ITEM) {
+            menu->entry_ids[index++] = OPTION_USE_ON_ITEM;
         } else {
             menu->entry_ids[index++] = OPTION_USE;
         }
         if (menu->source_mode != 1) {
-            menu->entry_ids[index++] = OPTION_HOLD;
+            menu->entry_ids[index++] = OPTION_HAVE;
         }
         if (read_item_category_flag_ten(menu->item)) {
-            menu->entry_ids[index++] = OPTION_DETAILS;
+            menu->entry_ids[index++] = OPTION_NAME;
         }
         if (menu_has_familiar()) {
-            menu->entry_ids[index++] = OPTION_SELECT_FAMILIAR_TARGET;
+            menu->entry_ids[index++] = OPTION_GIVE;
         }
-    } else if (format == 1) {
+    } else if (format == ITEM_FORMAT_EQUIPMENT) {
         if (menu->source_mode == 2) {
-            menu->entry_ids[index++] = OPTION_REGISTER_SOURCE_TWO;
+            menu->entry_ids[index++] = OPTION_PICK_UP;
         } else if (menu->source_mode == 1) {
-            menu->entry_ids[index++] = OPTION_REGISTER_SOURCE_ONE;
+            menu->entry_ids[index++] = OPTION_PUT_IN;
         }
-        menu->entry_ids[index++] = (menu->item->flags & ITEM_IN_USE) ? OPTION_UNEQUIP : OPTION_EQUIP;
+        menu->entry_ids[index++] = (menu->item->flags & ITEM_IN_USE) ? OPTION_TAKE_OFF : OPTION_EQUIPMENT;
         if (menu->source_mode != 1) {
-            menu->entry_ids[index++] = OPTION_HOLD;
+            menu->entry_ids[index++] = OPTION_HAVE;
         }
         if (menu_has_familiar()) {
-            menu->entry_ids[index++] = OPTION_SELECT_FAMILIAR_TARGET;
+            menu->entry_ids[index++] = OPTION_GIVE;
         }
-    } else if (format == 2) {
+    } else if (format == ITEM_FORMAT_EGG) {
         if (menu->source_mode == 2) {
-            menu->entry_ids[index++] = OPTION_REGISTER_SOURCE_TWO;
+            menu->entry_ids[index++] = OPTION_PICK_UP;
         } else if (menu->source_mode == 1) {
-            menu->entry_ids[index++] = OPTION_REGISTER_SOURCE_ONE;
+            menu->entry_ids[index++] = OPTION_PUT_IN;
         }
         if (menu->source_mode == 0) {
-            menu->entry_ids[index++] = OPTION_USE_WITH_TARGET;
+            menu->entry_ids[index++] = OPTION_HEAT_UP;
         }
         if (menu->source_mode != 1) {
-            menu->entry_ids[index++] = OPTION_HOLD;
+            menu->entry_ids[index++] = OPTION_HAVE;
         }
         if (read_item_category_flag_ten(menu->item)) {
-            menu->entry_ids[index++] = OPTION_DETAILS;
+            menu->entry_ids[index++] = OPTION_NAME;
         }
         if (menu_has_familiar()) {
-            menu->entry_ids[index++] = OPTION_SELECT_FAMILIAR_TARGET;
+            menu->entry_ids[index++] = OPTION_GIVE;
         }
-    } else if (format == 3) {
+    } else if (format == ITEM_FORMAT_FAMILIAR) {
         if (menu->source_mode == 0) {
             ActorRecord *actor = resolve_item_record_slot_value(menu->item);
             if (menu->owner_action == 1) {
-                menu->entry_ids[index++] = OPTION_CHANGE_FAMILIAR_SLOT;
+                menu->entry_ids[index++] = OPTION_COLLAR;
             } else {
-                menu->entry_ids[index++] = OPTION_FAMILIAR_CONFIRMATION;
+                menu->entry_ids[index++] = OPTION_SELECT;
             }
-            menu->entry_ids[index++] = actor->town_monster_slot >= 65 ? OPTION_DEPLOY_DUNGEON_FAMILIAR : OPTION_DEPLOY_TOWN_FAMILIAR;
+            menu->entry_ids[index++] = actor->town_monster_slot >= 65 ? OPTION_FREE : OPTION_RETURN;
             if (actor->flags14 & ACTOR_PARTY_MEMBER) {
-                menu->entry_ids[index++] = OPTION_OPEN_PARTY_MENU;
+                menu->entry_ids[index++] = OPTION_LINE_UP;
                 if (actor->flags1C & ACTOR_PLAYER_AWARE) {
-                    menu->entry_ids[index++] = OPTION_OPEN_LINKED_ACTORS;
+                    menu->entry_ids[index++] = OPTION_COMMAND;
                 }
             }
-            menu->entry_ids[index++] = OPTION_DETAILS;
+            menu->entry_ids[index++] = OPTION_NAME;
         }
-    } else if (format == 4) {
-        menu->entry_ids[0] = OPTION_USE_SIMPLE;
+    } else if (format == ITEM_FORMAT_TRAP) {
+        menu->entry_ids[0] = OPTION_STEP;
         index = 1;
     }
-    menu->entry_count = index;
+    menu->motion.entry_count = index;
 }
 
 const char *get_paged_item_action_label(s32 action)

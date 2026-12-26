@@ -52,7 +52,7 @@ void draw_sprite_list(void)
             scratch->uv_v_extent = tex_size - 1;
         }
 
-        if (sprite->flags & 1) {
+        if (sprite->flags & SPRITE_PART_FLIP_X) {
             s16 x_start;
             x_start = -sprite->offset_x;
             scratch->vertices[0].vx = scratch->vertices[2].vx = x_start;
@@ -64,7 +64,7 @@ void draw_sprite_list(void)
             scratch->vertices[1].vx = scratch->vertices[3].vx = x_start + scratch->uv_u_extent;
         }
 
-        if (sprite->flags & 2) {
+        if (sprite->flags & SPRITE_PART_FLIP_Y) {
             s16 y_start;
             y_start = -sprite->offset_y;
             scratch->vertices[0].vy = scratch->vertices[1].vy = y_start;
@@ -100,8 +100,8 @@ void draw_sprite_list(void)
             prim->tex2.bytes.v = prim->tex3.bytes.v--;
         }
 
-        setlen(prim, 9);
-        prim->color.c.code = 0x2C;
+        setlen(prim, GPU_POLY_FT4_LENGTH);
+        prim->color.c.code = GPU_POLY_FT4;
         prim->color.c.r = prim->color.c.g = prim->color.c.b = COLOR_NEUTRAL_LEVEL;
         DrawPrim(prim);
         prim++;

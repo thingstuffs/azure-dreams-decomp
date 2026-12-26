@@ -95,7 +95,7 @@ void update_timed_hop_and_landing(ActorRecord *body, ObjectPosition *motion, Spr
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             phase_anims = barong_slot_f_jump_landing_frames;
             SELECT_VIEW_FRAMES(sprite, phase_anims, actor->facing);
-            sprite->scale_y = 0xC00;
+            sprite->scale_y = ONE * 3 / 4;
             body->action_phase++;
         }
     }

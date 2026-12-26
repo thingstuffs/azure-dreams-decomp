@@ -51,7 +51,7 @@ void emit_particles_until_expired(TimedParticleEmitter *emitter, ObjectPosition 
                     ((rand() & 0x7FFF) - 0x4000) << 7;
                 particle_motion->velocity_z.v =
                     ((rand() & 0x7FFF) - 0x4000) << 7;
-                particle_motion->z.w.i -= entity_height_offsets[emitter->source->height_index] >> 1;
+                particle_motion->z.w.i -= entity_height_offsets[emitter->source->species] >> 1;
             }
         }
     }

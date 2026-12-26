@@ -14,6 +14,7 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "shared/audio_commands.h"
 
 /* Updates movement toward a target tile and advances the actor's animation state. */
 void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *stats_actor) {
@@ -27,7 +28,7 @@ void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, Sprit
         if (sprite->flags & SPRITE_ANIM_DONE) {
             launch_state = actor->action_phase;
             if (launch_state == PLAYER_HOP_BEGIN) {
-                motion->velocity_z.v = -0x100000;
+                motion->velocity_z.v = WORLD_UNITS(-16);
             } else {
                 motion_value = PLAYER_HOP_LOW_BEGIN;
                 if (launch_state != motion_value) {
@@ -44,7 +45,7 @@ void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, Sprit
             sprite->frameTable = player_height_step_frames;
             set_sprite_animation_frame(sprite, player_height_step_frames[VIEW_DIRECTION(stats_actor->facing)], 0, 1);
             actor->action_phase++;
-            play_sound_if_enabled(0x50A);
+            play_sound_if_enabled(AUDIO_JUMP);
             return;
         }
     /* fallthrough */

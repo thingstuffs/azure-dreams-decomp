@@ -15,7 +15,7 @@ s32 reserve_town_seq_when_sbs32_pad08_clear(void) {
     set_script_flag_sbs32_pad34();
     if (get_script_flag_mask(F_sbs32_pad08) == 0) {
         call_scene_service_2f4_fixed();
-        town_scene_root->services->callback_2F8(0xE, 0x200);
+        town_scene_root->services->town_seq_reserve(0xE, 0x200);
         result = 0;
     } else {
         result = 1;

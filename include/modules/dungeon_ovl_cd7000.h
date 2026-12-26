@@ -255,7 +255,7 @@ extern void *memcpy(void *, const void *, u32);
 
 
 
-s32 Control_CD(s32 event_code, void *event_data, void *payload);
+#include "modules/control_cd.h"
 
 
 

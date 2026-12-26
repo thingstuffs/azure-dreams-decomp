@@ -13,6 +13,7 @@
 #include "dungeon/player/held_item_kind_data.h"
 #include "shared/actor_status_flags.h"
 #include "shared/direction.h"
+#include "shared/audio_commands.h"
 
 /* ActorRecord.action_phase of PLAYER_STATE_PUT_DOWN. */
 enum PlayerPutDownPhase {
@@ -48,9 +49,9 @@ void update_put_down_carried_object(PlayerRecord *action, ObjectPosition *unused
                 actor->flags1C &= ~ACTOR_CARRYING;
                 get_offset_map_cell_value_and_flags(sprite->tile_x,
                     sprite->tile_y, FACING_DIRECTION(actor->facing), &query_flags);
-                event_id = 0x50C;
+                event_id = AUDIO_PUT_DOWN;
                 if (query_flags & TILE_HOVER_ONLY) {
-                    event_id = 0x517;
+                    event_id = AUDIO_SPLASH;
                 }
                 play_sound_if_enabled(event_id);
                 saved_value = (*(s32 *)&held_item_record);

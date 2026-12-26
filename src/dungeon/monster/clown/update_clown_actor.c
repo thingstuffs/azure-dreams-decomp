@@ -31,13 +31,14 @@
 #include "dungeon/effect/camera_follow.h"
 #include "dungeon/level/movement_limits.h"
 #include "engine/cd_commands.h"
+#include "shared/disc_layout.h"
 #include "dungeon/level/tile.h"
 
-ActorRecord *(*const resource16_slot0_entry0)(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) = spawn_clown_actor;
+ActorRecord *(*const resource16_slot0_entry0)(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) = spawn_clown_slot_g;
 
 /* Creates a Clown actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-ActorRecord *spawn_clown_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_clown_slot_g(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ActorRecord *result = 0;
     ObjectNodeHeader *created;
@@ -82,7 +83,7 @@ ActorRecord *spawn_clown_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spaw
                     call_a1 = position;
                     if (generate_random_value() & 1) {
                         set_or_clear_actor_status_slot(result, STATUS_SLEEP,
-                            (generate_random_value() & 0x3F) | 0x20);
+                            NEW_MONSTER_SLEEP_TIME());
                         part_b->frameTable = clown_alt_direction_frames;
                     }
                 }
@@ -389,19 +390,19 @@ void dispatch_clown_actions(ActorRecord *actor, ObjectPosition *position, Sprite
             }
 
             if (creature->action_flags & ACTOR_ACTION_PENDING) {
-                switch ((creature->action_flags & ACTOR_ACTION_CODE_MASK) - 1) {
+                switch (creature->action_flags & ACTOR_ACTION_CODE_MASK) {
 
-                case TURN_ACTION_ATTACK - 1:
-                case TURN_ACTION_SPECIAL - 1:
+                case TURN_ACTION_ATTACK:
+                case TURN_ACTION_SPECIAL:
                     if (try_clown_attack(actor, position, sprite, creature) != 0) {
                         return;
                     }
                     begin_clown_attack(actor, position, sprite, creature);
                     return;
 
-                case TURN_ACTION_COMBINED_1 - 1:
-                case TURN_ACTION_COMBINED_2 - 1:
-                case TURN_ACTION_COMBINED_3 - 1:
+                case TURN_ACTION_COMBINED_1:
+                case TURN_ACTION_COMBINED_2:
+                case TURN_ACTION_COMBINED_3:
                     {
                         ActorRecord *player;
                         s16 facing_angle;
@@ -417,19 +418,19 @@ void dispatch_clown_actions(ActorRecord *actor, ObjectPosition *position, Sprite
                     }
 
                 /* fallthrough */
-                case TURN_ACTION_WAIT - 1:
+                case TURN_ACTION_WAIT:
                     update_actor_status_and_mp(creature);
                     return;
 
-                case TURN_ACTION_ABILITY_1 - 1:
-                case TURN_ACTION_ABILITY_2 - 1:
-                case TURN_ACTION_ABILITY_3 - 1:
+                case TURN_ACTION_ABILITY_1:
+                case TURN_ACTION_ABILITY_2:
+                case TURN_ACTION_ABILITY_3:
                     begin_actor_spell_action(actor, position, sprite, clown_spell_direction_frames, dispatch_clown_actions);
                     return;
 
-                case TURN_ACTION_UNUSED - 1:
-                case TURN_ACTION_SPECIAL_2 - 1:
-                case TURN_ACTION_MOVE - 1:
+                case TURN_ACTION_UNUSED:
+                case TURN_ACTION_SPECIAL_2:
+                case TURN_ACTION_MOVE:
                 default:
                     break;
                 }
@@ -536,7 +537,7 @@ void choose_clown_move(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     ActorRecord *blocker;
 
     if ((dungeon_flags & TURN_ACTORS_DONE) || (s8)actor_data->movement_queue_state >= 0) {
-        if (actor_data->ai_mode >= 2 ||
+        if (actor_data->ai_mode >= FAMILIAR_SUPPORTS ||
             try_clown_attack(body, position, sprite, actor_data) == 0) {
             update_actor_status_and_mp(actor_data);
             return;
@@ -861,7 +862,7 @@ void finish_clown_tile_move(ActorRecord *body, ObjectPosition *motion, SpriteFra
  */
 void finish_clown_linked_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if ((update_linked_actor_motion(body, position, sprite, actor) != 0) && (check_actor_floor_trap(sprite, actor) > 0)) {
-        body->action_callback.address = &dispatch_clown_actions;
+        body->action_callback.handler = dispatch_clown_actions;
     }
 }
 
@@ -915,7 +916,6 @@ void update_overlay_object_action(ActorRecord *body, ObjectPosition *position, S
     s32 absolute_x;
     s32 y;
     s32 kind;
-    u32 kind_index;
     void *spawn;
     SpriteFrameState *record;
     s32 state;
@@ -925,24 +925,23 @@ void update_overlay_object_action(ActorRecord *body, ObjectPosition *position, S
     switch (state) {
     case ACTOR_SPELL_CAST:
         if (object->flags1C & ACTOR_PLAYER_SIDE) {
-            kind_index = (object->action_flags & ACTOR_ACTION_CODE_MASK) - 1;
-            switch (kind_index) {
-            case TURN_ACTION_COMBINED_3 - 1:
+            switch (object->action_flags & ACTOR_ACTION_CODE_MASK) {
+            case TURN_ACTION_COMBINED_3:
                 is_special = 1;
             /* fallthrough */
-            case TURN_ACTION_ABILITY_3 - 1:
+            case TURN_ACTION_ABILITY_3:
                 action_data = &object->abilities[2];
                 break;
-            case TURN_ACTION_COMBINED_2 - 1:
+            case TURN_ACTION_COMBINED_2:
                 is_special = 1;
             /* fallthrough */
-            case TURN_ACTION_ABILITY_2 - 1:
+            case TURN_ACTION_ABILITY_2:
                 action_data = &object->abilities[1];
                 break;
-            case TURN_ACTION_COMBINED_1 - 1:
+            case TURN_ACTION_COMBINED_1:
                 is_special = 1;
             /* fallthrough */
-            case TURN_ACTION_ABILITY_1 - 1:
+            case TURN_ACTION_ABILITY_1:
                 action_data = &object->abilities[0];
                 break;
             default:
@@ -979,7 +978,7 @@ void update_overlay_object_action(ActorRecord *body, ObjectPosition *position, S
                 x = record->tile_y;
                 object->target_tile_y = x;
             } else {
-                if (item_action_definitions[action_data->id].kind == SPELL_AIM_TARGET) {
+                if (spell_definitions[action_data->id].kind == SPELL_AIM_TARGET) {
                     spawn = object->target;
                     if (spawn != 0) {
                         record = NODE_HEADER(spawn)->sprite;
@@ -1416,7 +1415,7 @@ void update_clown_parent_motion(ActorRecord *body, ObjectPosition *motion, Sprit
  */
 void finish_clown_thrown_travel(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if ((update_thrown_actor_travel(body, position, sprite, actor) != 0) && (check_actor_floor_trap(sprite, actor) > 0)) {
-        body->action_callback.address = &dispatch_clown_actions;
+        body->action_callback.handler = dispatch_clown_actions;
     }
 }
 
@@ -1661,8 +1660,8 @@ void advance_clown_cd_cue_effect(ActorRecord *body, ObjectPosition *position, Sp
     /* fallthrough */
     case ACTOR_REPLACE_TURN_AND_WAIT:
         direction = VIEW_DIRECTION(actor->facing);
-        if (clown_image_load_done == 0 || direction != 2) {
-            if (direction == 2) {
+        if (clown_image_load_done == 0 || direction != VIEW_DIRECTION_FRONT) {
+            if (direction == VIEW_DIRECTION_FRONT) {
                 return;
             }
             actor->facing += ANGLE_STEP;
@@ -1670,7 +1669,7 @@ void advance_clown_cd_cue_effect(ActorRecord *body, ObjectPosition *position, Sp
         }
 
         run_cd_image_commands(clown_image_commands, &clown_image_load_done, 1);
-        sound_set_cd_cue_parameters(0, cd_cue_base, 0x04000AD4, 0x05000CC4);
+        sound_set_cd_cue_parameters(0, cd_cue_base, TOWER_SOUND_REPLACE_FROM, TOWER_SOUND_REPLACE_TO);
         Control_CD(CdlSeekL, (void *)read_stream_cue_start_offset(), NULL);
         clown_effect_load_done = 0;
         Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &clown_effect_load_done);
@@ -1753,12 +1752,12 @@ void advance_clown_cd_cue_effect(ActorRecord *body, ObjectPosition *position, Sp
         }
         body->action_timer = 0x10;
         body->action_phase++;
-        decrement_monster_entry_count(actor->species, 3);
+        decrement_monster_entry_count(actor->species, MONSTER_SLOT_FAMILIAR);
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
         unlink_entity_node(actor);
         node = NODE_HEADER(actor);
         /* Active node dispatch tests the sign bit of this callback word. */
-        *(u32 *)&node->update_callback |= 0x80000000;
+        *(u32 *)&node->update_callback |= NODE_CALLBACK_RUNS;
         return;
     case ACTOR_REPLACE_LOAD_NEW:
         actor->target = advance_staged_entity_load(sprite, actor);

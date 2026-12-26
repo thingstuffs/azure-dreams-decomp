@@ -1,3 +1,4 @@
+#include "shared/monster_ids.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
@@ -115,7 +116,7 @@ s32 advance_boss_command_stream(ActorRecord *actor, ObjectPosition *position, Sp
             SELECT_VIEW_FRAMES(entity, anim, obj->facing);
             create_ghosh_pulunpa_actor(entity->tile_x, entity->tile_y,
                 position->z.w.i);
-            retain_spawn_resource(0x15, 1);
+            retain_spawn_resource(MONSTER_PULUNPA, 1);
         }
         break;
     case 0xD8:

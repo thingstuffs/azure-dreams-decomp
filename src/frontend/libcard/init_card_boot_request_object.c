@@ -25,7 +25,7 @@ CardChooser *init_card_boot_request_object(ObjectNodeHeader *request, s32 mode) 
         node->header.flags &= ~NODE_REMOVE;
         bzero(node_data, 0x44);
     }
-    runtime_dispatch_state.flags0F |= 0x80;
+    runtime_dispatch_state.flags0F |= SCENE_RESET_LOCKED;
     card_boot_init_channel_record(node_data, request, mode);
     node->header.update_callback = card_boot_create_menu_child_panels;
     return node;

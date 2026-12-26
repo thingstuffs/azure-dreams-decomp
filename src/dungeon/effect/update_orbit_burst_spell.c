@@ -17,8 +17,9 @@
 #include "dungeon/level/movement_limits.h"
 #include "shared/audio_commands.h"
 #include "shared/direction.h"
+#include "shared/actor_property_flags.h"
 
-void update_orbit_burst_spell(OrbitBurstSpell *spell, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_rise_spell(OrbitBurstSpell *spell, ObjectPosition *motion, SpriteFrameState *sprite) {
     ActorRecord *caster = spell->effect.caster;
     ObjectPosition destination;
     SVECTOR delta;
@@ -35,7 +36,7 @@ void update_orbit_burst_spell(OrbitBurstSpell *spell, ObjectPosition *motion, Sp
     spell->timer++;
     spell->age++;
     switch (spell->effect.phase) {
-    case 0:
+    case ORBIT_BURST_BEGIN:
         spell->timer = 0;
         spell->effect.phase++;
         spell->direction = FACING_DIRECTION(caster->facing);
@@ -47,7 +48,7 @@ void update_orbit_burst_spell(OrbitBurstSpell *spell, ObjectPosition *motion, Sp
         }
         sprite->color.word = COLOR_NEUTRAL;
         /* fall through */
-    case 1:
+    case ORBIT_BURST_AT_CASTER:
         caster_node = NODE_HEADER(caster);
         if (!resolve_record_orientation_or_fallback(caster_node->sprite->source, caster_node->sprite, &delta, 0) &&
             !(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
@@ -69,7 +70,7 @@ void update_orbit_burst_spell(OrbitBurstSpell *spell, ObjectPosition *motion, Sp
             register_node(NODE_HEADER(spell), dispatch_effect_rendering);
             spell->flags |= 1;
         }
-        if (!(*spell->effect.context & 0x80)) {
+        if (!(*spell->effect.context & ACTION_SPELL_RELEASED)) {
             break;
         }
         if (caster->target) {
@@ -140,12 +141,12 @@ void update_orbit_burst_spell(OrbitBurstSpell *spell, ObjectPosition *motion, Sp
             motion->velocity_x.v = (target_position->x.v - motion->x.v) / spell->duration;
             motion->velocity_y.v = (target_position->y.v - motion->y.v) / spell->duration;
             motion->velocity_z.v = (target_position->z.v - motion->z.v) / spell->duration;
-            spell->effect.phase = 7;
+            spell->effect.phase = ORBIT_BURST_FLY_ASTRAY;
         }
         spell->timer = 0;
         spell->age = 0;
         break;
-    case 2:
+    case ORBIT_BURST_FLY:
         motion->x.w.i += motion->velocity_x.w.i;
         motion->y.w.i += motion->velocity_y.w.i;
         motion->z.w.i += motion->velocity_z.w.i;
@@ -162,7 +163,7 @@ void update_orbit_burst_spell(OrbitBurstSpell *spell, ObjectPosition *motion, Sp
             allocate_effect_at_coordinates(spell, motion);
         }
         break;
-    case 3:
+    case ORBIT_BURST_ARRIVE:
         if (spell->timer >= 16) {
             for (i = 31; i >= 0; i--) {
                 spell->orbs[i] = create_orbit_sprite_at_index(motion, i);
@@ -171,7 +172,7 @@ void update_orbit_burst_spell(OrbitBurstSpell *spell, ObjectPosition *motion, Sp
             spell->effect.phase++;
         }
         break;
-    case 4:
+    case ORBIT_BURST_ORBIT:
         if (!(spell->timer & 3)) {
             spawn_sprite_at_random_radial_offset(motion);
         }
@@ -192,21 +193,21 @@ void update_orbit_burst_spell(OrbitBurstSpell *spell, ObjectPosition *motion, Sp
             }
         }
         break;
-    case 5:
+    case ORBIT_BURST_HIT:
         if (spell->timer >= 16) {
-            apply_attack_power_and_element_effects(caster->target, 19, spell->effect.variant, 1, spell->direction << DIRECTION_SHIFT,
+            apply_attack_power_and_element_effects(caster->target, 19, spell->effect.variant, ACTOR_ELEMENT_FIRE, spell->direction << DIRECTION_SHIFT,
                                                    caster, 1);
             spell->timer = 0;
             spell->effect.phase++;
         }
         break;
-    case 6:
+    case ORBIT_BURST_WAIT_PARTS:
         if (!spell->busy) {
             g_dungeon_status.active_actor = 0;
             NODE_MARK_REMOVE(spell);
         }
         break;
-    case 7:
+    case ORBIT_BURST_FLY_ASTRAY:
         if (spell->timer < 5 && spell->timer <= spell->duration) {
             motion->x.w.i += motion->velocity_x.w.i * spell->timer;
             motion->y.w.i += motion->velocity_y.w.i * spell->timer;
@@ -238,7 +239,7 @@ void update_orbit_burst_spell(OrbitBurstSpell *spell, ObjectPosition *motion, Sp
             motion->y.w.i += motion->velocity_y.w.i;
             motion->z.w.i += motion->velocity_z.w.i;
         } else {
-            spell->effect.phase = 6;
+            spell->effect.phase = ORBIT_BURST_WAIT_PARTS;
             spell->timer = 0;
         }
         break;

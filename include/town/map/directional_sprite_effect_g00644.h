@@ -35,7 +35,7 @@ struct TownObjectRecord;
 #include "shared/sprite_source.h"
 extern SpriteSourceEntry town_directional_sprite_entries[];
 
-extern s32 directional_sprite_loop_interaction_script_pointer;
+extern u8 *directional_sprite_loop_interaction_script_pointer;
 
 
 #endif

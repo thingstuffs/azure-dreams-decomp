@@ -35,7 +35,7 @@ void create_tracked_fade_sprite(ActorRecord *owner, ObjectPosition *source_pos, 
         effect_pos->y.w.i = source_pos->y.w.i;
         effect_pos->z.w.i = source_pos->z.w.i;
         render_flags = effect->sprite;
-        render_flags->scale_x = render_flags->scale_y = 0xA00;
+        render_flags->scale_x = render_flags->scale_y = ONE * 5 / 8;
         render_flags->color.c.r = render_flags->color.c.g = render_flags->color.c.b = 0;
         render_flags->source = ghosh_tracked_fade_sprite_source;
     }

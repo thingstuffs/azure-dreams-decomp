@@ -22,20 +22,20 @@ void handle_wrapping_menu_cursor_input(WindowOverlayBody *window, ObjectPosition
     flags = runtime->pressed_buttons;
     if (flags & PAD_DOWN) {
         SD_Call(AUDIO_CURSOR_MOVE);
-        message = window->message; window->cursor_state[WINDOW_CHOICE_CURSOR]++;
-        cursor = window->cursor_state[WINDOW_CHOICE_CURSOR];
+        message = window->message; window->head.child_state[WINDOW_CHOICE_CURSOR]++;
+        cursor = window->head.child_state[WINDOW_CHOICE_CURSOR];
         selection = cursor % (u32)message->choice_count;
-        window->cursor_state[WINDOW_CHOICE_CURSOR] = selection;
+        window->head.child_state[WINDOW_CHOICE_CURSOR] = selection;
     } else if (flags & PAD_UP) {
         SD_Call(AUDIO_CURSOR_MOVE);
         message = window->message;
-        cursor = window->cursor_state[WINDOW_CHOICE_CURSOR] + message->choice_count;
+        cursor = window->head.child_state[WINDOW_CHOICE_CURSOR] + message->choice_count;
         cursor -= 1;
-        window->cursor_state[WINDOW_CHOICE_CURSOR] = cursor;
+        window->head.child_state[WINDOW_CHOICE_CURSOR] = cursor;
         wrap_message = window->message;
-        cursor = window->cursor_state[WINDOW_CHOICE_CURSOR];
+        cursor = window->head.child_state[WINDOW_CHOICE_CURSOR];
         selection = cursor % (u32)wrap_message->choice_count;
-        window->cursor_state[WINDOW_CHOICE_CURSOR] = selection;
+        window->head.child_state[WINDOW_CHOICE_CURSOR] = selection;
     }
     if (runtime->pressed_buttons & PAD_CROSS) {
         confirm_menu_choice(window, position, sprite);

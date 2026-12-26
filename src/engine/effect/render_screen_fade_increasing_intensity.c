@@ -25,11 +25,11 @@ s16 render_screen_fade_increasing_intensity(TransitionSlot *fade)
     main_state = &g_game_work;
     poly = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = poly + 1;
-    blend_mode = 1;
+    blend_mode = BLEND_RATE_ADD;
     if (fade->blend_mode == 0) {
-        blend_mode = 2;
+        blend_mode = BLEND_RATE_SUBTRACT;
     }
-    SetDrawMode(tpage, 0, 0, GetTPage(0, blend_mode, 0, 0) & 0xFFFF, 0);
+    SetDrawMode(tpage, 0, 0, GetTPage(TEXTURE_4BIT, blend_mode, 0, 0) & 0xFFFF, 0);
     elapsed = fade->elapsed_frames;
     duration = fade->param;
     if (elapsed > duration) {

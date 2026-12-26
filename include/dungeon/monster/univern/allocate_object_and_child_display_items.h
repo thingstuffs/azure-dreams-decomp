@@ -25,5 +25,5 @@ extern u8 univern_slot_f_sleep_direction_frames[];
 
 /* Allocates and initializes an object and its child display items. */
 
-struct ActorRecord *allocate_object_and_child_display_items(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_univern_slot_f(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 #endif

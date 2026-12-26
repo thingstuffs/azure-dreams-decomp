@@ -29,7 +29,7 @@ void dreamin_object_callback(void *body, struct ObjectPosition *position, struct
 void dreamin_slot_f_action_callback(ActorRecord *body, ObjectPosition *position,
                                     struct SpriteFrameState *sprite, ActorRecord *actor);
 
-struct ActorRecord *spawn_dreamin_in_slot_f(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_dreamin_slot_f(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void begin_dreamin_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 struct ActorRecord *spawn_dreamin_slot_a(s16 spawn_flags, s16 spawn_x, s16 spawn_y, s16 initial_value);

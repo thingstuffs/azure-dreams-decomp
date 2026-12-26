@@ -25,7 +25,7 @@ s32 sprite_command_depth_scale = 0;
 /* Processes unflagged entries across groups until the stop condition or end of the chain. */
 
 /* Projects unhidden sprite groups until the chain ends or the frame packet arena overflows. */
-s32 project_sprite_chain(void *group_data, ObjectPosition *position, SpriteFrameState *sprite, s32 unused)
+s32 project_sprite_chain(void *group_data, ObjectPosition *position, SpriteFrameState *sprite)
 {
     void *current_data = group_data;
     SpriteFrameState *current_entry = sprite;
@@ -53,9 +53,6 @@ s32 project_sprite_chain(void *group_data, ObjectPosition *position, SpriteFrame
     }
 }
 
-/* The attachment callback as this renderer calls it: its result is read as a word (positive: the physical
- * address of the command to resume at; otherwise the next free packet). */
-typedef s32 (*SpritePartCallbackWord)(void *, ObjectPosition *, SpriteFrameState *, SpritePartCommand *, SpriteQuadPacket *);
 
 
 /* Project sprite commands and link visible textured quads into the ordering table. */
@@ -68,7 +65,7 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
     SpriteQuadPacket *packet;
     SpritePartCommand *command;
     u32 sort_depth;
-    s32 callback_result;
+    void *callback_result;
     s32 rotation_y;
     u8 uv_start;
     u8 uv_extent;
@@ -123,7 +120,7 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
         scratch->sprite_flags = sprite->flags;
 
         do {
-            if (!(command->flags & 0x20)) {
+            if (!(command->flags & SPRITE_PART_CALLBACK)) {
                 uv_start = command->data.texture.u0;
                 scratch->uv_u_start = uv_start;
                 uv_extent = command->data.texture.width;
@@ -140,7 +137,7 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
                     scratch->uv_v_extent = uv_extent - 1;
                 }
 
-                if ((command->flags ^ scratch->sprite_flags) & 1) {
+                if ((command->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_X) {
                     scratch->vertices[0].vx = scratch->vertices[2].vx = -command->offset_x - scratch->extent_x;
                     scratch->vertices[1].vx = scratch->vertices[3].vx = scratch->vertices[0].vx - scratch->uv_u_extent;
                 } else {
@@ -148,7 +145,7 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
                     scratch->vertices[1].vx = scratch->vertices[3].vx = scratch->vertices[0].vx + scratch->uv_u_extent;
                 }
 
-                if ((command->flags ^ scratch->sprite_flags) & 2) {
+                if ((command->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_Y) {
                     scratch->vertices[0].vy = scratch->vertices[1].vy = scratch->vertex_y_offset + (-command->offset_y - scratch->extent_y);
                     scratch->vertices[2].vy = scratch->vertices[3].vy = scratch->vertices[0].vy - scratch->uv_v_extent;
                 } else {
@@ -174,7 +171,7 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
                     SPRITE_ON_SCREEN(packet->x1, packet->y1) |
                     SPRITE_ON_SCREEN(packet->x2, packet->y2) |
                     SPRITE_ON_SCREEN(packet->x3, packet->y3)) {
-                    packet->tag.len = 9;
+                    packet->tag.len = GPU_POLY_FT4_LENGTH;
                     sprite->flags &= ~SPRITE_OFFSCREEN;
 
                     scratch->uv_u_extent += scratch->uv_u_start;
@@ -182,7 +179,7 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
                         (scratch->uv_v_extent + scratch->uv_v_start) << 8;
                     scratch->uv_v_start <<= 8;
 
-                    if (scratch->sprite_flags & 0x100) {
+                    if (scratch->sprite_flags & SPRITE_OWN_CLUT) {
                         packet->tex0.halves.attr = sprite->clut;
                     } else {
                         packet->tex0.halves.attr = sprite->clut + command->clut;
@@ -190,7 +187,7 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
                     packet->tex0.halves.uv = scratch->uv_v_start + scratch->uv_u_start;
                     packet->tex1.halves.uv = scratch->uv_v_start + scratch->uv_u_extent;
                     if (sprite->tpage_abr != 0) {
-                        packet->tex1.halves.attr = sprite->tpage_abr + (command->tpage & 0xFF9F);
+                        packet->tex1.halves.attr = sprite->tpage_abr + (command->tpage & ~BLEND_MASK);
                     } else {
                         packet->tex1.halves.attr = command->tpage;
                     }
@@ -211,11 +208,11 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
                     }
 
                     sprite->color.c.code = command->code;
-                    if (scratch->sprite_flags & 8) {
-                        if (scratch->sprite_flags & 4) {
-                            sprite->color.c.code |= 2;
+                    if (scratch->sprite_flags & SPRITE_SET_SEMI_TRANS) {
+                        if (scratch->sprite_flags & SPRITE_SEMI_TRANS) {
+                            sprite->color.c.code |= GPU_CODE_SEMI_TRANS;
                         } else {
-                            sprite->color.c.code &= 0xFD;
+                            sprite->color.c.code &= ~GPU_CODE_SEMI_TRANS;
                         }
                     }
                     packet->color.word = sprite->color.word;
@@ -230,12 +227,14 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
                     packet++;
                 }
             } else {
-                SpritePartCallbackWord callback = (SpritePartCallbackWord)command->data.callback;
+                SpritePartCallback callback = command->data.callback;
                 if (callback != 0) {
                     scratch->depth_offset = scratch->sort_depth;
                     callback_result = callback(context, position, sprite, command, packet);
-                    if (callback_result > 0) {
-                        command = (SpritePartCommand *)(callback_result | 0x80000000U);
+                    /* A positive result is the physical address of the command to go on at, any other the next packet
+                     * (SpritePartCallback). */
+                    if ((s32)callback_result > 0) {
+                        command = (SpritePartCommand *)((u32)callback_result | 0x80000000U);
                     } else {
                         packet = (SpriteQuadPacket *)callback_result;
                     }

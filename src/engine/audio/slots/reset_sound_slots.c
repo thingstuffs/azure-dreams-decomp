@@ -20,7 +20,7 @@ void reset_sound_slots(void)
 
     for (i = 0; i < 16; i++) {
         audio_sequence_slots[i].sequence_id = -1;
-        audio_sequence_slots[i].state = 0;
+        audio_sequence_slots[i].state = SEQUENCE_SLOT_FREE;
         audio_sequence_slots[i].right_gain = 0x7F;
         audio_sequence_slots[i].left_gain = 0x7F;
         audio_ram_blocks[i].size = 0;

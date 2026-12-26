@@ -23,5 +23,5 @@ extern u8 clown_slot_f_sleep_direction_frames[];
 /* Allocate and initialize an object with its placement, flags, and runtime state. */
 
 struct ActorRecord;
-struct ActorRecord *create_flagged_actor_object(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_clown_slot_f(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 #endif

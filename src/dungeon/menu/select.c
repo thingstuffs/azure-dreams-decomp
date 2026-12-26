@@ -45,6 +45,7 @@ enum SelectionShadeState {
 #include "sdk/libgpu_types.h"
 #include "shared/action_log_codes.h"
 #include "shared/audio_commands.h"
+#include "shared/dungeon_floor.h"
 #include "shared/monster_ids.h"
 #include "sdk/libgpu_packets.h"
 /* Eases the selection sprite toward the selected entry, advances its animation, and toggles visibility
@@ -367,7 +368,7 @@ void update_directional_object_fade(DirectionalPreview *state_arg, ObjectPositio
 void update_preview_monster_fade(SelectionPreview *object_arg, ObjectPosition *position_arg, SpriteFrameState *sprite_arg) {
     s16 move_ticks;
     s32 start_y;
-    s32 draw_scale;
+    s32 facing;
     s32 direction;
     s8 fade_out_ticks;
     u16 saved_render_value;
@@ -399,7 +400,7 @@ void update_preview_monster_fade(SelectionPreview *object_arg, ObjectPosition *p
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
         object->fade_ticks = 8;
-        object->draw_scale = 0x400;
+        object->facing = 0x400;
         direction = (GAME_STATE->familiar_direction[object->slot] + 2) & DIRECTION_MASK;
         position->x.w.i = direction_x_offsets[direction];
         start_y = direction_y_offsets[direction];
@@ -469,10 +470,10 @@ void update_preview_monster_fade(SelectionPreview *object_arg, ObjectPosition *p
     position->x.w.i += 0x100;
     position->y.w.i += 0x100;
     if (selection_blink_target[0] == object->slot) {
-        draw_scale = ((*selection_blink_timer) << 9) + 0x400;
-        object->draw_scale = draw_scale;
+        facing = ((*selection_blink_timer) << 9) + 0x400;
+        object->facing = facing;
     } else {
-        object->draw_scale = 0x400;
+        object->facing = 0x400;
     }
     object->draw(motion, position, sprite, motion);
     position->x.w.i -= 0x100;
@@ -612,7 +613,7 @@ void update_selection_menu_controller(SelectionController *controller)
         if (source == NULL) {
             continue;
         }
-        species = 0x1E;
+        species = MONSTER_MANOEVA;
         if (!(source->flags14 & ACTOR_STAND_IN)) {
             species = source->species;
         }
@@ -620,15 +621,15 @@ void update_selection_menu_controller(SelectionController *controller)
             species = (u16)source->tail.scratch.common.unk_A8;
         }
         set_troll_spawn_variant_code(source);
-        if (GAME_STATE->dungeon_mode_state == 1 && species == 2) {
-            species = 0x39;
+        if (GAME_STATE->dungeon_mode_state == DUNGEON_MODE_FIRST_VISIT && species == MONSTER_KEWNE) {
+            species = MONSTER_KEWNE_FIRST_VISIT;
         }
 
         factory = load_monster_code_module(species, find_or_retain_sprite_resource_slot(species, 3), 1);
         drain_cd_command_queue();
         entity = factory(1, 0, 0, source->ground_height);
-        if (GAME_STATE->dungeon_mode_state == 1 && species == 0x39) {
-            species = 2;
+        if (GAME_STATE->dungeon_mode_state == DUNGEON_MODE_FIRST_VISIT && species == MONSTER_KEWNE_FIRST_VISIT) {
+            species = MONSTER_KEWNE;
         }
 
         if (entity == NULL) {

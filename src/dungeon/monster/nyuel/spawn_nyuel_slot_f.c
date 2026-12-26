@@ -36,30 +36,30 @@ ActorRecord *spawn_nyuel_slot_f(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_hei
         secondary = result;
 
         if ((flags & 3) == 1) {
-            result->action_callback.address = func_8016AE9C;
+            result->action_callback.handler = func_8016AE9C;
             result->flags14 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
             result->flags1C |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
-            part_b->frameTable = func_8016EED8;
+            part_b->frameTable = nyuel_slot_f_direction_frames;
         } else {
             if ((flags & 3) >= 2) {
-                result->action_callback.address = func_8016AE9C;
+                result->action_callback.handler = func_8016AE9C;
                 result->flags14 |= ACTOR_CLASS_ENABLED;
                 result->flags1C |= ACTOR_PLAYER_SIDE;
-                part_b->frameTable = func_8016EED8;
+                part_b->frameTable = nyuel_slot_f_direction_frames;
             } else {
                 if ((flags & -4) == 0) {
                     if ((result->flags14 & ACTOR_RESIST_SLEEP) == 0) {
                         if ((generate_random_value() & 1) != 0) {
                             set_or_clear_actor_status_slot(result, STATUS_SLEEP,
                                           (generate_random_value() & 0x3F) | 0x20);
-                            part_b->frameTable = func_8016EF00;
+                            part_b->frameTable = nyuel_slot_f_sleep_direction_frames;
                         }
                     }
-                    secondary->action_callback.address = func_8016AE9C;
-                    part_b->frameTable = func_8016EED8;
+                    secondary->action_callback.handler = func_8016AE9C;
+                    part_b->frameTable = nyuel_slot_f_direction_frames;
                 } else {
-                    result->action_callback.address = func_8016AE9C;
-                    part_b->frameTable = func_8016EED8;
+                    result->action_callback.handler = func_8016AE9C;
+                    part_b->frameTable = nyuel_slot_f_direction_frames;
                 }
             }
         }

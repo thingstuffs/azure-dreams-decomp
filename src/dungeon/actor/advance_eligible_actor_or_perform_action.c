@@ -47,7 +47,7 @@ u32 advance_eligible_actor_or_perform_action(ActorRecord *actor, s16 action_arg_
 
     if (actor->flags14 & ACTOR_PARTY_MEMBER) {
         state_index = actor->ai_mode;
-        if ((state_index != 4) && (actor->species != 0)) {
+        if ((state_index != FAMILIAR_STANDS) && (actor->species != 0)) {
             actor->ai_mode = state_index + 1;
             state_index = find_linked_object_slot_index(actor);
             if (state_index >= 0) {

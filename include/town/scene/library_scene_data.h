@@ -9,7 +9,7 @@ extern s32 *library_active_object_sets;
 
 extern ScenePositionEntry library_mia_bikou_position_entries;
 extern ScenePositionEntry library_active_entry_response_entries[];
-extern s32 library_lookup_context;
+extern s16 library_lookup_context[];
 extern ScenePositionEntry library_conditional_response_entries;
 extern s32 library_entry_flag_response;
 extern ScenePositionEntry library_request_flag_response_entries[];

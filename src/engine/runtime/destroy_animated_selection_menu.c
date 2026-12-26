@@ -11,17 +11,15 @@
 /* Releases the menu's entry objects and asks for its removal, if there is a menu. */
 void destroy_animated_selection_menu(ObjectNodeHeader *entity)
 {
-    s32 handle_index;
-    ObjectNodeHeader **entry;
+    s32 index;
+    AnimatedSelectionMenuBody *menu;
 
     if (entity != 0) {
-        handle_index = 0;
-        entry = NODE_BODY(entity);
-        for (; handle_index < 3; handle_index++) {
-            if (entry[1] != 0) {
-                release_menu_entry_object(entry[1]);
+        menu = NODE_BODY(entity);
+        for (index = 0; index < 3; index++) {
+            if (menu->entries[index] != 0) {
+                release_menu_entry_object(menu->entries[index]);
             }
-            entry++;
         }
         entity->flags |= NODE_REMOVE;
         object_removal_flags |= OBJECT_REMOVE_PENDING;

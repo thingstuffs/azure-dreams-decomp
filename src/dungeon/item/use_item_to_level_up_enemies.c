@@ -28,7 +28,7 @@ struct DroppedObjectMotionBody;
 
 
 /* Applies an action to the target or eligible list nodes and updates action state. */
-s32 use_item_to_level_up_eligible_actors(ActorRecord *target, DungeonItemEntry *action_id, s16 action_type,
+s32 use_item_to_level_up_enemies(ActorRecord *target, DungeonItemEntry *action_id, s16 action_type,
     struct DroppedObjectMotionBody *action_param)
 {
     ActorRecord *head;
@@ -46,7 +46,7 @@ s32 use_item_to_level_up_eligible_actors(ActorRecord *target, DungeonItemEntry *
 
     if ((u32)target < KSEG1_BASE) {
         display_actor_item_status_message(target, action_id);
-        if (feed_actor_restore_mp(target, entity_action_selectors[target->species] & 3, action_id) == 0) {
+        if (feed_actor_restore_mp(target, entity_action_selectors[target->species] & FEED_GAIN_MASK, action_id) == 0) {
             place_actor_item(target, action_id);
             return 1;
         }

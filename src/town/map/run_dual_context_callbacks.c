@@ -30,7 +30,7 @@ void run_dual_context_callbacks(void)
     }
 
     update_view_gray_level();
-    if (map_runtime_state.scene_selector != 0xC) {
+    if (map_runtime_state.scene_selector != SCENE_PLACE) {
         if ((town_view_triplet_source->y >> 16) < 0x600) {
             map_wide_culling[0] = 1;
             return;

@@ -2,6 +2,7 @@
 #include "town/shop/monster_status_idle.h"
 #include "town/shop/monster_status_initialization_g00634.h"
 #include "dungeon/menu_cache.h"
+#include "engine/menu/animated_selection_body.h"
 #include "dungeon/menu_cache_stats.h"
 #include "engine/resource.h"
 #include "slus.h"
@@ -129,10 +130,10 @@ void initialize_status_state(ShopFirstCallbackObject *state, ActorRecord *actor,
     queue_monster_status_reload(state);
 }
 
-void change_status_display_target(ObjectNodeHeader *object, ActorRecord *actor, s16 slot_index)
+void change_status_display_target(AnimatedSelectionEntry *entry, ActorRecord *actor, s16 slot_index)
 {
-    if (object != 0) {
-        ShopFirstCallbackObject *state = NODE_BODY(object);
+    if (entry != 0) {
+        ShopFirstCallbackObject *state = NODE_BODY(entry);
 
         release_status_entries(state->parts);
         state->slot_index = slot_index;

@@ -12,10 +12,10 @@ CollisionBounds *get_transform_entry_by_index(s32 entry_index) {
 
 /* Sets the motion page and updates the object state and orientation. */
 void update_transform_motion_page(TownObjectRecord *object_data, ObjectPosition *motion) {
-    if (map_runtime_state.scene_selector == 12 && map_runtime_state.map_index == 23) {
-        motion->z.v = -0xA00000;
+    if (map_runtime_state.scene_selector == SCENE_PLACE && map_runtime_state.map_index == 23) {
+        motion->z.v = WORLD_UNITS(-160);
     } else {
-        motion->z.v = -0x200000;
+        motion->z.v = WORLD_UNITS(-32);
     }
     init_scene_node_mode_1(&object_data->collider.head, motion, get_transform_entry_by_index(0));
     object_data->state_callback = update_transform_state_value;

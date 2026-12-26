@@ -7,7 +7,7 @@
 
 
 /* Select a result and override it when condition 12 is active. */
-void *select_data_with_table_override(TownObjectSet *selection_value, s32 unused, s32 selection_mode) {
+void *select_data_with_table_override(SceneObjectSet *selection_value, s32 unused, s32 selection_mode) {
     void *result;
 
     result = apply_entry_position(&sbs17_choice_position_entries[1], sbs17_choice_position_flags, selection_value, selection_mode);

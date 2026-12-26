@@ -20,13 +20,13 @@ void init_unit_scale_record(WindowModel *model, WindowModel *parent) {
     model->translation_x = 0;
     model->translation_y = 0;
     model->translation_z = 0;
-    model->matrix.rotation_row0_xy = 0;
-    model->matrix.rotation_row0_z_row1_x = 0;
-    model->matrix.rotation_row1_yz = 0;
-    model->matrix.rotation_row2_xy = 0;
-    model->matrix.rotation_row2_z_pad = 0;
-    model->matrix.translation_x = 0;
-    model->matrix.translation_y = 0;
-    model->matrix.translation_z = 0;
+    model->matrix.words.rotation_row0_xy = 0;
+    model->matrix.words.rotation_row0_z_row1_x = 0;
+    model->matrix.words.rotation_row1_yz = 0;
+    model->matrix.words.rotation_row2_xy = 0;
+    model->matrix.words.rotation_row2_z_pad = 0;
+    model->matrix.words.translation_x = 0;
+    model->matrix.words.translation_y = 0;
+    model->matrix.words.translation_z = 0;
     model->ordering_depth = 0;
 }

@@ -16,7 +16,7 @@
 #include "engine/graphics/sprite_animation.h"
 #include "dungeon/effect/sprite/shared_entries.h"
 #include "dungeon/effect/sprite/timed_projectile_entries.h"
-void run_timed_sprite_projectile(TimedSpriteSpellBody *, ObjectPosition *, SpriteFrameState *);
+void update_brid_spell(TimedSpriteSpellBody *, ObjectPosition *, SpriteFrameState *);
 s32 draw_animated_projectile_quads(TimedSpriteSpellBody *, ObjectPosition *);
 void update_timed_sprite_effect(ProjectileParticle *, ObjectPosition *, SpriteFrameState *);
 #endif

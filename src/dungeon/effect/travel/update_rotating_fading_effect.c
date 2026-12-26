@@ -8,9 +8,10 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/effect/travel.h"
 #include "dungeon/level/movement_limits.h"
+#include "shared/actor_property_flags.h"
 #include "dungeon/actor.h"
 
-void (*const dungeon_ovl_18ca83c_entry)(TargetTravelStatusBody *effect, ObjectPosition *motion, SpriteFrameState *appearance) = advance_target_travel_effect;
+void (*const dungeon_ovl_18ca83c_entry)(TargetTravelStatusBody *effect, ObjectPosition *motion, SpriteFrameState *appearance) = update_deheal_spell;
 
 /* Adds a random actor value delta with an optional eighth bonus, clamps it, displays a popup, and
    applies it. */
@@ -18,7 +19,7 @@ void apply_large_random_value_gain(ActorRecord *target, s32 amount_input, ActorR
     s32 base_amount;
     s32 adjusted_amount;
 
-    if (try_trigger_target_record_effect(target, 2, owner) == 0) {
+    if (try_trigger_target_record_effect(target, ACTOR_ELEMENT_WATER, owner) == 0) {
         base_amount = get_random_scaled_value(amount_input & 0xFF) + 16;
         adjusted_amount = base_amount;
         if (target->hp & 2) {
@@ -212,7 +213,7 @@ enum TargetTravelSpellPhase {
 
 /* Moves an effect toward an actor or terrain endpoint, creates 32 linked particles, and handles
    completion. */
-void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_deheal_spell(TargetTravelStatusBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     ObjectPosition fallback;
     SVECTOR offset;
     ObjectPosition *destination;
@@ -255,7 +256,7 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
         } else {
             motion->z.w.i -= 0x40;
         }
-        if (!(*effect->spell.context & 0x80)) {
+        if (!(*effect->spell.context & ACTION_SPELL_RELEASED)) {
             effect->active_children = 0;
             return;
         }

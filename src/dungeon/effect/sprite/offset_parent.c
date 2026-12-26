@@ -49,7 +49,7 @@ loop:
     }
 
     width = screen_points[0].vy - screen_points[1].vy;
-    if (ordering_index < 0x1E0U) {
+    if (ordering_index < GPU_ORDER_DEPTH_LIMIT) {
         state = work->draw_buffer;
         slot = state->packetCursor;
         state->packetCursor = slot + 1;
@@ -58,7 +58,7 @@ loop:
         *(u32 *)&primitive->r0 = 0x00C0C0C0;
         SetPolyFT4(primitive);
         SetSemiTrans(primitive, 1);
-        primitive->tpage = GetTPage(0, 1, 0x2C0, 0x100);
+        primitive->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x2C0, 0x100);
         primitive->clut = GetClut(0x20, 0x1F8);
 
         projection_outputs[0] = width >> 1;

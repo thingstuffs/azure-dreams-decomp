@@ -21,6 +21,32 @@ typedef struct ActorItemActionEffectBody {
 } ActorItemActionEffectBody;
 
 /* The dark spot that turns on the floor while U-Boat is submerged: phase, fade timer and the actor it follows. */
+/* UBoatDarkSpotBody.phase of update_u_boat_dark_spot. */
+enum UBoatDarkSpotPhase {
+    U_BOAT_SPOT_APPEAR = 0,
+    U_BOAT_SPOT_STAY = 1, /* until the U-Boat surfaces, is called back or goes */
+    U_BOAT_SPOT_FADE = 2,
+    U_BOAT_SPOT_FADE_TO_SIZE = 3, /* the same, with the size of its owner */
+};
+
+/* UBoatDarkSpotBody.phase of update_u_boat_scouting_dark_spot. */
+enum UBoatScoutingSpotPhase {
+    U_BOAT_SCOUT_SPOT_APPEAR = 0,
+    U_BOAT_SCOUT_SPOT_STAY = 1, /* until the scouting ends */
+    U_BOAT_SCOUT_SPOT_RETURN = 2, /* appears again where the U-Boat started */
+    U_BOAT_SCOUT_SPOT_FADE = 3, /* and is removed */
+    U_BOAT_SCOUT_SPOT_LEAVE = 4, /* fades where the U-Boat stopped */
+    U_BOAT_SCOUT_SPOT_WAIT = 5, /* before RETURN */
+};
+
+/* tail.scratch.u_boat.phase of update_u_boat_wall_following: the way of the submerged U-Boat along the walls. */
+enum UBoatWallPhase {
+    U_BOAT_WALL_SEARCH = 0, /* turns to a side with a wall; if there is none, drives on until one stands in the way */
+    U_BOAT_WALL_FOLLOW = 1, /* with the wall at its left side */
+    U_BOAT_WALL_STOP = 2, /* at once, when it leaves the screen */
+    U_BOAT_WALL_FINISH = 3, /* after 300 ticks, or when it comes back to a place where it was */
+};
+
 typedef struct UBoatDarkSpotBody {
     u8 pad_00[0x2C];
     s16 phase;

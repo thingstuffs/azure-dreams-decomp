@@ -1,0 +1,10 @@
+{
+  "schema": "azure-clean.linklist.v0",
+  "image": "town/ll34_832ad4_a07002d4",
+  "container": "town",
+  "foff": "0x832AD4",
+  "size": "0x30",
+  "vma": "0xA07002D4",
+  "evidence": "config/overlays/town.rowbase.jsonl:placement review",
+  "entries": []
+}

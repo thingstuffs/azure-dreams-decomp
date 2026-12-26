@@ -2,9 +2,9 @@
 #define TOWN_OVL_6490C0_H
 #include "common.h"
 
-struct TownObjectSet;
+struct SceneObjectSet;
 
-void *apply_uncle_house_entry(struct TownObjectSet *, s32, s32);
+void *apply_uncle_house_entry(struct SceneObjectSet *, s32, s32);
 
 extern s32 scene_dispatch_first_response_entries[];
 #endif

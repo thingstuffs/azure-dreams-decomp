@@ -54,3 +54,9 @@ executable points to the first. No caller was found here either.
 `stale_images/intervals.json` lists ranges that hold old copies: town code and pieces of a disc formatter inside
 the dungeon file, and a piece of MAIN inside the town file. Four of its entries are compiled data of the scene images around
 them, listed for completeness and not counted as leftovers.
+
+The town code stands at the same offsets in both files, each piece up to the end of a sector: the build left it there when
+it wrote a shorter dungeon part over an older file. For the seven pieces between 0xBDD4 and 0x4E000 and at 0x8EB154, a
+search of the dungeon file and the executable found no call, stored address or load record that enters them. It did not
+cover packed tables, compressed data or addresses made at run time. Where the town has the same routine at the same
+address, one source file serves both, and the link lists place the dungeon copy from it.

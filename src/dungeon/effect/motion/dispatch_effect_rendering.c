@@ -10,19 +10,19 @@
 s32 dispatch_effect_rendering(OrbitBurstSpell *spell, s32 position, s32 render_param)
 {
     switch (spell->effect.phase) {
-    case 3:
+    case ORBIT_BURST_ARRIVE:
         draw_concentric_effect_layers(spell, position, render_param);
         return 0;
-    case 4:
+    case ORBIT_BURST_ORBIT:
         draw_static_cylinder_pair(spell, position, render_param);
         return 0;
-    case 5:
+    case ORBIT_BURST_HIT:
         draw_counter_rotating_cylinders(spell, position, render_param);
         return 0;
-    case 6:
-    case 2:
-    case 1:
-    case 0:
+    case ORBIT_BURST_WAIT_PARTS:
+    case ORBIT_BURST_FLY:
+    case ORBIT_BURST_AT_CASTER:
+    case ORBIT_BURST_BEGIN:
     default:
         return 0;
     }

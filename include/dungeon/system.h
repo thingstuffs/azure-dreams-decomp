@@ -26,7 +26,7 @@ typedef struct GrayscaleRampBody {
 } GrayscaleRampBody;
 void *create_fullscreen_grayscale_ramp(s16 initialValue);
 void decrement_bounded_counter(void);
-void display_fixed_item_action_message(void);
+void display_trap_did_not_work_message(void);
 struct ActorRecord;
 struct DungeonItemEntry;
 struct ObjectNodeHeader;
@@ -60,7 +60,7 @@ void *allocate_item_object(struct ObjectNodeHeader *owner, s32 callback_context,
 s32 check_action_boundary_and_set_flag(void);
 void *create_item_view(struct ObjectNodeHeader *owner, s32 related_context, s32 mode, struct DungeonItemEntry *item, char *item_text);
 s32 find_table_value_index(struct DungeonItemEntry *target_entry);
-s16 has_recorded_value_pair(s32 highByte, s32 lowByte);
+s16 player_has_item(s32 item_kind, s32 item_id);
 s32 release_entity_slot_and_update_flags(struct DungeonItemEntry *handle, s32 extra_cleanup);
 void load_indexed_item_module(s32 entry_index);
 
@@ -74,31 +74,6 @@ extern s32 (*release_entity_mode_callbacks[])(struct ObjectNodeHeader *owner, s3
 s16 count_floor_items_at_tile(s16 first_key, s16 second_key);
 s16 find_slot_by_item_group(struct ActorRecord *actor, s16 ability_id);
 s32 get_random_scaled_value(s16 input_value);
-
-typedef s32 (*IndexedCallback)(void *, s32);
-
-typedef struct IndexedCallbackEntry {
-    IndexedCallback callback;
-    u8 pad_04[12];
-} IndexedCallbackEntry;
-
-/* Both arguments are delivered to the same service in order. */
-typedef struct CallbackArgumentPair {
-    s16 first;
-    s16 second;
-} CallbackArgumentPair;
-
-/* The callback table and flag pairs of one object set. */
-typedef struct CallbackSequence {
-    u8 pad00[0x10];
-    IndexedCallbackEntry *callbacks;
-    CallbackArgumentPair *pairs;
-    u8 pad18[2];
-    s16 pair_count;
-} CallbackSequence;
-s32 run_callbacks_until_zero_result(CallbackSequence *object);
-
-void dispatch_packed_value_pairs(CallbackArgumentPair *pairs, s32 pairCount);
 
 char *select_status_text(struct ActorRecord *actor);
 
@@ -122,7 +97,7 @@ struct SinePulseBody;
 
 void *create_textured_ellipse_effect(ObjectPosition *position, ActorRecord *state_value);
 
-s16 count_matching_packed_entity_keys(s32 high_byte, s32 low_byte);
+s16 count_carried_items(s32 item_kind, s32 item_id);
 
 void save_or_restore_random_seed(s32 save_seed);
 

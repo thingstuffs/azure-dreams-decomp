@@ -74,10 +74,10 @@ void card_boot_update_save_slot_menu_input(CardSaveMenuBody *menu)
 
     status = card_boot_debounce_card_status_events();
     no_op_card_stub();
-    if (status == 0) {
+    if (status == CARD_STATUS_PENDING) {
         return;
     }
-    if (status == 1) {
+    if (status == CARD_STATUS_READY) {
         return;
     }
 

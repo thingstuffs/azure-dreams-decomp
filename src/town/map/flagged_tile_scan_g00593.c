@@ -68,8 +68,8 @@ s16 count_flagged_cells_in_opposite_directions(s32 dir, s16 start_x, s16 start_y
         if (fwd_blocked == 0) {
             cell = &cells[fwd_x + (fwd_y << grid->shiftX)];
             flags = *cell;
-            if (flags & 0x8000) {
-                *cell = flags | 0x4000;
+            if (flags & TOWN_CELL_CAN_FADE) {
+                *cell = flags | TOWN_CELL_SEE_THROUGH;
                 append_valid_key_pair((u16)fwd_x, (u16)fwd_y, flags);
                 fwd_count++;
                 /* BYTES: The Y steps follow the X steps; the element (dir_step_x + 8)[forward_dir] scales the index again in the loop. */
@@ -88,8 +88,8 @@ s16 count_flagged_cells_in_opposite_directions(s32 dir, s16 start_x, s16 start_y
         if (rev_blocked == 0) {
             cell = &cells[rev_x + (rev_y << grid->shiftX)];
             flags = *cell;
-            if (flags & 0x8000) {
-                *cell = flags | 0x4000;
+            if (flags & TOWN_CELL_CAN_FADE) {
+                *cell = flags | TOWN_CELL_SEE_THROUGH;
                 append_valid_key_pair((u16)rev_x, (u16)rev_y, flags);
                 rev_count++;
                 reverse = reverse_dir;
@@ -119,7 +119,7 @@ s32 count_flagged_tiles_along_direction(s16 direction, s16 start_x, s16 start_y)
     }
     do {
         cell = &cells[x + (y << map->shiftX)];
-        if (*cell & 0x8000) {
+        if (*cell & TOWN_CELL_CAN_FADE) {
             flagged_count++;
             if (count_flagged_cells_in_opposite_directions(direction, x, y) >= 2) {
                 break;
@@ -138,7 +138,7 @@ s32 count_flagged_tiles_along_direction(s16 direction, s16 start_x, s16 start_y)
     return flagged_count;
 }
 
-/* Clears bit 0x4000 on every listed map cell and empties the coordinate list. */
+/* Clears TOWN_CELL_SEE_THROUGH on every listed map cell and empties the coordinate list. */
 void clear_flagged_cells_and_reset_list(void) {
     TileCoordinateRecord *coordinateEntry;
     u16 *cell;
@@ -150,7 +150,7 @@ void clear_flagged_cells_and_reset_list(void) {
     gridBase = gridDescriptor->cells;
     for (; coordinateEntry->tile_x != 0; coordinateEntry++) {
         cell = &gridBase[coordinateEntry->tile_x + (coordinateEntry->tile_y << gridDescriptor->shiftX)];
-        *cell &= 0xBFFF;
+        *cell &= 0xFFFF & ~TOWN_CELL_SEE_THROUGH;
     }
     tile_key_pair_count = 0;
     tile_coordinate_records->tile_x = 0;

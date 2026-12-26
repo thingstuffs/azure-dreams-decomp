@@ -6,14 +6,14 @@
 #include "shared/item_ids.h"
 
 
-/* Initialize a record with the default header and field values. */
-TownFlaggedSceneEntryTable *init_scene_entry_table_defaults(TownFlaggedSceneEntryTable *table) {
+/* Writes the goods record of the weapon shop: the header, two goods and the end mark. */
+TownFlaggedSceneEntryTable *init_weapon_shop_goods(TownFlaggedSceneEntryTable *table) {
     memcpy(&table->entries[0], &weapon_shop_registered_scene_entries_default_header[0], sizeof(table->entries[0]));
     table->entries[1].kind = ITEM_KIND_SWORD;
-    table->entries[1].subtype = 2;
+    table->entries[1].subtype = ITEM_COPPER_SWORD;
     table->entries[1].flags = 0;
     table->entries[1].amount = 0;
-    table->entries[2].subtype = 1;
+    table->entries[2].subtype = ITEM_MEDICINAL_HERB;
     table->entries[2].kind = ITEM_KIND_HERB;
     table->entries[2].flags = 0;
     table->entries[2].amount = 0;

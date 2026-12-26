@@ -2,10 +2,12 @@
 #define ENGINE_WINDOW_PARAMS_H
 
 #include "common.h"
-#include "engine/window/cursor_body.h"
+#include "engine/window/model.h"
 #include "shared/vector.h"
 
 struct ScriptController;
+struct WindowDrawDescriptor;
+struct MessageWindowImage;
 
 /* Each pair is copied as a word. Layout and animation also access its two halves separately. */
 typedef SignedPair16 WindowPoint __attribute__((aligned(4)));
@@ -27,6 +29,16 @@ typedef struct WindowTextureRect {
     s16 tex_x;
     s16 tex_y;
 } TEX_RECT;
+
+/* Body prefix of every node drawn by draw_linked_sprite_nodes (the six 0x11 window and cursor constructors and
+ * the two town-map object initializers): its first word selects the model, the transform record made by
+ * init_unit_scale_record, and its third word is 0 or the node's extra drawer, which the walker calls with the
+ * node body. */
+typedef struct WindowRenderPrefix {
+    WindowModel *model;
+    struct MessageWindowImage *image;
+    void (*draw_callback)(struct WindowDrawDescriptor *);
+} WindowRenderPrefix;
 
 /* The attached window, overlay and map supply this prefix to the same extra draw callback. */
 typedef struct WindowDrawDescriptor {

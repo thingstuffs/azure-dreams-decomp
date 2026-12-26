@@ -16,6 +16,6 @@ extern s16 restaurant_entry_dispatch_guard_flag_id;
 extern s32 *restaurant_mode_response_pointers[3];
 
 extern s32 scene_mode_lookup_response_entries[];
-extern s32 scene_mode_lookup_required_flags[];
+extern s16 scene_mode_lookup_required_flags[];
 
 #endif

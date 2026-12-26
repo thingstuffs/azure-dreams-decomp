@@ -5,6 +5,7 @@
 #include "town/scene/collection.h"
 #include "shared/object_node.h"
 #include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
 
 /* Copy an entry's 24-byte payload, decrement its count, and flag exhaustion. */
 void old_snowball_update_follower(CollectionScoreFollower *follower, ObjectPosition *position,
@@ -20,6 +21,6 @@ void old_snowball_update_follower(CollectionScoreFollower *follower, ObjectPosit
     if ((remaining << 16) <= 0) {
         u16 *flags = &NODE_HEADER(follower)->flags;
         *flags |= NODE_REMOVE;
-        scene_object_flags |= 0x8000;
+        scene_object_flags |= OBJECT_REMOVE_PENDING;
     }
 }

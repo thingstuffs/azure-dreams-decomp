@@ -98,7 +98,7 @@ void update_actor_item_use_animation(ActorRecord *body, ObjectPosition *position
             target_sprite = NODE_HEADER(source_entity)->sprite;
             actor->target_tile_x = target_sprite->tile_x;
             actor->target_tile_y = target_sprite->tile_y;
-        } else if (item_action_definitions[ability->id].kind == SPELL_AIM_TARGET) {
+        } else if (spell_definitions[ability->id].kind == SPELL_AIM_TARGET) {
             source_entity = actor->target;
             if (source_entity != 0) {
                 target_sprite = NODE_HEADER(source_entity)->sprite;

@@ -20,7 +20,7 @@ u8 *append_item_reveal_text(DungeonItemEntry *item, u8 *input_value) {
         if ((item->flags & ITEM_UNIDENTIFIED) || get_item_category_flags(item)) {
             result = expand_text_control_codes(
                 item_reveal_middle_text,
-                append_item_name_with_value(item, write_text_byte_and_advance(10, result)));
+                append_item_name_with_value(item, write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, result)));
             item->flags &= ~ITEM_UNIDENTIFIED;
             unmark_selected_item(item);
             result = expand_text_control_codes(

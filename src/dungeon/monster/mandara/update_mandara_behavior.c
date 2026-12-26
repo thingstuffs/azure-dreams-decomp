@@ -189,7 +189,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *motion, S
                     part->color.word = color;
                     part->source = texture_word;
                     particle = NODE_BODY(object);
-                    particle->unk_9A = 0;
+                    particle->unread_byte = 0;
                 }
 
                 old_timer = self_object->action_data.halves.high++;

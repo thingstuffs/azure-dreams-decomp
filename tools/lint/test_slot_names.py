@@ -57,6 +57,27 @@ class Fail(unittest.TestCase):
                          [('comment of init_person', 5, 4)])
 
 
+class People(unittest.TestCase):
+    NAMES = {'TOWN_PERSON_WREATH': 4, 'TOWN_PERSON_WEEDY': 5}
+
+    def bad(self, *args):
+        return [(what, stated, slot) for _, what, stated, slot in S.check('src/town/a.c', routine(*args), self.NAMES)[1]]
+
+    def test_agree(self):
+        text = routine('init_wreath_person', 'TOWN_PERSON_WREATH', '/* Registers the object as TOWN_PERSON_WREATH. */')
+        self.assertEqual(S.check('src/town/a.c', text, self.NAMES), ([(3, 'init_wreath_person', 4)], []))
+
+    def test_number_in_the_name(self):
+        self.assertEqual(self.bad('init_person_slot_five', 'TOWN_PERSON_WREATH'), [('routine init_person_slot_five', 5, 4)])
+
+    def test_other_person_in_the_comment(self):
+        self.assertEqual(self.bad('init_wreath_person', 'TOWN_PERSON_WREATH', '/* Registers TOWN_PERSON_WEEDY. */'),
+                         [('comment of init_wreath_person', 5, 4)])
+
+    def test_unknown_person(self):
+        self.assertEqual(len(self.bad('init_a_person', 'TOWN_PERSON_NOBODY')), 1)
+
+
 class Tree(unittest.TestCase):
     def run_main(self, files):
         with tempfile.TemporaryDirectory() as root:
@@ -74,6 +95,11 @@ class Tree(unittest.TestCase):
         code, out = self.run_main({'src/town/a.c': routine('init_slot_7', '8')})
         self.assertEqual(code, 1)
         self.assertIn('src/town/a.c:3: routine init_slot_7 says 7, the call registers 8', out)
+
+    def test_names_come_from_the_header(self):
+        head = {S.PEOPLE: 'enum TownPersonId {\n    TOWN_PERSON_WREATH = 4,\n};\n'}
+        self.assertEqual(self.run_main({'src/town/a.c': routine('init_slot_4', 'TOWN_PERSON_WREATH'), **head})[0], 0)
+        self.assertEqual(self.run_main({'src/town/a.c': routine('init_slot_5', 'TOWN_PERSON_WREATH'), **head})[0], 1)
 
     def test_no_call_is_not_a_pass(self):
         self.assertEqual(self.run_main({'src/town/a.c': 'int a;\n'})[0], 1)

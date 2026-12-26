@@ -11,7 +11,7 @@
 
 /* Creates a Clown actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-ActorRecord *create_flagged_actor_object(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_clown_slot_f(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 mode;
     s32 state_flags;
@@ -54,7 +54,7 @@ ActorRecord *create_flagged_actor_object(s16 init_flags, s16 tile_x, s16 tile_y,
         } else if ((init_flags & ~3) == 0) {
             if (!(state->flags14 & ACTOR_RESIST_SLEEP)) {
                 if (generate_random_value() & 1) {
-                    set_or_clear_actor_status_slot(state, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
+                    set_or_clear_actor_status_slot(state, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
                     placement->frameTable = clown_slot_f_sleep_direction_frames;
                 }
             }

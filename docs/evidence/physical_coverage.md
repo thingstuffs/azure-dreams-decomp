@@ -351,7 +351,7 @@ disc. It does not establish that a particular selection occurs during play.
 
 Of the 186,855 unclassed bytes, 183,880 have structural evidence only.
 
-**Checked reads with opaque contents.** The reads below account for **94,567 bytes**
+**Checked reads with opaque contents.** The reads below account for **94,571 bytes**
 within the checked total, after subtracting all earlier owners. The reader bounds the
 transfer. Only the container hash and the byte comparison with the ISO guarantee
 detection of a single-byte change anywhere in an opaque read. Format and layout checks
@@ -363,7 +363,7 @@ constrained string counts as opaque in full. Alignment after the terminator prov
 structural evidence only.
 
 **Dungeon** includes `status_portrait_payload` (31,452), `familiar_spell_module_read`
-(23,786), `game_state_image` (4,555), `monster_factory_slot_read` (786),
+(23,786), `game_state_image` (4,555), `monster_factory_slot_read` (790),
 `image_list_sprite_frames` (10,530).
 
 **Main** includes `card_header_template` (2), `card_file_parameters` (45),
@@ -886,7 +886,7 @@ independently regenerated fill. Rotating the data before the gap by 1 to 512 byt
 0 matches in 3,584 trials. Resource 56 selects a separate fixed transfer. No normal load
 is inferred for these copies.
 
-**`monster_factory_slot_read` (786 bytes checked).** The normal path in
+**`monster_factory_slot_read` (790 bytes checked).** The normal path in
 `src/dungeon/item/load_monster_resource_data.c:42-76` selects twelve sectors from the
 resource and cache slot and reads the first word as a factory pointer. Exclude both
 fixed-read cases. Require three previously authenticated slots, then check all seven
@@ -1007,8 +1007,7 @@ upgrades. All five maps name the same sector transfer to the scene base, via
 `src/town/scene/select_scene_data_table_by_entry_index.c:11-26` also agree on a short
 cache record. Check its sector count against the installed length and count just that
 length, following the same masked-key installer as for the other object sets
-(`src/town/menu/window.c:435-440` and
-`src/town/scene/resource/resource_install_g00520.c:135-151`).
+(`src/town/menu/window.c:435-440` and `src/dungeon/system/resource.c:205-219`).
 
 **`object_set_cache_payload` (5,671 bytes checked).** Starting from the checked Town
 Square and door modules, the census follows each supported initializer to the object-set
@@ -1021,11 +1020,11 @@ table it follows choices to a nonempty spawn list ending in flag 0x80
 `src/town/scene/find_masked_record_and_initialize.c:19-25` installs the byte count from
 the end pointer and buffer origin. The sector address comes from the second descriptor
 word. The first payload word must match the descriptor ordinal starting at eight. The
-check follows the cache allocation
-(`src/town/scene/resource/resource_install_g00520.c:49-81`) up to the installed byte
-count, excluding extra bytes transferred by `src/engine/cd/start_cd_read.c:19-25`.
-Reject choices blocked by flag 1 (`src/town/player/state/get_script_flag_mask.c:14-29`).
-Which other choice is active depends on game state.
+check follows the cache allocation (`src/dungeon/system/resource.c:105-148`) up to the
+installed byte count, excluding extra bytes transferred by
+`src/engine/cd/start_cd_read.c:19-25`. Reject choices blocked by flag 1
+(`src/town/player/state/get_script_flag_mask.c:14-29`). Which other choice is active
+depends on game state.
 
 **`status_portrait_payload` (31,452 bytes checked).** The decoded menu selects a player
 status code or a species for each status slot.

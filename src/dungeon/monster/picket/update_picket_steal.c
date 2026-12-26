@@ -165,7 +165,7 @@ void update_picket_steal(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             sprite->scale_x = picket_dash_scale_x_steps[body->action_timer];
             sprite->scale_y = picket_dash_scale_y_steps[body->action_timer];
             if (body->action_timer == 4) {
-                play_sound_if_enabled(0x705);
+                play_sound_if_enabled(AUDIO_TELEPORT);
             }
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
                 body->action_timer++;

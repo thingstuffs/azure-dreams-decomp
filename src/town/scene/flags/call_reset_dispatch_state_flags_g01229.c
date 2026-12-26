@@ -1,4 +1,6 @@
 /* Call reset dispatch state flags. */
+#include "shared/item_ids.h"
+#include "shared/monster_ids.h"
 #include "town/data.h"
 #include "town/scene/flags/call_reset_dispatch_state_flags_g01229.h"
 #include "town/scene/event/home_opcodes.h"
@@ -30,7 +32,7 @@ void *query_event_state_or_reset(void)
 {
     if ((get_script_flag_mask(F_veld_kill) == 0) ||
         (get_script_flag_mask(F_end_ending) != 0)) {
-        return home_event_state_responses[(town_scene_root->services->callback_2D4(0))];
+        return home_event_state_responses[(town_scene_root->services->get_player_homerank(0))];
     }
 
     reset_dispatch_state_and_flags();
@@ -40,7 +42,7 @@ void *query_event_state_or_reset(void)
 
 /* Return the table value selected by the callback at offset 0x2D4. */
 void *get_callback_selected_table_value(void) {
-    return home_callback_selected_values[town_scene_root->services->callback_2D4(0)];
+    return home_callback_selected_values[town_scene_root->services->get_player_homerank(0)];
 }
 
 /* Update script flags and dispatch opcodes until a handler returns a result. */
@@ -55,7 +57,7 @@ void run_event_opcode_script(s32 setup_arg0, s32 setup_arg1, s32 setup_arg2, s32
             clear_script_flag_bit(F_sbs01_pad20);
         }
         if (get_script_flag_mask(F_ultima_egg_pickup) == 0) {
-            if (town_scene_root->services->callback_350(1, 0x12) != 0) {
+            if (town_scene_root->services->serch_item_plown(MONSTER_HIKEWNE, ITEM_KIND_EGG) != 0) {
                 set_script_flag_bit(F_ultima_egg_pickup);
                 clear_script_flag_bit(F_sbs01_pad21);
             } else {

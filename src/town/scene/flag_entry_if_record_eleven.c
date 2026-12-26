@@ -7,7 +7,7 @@
 #include "town.h"
 #include "town/data.h"
 
-s32 flag_entry_if_record_eleven(TownObjectSet *set, s32 entry_index) {
+s32 flag_entry_if_record_eleven(SceneObjectSet *set, s32 entry_index) {
     s32 result;
     if (town_pair_table_has_first(11) == 0) {
         result = 0;
@@ -19,7 +19,7 @@ s32 flag_entry_if_record_eleven(TownObjectSet *set, s32 entry_index) {
 }
 
 /* Complete choice array, including its terminal fallback record. */
-TownSceneChoice square_record_choices[4] = {
+SceneChoice square_record_choices[4] = {
     { func_8001822C, get_event_data_pointer, town_map_square_record_spawn_entries, 3473, 0 },
     { forward_data_and_value, select_context_data_with_flag_override, town_map_square_record_spawn_entries, 3474, 0 },
     { flag_entry_if_record_eleven, forward_values_to_fixed_data_handler, town_map_square_record_spawn_entries, 3475, 0 },

@@ -5,7 +5,7 @@
 #include "town/player/state.h"
 
 /* Run the follow-up handlers when apply_selected_entry_values returns a nonzero result. */
-s32 apply_entry_values_and_set_nico_love(struct TownObjectSet *set, s32 entry_index) {
+s32 apply_entry_values_and_set_nico_love(struct SceneObjectSet *set, s32 entry_index) {
     s32 handler_result;
 
     handler_result = apply_selected_entry_values(set, entry_index);

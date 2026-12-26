@@ -60,12 +60,12 @@ void process_slot_machine_state(SlotMachineBody *state, ObjectPosition *position
 
     interaction_script = slot_machine_empty_interaction_script;
 
-    if (state->state >= 2 && state->state <= 6) {
+    if (state->state >= SLOTS_BET && state->state <= SLOTS_SPIN) {
         ObjectPosition *angles = &view_reference_entity;
 
         angle = query_lowered_transform_position(angles);
         if (angle > 0) {
-            angles->z.v = -0x120000;
+            angles->z.v = WORLD_UNITS(-18);
             angle = query_lowered_transform_position(angles);
         } else {
             s16 current_angle = angles->z.w.i;
@@ -77,30 +77,30 @@ void process_slot_machine_state(SlotMachineBody *state, ObjectPosition *position
     }
 
     switch (state->state) {
-    case 0:
+    case SLOTS_RESET:
         state->win_flags = 0;
         state->bet = 0;
         initialize_town_context_action();
-        state->state = 1;
+        state->state = SLOTS_WAIT_FOR_PLAYER;
     /* fallthrough */
-    case 1:
+    case SLOTS_WAIT_FOR_PLAYER:
         if (GAME_STATE->town_money < 100U) {
             return;
         }
         if (test_three_axis_box_overlap(slot_machine_trigger_bounds, position) == 0) {
             return;
         }
-        SD_Call(0x523);
+        SD_Call(AUDIO_PLACE_BET);
         slot_bet_display_object = create_floating_number_widget(0, -80, 64);
         scene_object_payload_alias.facing = 0;
         stop_scene_player_and_defer_action_setup();
         GAME_STATE->town_money -= 100;
         state->bet = 1;
         state->ticks = 5;
-        state->state = 2;
+        state->state = SLOTS_BET;
         return;
 
-    case 2:
+    case SLOTS_BET:
         if ((input->buttons & (PAD_UP | PAD_DOWN)) != 0) {
             u16 timer = state->ticks--;
             if ((s16)timer < 0) {
@@ -137,7 +137,7 @@ void process_slot_machine_state(SlotMachineBody *state, ObjectPosition *position
 
         if ((input->pressed_buttons & PAD_CIRCLE) != 0) {
             state->ticks = 10;
-            state->state = 3;
+            state->state = SLOTS_CLOSE;
             return;
         }
 
@@ -147,10 +147,10 @@ void process_slot_machine_state(SlotMachineBody *state, ObjectPosition *position
         }
         SD_Call(AUDIO_SLOT_START);
         state->ticks = 20;
-        state->state = 4;
+        state->state = SLOTS_PULL_LEVER;
         return;
 
-    case 3:
+    case SLOTS_CLOSE:
     {
         u16 timer = --state->ticks;
         if ((s16)timer > 0) {
@@ -158,11 +158,11 @@ void process_slot_machine_state(SlotMachineBody *state, ObjectPosition *position
         }
         GAME_STATE->town_money += state->bet * 100;
         set_advance_inner_value_callback(slot_bet_display_object);
-        state->state = 0;
+        state->state = SLOTS_RESET;
         return;
     }
 
-    case 4:
+    case SLOTS_PULL_LEVER:
     {
         u16 timer = --state->ticks;
         if ((s16)timer > 0) {
@@ -175,23 +175,23 @@ void process_slot_machine_state(SlotMachineBody *state, ObjectPosition *position
             index--;
             reel->state = reel_mode;
         }
-        state->state = 5;
+        state->state = SLOTS_SPIN_UP;
         return;
     }
 
-    case 5:
+    case SLOTS_SPIN_UP:
     {
         s16 reel_index = state->ticks;
         SlotReelBody *reel = &state->reels[reel_index]->body;
-        if (reel->state != 3) {
+        if (reel->state != SLOT_REEL_SPINS) {
             return;
         }
-        state->state = 6;
+        state->state = SLOTS_SPIN;
         state->stop_delay = 0;
         return;
     }
 
-    case 6:
+    case SLOTS_SPIN:
         SD_Call(AUDIO_SLOT_SPIN);
         timer_2 = state->stop_delay--;
         if (timer_2 <= 0)
@@ -201,7 +201,7 @@ void process_slot_machine_state(SlotMachineBody *state, ObjectPosition *position
             SlotReelBody *reel;
             SD_Call(AUDIO_SLOT_REEL_STOP);
             reel = &state->reels[state->ticks]->body;
-            reel->state = 4;
+            reel->state = SLOT_REEL_STOPS;
             state->stop_delay = 10;
             state->ticks++;
         }
@@ -238,61 +238,61 @@ void process_slot_machine_state(SlotMachineBody *state, ObjectPosition *position
                         symbol_payout = payouts[symbol] * 100;
                         payout = state->bet * symbol_payout;
                         flags = state->win_flags;
-                        state->win_flags = flags | 4;
+                        state->win_flags = flags | SLOTS_LINE_MIDDLE;
                         state->payout += payout;
                         if (symbols[1][1] == 0) {
-                            state->win_flags = flags | 5;
+                            state->win_flags = flags | (SLOTS_LINE_MIDDLE | SLOTS_JACKPOT);
                         }
                     }
                     break;
                 case 1:
                     if (symbols[0][0] == symbols[1][0] &&
                         symbols[0][0] == symbols[2][0]) {
-                        state->win_flags |= 0x10;
+                        state->win_flags |= SLOTS_LINE_ROW_0;
                         symbol = symbols[0][0];
                         symbol_payout = payouts[symbol] * 100;
                         payout = state->bet * symbol_payout;
                         state->payout += payout;
                         if (symbols[0][0] == 0) {
-                            state->win_flags |= 1;
+                            state->win_flags |= SLOTS_JACKPOT;
                         }
                     }
                     if (symbols[0][2] == symbols[1][2] &&
                         symbols[0][2] == symbols[2][2]) {
                         s32 bottom_symbol;
 
-                        state->win_flags |= 8;
+                        state->win_flags |= SLOTS_LINE_ROW_2;
                         symbol = symbols[2][2];
                         symbol_payout = payouts[symbol] * 100;
                         payout = state->bet * symbol_payout;
                         state->payout += payout;
                         bottom_symbol = symbols[2][2];
                         if (bottom_symbol == 0) {
-                            state->win_flags |= 1;
+                            state->win_flags |= SLOTS_JACKPOT;
                         }
                     }
                     break;
                 case 2:
                     if (symbols[0][0] == symbols[1][1] &&
                         symbols[2][2] == symbols[0][0]) {
-                        state->win_flags |= 0x40;
+                        state->win_flags |= SLOTS_LINE_DIAGONAL_0;
                         symbol = symbols[1][1];
                         symbol_payout = payouts[symbol] * 100;
                         payout = state->bet * symbol_payout;
                         state->payout += payout;
                         if (symbols[1][1] == 0) {
-                            state->win_flags |= 1;
+                            state->win_flags |= SLOTS_JACKPOT;
                         }
                     }
                     if (symbols[0][2] == symbols[1][1] &&
                         symbols[2][0] == symbols[0][2]) {
-                        state->win_flags |= 0x20;
+                        state->win_flags |= SLOTS_LINE_DIAGONAL_2;
                         symbol = symbols[1][1];
                         symbol_payout = payouts[symbol] * 100;
                         payout = state->bet * symbol_payout;
                         state->payout += payout;
                         if (symbols[1][1] == 0) {
-                            state->win_flags |= 1;
+                            state->win_flags |= SLOTS_JACKPOT;
                         }
                     }
                     break;
@@ -303,11 +303,11 @@ void process_slot_machine_state(SlotMachineBody *state, ObjectPosition *position
         if (state->payout == 0) {
             state->ticks = 10;
             state->bet = 0;
-            state->state = 3;
+            state->state = SLOTS_CLOSE;
             return;
         }
 
-        if ((state->win_flags & 1) != 0) {
+        if ((state->win_flags & SLOTS_JACKPOT) != 0) {
             coin = allocate_flagged_object_node(NODE_ANIMATION);
             if (coin != NULL) {
                 coin->update_callback = update_minigame_image_animation;
@@ -347,10 +347,10 @@ void process_slot_machine_state(SlotMachineBody *state, ObjectPosition *position
             }
         }
         state->ticks = 0;
-        state->state = 7;
+        state->state = SLOTS_PAY_OUT;
         return;
 
-    case 7:
+    case SLOTS_PAY_OUT:
         state->ticks++;
         if (state->ticks == 9) {
             initialize_town_context_action();
@@ -360,14 +360,14 @@ void process_slot_machine_state(SlotMachineBody *state, ObjectPosition *position
         }
         digits = slot_payout_digits;
         if (digits[0] + digits[1] + digits[2] == 0) {
-            if ((state->win_flags & 2) == 0) {
+            if ((state->win_flags & SLOTS_COIN_ALIVE) == 0) {
                 ObjectNodeHeader *bet_display = slot_bet_display_object;
                 state->bet = 0;
                 set_advance_inner_value_callback(bet_display);
                 state->ticks = 10;
-                state->state = 3;
+                state->state = SLOTS_CLOSE;
             }
-            state->win_flags &= ~2;
+            state->win_flags &= ~SLOTS_COIN_ALIVE;
             return;
         }
 
@@ -385,7 +385,7 @@ void process_slot_machine_state(SlotMachineBody *state, ObjectPosition *position
             position->z.v + 0xFFC00000;
         primitive = coin->position;
         primitive->velocity_x.v = primitive->velocity_y.v = 0;
-        coin->position->velocity_z.v = 0x40000;
+        coin->position->velocity_z.v = WORLD_UNITS(4);
         payout_state = NODE_BODY(coin);
         register_node(payout_obj, project_sprite_chain);
         sprite = coin->sprite;

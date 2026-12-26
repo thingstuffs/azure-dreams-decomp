@@ -11,6 +11,6 @@
 void initialize_reaction_movement(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     initialize_object_entries(object, sprite, reaction_movement_heading_entries);
     object->state_callback = advance_player_state;
-    position->velocity_z.v = -0xA0000;
+    position->velocity_z.v = WORLD_UNITS(-10);
     object->unk_90 = scale_random_by_limit(3) + 1;
 }

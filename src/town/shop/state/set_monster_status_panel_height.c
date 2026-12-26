@@ -11,6 +11,6 @@ void set_monster_status_panel_height(PanelRectangleCommands *panel, s32 height) 
     rectangle.y = 6;
     rectangle.h = height;
     rectangle.w = 0x76;
-    build_panel_rectangle_packets(panel, &rectangle);
-    panel->end.flags |= 0x80;
+    build_panel_rectangle_packets(panel->slots, &rectangle);
+    panel->slots[5].mode.flags |= DISPLAY_LAST;
 }

@@ -1,3 +1,4 @@
+#include "shared/actor_status_ids.h"
 #include "shared/sprite_part_command.h"
 
 #include "dungeon/monster/mandara/spawn_api_slot_c.h"
@@ -25,7 +26,7 @@
 
 
 /* Creates a Mandara actor, initializes status and tile placement, and prepares sprite image rectangles. */
-ActorRecord *spawn_mandara_in_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_mandara_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ActorRecord *work;
     ObjectNodeHeader *obj;
@@ -71,7 +72,7 @@ ActorRecord *spawn_mandara_in_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y, s1
                 if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                     if (generate_random_value() & 1) {
                         work->flags1C |= ACTOR_ASLEEP;
-                        set_or_clear_actor_status_slot(work, 1,
+                        set_or_clear_actor_status_slot(work, STATUS_SLEEP,
                                       (generate_random_value() & 0x3F) |
                                       0x20);
                         part_b->frameTable = mandara_slot_c_sleep_direction_frames;
@@ -84,7 +85,7 @@ ActorRecord *spawn_mandara_in_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y, s1
         actor_value = part_b->clut;
         pin_actor->action_id = ACTOR_STATE_NONE;
         pin_actor->route_room = -1;
-        pin_actor->action_callback.address = update_mandara_behavior;
+        pin_actor->action_callback.handler = update_mandara_behavior;
         pin_actor->tail.scratch.mandara.palette = actor_value;
 
         entry = part_b->source;

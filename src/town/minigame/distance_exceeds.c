@@ -36,7 +36,7 @@ void update_proximity_triggered_object(ObjectStatePositionObject *object, Object
         return;
     case 1:
         if (view_reference_entity.y.v < y_limit) {
-            view_reference_entity.y.v += 0x40000;
+            view_reference_entity.y.v += WORLD_UNITS(4);
         }
         mesh_sprite->rotation[2] -= 32;
         break;

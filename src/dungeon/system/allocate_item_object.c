@@ -27,7 +27,7 @@ void *allocate_item_object(ObjectNodeHeader *owner, s32 callback_context, s32 vi
         state->item_index = item->subtype;
         set_item_data_from_lookup(state, item, item_text);
         object->update_callback = 0;
-        if (runtime_dispatch_state.mode != 1) {
+        if (runtime_dispatch_state.mode != SCENE_CATEGORY_TOWN) {
             clear_dungeon_menu_flag();
         }
         state->panels[0] = create_animated_menu_panel(8, 0xEC, 0x64, 0xEC, 0x64, 0x50, 1, item_panel_display_ids[0]);

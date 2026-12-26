@@ -14,7 +14,7 @@ extern s32 D_80073734_late[4] __asm__("D_80073734");  /* D_80073734_late is a se
 void start_channel_note(u8 channel_id, s16 note, u8 velocity)
 {
     u8 tone_pan;
-    u8 channel_param_5d;
+    u8 vibrato_configured;
     s32 stack_pad[6];
     u16 tone_idx;
     s32 program_count;
@@ -67,7 +67,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
         voice_held = 0;
         if ((note_key >= tone->min) && (tone->max >= note_key)) {
             voice_idx = -1;
-            if (channel->f98 != 0) {
+            if (channel->mono != 0) {
                 voice_idx = 0;
                 while (1) {
                     if (channel_key == audio_voice_records[voice_idx].channel) {
@@ -81,14 +81,14 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                 if (voice_idx != -1) {
                     if (audio_voice_records[voice_idx].active == 0) {
                         sound_reset_indexed_voice_envelope(voice_idx);
-                        SpuSetKey(0, audio_voice_masks[voice_idx]);
+                        SpuSetKey(SPU_OFF, audio_voice_masks[voice_idx]);
                     } else {
                         voice_held = 1;
                     }
                 } else {
                     voice_idx = 0;
                     while (1) {
-                        if (SpuGetKeyStatus(audio_voice_masks[voice_idx]) == 0) {
+                        if (SpuGetKeyStatus(audio_voice_masks[voice_idx]) == SPU_OFF) {
                             break;
                         }
                         if (++voice_idx >= audio_voice_count) {
@@ -100,10 +100,10 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                         voice_idx = 0;
                         while (1) {
                             voice_status = SpuGetKeyStatus(audio_voice_masks[voice_idx]);
-                            if (voice_status == 2) {
+                            if (voice_status == SPU_OFF_ENV_ON) {
                                 break;
                             }
-                            if (voice_status == 0) {
+                            if (voice_status == SPU_OFF) {
                                 break;
                             }
                             if (++voice_idx >= audio_voice_count) {
@@ -114,19 +114,19 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                     }
                 }
                 if (channel->portamento_time != 0) {
-                    glide_note = channel->f5C & 0x7F;
+                    glide_note = channel->last_note & 0x7F;
                     start_note = glide_note;
-                    prev_note = channel->f5C;
+                    prev_note = channel->last_note;
                     channel->portamento_offset = 0;
                     if (prev_note < note_key) {
-                        channel->portamento_span = ((note & 0xFF) - channel->f5C) << 7;
+                        channel->portamento_span = ((note & 0xFF) - channel->last_note) << 7;
                         channel->portamento_rising = 1;
                         channel->portamento_step = (channel->portamento_span * 4) / channel->portamento_time;
                     } else if (prev_note == note_key) {
                         channel->portamento_step = 0;
                         start_note = (u8) note;
                     } else {
-                        channel->portamento_span = (channel->f5C - (note & 0xFF)) << 7;
+                        channel->portamento_span = (channel->last_note - (note & 0xFF)) << 7;
                         channel->portamento_rising = 0;
                         channel->portamento_step = (channel->portamento_span * 4) / channel->portamento_time;
                     }
@@ -136,19 +136,19 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
             } else {
                 if (channel->portamento_time != 0) {
                     u32 previous_note;
-                    glide_note = channel->f5C & 0x7F;
+                    glide_note = channel->last_note & 0x7F;
                     start_note = glide_note;
-                    previous_note = channel->f5C;
+                    previous_note = channel->last_note;
                     channel->portamento_offset = 0;
                     if (previous_note < note_key) {
-                        channel->portamento_span = ((note & 0xFF) - channel->f5C) << 7;
+                        channel->portamento_span = ((note & 0xFF) - channel->last_note) << 7;
                         channel->portamento_rising = 1;
                         channel->portamento_step = (channel->portamento_span * 4) / channel->portamento_time;
                     } else if (previous_note == note_key) {
                         channel->portamento_step = 0;
                         start_note = (u8) note;
                     } else {
-                        channel->portamento_span = (channel->f5C - (note & 0xFF)) << 7;
+                        channel->portamento_span = (channel->last_note - (note & 0xFF)) << 7;
                         channel->portamento_rising = 0;
                         channel->portamento_step = (channel->portamento_span * 4) / channel->portamento_time;
                     }
@@ -159,7 +159,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
             if (voice_idx == -1) {
                 voice_idx = 0;
                 while (1) {
-                    if (SpuGetKeyStatus(audio_voice_masks[voice_idx]) == 0) {
+                    if (SpuGetKeyStatus(audio_voice_masks[voice_idx]) == SPU_OFF) {
                         break;
                     }
                     if (++voice_idx >= audio_voice_count) {
@@ -171,10 +171,10 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                     voice_idx = 0;
                     while (1) {
                         voice_status = SpuGetKeyStatus(audio_voice_masks[voice_idx]);
-                        if (voice_status == 2) {
+                        if (voice_status == SPU_OFF_ENV_ON) {
                             break;
                         }
-                        if (voice_status == 0) {
+                        if (voice_status == SPU_OFF) {
                             break;
                         }
                         if (++voice_idx >= audio_voice_count) {
@@ -213,9 +213,9 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
             }
             if (voice_idx != -1) {
                 voice = &audio_voice_records[voice_idx];
-                if (channel->f98 == 0) {
+                if (channel->mono == 0) {
                     sound_reset_indexed_voice_envelope(voice_idx);
-                    SpuSetKey(0, audio_voice_masks[voice_idx]);
+                    SpuSetKey(SPU_OFF, audio_voice_masks[voice_idx]);
                     noop_voice_start_notification(voice_idx, note & 0xFF, channel_id, audio_voice_request.volume.left, audio_voice_request.volume.right);
                 }
                 entry_idx = 0;
@@ -246,8 +246,8 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                     audio_voice_request.a_mode = 1;
                 }
                 voice->attack_mode = audio_voice_request.a_mode;
-                channel->f5C = note;
-                channel->f10 = velocity;
+                channel->last_note = note;
+                channel->last_velocity = velocity;
                 voice->center_note = tone->center;
                 voice->center_fine = tone->shift;
                 voice->pitch_bend_down = tone->pbmin;
@@ -269,42 +269,42 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                 voice->vibrato_delay_ticks = 0;
                 voice->vibrato_ramp_ticks = 0;
                 voice->tone_pan = tone_pan;
-                voice->vibrato_delay = channel->f6C;
-                voice->vibrato_rate = channel->f6E;
-                voice->vibrato_depth_step = channel->f70;
-                voice->vibrato_target_depth = channel->f68;
-                voice->vibrato_ramp_length = channel->f6D;
-                channel_param_5d = channel->f5D;
+                voice->vibrato_delay = channel->note_vibrato_delay;
+                voice->vibrato_rate = channel->note_vibrato_rate;
+                voice->vibrato_depth_step = channel->note_vibrato_depth_step;
+                voice->vibrato_target_depth = channel->note_vibrato_target_depth;
+                voice->vibrato_ramp_length = channel->note_vibrato_ramp_length;
+                vibrato_configured = channel->note_vibrato_configured;
                 voice->vibrato_depth = 0;
                 voice->vibrato_offset = 0;
                 voice->tremolo_phase = 0;
                 voice->tremolo_delay_ticks = 0;
                 voice->tremolo_ramp_ticks = 0;
-                voice->unk_24 = channel_param_5d;
-                voice->tremolo_delay = channel->f88;
-                voice->tremolo_rate = channel->f8A;
-                voice->tremolo_depth_step = channel->f8C;
-                voice->tremolo_target_depth = channel->f84;
-                voice->tremolo_ramp_length = channel->f89;
-                voice->unk_40 = channel->f78;
+                voice->vibrato_configured = vibrato_configured;
+                voice->tremolo_delay = channel->tremolo_delay;
+                voice->tremolo_rate = channel->tremolo_rate;
+                voice->tremolo_depth_step = channel->tremolo_depth_step;
+                voice->tremolo_target_depth = channel->tremolo_target_depth;
+                voice->tremolo_ramp_length = channel->tremolo_ramp_length;
+                voice->tremolo_configured = channel->tremolo_configured;
                 voice->tremolo_depth = 0;
                 voice->tremolo_offset = 0;
                 audio_compute_voice_stereo_volumes(&audio_voice_records[voice_idx], &audio_channel_controls[channel_id]);
                 audio_voice_request.volume.left = voice->left_volume;
                 audio_voice_request.volume.right = voice->right_volume;
-                voice->sustain_hold = channel->f18;
+                voice->sustain_hold = channel->sustain_hold;
                 voice->note = note & 0x7F;
-                voice->unk_74 = channel->f1C;
+                voice->pitch_bend = channel->pitch_bend;
                 voice->last_pitch_bend = -1;
-                if (channel->f28 < 0x40) {
+                if (channel->start_at_plain_pitch < 0x40) {
                     s32 semitone;
                     s16 pitch = voice->vibrato_offset + (channel->vibrato_offset + channel->portamento_offset);
-                    pitch = pitch + ((voice->base_note << 7) + audio_compute_pitch_bend_offset(voice, channel->f1C));
+                    pitch = pitch + ((voice->base_note << 7) + audio_compute_pitch_bend_offset(voice, channel->pitch_bend));
                     semitone = pitch >> 7;
                     pitch = (pitch & 0x7F) + (semitone << 8);
                     audio_voice_request.note = pitch;
                 } else {
-                    channel->f1C = 0x40;
+                    channel->pitch_bend = 0x40;
                     audio_voice_request.note = start_note << 8;
                 }
                 if (tone->shift != 0) {
@@ -315,23 +315,23 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                 if (voice_held == 0) {
                     SpuSetKeyOnWithAttr(&audio_voice_request);
                 }
-                if (channel->f30 == 0) {
+                if (channel->reverb == 0) {
                     if (tone->mode & 4) {
                         do {
-                            SpuSetReverbVoice(1, audio_voice_masks[voice_idx]);
+                            SpuSetReverbVoice(SPU_ON, audio_voice_masks[voice_idx]);
                         } while (!(SpuGetReverbVoice() & audio_voice_masks[voice_idx]));
                     } else {
                         do {
-                            SpuSetReverbVoice(0, audio_voice_masks[voice_idx]);
+                            SpuSetReverbVoice(SPU_OFF, audio_voice_masks[voice_idx]);
                         } while (SpuGetReverbVoice() & audio_voice_masks[voice_idx]);
                     }
-                } else if (channel->f30 != 1) {
+                } else if (channel->reverb != 1) {
                     do {
-                        SpuSetReverbVoice(1, audio_voice_masks[voice_idx]);
+                        SpuSetReverbVoice(SPU_ON, audio_voice_masks[voice_idx]);
                     } while (!(SpuGetReverbVoice() & audio_voice_masks[voice_idx]));
                 } else {
                     do {
-                        SpuSetReverbVoice(0, audio_voice_masks[voice_idx]);
+                        SpuSetReverbVoice(SPU_OFF, audio_voice_masks[voice_idx]);
                     } while (SpuGetReverbVoice() & audio_voice_masks[voice_idx]);
                 }
             }

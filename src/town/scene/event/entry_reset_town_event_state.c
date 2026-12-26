@@ -19,12 +19,15 @@ void restore_pending_town_event(void) {
     TownResourceContext *state;
 
     if (get_script_flag_mask(Fp_pool_open) == 0) {
-        town_scene_root->services->callback_27C(0);
-        town_scene_root->services->callback_2F4(-1, -5);
+        town_scene_root->services->pool_clut_store(0);
+        town_scene_root->services->town_se_reserve(-1, -5);
     }
     reset_town_event_state();
-    state = D_80010000.scene_root;
-    state->position->default_script = &D_80010000.save_image[0xD07C];
+    state = town_scene_root;
+    state->position->default_script = pending_event_default_script;
+    /* In the pool scene the saved entry holds the place where a pool script goes on at the next visit: the script
+     * stores it through set_current_entry_value and this routine takes it. TownResourceContext.entry_index selects
+     * the entry. */
     pending = *(void **)&state->event_data[state->entry_index];
     if (pending != NULL) {
         state->position->default_script = pending;

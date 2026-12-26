@@ -38,7 +38,7 @@ void update_effect_controller(RotatingEffectBody *controller) {
                 entry->position->x.w.i = controller->center.x;
                 entry->position->y.w.i = controller->center.y;
                 entry->position->z.w.i = controller->center.z;
-                sub_data->scale_x = sub_data->scale_y = 0x400;
+                sub_data->scale_x = sub_data->scale_y = ONE / 4;
                 sub_data->tpage_abr = BLEND_ADD;
                 sub_data->frame_entry = directional_sprite_entries;
                 sub_data->flags = sub_data->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);

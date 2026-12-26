@@ -25,8 +25,8 @@ s32 find_event_entry_or_assert(s32 (*entries)[7], s32 target_key)
         }
     }
     if (entries[entry_index][2] == 0) {
-        town_scene_root->services->callback_168(main_assert_format, main_source_file_name, 0x36);
-        town_scene_root->services->callback_174(1);
+        town_scene_root->services->assert_printf(main_assert_format, main_source_file_name, 0x36);
+        town_scene_root->services->assert_exit(1);
     }
     return entry_index;
 }

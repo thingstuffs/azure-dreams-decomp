@@ -1,6 +1,8 @@
 """unreferenced_routines.py: the rules of the searched columns, the wording its readers parse, and the refusals of --write."""
 import contextlib
+import hashlib
 import io
+import json
 import re
 import sqlite3
 import struct
@@ -57,11 +59,32 @@ class Values(unittest.TestCase):
         for own in (hit('UNPLACED'), hit('SAME SCENE'), hit('another load window', 'slus')):
             self.assertTrue(U.data_tables([own], 'f', 'f.c', 262).startswith('1 addresses'))
 
+    def test_data_tables_names_the_image_that_holds_an_equal_value(self):
+        hit = dict(function='f', file='f.c', verdict='other load image', where='dungeon+10', holder='g.c')
+        self.assertEqual(U.data_tables([hit], 'f', 'f.c', 262), '0 addresses in 267 disc files and packed streams; 1 equal '
+                         'values belong to other load images (another image at the same address: g.c)')
+
     def test_body_ends_at_the_return_no_branch_passes(self):
         beq, nop = 0x10000003, 0
         self.assertEqual(U.body_length([nop, U.RETURN, nop], 0), 12)
         self.assertEqual(U.body_length([beq, nop, U.RETURN, nop, nop, U.RETURN, nop], 0), 28)
         self.assertIsNone(U.body_length([nop, nop], 0))
+
+    def test_data_before_a_routine_is_stepped_over_in_every_placement(self):
+        rows = {('dungeon', 0x5000): 644, ('dungeon', 0xB000): 644}
+        places = {('dungeon', 0x5000, 0x80170800), ('dungeon', 0xB000, 0x8016A800)}
+        self.assertEqual(U.past_leading_data(places, 0x801708A4, rows),
+                         {('dungeon', 0x50A4, 0x801708A4), ('dungeon', 0xB0A4, 0x8016A8A4)})
+        self.assertEqual(U.past_leading_data(places, 0x8016A800, rows), places)       # one placement is the symbol's own
+        self.assertEqual(U.past_leading_data(places, 0x80170A84, rows), places)       # behind the row: another routine
+        self.assertEqual(U.past_leading_data(places, 0x80AC5000, rows), places)       # a symbol of another address space
+        self.assertEqual(U.past_leading_data(places, None, rows), places)
+
+    def test_a_table_of_addresses_is_not_code(self):
+        self.assertFalse(U.is_code([0x80171158, 0x80171320, 0x80171B54, 0x80171B54]))
+        self.assertTrue(U.is_code([0x27BDFFE0, 0xAFBF0010, 0x00808021, 0x0C012345]))
+        self.assertTrue(U.is_code([U.RETURN, 0x00000000]))
+        self.assertFalse(U.is_code([]))
 
     def test_shape_ignores_what_a_load_address_changes(self):
         same = lambda a, b: U.shape(a) == U.shape(b)
@@ -113,6 +136,66 @@ class Inputs(unittest.TestCase):
         self.assertEqual(d.references('dungeon', 0x10), ('dungeon/bank', {'code', 'jump', 'table'}))
         self.assertEqual(d.references('dungeon', 0x18), ('dungeon/bank', set()))       # stored outside its image only
         self.assertEqual(d.references('dungeon', 0x40), (None, set()))
+
+
+class PackedImage(unittest.TestCase):
+    """An image of two streams at 0x80010000: caller() calls callee(), names stored() in its table and builds built();
+    lonely() is reached by nothing."""
+    CODE = [0x0C004008, 0x3C028001, 0x24420030, 0, 0x03E00008, 0, 0x80010028, 0,         # caller, table
+            0x03E00008, 0, 0x03E00008, 0, 0x03E00008, 0, 0x03E00008, 0]           # callee, stored, built (0x30), lonely
+    ROUTINES = dict(caller=0, callee=0x20, stored=0x28, built=0x30, lonely=0x38)
+
+    def disc(self, root, sha=None):
+        whole = struct.pack('<16I', *self.CODE)
+        packed, streams = b'', []
+        for part in (whole[:32], whole[32:]):
+            body = U.lz.encode(part)
+            streams.append(dict(container='work/disc/containers/DUNGEON_DUNGEON.BIN', offset=hex(len(packed)), size=len(part),
+                                input_limit=len(body)))
+            packed += body
+        (root / U.PACKED).mkdir(parents=True)
+        (root / U.PACKED / 'menu.json').write_text(json.dumps(dict(
+            address='0x80010000', sha256=sha or hashlib.sha256(whole).hexdigest(), streams=streams,
+            units=[dict(source=n + '.c', functions=[dict(name=n, address=hex(0x80010000 + o))]) for n, o in self.ROUTINES.items()])))
+        return U.packed_images(root, dict(dungeon=packed)), whole
+
+    def test_the_image_is_joined_and_its_routines_are_placed(self):
+        with tempfile.TemporaryDirectory() as d:
+            images, whole = self.disc(Path(d))
+        self.assertEqual(list(images), ['packed image menu'])
+        self.assertEqual(images['packed image menu'][:2], (whole, 0x80010000))
+        self.assertIn(('stored', 'stored.c', 0x28), images['packed image menu'][2])
+
+    def test_a_stream_that_is_not_the_recorded_image_is_refused(self):
+        with tempfile.TemporaryDirectory() as d, self.assertRaises(ValueError):
+            self.disc(Path(d), sha='0' * 64)
+
+    def test_a_reference_inside_the_image_holds_the_row(self):
+        with tempfile.TemporaryDirectory() as d:
+            images, whole = self.disc(Path(d))
+        name = 'packed image menu'
+        disc = object.__new__(U.Disc)
+        disc.data, disc.words, disc.packed = {name: whole}, {name: U.array('I', whole)}, images
+        disc.shapes = {name: U.array('I', map(U.shape, disc.words[name])).tobytes()}
+        disc.images = [U.Window(0, len(whole), 0x80010000, name)]
+        disc.windows, disc.scenes, disc.scene_files, disc.recorded = {name: disc.images}, [], {}, set()
+        disc.units = {name: {(o, n + '.c') for n, o in self.ROUTINES.items()}}
+        disc.events, disc._references = {}, {}
+        search = object.__new__(U.Search)
+        search.disc, search.symbols, search.sources, search.sites = disc, {}, {'a.c': U.collections.Counter()}, []
+        search.defined, search.bound, search.bound_total, search.streams = {}, U.collections.Counter(), 9, 2
+        search.play = mock.Mock(files={'caller.c'}, pairs=set(), sessions=7)
+        search.play.entries.return_value = 0
+        found = {}
+        for n, o in self.ROUTINES.items():
+            row = dict(routine=n, file=n + '.c', data_tables='0 addresses in 7 disc files and packed streams')
+            found[n] = search.fill(row, [(name, o, 0x80010000 + o)])
+        self.assertEqual({n: p for n, p in found.items() if p},
+                         {n: ['the packed image menu refers to it: ' + k] for n, k in
+                          dict(callee='jump', stored='table', built='code').items()})
+        self.assertEqual(row['scene_visited'], 'partly: 1 of 4 other source files of the packed image menu entered')
+        self.assertEqual(row['retail_load'], 'yes')
+        self.assertIn(' and in its own unpacked image: ', row['search_covers'])
 
 
 class Rows(unittest.TestCase):

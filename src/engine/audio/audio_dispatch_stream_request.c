@@ -34,15 +34,15 @@ void audio_dispatch_stream_request(s32 message)
         status->pending_end_sector += offset_base;
         status->paused_sector = 0;
         flags = status->flags00;
-        if (flags & 0x400) {
-            status->flags00 = flags | 0x4000;
-            sound_stream_task_word[0] = 2;
+        if (flags & SOUND_STREAM_PLAYING) {
+            status->flags00 = flags | SOUND_STREAM_PAUSED;
+            sound_stream_task_word[0] = SOUND_FADE_DOWN;
             break;
         }
-        if (status->flags04 & 0x200) {
+        if (status->flags04 & SOUND_STREAM_STARTING) {
             break;
         }
-        sound_stream_task.fade_mode = 0;
+        sound_stream_task.fade_mode = SOUND_FADE_NONE;
         signed_value = record_value;
         initial_value = select_audio_mode_attenuation(signed_value);
         sound_stream_task.fade_level = initial_value;
@@ -53,15 +53,15 @@ void audio_dispatch_stream_request(s32 message)
     }
 
     case 0x1000:
-        audio_handle_stream_control_event(0x74);
+        audio_handle_stream_control_event(AUDIO_STOP_CD);
         break;
 
     case 0x2000:
-        audio_handle_stream_control_event(0xE4);
+        audio_handle_stream_control_event(AUDIO_PAUSE_STREAM);
         break;
 
     case 0x4000:
-        audio_handle_stream_control_event(0xF4);
+        audio_handle_stream_control_event(AUDIO_RESUME_STREAM);
         break;
 
     }

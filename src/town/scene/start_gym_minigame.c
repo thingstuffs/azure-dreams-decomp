@@ -4,7 +4,7 @@
 #include "town/player/state.h"
 
 void start_gym_minigame(void) {
-    town_scene_root->services->callback_2C0();
+    town_scene_root->services->start_gym_func();
     gym_current_scene_value = &gym_initial_scene_value;
     clear_script_flag_bit(F_sbs08_pad04);
 }

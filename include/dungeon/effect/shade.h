@@ -8,15 +8,12 @@ struct DampedFadeBody;
 #include "shared/dungeon_moving_views.h"
 void apply_random_value_gain(ActorRecord *target, int amount_param, ActorRecord *source);
 void apply_conditional_target_effect(ActorRecord *target, s32 packedValue, ActorRecord *source);
-struct ColorEffectSource;
 struct TimedParticleEmitter;
-void create_owner_color_sprite(struct ColorEffectSource *source, unsigned int color);
+void create_owner_color_sprite(struct ObjectNodeHeader *source, u32 color);
 
 
 struct FadingMotionParticleBody;
 void advance_damped_effect_motion(struct FadingMotionParticleBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
-
-void *create_fading_particle_ring(void *owner_body, ObjectPosition *origin, s32 unused, s32 object_value);
 
 /* Callback entry points. */
 struct RotatingFadeQuadBody;
@@ -51,7 +48,7 @@ void spawn_randomized_directional_effect(ObjectNodeHeader *parent, short angle, 
  * actor's position and removes the glow when the actor's damage guard ends. */
 typedef struct AttachedEffectBody {
     /* PAD: Bytes 0x00-0x59, 0x5E-0x75, 0x82-0x87 keep the body layout.
-     * Nothing uses them after the node is cleared. Observed in a running object. */
+     * Nothing uses them after the node is cleared. Four objects were observed, one of them up to its removal. */
     u8 pad_00[0x5A];
     u16 color_mask; /* update_attached_effect raises the red, green and blue channel on bits 1, 2 and 4; the one creator stores 0x78 */
     s16 unk_5C;
@@ -104,28 +101,9 @@ void project_depth_sliced_quads(struct RadialEffectSegmentBody *geometry, Object
 
 void begin_u_boat_submerge(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
 
-/* The source object a colored effect follows. */
-typedef struct ColorEffectSource {
-    u8 pad_00[8];
-    ObjectPosition *position;
-} ColorEffectSource;
-
-/* The colored effect object; update_callback takes the object node header's callback slot type. */
-typedef struct SourceColorEffect {
-    u8 pad_00[8];
-    ObjectPosition *position;
-    SpriteFrameState *render;
-    void (*update_callback)();
-    u8 pad_14[0x18];
-    u32 color;
-    u8 pad_30[0xE];
-    s16 lifetime;
-    u8 pad_40[4];
-    ColorEffectSource *source;
-} SourceColorEffect;
-void create_parent_particle_color_effect(struct ColorEffectSource *source, u32 color);
-void create_periodic_source_color_effect(struct ColorEffectSource *source, u32 color);
-void create_alternating_tick_color_effect(struct ColorEffectSource *source, u32 color);
+void create_parent_particle_color_effect(struct ObjectNodeHeader *source, u32 color);
+void create_periodic_source_color_effect(struct ObjectNodeHeader *source, u32 color);
+void create_alternating_tick_color_effect(struct ObjectNodeHeader *source, u32 color);
 
 extern u8 conditional_status_message[9];
 

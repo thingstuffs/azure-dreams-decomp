@@ -5,6 +5,30 @@ struct ObjectPosition;
 struct KeimaPathActorNode;
 struct MinigameProgressPair16;
 
+/* KeimaState.stage */
+enum KeimaRaceStage {
+    KEIMA_RACE_LINE_UP = 0,
+    KEIMA_RACE_WAIT = 1,
+    KEIMA_RACE_SET_OFF = 2, /* dust from the eighteenth tick on */
+    KEIMA_RACE_GALLOP = 3, /* side by side */
+    KEIMA_RACE_RACE = 4, /* until two runners have finished */
+    KEIMA_RACE_RESULT_TURNS = 5,
+    KEIMA_RACE_RESULT_GROWS = 6, /* the prize is counted into the money during this stage and the next two */
+    KEIMA_RACE_RESULT_SETTLES = 7,
+    KEIMA_RACE_RESULT_STANDS = 8,
+    KEIMA_RACE_RESULT_STAYS = 9,
+    KEIMA_RACE_LEAVE = 10
+};
+
+/* TownPlayerRecord.state on the race track */
+enum KeimaPlayerState {
+    KEIMA_PLAYER_STANDS = 0,
+    KEIMA_PLAYER_SETS_OFF = 1, /* the camera swings round in this state and the next */
+    KEIMA_PLAYER_GALLOPS = 2,
+    KEIMA_PLAYER_RACES = 3, /* the pad steers */
+    KEIMA_PLAYER_LEAVES = 4
+};
+
 /* Race-track owner: the body of the node initialize_race_track_interface allocates and gives
  * update_race_track_minigame. Each path actor keeps a backlink to it, and the player's node body
  * (TownPlayerRecord.course, the scene object anchor's own body) points at it. */
@@ -12,7 +36,7 @@ typedef struct KeimaState {
     struct ObjectPosition *rec[4];              /* 0x00 */
     short *angle[4];                  /* 0x10: angle[0] = base record + 0x10, angle[i] = the node record's facing */
     struct KeimaPathActorNode *node[3];    /* 0x20: the node of ball i+1 (rec[i + 1]); angle[3] ends at 0x20 */
-    unsigned short stage;   /* 0x2C */
+    unsigned short stage;   /* 0x2C: enum KeimaRaceStage */
     unsigned short timer;  /* 0x2E: stage timer: the initializer sets 0x2D and the stages reload and count it; the player's camera swings from it in stages 1 and 2 */
     short times[5];                   /* 0x30: [0..3] the lap times, [4] the best time. Stage 0 clears the four lap
                                      * times; update_player_minigame_motion counts the current lap up (held at 30000)

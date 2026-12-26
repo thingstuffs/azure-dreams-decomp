@@ -4,5 +4,5 @@
 #include "town/scene/service.h"
 
 void call_service_2cc_with_zero(void) {
-    town_scene_root->services->callback_2CC(0);
+    town_scene_root->services->koya_into_exe(0);
 }

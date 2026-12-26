@@ -3,6 +3,7 @@
 /* Prototypes of the functions defined in src/frontend/card/service/. */
 
 #include "common.h"
+#include "frontend/card/card_status.h"
 
 struct CardDevSaveWork;
 

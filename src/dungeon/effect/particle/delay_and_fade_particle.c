@@ -16,6 +16,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/direction.h"
+#include "shared/actor_property_flags.h"
 #include "dungeon/level.h"
 #include "engine/graphics.h"
 #include "sdk/libc.h"
@@ -25,11 +26,19 @@
 #include "shared/slus_callbacks.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-void (*const dungeon_1870800_entry)(TimedSpellBody *, ObjectPosition *, SpriteFrameState *) = update_ground_trail_strike_spell;
+void (*const dungeon_1870800_entry)(TimedSpellBody *, ObjectPosition *, SpriteFrameState *) = update_nearise_spell;
+
+/* SpellEffectHeader.phase of update_ground_trail_strike_spell. */
+enum TrailStrikePhase {
+    TRAIL_STRIKE_WAIT_RELEASE = 0, /* wait until the caster lets the spell go, then aim */
+    TRAIL_STRIKE_ADVANCE = 1, /* a sprite on the ground every tick; at the target a large one and the sparks; without a target go to WAIT_PARTS */
+    TRAIL_STRIKE_HIT = 2, /* hit the target after four ticks */
+    TRAIL_STRIKE_WAIT_PARTS = 3, /* wait until no part is left, then remove */
+};
 
 /* Emits a ground-following particle trail and target burst, applies the attack, and waits for effect
    cleanup. */
-void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteFrameState *sprite)
+void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     s32 step_x;
     s32 step_y;
@@ -81,7 +90,7 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
     owner->ticks_left = timer;
 
     switch (mode) {
-    case 0:
+    case TRAIL_STRIKE_WAIT_RELEASE:
         if ((owner->effect.context[0] & ACTION_SPELL_RELEASED) == 0) {
             return;
         }
@@ -118,7 +127,7 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
             facing_shift = target_sprite->tile_y - caster_sprite->tile_y;
             if ((target_sprite->flags & SPRITE_OFFSCREEN) &&
                 (sprite->flags & SPRITE_OFFSCREEN)) {
-                owner->effect.phase = 2;
+                owner->effect.phase = TRAIL_STRIKE_HIT;
                 owner->ticks_left = 0;
                 return;
             }
@@ -172,7 +181,7 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
         owner->effect.phase++;
         return;
 
-    case 1:
+    case TRAIL_STRIKE_ADVANCE:
         ground_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
                             caster_node->position->z.w.i - 0x30);
         motion->z.w.i = ground_height;
@@ -247,7 +256,7 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
                     coordinate = motion->z.v;
                     spawn_position->z.v = coordinate;
                     work->scale_x = ONE * 2;
-                    work->scale_y = 0x2800;
+                    work->scale_y = ONE * 5 / 2;
                     work->tpage_abr = BLEND_ADD;
                     work->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                     work->frame_entry = countdown_sprite_entries;
@@ -307,30 +316,30 @@ void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *mot
                 }
             } else {
                 owner->ticks_left = 4;
-                owner->effect.phase = 3;
+                owner->effect.phase = TRAIL_STRIKE_WAIT_PARTS;
             }
         }
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         return;
 
-    case 2:
+    case TRAIL_STRIKE_HIT:
         if (timer > 0) {
             return;
         }
         if (caster_data->target != 0) {
             apply_attack_power_and_element_effects(caster_data->target, 0x13,
-                          owner->effect.variant, 2,
+                          owner->effect.variant, ACTOR_ELEMENT_WATER,
                           caster_data->facing, caster_data, mode);
         }
         owner->ticks_left = 0x10;
         owner->effect.phase++;
         return;
 
-    case 3:
+    case TRAIL_STRIKE_WAIT_PARTS:
         flags = owner->particle_flags;
-        if (owner->particle_flags & 0x8000) {
-            owner->particle_flags = flags & 0x7FFF;
+        if (owner->particle_flags & SPELL_PART_ALIVE) {
+            owner->particle_flags = flags & ~SPELL_PART_ALIVE;
             return;
         }
         if (timer > 0) {
@@ -352,7 +361,7 @@ struct SpriteFrameState;
 void delay_and_fade_particle(ParticleEffect *p, ObjectPosition *motion, SpriteFrameState *sprite)
 {
 
-    p->owner->particle_flags |= 0x8000;
+    p->owner->particle_flags |= SPELL_PART_ALIVE;
     switch (p->state) {
     case 0:
         if (--p->delay <= 0) {

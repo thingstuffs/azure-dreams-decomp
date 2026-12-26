@@ -103,7 +103,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
                 actor->target_tile_y = target_sprite->tile_y;
             } else {
                 u8 item_id = ability->id;
-                if (item_action_definitions[item_id].kind == SPELL_AIM_TARGET) {
+                if (spell_definitions[item_id].kind == SPELL_AIM_TARGET) {
                     item_target = actor->target;
                     if (item_target != 0) {
                         target_sprite = NODE_HEADER(item_target)->sprite;

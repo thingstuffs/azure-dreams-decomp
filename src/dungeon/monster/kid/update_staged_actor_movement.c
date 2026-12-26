@@ -153,7 +153,7 @@ void update_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Spr
             actor->flags1C &= ~ACTOR_GROUNDED;
             actor->flags1C &= ~ACTOR_HOVERING;
             body->action_timer = 4;
-            motion->velocity_z.v = -0x40000;
+            motion->velocity_z.v = WORLD_UNITS(-4);
             body->action_phase++;
             return;
         }
@@ -180,7 +180,7 @@ void update_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Spr
             body->action_timer = 7;
             motion->velocity_x.v = x_step << 0x12;
             motion->velocity_y.v = y_step << 0x12;
-            motion->velocity_z.v = 0x30000;
+            motion->velocity_z.v = WORLD_UNITS(3);
             play_sound_if_enabled(AUDIO_MONSTER_LUNGE);
         } else {
             return;
@@ -199,7 +199,7 @@ void update_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Spr
             play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         }
         if (body->action_timer <= 0) {
-            motion->velocity_z.v = -0xA0000;
+            motion->velocity_z.v = WORLD_UNITS(-10);
             body->action_timer = 0x14;
             body->action_phase = KID_ATTACK_RETURN;
         }
@@ -219,7 +219,7 @@ void update_staged_actor_movement(ActorRecord *body, ObjectPosition *motion, Spr
         return_y_speed >>= 1;
         motion->velocity_y.v = return_y_speed;
         if (body->action_timer >= 0xA) {
-            motion->velocity_z.v += 0x10000;
+            motion->velocity_z.v += WORLD_UNITS(1);
         } else {
             motion->velocity_z.v = -body->height_offset.parts.high << 0xD;
         }

@@ -1,3 +1,4 @@
+#include "shared/item_ids.h"
 #include "dungeon/effect.h"
 #include "engine/entity.h"
 #include "dungeon/effect/mesh.h"
@@ -44,7 +45,6 @@ struct ObjectPosition;
 #include "dungeon/actor/effect.h"
 #include "dungeon/player/object.h"
 #include "dungeon/player/camera_pitch_presets_data.h"
-#include "dungeon/player/camera_pitch_index_data.h"
 #include "engine/node/registration.h"
 #include "shared/object_flags.h"
 #include "shared/dungeon_status.h"
@@ -195,7 +195,7 @@ void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, Ob
                 convert_hsv_to_rgb(body->hue, shade_arg, 0xFF, &prim->color2);
 
                 SetPolyG3(prim);
-                prim->color0.c.code |= 2;
+                prim->color0.c.code |= GPU_CODE_SEMI_TRANS;
                 AddPrim(scratch->ordering_table + scratch->vertex0_depth, prim);
                 prim++;
                 sprite->flags &= ~SPRITE_OFFSCREEN;
@@ -489,9 +489,9 @@ void dispatch_action_callback_by_opcode(FloorCollapseWork *w) {
         if (v == phase) {
             r = expand_text_control_codes(floor_collapse_first_warning_text, hnd);
             if (!(sys->log.head.flags & LOG_PLAYBACK)) {
-                r = write_text_byte_and_advance(0x11, r);
-                r = write_text_byte_and_advance(0x4C, r);
-                r = copy_four_text_bytes(familiar_defeat_text, r);
+                r = write_text_byte_and_advance(SCRIPT_OP_WAIT_BUTTON, r);
+                r = write_text_byte_and_advance(SCRIPT_OP_CALL_NATIVE, r);
+                r = copy_four_text_bytes(clear_counted_action_address, r);
             }
             clear_byte_and_advance(r);
             display_text_with_fullwidth_adjustment(hnd);
@@ -503,9 +503,9 @@ void dispatch_action_callback_by_opcode(FloorCollapseWork *w) {
         }
         r = expand_text_control_codes(floor_collapse_second_warning_text, hnd);
         if (!(sys->log.head.flags & LOG_PLAYBACK)) {
-            r = write_text_byte_and_advance(0x11, r);
-            r = write_text_byte_and_advance(0x4C, r);
-            r = copy_four_text_bytes(familiar_defeat_text, r);
+            r = write_text_byte_and_advance(SCRIPT_OP_WAIT_BUTTON, r);
+            r = write_text_byte_and_advance(SCRIPT_OP_CALL_NATIVE, r);
+            r = copy_four_text_bytes(clear_counted_action_address, r);
         }
         clear_byte_and_advance(r);
         display_text_with_fullwidth_adjustment(hnd);
@@ -526,9 +526,9 @@ L_third:
         r = expand_text_control_codes(floor_collapse_third_warning_text, hnd);
         w->message_delay = 0;
         if (!(sys->log.head.flags & LOG_PLAYBACK)) {
-            r = write_text_byte_and_advance(0x11, r);
-            r = write_text_byte_and_advance(0x4C, r);
-            r = copy_four_text_bytes(familiar_defeat_text, r);
+            r = write_text_byte_and_advance(SCRIPT_OP_WAIT_BUTTON, r);
+            r = write_text_byte_and_advance(SCRIPT_OP_CALL_NATIVE, r);
+            r = copy_four_text_bytes(clear_counted_action_address, r);
         }
         clear_byte_and_advance(r);
         display_text_with_fullwidth_adjustment(hnd);
@@ -570,7 +570,7 @@ L_zero:
                     if (y < y1) {
                         do {
                             CELL(x, y).flags |= TILE_BLOCKED;
-                            CELL(x, y).flags &= 0xFF73;
+                            CELL(x, y).flags &= ~TILE_FADE_MASK;
                             process_active_slots_at_coordinates(x, y);
                             remove_floor_items_at_tile(x, y);
                             y++;
@@ -587,7 +587,7 @@ L_zero:
                 if (y < y1) {
                     do {
                         CELL(x, y).flags |= TILE_BLOCKED;
-                        CELL(x, y).flags &= 0xFF73;
+                        CELL(x, y).flags &= ~TILE_FADE_MASK;
                         process_active_slots_at_coordinates(x, y);
                         remove_floor_items_at_tile(x, y);
                         y++;
@@ -669,7 +669,7 @@ L_zero:
                             s32 mul8 = 8 - (generate_random_value() & 7);
                             s32 dec = w->lower_passes - 1;
                             CELL(x, y).height_offset -= mul8 * (dec - loop_count);
-                            CELL(x, y).flags &= 0xFF73;
+                            CELL(x, y).flags &= ~TILE_FADE_MASK;
                             CELL(x, y).flags |= TILE_BLOCKED;
                             y++;
                         } while (y < y1);
@@ -693,7 +693,7 @@ L_zero:
                             s32 mul8 = 8 - (generate_random_value() & 7);
                             s32 dec = w->lower_passes - 1;
                             CELL(x, y).height_offset -= mul8 * (dec - loop_count);
-                            CELL(x, y).flags &= 0xFF73;
+                            CELL(x, y).flags &= ~TILE_FADE_MASK;
                             CELL(x, y).flags |= TILE_BLOCKED;
                             y++;
                         } while (y < y1);
@@ -727,7 +727,7 @@ L_zero:
         return;
     }
     if (GAME_STATE->log.head.flags & LOG_DEMO_FLOOR) {
-        request_scene_dispatch_state(3);
+        request_scene_dispatch_state(SCENE_TITLE);
         return;
     }
     snapshot_inventory_and_familiars((dungeon_actor_ring_anchor));
@@ -748,7 +748,7 @@ L_zero:
 
 /* Install the effect opcode dispatcher on a node in caller-owned storage. */
 void create_record_with_effect_callback(void) {
-    ObjectNodeHeader *node = initialize_runtime_node_storage(0, floor_collapse_node, 0x10, &scene_object_list_anchor.next);
+    ObjectNodeHeader *node = initialize_runtime_node_storage(0, &floor_collapse_node.header, 0x10, &scene_object_list_anchor.next);
 
     node->update_callback = dispatch_action_callback_by_opcode;
 }
@@ -895,12 +895,12 @@ void draw_sprite_parts_as_quad_grid(ActorRecord *actor, ObjectPosition *position
         part = sprite->source;
         scratch->sprite_flags = sprite_flags;
         do {
-            if (!(part->flags & 0x20)) {
+            if (!(part->flags & SPRITE_PART_CALLBACK)) {
                 scratch->uv_u_start = part->data.texture.u0;
                 scratch->uv_v_start = part->data.texture.v0;
                 scratch->uv_u_extent = part->data.texture.width;
                 scratch->uv_v_extent = part->data.texture.height;
-                if ((part->flags ^ scratch->sprite_flags) & 1) {
+                if ((part->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_X) {
                     local_x = (0 - part->offset_x) - scratch->extent_x;
                     flipped_width = (u16)scratch->uv_u_extent;
                     scratch->vertices[0].vx = scratch->vertices[2].vx = local_x;
@@ -913,7 +913,7 @@ void draw_sprite_parts_as_quad_grid(ActorRecord *actor, ObjectPosition *position
                     local_x += normal_width;
                     scratch->vertices[1].vx = scratch->vertices[3].vx = local_x;
                 }
-                if ((part->flags ^ scratch->sprite_flags) & 2) {
+                if ((part->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_Y) {
                     local_y = (0 - part->offset_y) - scratch->extent_y;
                     flipped_height = (u16)scratch->uv_v_extent;
                     scratch->vertices[0].vy = scratch->vertices[1].vy = local_y;
@@ -1035,24 +1035,24 @@ void draw_sprite_parts_as_quad_grid(ActorRecord *actor, ObjectPosition *position
                             packet_next->v2 = v_end;
                             packet_next->u3 = u_end;
                             packet_next->v3 = v_end;
-                            ((GpuLinkTag *)&packet_next->tag)->len = 9;
+                            ((GpuLinkTag *)&packet_next->tag)->len = GPU_POLY_FT4_LENGTH;
                             clut = sprite->clut;
                             sprite->flags &= ~SPRITE_OFFSCREEN;
                             clut += part->clut;
                             packet_next->clut = clut;
                             if (sprite->tpage_abr != 0) {
-                                tpage = sprite->tpage_abr + (part->tpage & 0xFF9F);
+                                tpage = sprite->tpage_abr + (part->tpage & ~BLEND_MASK);
                             } else {
                                 tpage = part->tpage;
                             }
                             packet_next->tpage = tpage;
                             /* BYTES: The sprite color and command are written together. Separate members generate four byte stores. */
                             *(s32 *)&packet_next->r0 = sprite->color.word;
-                            packet_next->code = 0x2C;
+                            packet_next->code = GPU_POLY_FT4;
                             draw_flags = scratch->sprite_flags;
-                            if (draw_flags & 8) {
-                                if (!(draw_flags & 4)) {
-                                    command = 0x2C;
+                            if (draw_flags & SPRITE_SET_SEMI_TRANS) {
+                                if (!(draw_flags & SPRITE_SEMI_TRANS)) {
+                                    command = GPU_POLY_FT4;
                                     packet_next->code = command;
                                 } else {
                                     command = 0x2E;
@@ -1124,7 +1124,7 @@ ObjectNodeHeader *create_central_and_child_effects(s16 tile_x, s16 tile_y, s16 z
         center->z.w.i = z;
         render = parent->sprite;
         render->source = central_effect_image;
-        render->scale_x = render->scale_y = 0x1800;
+        render->scale_x = render->scale_y = ONE * 3 / 2;
         render->tpage_abr = BLEND_ADD;
         render->offset_y = -0x5;
         render->color.word = color;
@@ -1221,7 +1221,7 @@ void update_target_tracking_and_transition(ViewSlotWork *tracker) {
 
 
 /* Selects a nearby target, initializes its state slot, and returns change flags. */
-s16 select_nearby_target_and_initialize_slot(void *tracked_object, ObjectPosition *target, s32 target_id, s32 slot_value) {
+s16 select_nearby_target_and_initialize_slot(ObjectNodeHeader *tracked_object, ObjectPosition *target, s32 target_id, s32 slot_value) {
     s32 distance;
     s32 target_coord;
     s32 change_flags;
@@ -1249,9 +1249,9 @@ s16 select_nearby_target_and_initialize_slot(void *tracked_object, ObjectPositio
     }
 
     state = &g_game_work.view;
-    tracker = &state->slot[0].work;
+    tracker = &state->slot[0].work.tracking;
     previous_target = tracker->target;
-    tracker->tracked_node = (ObjectNodeHeader *)tracked_object;
+    tracker->tracked_node = tracked_object;
     tracker->target = target;
     tracker->unk_28 = 0;
     tracker->output = &tracker->target_x;
@@ -1269,7 +1269,7 @@ s16 select_nearby_target_and_initialize_slot(void *tracked_object, ObjectPositio
 }
 
 /* Sets up the object at the supplied position if both planar distances are at most 192. */
-void setup_object_within_planar_range(void *object, s32 x, s32 y, s32 height, s32 mode, s32 settings)
+void setup_object_within_planar_range(ObjectNodeHeader *object, s32 x, s32 y, s32 height, s32 mode, s32 settings)
 {
     s32 saved_mode;
 
@@ -1397,7 +1397,7 @@ void blend_entity_toward_target_state(ViewSlotWork *camera) {
             camera->depth_offset -= camera->depth_offset >> 2;
             blend->view_offset.parts.vz = camera->target_view_offset_z + camera->depth_offset;
             blend->camera_rotation.parts.camera_rotation_x +=
-                (table[camera_pitch_index] - blend->camera_rotation.parts.camera_rotation_x) /
+                (table[GAME_STATE->camera_pitch_index] - blend->camera_rotation.parts.camera_rotation_x) /
                 camera->transition_frames_left;
             blend->camera_rotation.parts.viewAngle +=
                 (0 - blend->camera_rotation.parts.viewAngle) / camera->transition_frames_left;
@@ -1418,7 +1418,7 @@ void blend_entity_toward_target_state(ViewSlotWork *camera) {
             }
         }
         pitch_presets = camera_pitch_presets;
-        blend->camera_rotation.parts.camera_rotation_x = pitch_presets[camera_pitch_index];
+        blend->camera_rotation.parts.camera_rotation_x = pitch_presets[GAME_STATE->camera_pitch_index];
         blend->camera_rotation.parts.viewAngle = 0;
         blend->view_offset.parts.vz = camera->target_view_offset_z;
         camera->phase += 1;
@@ -1455,7 +1455,7 @@ s32 prepare_quarter_damage_return(ActorRecord *target, ActorRecord *source) {
             u8 item_index = target_item->subtype;
             ItemRecord *records = item_category_groups[category_index].records.full;
 
-            if (!((s16)records[item_index].flags & 0x8000)) {
+            if (!((s16)records[item_index].flags & ITEM_METAL)) {
                 return 0;
             }
         }
@@ -1472,9 +1472,9 @@ s32 prepare_quarter_damage_return(ActorRecord *target, ActorRecord *source) {
         }
         if (target->shield != 0) {
             mode = target->shield->subtype;
-            if (mode >= 1 && mode <= 2) {
+            if (mode >= ITEM_WOOD_SHIELD && mode <= ITEM_LEATHER_SHIELD) {
                 adjustment = (adjustment - 1) / 2;
-            } else if (mode == 10) {
+            } else if (mode == ITEM_EARTH_SHIELD) {
                 return 0;
             }
         }

@@ -8,10 +8,10 @@
 #include "town/scene/object.h"
 
 /* Set the entry flag and clear the owner flag if the guard passes. */
-s32 apply_flag_test_entry(TownObjectSet *set, s32 choice_index) {
+s32 apply_flag_test_entry(SceneObjectSet *set, s32 choice_index) {
     s16 entryValue;
 
-    entryValue = set->choices[choice_index].script_flag;
+    entryValue = set->choices.rows[choice_index].script_flag;
     if (entryValue != 0 && check_flag_test_record(set) != 0) {
         set_object_bitmap_bit(entryValue);
         clear_indexed_flag_unless_identifier(set->entry_flag);

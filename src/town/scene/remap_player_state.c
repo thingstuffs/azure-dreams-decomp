@@ -11,7 +11,7 @@ void remap_player_state(void)
     TownPositionState *state_check_zero;
     TownPositionState *state_check_two;
 
-    town_scene_root->services->callback_244(0);
+    town_scene_root->services->player_now_ang_get(0);
     town_scene_root->position->script_var_14 = 0;
     state_check_zero = town_scene_root->position;
     if (state_check_zero->script_var_0 == 0) {

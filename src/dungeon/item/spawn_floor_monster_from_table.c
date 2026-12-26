@@ -93,7 +93,7 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
         if (monster_type == 0) {
             return;
         }
-        resource_slot = find_or_retain_sprite_resource_slot(monster_type, 1);
+        resource_slot = find_or_retain_sprite_resource_slot(monster_type, MONSTER_SLOT_FLOOR);
         if (resource_slot == 0) {
             continue;
         }
@@ -105,10 +105,10 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
             return;
         }
 
-        retain_spawn_resource(monster_type, 1);
+        retain_spawn_resource(monster_type, MONSTER_SLOT_FLOOR);
         init_monster_from_stats(monster, monster_type);
         monster->town_monster_slot = generate_random_value();
-        monster->ai_mode = 0;
+        monster->ai_mode = FAMILIAR_USES_ALL;
 
         if (mode >= 2) {
             SpriteFrameState *owner = NODE_HEADER(monster)->sprite;

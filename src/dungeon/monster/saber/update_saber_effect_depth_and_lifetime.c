@@ -11,7 +11,7 @@
 
 #include "shared/view_direction_depth_data.h"
 
-/* Adjusts a Saber effect's draw depth relative to its stored origin and facing, advances animation, and
+/* Adjusts a spell effect's draw depth relative to its stored origin and facing, advances animation, and
  * expires its timer. */
 void update_timed_effect_depth_against_owner(SelectedItemActionEffectBody *body, MovingPosition *position, SpriteFrameState *sprite)
 {

@@ -3,6 +3,8 @@
 
 #include "common.h"
 #include "shared/audio_commands.h"
+#include "shared/sound_volume.h"
+#include "shared/pad_state.h"
 #include "shared/object_node.h"
 
 #include "slus.h"
@@ -18,7 +20,7 @@ void update_scene_effect_controller(Controller *controller)
 
     controller->timer++;
 
-    if (controller->state < 4 && (work->pressed_buttons & 0x40)) {
+    if (controller->state < 4 && (work->pressed_buttons & PAD_CROSS)) {
         if (controller->child0 != 0) {
             controller->child0->flags |= NODE_REMOVE;
             controller->child0 = 0;
@@ -53,7 +55,7 @@ void update_scene_effect_controller(Controller *controller)
 
     switch (controller->state) {
     case 0:
-        if (read_sound_mode_blocking_status(4) != 1) {
+        if (read_sound_mode_blocking_status(SOUND_KIND_STREAM) != SOUND_STATUS_PLAYING) {
             return;
         }
         mark_staged_motion_effect_complete(controller->child0);
@@ -97,10 +99,10 @@ void update_scene_effect_controller(Controller *controller)
         if (controller->attached != controller->finished) {
             return;
         }
-        notify_id = 6;
+        notify_id = SCENE_TOWN_ENTRY;
         zero = 0;
         third_zero = zero;
-        runtime_dispatch_state.flags16 |= 0x8000;
+        runtime_dispatch_state.flags16 |= TOWN_ENTRY_FROM_DUNGEON;
         request_scene_state_with_parameters(notify_id, zero, third_zero, zero, runtime_dispatch_state.flags16 ^ 1);
         {
             u16 *flags = &NODE_HEADER(controller)->flags;
@@ -140,11 +142,11 @@ void update_scene_effect_controller(Controller *controller)
             return;
         }
         SD_Call(AUDIO_FADE_CD_FAST);
-        notify_id = 6;
+        notify_id = SCENE_TOWN_ENTRY;
         zero = 0;
         third_zero = zero;
     }
-    runtime_dispatch_state.flags16 |= 0x8000;
+    runtime_dispatch_state.flags16 |= TOWN_ENTRY_FROM_DUNGEON;
     request_scene_state_with_parameters(notify_id, zero, third_zero, zero, runtime_dispatch_state.flags16 ^ 1);
     {
         u16 *flags = &NODE_HEADER(controller)->flags;

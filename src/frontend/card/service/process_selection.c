@@ -16,10 +16,10 @@ s32 process_selection(void)
     s32 *selected_slot;
 
     selection_state = card_ui_operation_state;
-    return_code = 0;
-    if (selection_state != 0) {
+    return_code = CARD_STATUS_PENDING;
+    if (selection_state != CARD_OPERATION_NONE) {
         switch (selection_state) {
-        case 1:
+        case CARD_OPERATION_INFO:
             card_dev_drain_sw_events();
             if ((libcard_select_slot(card_selected_channel) != 0) &&
                 ((_card_status_80408644(card_selected_channel != 0) & 4) != 0)) {
@@ -27,20 +27,20 @@ s32 process_selection(void)
                 card_ui_operation_state++;
                 break;
             }
-            card_ui_operation_state = 0;
-            return_code = 5;
+            card_ui_operation_state = CARD_OPERATION_NONE;
+            return_code = CARD_STATUS_FAILED;
             break;
-        case 3:
+        case CARD_OPERATION_LOAD:
             selected_slot = dev_card_channel_completion_flags;
             if (card_selected_channel != 0) {
                 selected_slot++;
             }
-            return_code = 3;
+            return_code = CARD_STATUS_UNFORMATTED;
             *selected_slot = 0;
-            card_ui_operation_state = 0;
+            card_ui_operation_state = CARD_OPERATION_NONE;
             break;
         default:
-            return_code = 5;
+            return_code = CARD_STATUS_FAILED;
             break;
         }
     }

@@ -51,11 +51,11 @@ s32 try_begin_lift_object(PlayerRecord *action, ObjectPosition *unused_position,
             action->message_actor = action->carried_or_pushed_object;
             action->carried_or_pushed_object = 0;
         } else {
-            if (GAME_STATE->dungeon_mode_state == 1) {
+            if (GAME_STATE->dungeon_mode_state == DUNGEON_MODE_FIRST_VISIT) {
                 target_kind = lifted->species;
-                if ((target_kind == 0x39) || (target_kind == MONSTER_KEWNE)) {
+                if ((target_kind == MONSTER_KEWNE_FIRST_VISIT) || (target_kind == MONSTER_KEWNE)) {
                     if (g_game_work.pressed_buttons & PAD_CROSS) {
-                        play_sound_if_enabled(0x506);
+                        play_sound_if_enabled(AUDIO_REFUSED);
                         adjust_source_value_and_finalize(action->carried_or_pushed_object, &dungeon_lift_floor_forbidden_tail_message);
                         tail_result = 0;
                     } else {

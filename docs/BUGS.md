@@ -103,7 +103,7 @@ Theft stores the item word at actor +0x48. The transformed actor and hidden nati
 
 [adrando entry: De-curse leaves the curse effect](https://adrando.com/guide/bugs.html).
 
-- **B014**: De-curse removes the Cursed slot and item flag but can leave Koh's reduced-luck effect active after cursed equipment. Source: [use_item_to_clear_equipment_flags](../src/dungeon/item/use_item_to_remove_curse.c).
+- **B014**: De-curse removes the Cursed slot and item flag but can leave Koh's reduced-luck effect active after cursed equipment. Source: [use_item_to_remove_curse](../src/dungeon/item/use_item_to_remove_curse.c).
 
 ### Lifted familiar clears the player tile
 
@@ -252,7 +252,7 @@ DB003-DB006 share one return-value defect. DB001 and DB007 occur in the same foo
 - **DB002 — a level-99 user blocks the area level-up item.** The actor-list loop tests the
   original user's level instead of each recipient's level. With Koh at 99, otherwise eligible
   lower-level actors receive no level, and the item is still consumed.
-  Source: [use_item_to_level_up_eligible_actors](../src/dungeon/item/use_item_to_level_up_enemies.c).
+  Source: [use_item_to_level_up_enemies](../src/dungeon/item/use_item_to_level_up_enemies.c).
 - **DB003-DB006 — four status items test a slot index as a Boolean.** Inserting a status in
   slot 0 succeeds without the associated feedback. A rejected insertion returns -1 and
   produces that feedback despite no change. Poison, slow, MP-drain-stop, and enrage handlers

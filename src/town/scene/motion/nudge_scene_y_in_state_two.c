@@ -1,3 +1,4 @@
+#include "shared/town_person_ids.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
@@ -12,10 +13,10 @@ s32 nudge_scene_y_in_state_two(void) {
     TownPositionState *position;
     s32 saved_y;
 
-    town_scene_root->services->callback_258(10);
+    town_scene_root->services->anyone_now_pos_get(TOWN_PERSON_MIA);
     saved_y = town_scene_root->position->y;
-    town_scene_root->services->callback_248(1);
-    town_scene_root->services->callback_244(1);
+    town_scene_root->services->player_now_pos_get(1);
+    town_scene_root->services->player_now_ang_get(1);
 
     position = town_scene_root->position;
     if (position->script_var_0 == 2) {

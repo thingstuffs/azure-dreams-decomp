@@ -7,56 +7,23 @@
 #include "shared/dungeon_trail_views.h"
 #include "town/map/surface_queries.h"
 #include "engine/effect.h"
+#include "engine/graphics/map_scan_scratch.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_floor.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 
-/* Scratchpad of render_shaded_map_tiles. The GTE projection fills the two depths and the clip area. The
- * empty-cell pass reuses this storage with its own edge count and normal. */
+/* Scratchpad of render_shaded_map_tiles. The empty-cell pass reuses this storage with its own edge count and
+ * normal. */
 typedef struct ShadedTileScratch {
-    s32 base_color;
-    s32 lit_color;
-    s32 edge_x;
-    s32 scan_y;
-    u8 pad_10[0x4];
-    s32 min_x;
-    s32 max_x;
-    ScanEdge edges[4];
-    u32 *ordering_table; /* the depth buckets of the frame */
-    s32 tile_index;
-    u8 pad_C4[0x4];
-    s32 depth;
-    u8 pad_CC[0x8];
-    s32 fourth_depth;
-    u8 pad_D8[0x4];
-    s32 clip_area;
-    MapCellVertex v[4];
-    u8 pad_100[0x10];
-    s32 flat_color;
-    s32 step_x;
-    s32 step_y;
-    s32 max_column;
-    s32 max_row;
-    s32 x_shift;
-    s32 y_shift;
-    s32 face_height;
-    u8 pad_130[0x4];
-    s32 cell_x;
-    s32 row_base;
-    u8 pad_13C[0x8];
-    s32 cell_index;
-    u8 pad_148[0x4];
-    s32 last_normal;
+    MapScanScratch scan;
     u8 pad_150[0x14];
     u8 *packet_limit;
-    u16 face_vertex_x;
-    u16 face_vertex_y;
-    u16 face_uv3;
-    u8 face_skip;
+    ScratchPair vtx;
+    u16 face_uv3; /* the control word of the face from here on (LitFaceControl), with its flags unsigned */
+    u8 face_kind;
     u8 face_flags;
-    u16 face_normal;
-    u16 face_uv2;
+    ScratchPair face_attr; /* normal index and packed UV2 */
     u16 edge_count;
     u16 draw_mode;
     u16 draw_flags;

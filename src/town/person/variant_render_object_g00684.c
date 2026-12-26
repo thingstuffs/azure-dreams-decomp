@@ -91,7 +91,7 @@ void allocate_variant_object(s32 variant, s32 x, s32 y) {
         state = NODE_BODY(object);
         position->x.v = x << 0x10;
         position->y.v = y << 0x10;
-        position->z.v = -0x1000000;
+        position->z.v = WORLD_UNITS(-0x100);
         position->z.w.i = query_lowered_transform_position(position);
         state->variant = variant;
         initialize_record_from_table_index(state, position, setup_arg);

@@ -11,7 +11,7 @@ s32 card_dev_wait_poll_ready(s32 poll_id) {
     do {
 
     } while (_card_info_80408664(poll_id) == 0);
-    card_ui_event_mode = 0;
-    card_ui_operation_state = 1;
+    card_ui_event_mode = CARD_EVENTS_SOFTWARE;
+    card_ui_operation_state = CARD_OPERATION_INFO;
     return 1;
 }

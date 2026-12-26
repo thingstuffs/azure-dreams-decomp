@@ -1,3 +1,4 @@
+#include "shared/sound_volume.h"
 #include "slus/owned_80044698.h"
 
 #include "engine/audio.h"
@@ -13,15 +14,15 @@ void wait_until_sound_idle(void)
     s32 frame_value;
 
     for (;;) {
-        poll_state = read_sound_mode_blocking_status(1);
-        if (poll_state == 0) {
+        poll_state = read_sound_mode_blocking_status(SOUND_KIND_SEQUENCE);
+        if (poll_state == SOUND_STATUS_IDLE) {
             return;
         }
 
         frame_value = first_poll_done;
         if (frame_value == 0) {
             first_poll_done = 1;
-            if (poll_state != 3) {
+            if (poll_state != SOUND_STATUS_FADING_OUT) {
                 SD_Call(AUDIO_FADE_SEQUENCE);
             }
         }

@@ -1,3 +1,4 @@
+#include "shared/town_person_ids.h"
 #include "script_symbols.h"
 #include "town/scene.h"
 #include "shared/record_ptrs.h"
@@ -23,8 +24,8 @@
  * both helpers. The Sero event advances the current status counter when
  * its flag lookup misses. Event 0x1c overrides the first visit.
  */
-void *lookup_event_data_with_overrides(TownObjectSet *set, s32 unused,
-                                      s32 event_id)
+void *lookup_event_data_with_overrides(SceneObjectSet *set, s32 unused,
+                                      s32 person_id)
 {
     void *event_data;
     ScenePositionEntry *event_table;
@@ -34,10 +35,10 @@ void *lookup_event_data_with_overrides(TownObjectSet *set, s32 unused,
         event_table,
         scene_event_lookup_context,
         set,
-        event_id);
-    if (event_id == 0xB) {
+        person_id);
+    if (person_id == TOWN_PERSON_NICO) {
         set_script_flag_bit(F_s34_sero_start);
-        if (resolve_entry_flag(event_table, set, 0xB) != 0) {
+        if (resolve_entry_flag(event_table, set, TOWN_PERSON_NICO) != 0) {
             return &nico_house_sero_repeat_response[0];
         }
         town_scene_root->event_data[town_scene_root->entry_index].progress.state++;
@@ -46,7 +47,7 @@ void *lookup_event_data_with_overrides(TownObjectSet *set, s32 unused,
         }
         return event_data;
     }
-    if (event_id == 0x1C) {
+    if (person_id == TOWN_PERSON_NICOS_DAD) {
         if (get_script_flag_mask(F_sbs34_pad18) == 0) {
             set_script_flag_bit(F_sbs34_pad18);
             return nico_house_pad18_first_script;

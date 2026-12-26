@@ -9,6 +9,7 @@
 #include "shared/dir_step.h"
 #include "shared/game_work.h"
 #include "dungeon/level/movement_limits.h"
+#include "shared/actor_property_flags.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/ability_eligibility.h"
 #include "dungeon/effect/sprite.h"
@@ -16,10 +17,11 @@
 #include "dungeon/item.h"
 #include "dungeon/system.h"
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "shared/spell_ids.h"
 
 /* The module's entry pointer, the first word of its read-only data. The state table of the switch below
  * follows it, and then the code. */
-void (*const dungeon_1840800_entry)(GroundTrailSpell *, ObjectPosition *, SpriteFrameState *) = run_ground_trail_projectile;
+void (*const dungeon_1840800_entry)(GroundTrailSpell *, ObjectPosition *, SpriteFrameState *) = update_noabreath_spell;
 
 /* spell.phase of the spell with the trail on the ground. */
 enum GroundTrailSpellPhase {
@@ -32,7 +34,7 @@ enum GroundTrailSpellPhase {
 };
 
 /* Moves an attack toward its target, spawns trailing effects, and applies the hit. */
-void run_ground_trail_projectile(GroundTrailSpell *spell, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_noabreath_spell(GroundTrailSpell *spell, ObjectPosition *motion, SpriteFrameState *sprite) {
     GroundTrailSpell *state_obj;
     ObjectNodeHeader *owner;
     SpriteFrameState *source;
@@ -76,10 +78,10 @@ void run_ground_trail_projectile(GroundTrailSpell *spell, ObjectPosition *motion
     state_obj->phase_ticks--;
     switch (phase) {
     case GROUND_TRAIL_WAIT_RELEASE:
-        if (!(*state_obj->spell.context & 0x80)) {
+        if (!(*state_obj->spell.context & ACTION_SPELL_RELEASED)) {
             return;
         }
-        search_mode = get_spell_range(3) << 0x10;
+        search_mode = get_spell_range(SPELL_NOABREATH) << 0x10;
         end_x = actor_data->tile_x;
         target = scan_actor_along_heading(actor, end_x, actor_data->tile_y,
                                                     actor->facing, search_mode >> 0x10);
@@ -180,7 +182,7 @@ start_hit:
         return;
     case GROUND_TRAIL_HIT:
         if (actor->target != 0) {
-            apply_attack_power_and_element_effects(actor->target, 0x10, state_obj->spell.variant, 4, actor->facing,
+            apply_attack_power_and_element_effects(actor->target, 0x10, state_obj->spell.variant, ACTOR_ELEMENT_WIND, actor->facing,
                 actor, 2);
         }
         state_obj->phase_ticks = 0x10;
@@ -193,8 +195,8 @@ start_hit:
         state_obj->spell.phase++;
         return;
     case GROUND_TRAIL_FINISH:
-        if (state_obj->child_flags & 0x8000) {
-            state_obj->child_flags &= 0x7FFF;
+        if (state_obj->child_flags & SPELL_PART_ALIVE) {
+            state_obj->child_flags &= ~SPELL_PART_ALIVE;
             return;
         }
         g_dungeon_status.active_actor = 0;
@@ -219,7 +221,7 @@ void update_flickering_effect_vertices(GroundTrailParticle *obj)
     s32 packet_height;
     VertexTransformRequest packet;
 
-    obj->parent->child_flags |= 0x8000;
+    obj->parent->child_flags |= SPELL_PART_ALIVE;
     old_timer = obj->timer--;
     if (old_timer < 0) {
         obj->state++;
@@ -367,12 +369,12 @@ s32 draw_jittered_triangle_trails(GroundTrailParticle *first_item)
             SetPolyF3(triangle);
             SetSemiTrans(triangle, 1);
 
-            blend_mode = 3;
+            blend_mode = BLEND_RATE_ADD_QUARTER;
             if (item_data->aux > 0) {
-                blend_mode = 1;
+                blend_mode = BLEND_RATE_ADD;
             }
             SetDrawMode(draw_mode, 0, 0,
-                GetTPage(0, blend_mode, 0, 0) & 0xFFFF, 0);
+                GetTPage(TEXTURE_4BIT, blend_mode, 0, 0) & 0xFFFF, 0);
 
             depth_index = RotTransPers(&item_data->vertices[point_index],
                 &screen.xy.word, &screen.projection, &screen.projection) - 8;
@@ -384,7 +386,7 @@ s32 draw_jittered_triangle_trails(GroundTrailParticle *first_item)
             triangle->x2 = screen.xy.parts.x + (rand() & 4) - 2;
             triangle->y2 = screen.xy.parts.y - (rand() & 1) - 1;
 
-            if (depth_index < 0x1E0U) {
+            if (depth_index < GPU_ORDER_DEPTH_LIMIT) {
                 addPrim(&render_context->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth_index], triangle);
                 addPrim(&render_context->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth_index], draw_mode);
             }

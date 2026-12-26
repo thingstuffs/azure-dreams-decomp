@@ -40,27 +40,26 @@ void advance_tyrant_spell_action(ActorRecord *body, ObjectPosition *motion, Spri
     switch (state) {
     case ACTOR_SPELL_CAST:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            anim_kind = (actor->action_flags & ACTOR_ACTION_CODE_MASK) - 1;
-            switch (anim_kind) {
-            case TURN_ACTION_COMBINED_3 - 1:
+            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+            case TURN_ACTION_COMBINED_3:
                 reuse_target = 1;
                 /* fall through */
-            case TURN_ACTION_ABILITY_3 - 1:
+            case TURN_ACTION_ABILITY_3:
                 animation = &actor->abilities[2].id;
                 break;
-            case TURN_ACTION_COMBINED_2 - 1:
+            case TURN_ACTION_COMBINED_2:
                 reuse_target = 1;
                 /* fall through */
-            case TURN_ACTION_ABILITY_2 - 1:
+            case TURN_ACTION_ABILITY_2:
                 animation = &actor->abilities[1].id;
                 break;
-            case TURN_ACTION_COMBINED_1 - 1:
+            case TURN_ACTION_COMBINED_1:
                 reuse_target = 1;
                 /* fall through */
-            case TURN_ACTION_ABILITY_1 - 1:
+            case TURN_ACTION_ABILITY_1:
                 animation = &actor->abilities[0].id;
                 break;
-            case TURN_ACTION_UNUSED - 1:
+            case TURN_ACTION_UNUSED:
             default:
                 animation = 0;
                 break;

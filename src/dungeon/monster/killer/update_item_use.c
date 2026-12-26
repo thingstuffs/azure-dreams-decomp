@@ -41,32 +41,30 @@ void update_item_use(ActorRecord *actor, ObjectPosition *motion, SpriteFrameStat
     u8 *item_slot;
     SpriteFrameState *effect_sprite;
     SVECTOR sound_pos;
-    u32 kind_index;
 
     switch (actor->action_phase) {
     case 0:
         if (actor_data->flags1C & ACTOR_PLAYER_SIDE) {
-            kind_index = (actor_data->action_flags & ACTOR_ACTION_CODE_MASK) - 1;
-            switch (kind_index) {
-            case TURN_ACTION_COMBINED_3 - 1:
+            switch (actor_data->action_flags & ACTOR_ACTION_CODE_MASK) {
+            case TURN_ACTION_COMBINED_3:
                 use_player = 1;
             /* fallthrough */
-            case TURN_ACTION_ABILITY_3 - 1:
+            case TURN_ACTION_ABILITY_3:
                 item_slot = &actor_data->abilities[2].id;
                 break;
-            case TURN_ACTION_COMBINED_2 - 1:
+            case TURN_ACTION_COMBINED_2:
                 use_player = 1;
             /* fallthrough */
-            case TURN_ACTION_ABILITY_2 - 1:
+            case TURN_ACTION_ABILITY_2:
                 item_slot = &actor_data->abilities[1].id;
                 break;
-            case TURN_ACTION_COMBINED_1 - 1:
+            case TURN_ACTION_COMBINED_1:
                 use_player = 1;
             /* fallthrough */
-            case TURN_ACTION_ABILITY_1 - 1:
+            case TURN_ACTION_ABILITY_1:
                 item_slot = &actor_data->abilities[0].id;
                 break;
-            case TURN_ACTION_UNUSED - 1:
+            case TURN_ACTION_UNUSED:
             default:
                 item_slot = 0;
                 break;
@@ -104,7 +102,7 @@ void update_item_use(ActorRecord *actor, ObjectPosition *motion, SpriteFrameStat
                 actor_data->target_tile_x = target_sprite->tile_x;
                 actor_data->target_tile_y = target_sprite->tile_y;
             } else {
-                if (item_action_definitions[*item_slot].kind == SPELL_AIM_TARGET) {
+                if (spell_definitions[*item_slot].kind == SPELL_AIM_TARGET) {
                     target = actor_data->target;
                     if (target != 0) {
                         target_sprite = NODE_HEADER(target)->sprite;

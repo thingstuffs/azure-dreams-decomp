@@ -62,7 +62,7 @@ void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, u16 lef
         if ((note >= tone->min) && (tone->max >= note)) {
             voice_slot = 0;
             while (1) {
-                if (SpuGetKeyStatus(audio_voice_masks[voice_slot]) == 0) {
+                if (SpuGetKeyStatus(audio_voice_masks[voice_slot]) == SPU_OFF) {
                     break;
                 }
                 voice_slot += 1;
@@ -89,10 +89,10 @@ void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, u16 lef
             if (voice_slot != (-1)) {
                 sound_reset_indexed_voice_envelope(voice_slot);
                 do {
-                    SpuSetKey(0, audio_voice_masks[voice_slot]);
+                    SpuSetKey(SPU_OFF, audio_voice_masks[voice_slot]);
                     voice_status = SpuGetKeyStatus(audio_voice_masks[voice_slot]);
                 }
-                while ((voice_status != 2) && (voice_status != 0));
+                while ((voice_status != SPU_OFF_ENV_ON) && (voice_status != SPU_OFF));
                 entry_index = 0;
                 sample_offset = 0;
                 bank_bytes = audio_bank_slots[bank_id].source;
@@ -108,9 +108,11 @@ void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, u16 lef
                     while (entry_index < sample_id);
                 }
                 sample_offset <<= 3;
-                voice_req.mask = 0x701EF;
-                voice_req.volmode.left = 0;
-                voice_req.volmode.right = 0;
+                voice_req.mask = SPU_VOICE_VOLL | SPU_VOICE_VOLR | SPU_VOICE_VOLMODEL | SPU_VOICE_VOLMODER | SPU_VOICE_NOTE |
+                    SPU_VOICE_SAMPLE_NOTE | SPU_VOICE_WDSA | SPU_VOICE_ADSR_AMODE | SPU_VOICE_LSAX |
+                    SPU_VOICE_ADSR_ADSR1 | SPU_VOICE_ADSR_ADSR2;
+                voice_req.volmode.left = SPU_VOICE_DIRECT;
+                voice_req.volmode.right = SPU_VOICE_DIRECT;
                 voice_req.voice = audio_voice_masks[voice_slot];
                 voice_req.addr = audio_bank_slots[bank_id].transfer.spu_address + sample_offset;
                 adsr1 = tone->adsr1;
@@ -120,10 +122,10 @@ void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, u16 lef
                 voice_req.adsr2 = adsr2;
                 audio_voice_records[voice_slot].adsr2 = adsr2;
                 if (tone->adsr1 & 0x80) {
-                    voice_req.a_mode = 5;
+                    voice_req.a_mode = SPU_VOICE_EXPIncN;
                 }
                 else {
-                    voice_req.a_mode = 1;
+                    voice_req.a_mode = SPU_VOICE_LINEARIncN;
                 }
                 voice_req.loop_addr = voice_req.addr;
                 audio_voice_records[voice_slot].center_note = tone->center;
@@ -180,10 +182,10 @@ void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, u16 lef
                 }
                 SpuSetKeyOnWithAttr(&voice_req);
                 if ((tone->mode & 4) || (force_effect != 0)) {
-                    SpuSetReverbVoice(1, audio_voice_masks[voice_slot]);
+                    SpuSetReverbVoice(SPU_ON, audio_voice_masks[voice_slot]);
                 }
                 else {
-                    SpuSetReverbVoice(0, audio_voice_masks[voice_slot]);
+                    SpuSetReverbVoice(SPU_OFF, audio_voice_masks[voice_slot]);
                 }
             }
         }

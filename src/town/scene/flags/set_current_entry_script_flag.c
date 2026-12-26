@@ -10,7 +10,7 @@
 /* Pass the current object set's flag to the module's flag writer. */
 void set_current_entry_script_flag(void)
 {
-    TownObjectSet *set = &active_object_sets[town_scene_root->extra_id];
+    SceneObjectSet *set = &active_object_sets[town_scene_root->extra_id];
 
     set_script_flag_bit(set->entry_flag);
 }

@@ -119,11 +119,11 @@ s32 card_boot_format_card_and_wait(s32 card_slot) {
             VSync(0);
         }
     } while (status == 0);
-    if (status != 1) {
-        if (status == 3) {
-            status = 4;
+    if (status != CARD_EVENT_DONE) {
+        if (status == CARD_EVENT_TIMEOUT) {
+            status = CARD_STATUS_NO_CARD;
         } else {
-            status = 5;
+            status = CARD_STATUS_FAILED;
         }
     }
     return status;

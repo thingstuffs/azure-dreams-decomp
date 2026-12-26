@@ -53,7 +53,7 @@ s32 convert_ground_items_to_gold(ActorRecord *target, DungeonItemEntry *action, 
         clear_byte_and_advance(cursor);
         display_text_with_fullwidth_adjustment(buffer);
 
-        if (feed_actor_restore_mp(target, entity_action_selectors[target->species] & 3, action) == 0) {
+        if (feed_actor_restore_mp(target, entity_action_selectors[target->species] & FEED_GAIN_MASK, action) == 0) {
             place_actor_item(target, action);
             return 1;
         }

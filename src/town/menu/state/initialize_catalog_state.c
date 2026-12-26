@@ -10,7 +10,7 @@ void initialize_catalog_state(CatalogDisplay *display) {
     display->transition_frame = 0;
     display->transition_duration = 0;
     display->scroll_blink_timer = 0;
-    display->phase = 0;
+    display->phase = CATALOG_GRID_BEGIN;
     display->texture_load_phase = 0;
     display->scroll_indicator_visible = 1;
     display->texture_load_done = 0;

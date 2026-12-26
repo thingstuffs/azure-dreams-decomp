@@ -3,7 +3,7 @@
 #include "town/scene/record_actions.h"
 #include "town/scene.h"
 
-s32 apply_record_value_when_enabled(TownObjectSet *set, s32 entry_index) {
+s32 apply_record_value_when_enabled(SceneObjectSet *set, s32 entry_index) {
     if (get_deepest_floor() != 0) {
         set_script_flag_bit(set->entry_flag);
     }

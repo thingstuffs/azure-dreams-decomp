@@ -8,25 +8,16 @@ struct ActorRecord;
 #include "shared/dungeon_item_entries.h"
 #include "shared/item_menu.h"
 #include "shared/entity.h"
+#include "shared/record_ptrs.h"
 #include "shared/widget_views.h"
 #include "engine/item.h"
 
-typedef struct {
-    s32 word;
-    s8 tail;
-} __attribute__((packed)) Text5;
-
-typedef struct {
-    s8 text[3];
-} Text3;
-
-extern PlayerRecord *primary_actor_record;
-extern Text5 stat_gauge_text_prefix;
+extern char stat_gauge_text_prefix[5];
 extern u8 stat_gauge_full_unit_marker[];
 extern u8 stat_gauge_half_unit_marker[];
 extern u8 stat_gauge_text_suffix[];
 
-extern Text3 compared_stats_text_prefix;
+extern char compared_stats_text_prefix[3];
 extern char stat_text_format_separator[];
 extern char compared_attack_value_prefix[];
 extern char attack_defense_value_separator[];

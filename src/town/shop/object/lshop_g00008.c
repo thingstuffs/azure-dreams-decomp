@@ -19,8 +19,8 @@ void clear_shop_object_and_link(DungeonItemEntry *object_ref)
     slot = object_ref->flags & FAMILIAR_RECORD_MASK;
 
     if (object_ref->subtype != snapshots[slot].species) {
-        context->services->callback_168(lshop_assert_format, lshop_assert_filename, 0x41);
-        town_scene_root->services->callback_174(1);
+        context->services->assert_printf(lshop_assert_format, lshop_assert_filename, 0x41);
+        town_scene_root->services->assert_exit(1);
     }
 
     snapshots[slot].species = 0;
@@ -84,8 +84,8 @@ DungeonItemEntry *find_unused_item_slot(DungeonItemEntry **slot_list)
     clear_bytes(used_slots, 0x14);
     while (*slot_list != 0) {
         if (used_slots[((u8 *)*slot_list - (u8 *)items) / sizeof(*items)] != 0) {
-            town_scene_root->services->callback_168(lshop_assert_format, lshop_assert_filename, 0x71);
-            town_scene_root->services->callback_174(1);
+            town_scene_root->services->assert_printf(lshop_assert_format, lshop_assert_filename, 0x71);
+            town_scene_root->services->assert_exit(1);
         }
         used_slots[((u8 *)*slot_list - (u8 *)items) / sizeof(*items)] = 1;
         slot_list++;
@@ -95,8 +95,8 @@ DungeonItemEntry *find_unused_item_slot(DungeonItemEntry **slot_list)
     }
 
     if (slot >= 0x14) {
-        town_scene_root->services->callback_168(lshop_assert_format, lshop_assert_filename, 0x76);
-        town_scene_root->services->callback_174(1);
+        town_scene_root->services->assert_printf(lshop_assert_format, lshop_assert_filename, 0x76);
+        town_scene_root->services->assert_exit(1);
     }
     return items + slot;
 }
@@ -110,8 +110,8 @@ void append_town_item(const DungeonItemEntry *item)
     slot = town_scene_root->town_state->item_list;
     entry = find_unused_item_slot(slot);
     if (entry == 0) {
-        town_scene_root->services->callback_168(lshop_assert_format, lshop_assert_filename, 0x80);
-        town_scene_root->services->callback_174(1);
+        town_scene_root->services->assert_printf(lshop_assert_format, lshop_assert_filename, 0x80);
+        town_scene_root->services->assert_exit(1);
     }
     *entry = *item;
     entry->flags &= ~(SHOP_ENTRY_UNAVAILABLE | SHOP_ENTRY_SELECTED);

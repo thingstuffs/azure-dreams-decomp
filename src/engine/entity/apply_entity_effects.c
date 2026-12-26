@@ -1,3 +1,4 @@
+#include "shared/item_ids.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_status_ids.h"
@@ -148,7 +149,7 @@ void apply_entity_effects(ActorRecord *actor)
 
     effect_flags = actor->status_flags;
     if ((effect_flags & TALENT_KEEPS_APPEARANCE) && (actor->species >= MONSTER_DRAGON && actor->species <= MONSTER_MAXIMUM) &&
-        (actor->carried_item.subtype != 4)) {
+        (actor->carried_item.subtype != ITEM_LEVA_FRUIT)) {
         actor->status_flags = effect_flags & ~TALENT_KEEPS_APPEARANCE;
     }
 }

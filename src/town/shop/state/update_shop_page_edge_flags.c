@@ -12,25 +12,25 @@ void update_shop_page_edge_flags(ShopWindow *window) {
 
         window->widgets->left_child->handler = item_menu_primary_page_data;
         branch_flags = window->page_edge_flags;
-        branch_flags &= ~2;
+        branch_flags &= ~SHOP_PAGE_IS_FIRST;
         window->page_edge_flags = branch_flags;
     } else {
         s32 branch_flags;
 
         branch_flags = window->page_edge_flags;
-        branch_flags |= 2;
+        branch_flags |= SHOP_PAGE_IS_FIRST;
         window->page_edge_flags = branch_flags;
     }
 
     if (window->page < window->page_limit) {
         s32 clear_mask;
 
-        clear_mask = ~1;
+        clear_mask = ~SHOP_PAGE_IS_LAST;
         window->page_edge_flags &= clear_mask;
 
         window->widgets->right_child->handler = card_selection_display_data;
         return;
     }
 
-    window->page_edge_flags |= 1;
+    window->page_edge_flags |= SHOP_PAGE_IS_LAST;
 }

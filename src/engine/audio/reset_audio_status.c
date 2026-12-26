@@ -5,25 +5,12 @@
 #include "engine/audio/data.h"
 #include "slus.h"
 
-/* Canonical "task/timer object" struct shared with func_80055990's own SoundTask
-   (src/code.c) and w_800540A8.c's SoundTask / w_80054C58.c's SoundTask: field0 is
-   revealed here as a function pointer (this function stores a callback address into it),
-   and the two 4-byte pad windows are each a pair of s16 fields. */
-
-/* Same layout as SoundTask (SoundTask family), independently named per its own
-   global address per convention. */
-
-/* Extends the SoundPlaybackState view already established in w_800540A8.c / w_80054C58.c /
-   w_8005405C.c (flags1@0x0, flags2@0x4, field8/fieldC/field10/field14@0x8/0xC/0x10/0x14,
-   field30..33@0x30..0x33) with the additional fields this function touches in the
-   0x18-0x29 window. */
-
-
-/* Resets global status and initializes two task objects with callbacks and defaults. */
+/* Clears the playback status, sets the volume scales to full and gives the sequence and the CD stream task
+ * their defaults, volume callback, levels and steps. */
 void reset_audio_status(void) {
     sound_playback_state.flags00 = 0;
     sound_playback_state.flags04 = 0;
-    sound_playback_state.flags00 = 0x10;
+    sound_playback_state.flags00 = SOUND_STEREO;
     sound_playback_state.unk_1E = 0x5A;
     sound_playback_state.pending_selection = -1;
 

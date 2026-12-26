@@ -45,7 +45,7 @@ s32 build_sorted_effect_quads(RotatingFadeQuadBody *quad_entry) {
                               (s32 *)&packet->x2, (s32 *)&packet->x3,
                               &scratch->depth_cue, &scratch->gte_flag) - 8;
         scratch->ot_index = depth_index;
-        if (depth_index < 0x1E0U) {
+        if (depth_index < GPU_ORDER_DEPTH_LIMIT) {
             color_01 = quad_entry->colors[0].word;
             /* BYTES: Write the first packed color to the second vertex before the first vertex. Separate members split the word into byte stores. */
             *(s32 *)&packet->red1 = color_01;
@@ -57,13 +57,13 @@ s32 build_sorted_effect_quads(RotatingFadeQuadBody *quad_entry) {
             /* BYTES: Write the same packed color to the third vertex after the fourth vertex. Separate members split the word into byte stores. */
             *(s32 *)&packet->red2 = color_23;
             SetPolyG4(packet);
-            packet->code = packet->code | 2;
+            packet->code = packet->code | GPU_CODE_SEMI_TRANS;
             AddPrim(scratch->ordering_table +
                           scratch->ot_index, packet);
             mode_packet = scratch->packet_cursor;
             scratch->packet_cursor = mode_packet + 1;
             SetDrawMode(mode_packet, 0, 0,
-                          GetTPage(0, 1, 0, 0), 0);
+                          GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
             AddPrim(scratch->ordering_table +
                           scratch->ot_index, mode_packet);
         }

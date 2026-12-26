@@ -65,7 +65,7 @@ void decay_timed_display_object(TimedDisplayDecayBody *body)
             return;
         }
         body->timer = 12;
-        body->panel.blend_mode = 3;
+        body->panel.blend_mode = BLEND_RATE_ADD_QUARTER;
         body->state++;
         return;
 
@@ -108,7 +108,7 @@ void create_two_text_display_entries(const char *text, s32 position_offset)
         display_data->panel.y = 0x34;
         display_data->panel.width = 0x7C;
         display_data->panel.height = 0x18;
-        display_data->panel.flags = 1;
+        display_data->panel.flags = MENU_LINE_SEMI_TRANS;
         display_data->panel.color = 0x402020;
         display_data->timer = 0x1E;
     }

@@ -30,7 +30,7 @@ void process_history_entries_by_mode(void) {
             if (entry == 0) {
                 break;
             }
-            town_scene_root->services->callback_2D0(get_indexed_vertex_and_trace(i, j, mode), entry, mode);
+            town_scene_root->services->town_map_mod_yorozu_item(get_indexed_vertex_and_trace(i, j, mode), entry, mode);
         }
     }
 }

@@ -8,7 +8,7 @@
 #include "town/data.h"
 
 /* Update the object and select the action for 0x5BC from the combined status checks. */
-s32 update_scene_and_select_action(TownObjectSet *set, s32 value) {
+s32 update_scene_and_select_action(SceneObjectSet *set, s32 value) {
     s32 status;
 
     store_scene_value_pair(set, value);

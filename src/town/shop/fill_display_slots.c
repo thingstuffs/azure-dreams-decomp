@@ -13,7 +13,7 @@ void fill_display_slots(ActorRecord *actor, ItemMenuPart **output) {
 
     for (index = 0; index < 3; index++) {
         if (actor->abilities[index].id != 0) {
-            populate_action_display_row(&actor->abilities[index], output, slot_count);
+            populate_spell_display_row(&actor->abilities[index], output, slot_count);
             slot_count++;
         }
     }

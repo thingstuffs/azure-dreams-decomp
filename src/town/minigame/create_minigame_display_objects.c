@@ -1,3 +1,4 @@
+#include "script_symbols.h"
 #include "town/minigame/object_setup.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
@@ -14,6 +15,7 @@
 #include "town/minigame/state.h"
 #include "town/data.h"
 #include "engine/node/registration.h"
+#include "script_symbols.h"
 
 
 
@@ -29,25 +31,24 @@ void create_minigame_display_objects(void)
     SlotMachineBody *parent_state;
     const u8 *interaction_script;
     ObjectPosition *prim;
-    SpriteFrameState *draw_state;
+    LitMeshSprite *mesh;
     MinigameGaugeBody *gauge;
     void (*child_script)();
-    u32 neutral_color;
 
     parent_state = NULL;
     interaction_script = slot_machine_empty_interaction_script;
     noop_display_setup_hook();
     pickup_reward_total[0] = 0;
     initialize_minigame_display(slot_machine_banner_glyph_buffer);
-    set_resident_bit(0xA4);
+    set_resident_bit(F_t_attack_enable);
 
     node = allocate_flagged_object_node(0x32);
     if (node != NULL) {
         parent_state = NODE_BODY(node);
         prim = node->position;
         node->update_callback = process_slot_machine_state;
-        prim->x.v = 0x04600000;
-        prim->y.v = 0x03600000;
+        prim->x.v = WORLD_UNITS(0x460);
+        prim->y.v = WORLD_UNITS(0x360);
         parent_state->interaction_script = interaction_script;
         init_scene_node_mode_3(&parent_state->scene, prim, slot_machine_trigger_bounds);
     }
@@ -72,28 +73,26 @@ void create_minigame_display_objects(void)
     if (node != NULL) {
         gauge = NODE_BODY(node);
         register_node(node, draw_linked_lit_meshes);
-        neutral_color = 0x00808080;
         node->update_callback = update_minigame_rise_decay;
         prim = node->position;
-        draw_state = node->sprite;
+        mesh = (LitMeshSprite *)node->sprite;
         gauge->machine = parent_state;
-        draw_state->scale_x = ONE;
-        draw_state->scale_y = ONE;
-        draw_state->offset_x = 0x1000;
-        draw_state->source = 0x2C;
-        draw_state->clut = 0;
-        draw_state->flags = 0;
-        draw_state->tpage_abr = 0;
-        draw_state->angle_x = 0;
-        draw_state->angle_y = 0;
-        draw_state->angle_z = 0;
-        draw_state->frame_entry = 0;
-        draw_state->frame_index = 0;
-        draw_state->frame_ticks = 0;
-        draw_state = (u8 *)&draw_state->color.word;
-        draw_state->frame_entry = neutral_color;
-        prim->x.v = 0x04400000;
-        prim->y.v = 0x02C00000;
+        mesh->clut = 0;
+        mesh->flags = 0;
+        mesh->tpage_abr = 0;
+        mesh->rotation[0] = 0;
+        mesh->rotation[1] = 0;
+        mesh->rotation[2] = 0;
+        mesh->frame_entry = 0;
+        mesh->frame_index = 0;
+        mesh->frame_ticks = 0;
+        mesh->scale[0] = ONE;
+        mesh->scale[1] = ONE;
+        mesh->scale[2] = ONE;
+        mesh->mesh_index = 0x2C;
+        mesh->color.word = COLOR_NEUTRAL;
+        prim->x.v = WORLD_UNITS(0x440);
+        prim->y.v = WORLD_UNITS(0x2C0);
         prim->z.v = 0;
         gauge->interaction_script = interaction_script;
         init_scene_node_mode_3(&gauge->scene, node->position, slot_machine_lit_mesh_bounds);

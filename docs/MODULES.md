@@ -26,7 +26,9 @@ The rows keep their identities even when fewer files are compiled.
 
 A module can own data as well: small data, zeroed storage, `.rodata` jump tables and `.data` tables. For each one
 the table needs the symbol, section, size, offset and address, with evidence. An absolute or common symbol is
-not owned storage. Two steps help where the storage does not lie in one piece:
+not owned storage. The digest beside an offset covers at least 16 bytes: for a shorter object it is that of the 16
+bytes that end with it (`tools/build/retail_spans.py`), so the small variables of a zeroed area share one digest. Two steps
+help where the storage does not lie in one piece:
 
 - `data_pieces` names single small-data allocations that lie apart in the game
   ([evidence](evidence/gp_data_pieces.md)).

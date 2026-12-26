@@ -22,8 +22,8 @@ void interpolate_selection_menu_entry_shade(AnimatedSelectionMenuBody *menu)
         value_delta = (end_value - start_value) * menu->transition_tick / menu->transition_frames;
 
         obj = entry->display;
-        obj->block->color.r = start_value + value_delta;
-        obj->block->color.g = obj->block->color.r;
-        obj->block->color.b = obj->block->color.r;
+        obj->block->color.c.r = start_value + value_delta;
+        obj->block->color.c.g = obj->block->color.c.r;
+        obj->block->color.c.b = obj->block->color.c.r;
     }
 }

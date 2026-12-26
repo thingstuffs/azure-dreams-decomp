@@ -18,7 +18,7 @@ void advance_killer_attack_animation(ActorRecord *body, ObjectPosition *position
 void update_killer_get_serious(ActorRecord *body, ObjectPosition *motion_data, SpriteFrameState *sprite, ActorRecord *entity_data);
 
 /* Functions and data declared for other files. */
-struct ActorRecord *spawn_killer(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_killer_slot_g(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 struct ActorRecord *spawn_killer_slot_b(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 struct ActorRecord *spawn_killer_slot_c(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 struct ActorRecord *spawn_killer_slot_d(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);

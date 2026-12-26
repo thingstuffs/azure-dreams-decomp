@@ -21,7 +21,7 @@ void update_copied_render_object(CopiedRenderObjectBody *body, ObjectPosition *p
     SpriteFrameState *object;
     s32 copy_word_a;
     s32 offset_mode;
-    struct SpriteAttachmentEntry *object_id;
+    struct SpritePartCommand *object_id;
     s32 phase;
     u16 old_ticks;
     s32 signed_ticks;

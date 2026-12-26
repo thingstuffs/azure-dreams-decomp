@@ -5,90 +5,48 @@
 #include "main/data.h"
 
 /* Builds four groups of drawing commands sized from the selected layout. */
-ColorCommand *card_boot_build_four_layout_command_groups(ColorCommand *buffer, CardDevDialogDisplay *layout) {
-    u8 command_ids[4];
-    s32 width_extent;
-    s32 layout_offset;
-    s32 layout_index;
-    s32 height_extent;
-    s32 outer_height;
-    u32 height;
+CommandSlot *card_boot_build_four_layout_command_groups(CommandSlot *buffer, CardDevDialogDisplay *layout) {
+    u8 ids[4];
+    s32 i;
     u32 width;
-    u32 half_height;
-    u32 half_width;
-    s32 outer_half_width;
-    u32 opcode;
-    u32 shade;
-    u8 *id_ptr;
-    u8 command_id;
-    u8 *size_ptr;
-    ColorCommand *sized;
-    ShadedQuadCommand *quad;
-    ColorCommand *command;
-    u8 *stack_end;
+    u32 height;
+    s32 outer_width;
+    u32 outer_height;
+    CommandSlot *slot;
 
-    command = buffer;
-    memcpy(command_ids, card_frame_pair_record_values, 4);
-    do {
-        opcode = 0x48;
-        shade = 0x101010;
-        id_ptr = command_ids;
-        layout_index = layout->layout_index;
-        stack_end = command_ids + sizeof(command_ids);
-    } while (0);
-    layout_offset = layout_index * 4;
-    /* The size cursor advances from the height byte at +0x0B in each command. */
-    size_ptr = &command->height;
-    width_extent = card_dev_dialog_layouts[layout_offset] * 0xC;
-    width = width_extent + 8;
-    height_extent = card_dev_dialog_layouts[layout_offset + 1] * 0x11;
-    half_width = width >> 1;
-    layout->width = width;
-    height = height_extent + 8;
-    half_height = height >> 1;
-    width_extent += 0xA;
-    outer_half_width = width_extent >> 1;
-    do {
-        do {
-            outer_height = height_extent + 0xA;
-        } while (0);
-    } while (0);
-    layout->height = height;
-loop:
-    do {
-        sized = (ColorCommand *)(size_ptr - 0xB);
-        sized->width = half_width;
-        sized->height = half_height;
-        sized->code = opcode;
-        sized->color = shade;
-        size_ptr += sizeof(ColorCommand);
-        command->flags = *id_ptr;
-        command++;
-        sized = (ColorCommand *)(size_ptr - 0xB);
-        sized->width = outer_half_width;
-        sized->height = (u32)outer_height >> 1;
-        sized->code = opcode;
-        sized->color = shade;
-        command_id = *id_ptr;
-        size_ptr += sizeof(ColorCommand);
-        command->flags = command_id;
-        command++;
-        memcpy(command, card_dev_dialog_quad_template, sizeof(card_dev_dialog_quad_template));
-        quad = (ShadedQuadCommand *)(size_ptr - 0xB);
-        quad->command.color = 0x30BFC0;
-        quad->colors.vertex1_color = 0x30BFC0;
-        quad->colors.vertex2_color = 0x30BFC0;
-        quad->colors.vertex3_color = 0x30BFC0;
-        quad->command.width = half_width;
-        quad->command.height = half_height;
-        size_ptr += sizeof(ShadedQuadCommand);
-        command_id = *id_ptr;
-        id_ptr += 1;
-        command->flags = command_id;
-        command += 2;
-    } while (0);
-    if ((s32)id_ptr < (s32)stack_end)
-        goto loop;
-    command[-2].flags |= 0x80;
-    return command;
+    slot = buffer;
+    memcpy(ids, card_frame_pair_record_values, sizeof(ids));
+    i = layout->layout_index * 4;
+    width = card_dev_dialog_layouts[i] * 12;
+    height = card_dev_dialog_layouts[i + 1] * 17;
+    outer_width = width + 10;
+    layout->width = width + 8;
+    layout->height = height + 8;
+    for (i = 0; i < 4; i++) {
+        slot->color.width = (u16)(width + 8) / 2;
+        slot->color.height = (height + 8) / 2;
+        slot->color.code = GPU_LINE_F3;
+        slot->color.color = 0x101010;
+        slot->color.flags = ids[i];
+        slot++;
+        slot->color.width = outer_width / 2;
+        outer_height = height + 10;
+        outer_height &= 0xFFFF;
+        slot->color.height = outer_height >> 1;
+        slot->color.code = 0x48;
+        slot->color.color = 0x101010;
+        slot->color.flags = ids[i];
+        slot++;
+        memcpy(slot, &card_dev_dialog_quad_template, sizeof(card_dev_dialog_quad_template));
+        slot->color.color = 0x30BFC0;
+        slot[1].colors.vertex1_color = 0x30BFC0;
+        slot[1].colors.vertex2_color = 0x30BFC0;
+        slot[1].colors.vertex3_color = 0x30BFC0;
+        slot->color.width = (u16)(width + 8) / 2;
+        slot->color.height = (height + 8) / 2;
+        slot->color.flags = ids[i];
+        slot += 2;
+    }
+    slot[-2].color.flags |= DISPLAY_LAST;
+    return slot;
 }

@@ -4,7 +4,7 @@
 #include "dungeon/system.h"
 #include "dungeon/item/itemwin.h"
 
-/* Processes the record header and its resolved value, then returns success. */
+/* Turns the item window off and sets up the menu of its owner for the selected action. Always returns 1. */
 s32 clear_inventory_object_and_init_menu(ItemWindowBody *window) {
     disable_item_window(NODE_HEADER(window));
     initialize_menu_object_state(get_work_value(window->owner), window->selected_action);

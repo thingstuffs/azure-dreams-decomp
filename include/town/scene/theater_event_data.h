@@ -9,8 +9,8 @@ extern s32 theater_sbs11_event_counter[];
 
 extern ScenePositionEntry theater_stored_pair_response_entries;
 
-extern TownObjectSet theater_object_sets[];
-extern TownObjectSet *theater_active_sets;
+extern SceneObjectSet theater_object_sets[];
+extern SceneObjectSet *theater_active_sets;
 extern u8 theater_fixed_entry_script[];
 extern u8 theater_pad36_script[];
 extern u8 theater_in_region_response[];

@@ -99,7 +99,7 @@ void handle_player_input(PlayerRecord *player, ObjectPosition *motion, register 
     }
     g_dungeon_status.flags &= ~TURN_FAST;
     value = actor->hp_delta;
-    if ((value < 0) || (player->damage_reaction_flags & 1)) {
+    if ((value < 0) || (player->damage_reaction_flags & PLAYER_DAMAGE_REACTION_DUE)) {
         begin_player_damage_reaction(player, motion, sprite, actor);
         return;
     }
@@ -131,7 +131,7 @@ void handle_player_input(PlayerRecord *player, ObjectPosition *motion, register 
                     actor->action_param = 2;
                     dungeon_menu_action_state.argument = 2;
                     begin_player_menu_action(&player->actor, motion, sprite, &create_animated_selection_menu_owner);
-                    selected_item_record_alias.item = NULL;
+                    selected_item_record_alias.subject.item = NULL;
                     {
 
                         player->wait_object = 0;
@@ -228,8 +228,8 @@ void handle_player_input(PlayerRecord *player, ObjectPosition *motion, register 
                         begin_player_jump(&player->actor, motion, sprite, actor);
                         return;
                     case LOG_ACTION_USE_ITEM:
-                        if (dispatch_selected_item_use(player, command->payload & 0x1F,
-                            command[1].payload & 0x1F) < 0) {
+                        if (dispatch_selected_item_use(player, command->payload & LOG_VALUE_MASK,
+                            command[1].payload & LOG_VALUE_MASK) < 0) {
                             read_monster_script_entry();
                             return;
                         }
@@ -237,35 +237,35 @@ void handle_player_input(PlayerRecord *player, ObjectPosition *motion, register 
                         return;
                     case LOG_ACTION_USE_ON_FAMILIAR:
                         target_cmd = command->payload;
-                        value = (target_cmd & 0x60) >> 5;
+                        value = (target_cmd & LOG_FAMILIAR_MASK) >> LOG_FAMILIAR_SHIFT;
 
                         action_kind = 0x15;
 
                         if (dispatch_dungeon_category_action(player->actor.tail.player.familiars[value],
-                            select_item_record_pointer(target_cmd & 0x1F), action_kind, 0) >= 0) {
+                            select_item_record_pointer(target_cmd & LOG_VALUE_MASK), action_kind, 0) >= 0) {
                             return;
                         }
                         read_monster_script_entry();
                         return;
                     case LOG_ACTION_HOLD_ITEM:
-                        begin_holding_item(player, motion, sprite, select_item_record_pointer(command->payload & 0x1F));
+                        begin_holding_item(player, motion, sprite, select_item_record_pointer(command->payload & LOG_VALUE_MASK));
                         return;
                     case LOG_ACTION_FAMILIAR_CALL:
-                        selected_target = select_item_record_pointer(command->payload & 0x1F);
+                        selected_target = select_item_record_pointer(command->payload & LOG_VALUE_MASK);
                         call_actor = player;
                         call_motion = motion;
                         call_sprite = sprite;
                         angle_bits = command->payload;
                         target = selected_target;
-                        angle_bits &= 0x60;
-                        angle_bits = (u32)angle_bits >> 5;
+                        angle_bits &= LOG_FAMILIAR_MASK;
+                        angle_bits = (u32)angle_bits >> LOG_FAMILIAR_SHIFT;
                         request_familiar_deployment_change(call_actor, call_motion, call_sprite, target, angle_bits);
                         return;
                     case LOG_ACTION_FAMILIAR_RETURN:
                         call_actor = player;
                         angle_bits = command->payload;
-                        angle_bits &= 0x60;
-                        angle_bits = (u32)angle_bits >> 5;
+                        angle_bits &= LOG_FAMILIAR_MASK;
+                        angle_bits = (u32)angle_bits >> LOG_FAMILIAR_SHIFT;
                         call_motion = motion;
                         target = call_actor->familiar_items[angle_bits];
                         call_sprite = sprite;
@@ -273,22 +273,23 @@ void handle_player_input(PlayerRecord *player, ObjectPosition *motion, register 
                         return;
                     case LOG_ACTION_FAMILIAR_FACING:
                         mode_cmd = command->payload;
-                        set_linked_actor_octant_facing((mode_cmd & 0x60) >> 5, mode_cmd & 7);
+                        set_linked_actor_octant_facing((mode_cmd & LOG_FAMILIAR_MASK) >> LOG_FAMILIAR_SHIFT, mode_cmd & LOG_DIRECTION_MASK);
                         return;
                     case LOG_ACTION_FAMILIAR_BEHAVIOR:
                         item_cmd = command->payload;
-                        set_linked_actor_code_and_mirror((item_cmd & 0x60) >> 5, item_cmd & 0x1F);
+                        set_linked_actor_code_and_mirror((item_cmd & LOG_FAMILIAR_MASK) >> LOG_FAMILIAR_SHIFT, item_cmd & LOG_VALUE_MASK);
                         return;
                     case LOG_ACTION_FAMILIAR_ACTION:
                         spell_cmd = command->payload;
-                        set_linked_actor_pending_value((spell_cmd & 0x60) >> 5, spell_cmd & 0x1F);
+                        set_linked_actor_pending_value((spell_cmd & LOG_FAMILIAR_MASK) >> LOG_FAMILIAR_SHIFT, spell_cmd & LOG_VALUE_MASK);
                         return;
                     case LOG_ACTION_FAMILIAR_FORMATION:
                         order_cmd = command->payload;
-                        set_familiar_formation_offset((order_cmd & 0x60) >> 5, order_cmd & 7);
+                        set_familiar_formation_offset((order_cmd & LOG_FAMILIAR_MASK) >> LOG_FAMILIAR_SHIFT,
+                            order_cmd & LOG_DIRECTION_MASK);
                         return;
                     case LOG_ACTION_SUMMON:
-                        target = select_item_record_pointer(command->payload & 0x1F, old_angle);
+                        target = select_item_record_pointer(command->payload & LOG_VALUE_MASK, old_angle);
                         if (target->flags & ITEM_IN_USE) {
                             resolve_familiar_deployment_request(&player->actor, motion, sprite, target);
                         } else {
@@ -300,11 +301,11 @@ void handle_player_input(PlayerRecord *player, ObjectPosition *motion, register 
                         return;
                     case LOG_ACTION_POSE:
                         player->actor.action_timer =
-                            command->payload & 0x7F;
+                            command->payload & LOG_SCRIPT_VALUE_MASK;
                         begin_parameterized_actor_action(&player->actor, motion, sprite, player_facing_camera_direction_frames, 2);
                         return;
                     case LOG_ACTION_CALL_HANDLER:
-                        actor_command_handlers[command->payload & 0x7F]();
+                        actor_command_handlers[command->payload & LOG_SCRIPT_VALUE_MASK]();
                         return;
                     }
                 }
@@ -313,7 +314,7 @@ void handle_player_input(PlayerRecord *player, ObjectPosition *motion, register 
                 if (input_flags & LOG_DEMO_FLOOR) {
                     if (dungeon_button_latch == 0) {
                         dungeon_button_latch = 1;
-                        request_scene_dispatch_state(3);
+                        request_scene_dispatch_state(SCENE_TITLE);
                         return;
                     }
                     return;

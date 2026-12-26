@@ -50,23 +50,23 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *body, ObjectPosition *mot
     case ACTOR_SPELL_CAST:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             action_id = actor->action_flags & ACTOR_ACTION_CODE_MASK;
-            switch (action_id - 1) {
-            case TURN_ACTION_COMBINED_3 - 1:
+            switch (action_id) {
+            case TURN_ACTION_COMBINED_3:
                 use_player = 1;
             /* fallthrough */
-            case TURN_ACTION_ABILITY_3 - 1:
+            case TURN_ACTION_ABILITY_3:
                 ability_id = &actor->abilities[2].id;
                 break;
-            case TURN_ACTION_COMBINED_2 - 1:
+            case TURN_ACTION_COMBINED_2:
                 use_player = 1;
             /* fallthrough */
-            case TURN_ACTION_ABILITY_2 - 1:
+            case TURN_ACTION_ABILITY_2:
                 ability_id = &actor->abilities[1].id;
                 break;
-            case TURN_ACTION_COMBINED_1 - 1:
+            case TURN_ACTION_COMBINED_1:
                 use_player = 1;
             /* fallthrough */
-            case TURN_ACTION_ABILITY_1 - 1:
+            case TURN_ACTION_ABILITY_1:
                 ability_id = &actor->abilities[0].id;
                 break;
             default:
@@ -97,7 +97,7 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *body, ObjectPosition *mot
                 target_sprite = NODE_HEADER(target)->sprite;
                 actor->target_tile_x = target_sprite->tile_x;
                 actor->target_tile_y = target_sprite->tile_y;
-            } else if (item_action_definitions[*ability_id].kind == SPELL_AIM_TARGET) {
+            } else if (spell_definitions[*ability_id].kind == SPELL_AIM_TARGET) {
                 target = actor->target;
                 if (target != NULL) {
                     target_sprite = NODE_HEADER(target)->sprite;

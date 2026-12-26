@@ -52,8 +52,8 @@ void update_radial_effect(RadialEffectState *effect) {
                 object_inner = object->sprite;
                 spiral = NODE_BODY(object);
 
-                object->position->velocity_z.v = -0x40000;
-                object_inner->scale_x = object_inner->scale_y = 0x600;
+                object->position->velocity_z.v = WORLD_UNITS(-4);
+                object_inner->scale_x = object_inner->scale_y = ONE * 3 / 8;
                 object_inner->tpage_abr = BLEND_ADD;
                 object_inner->frame_entry = object_template;
                 object_inner->flags = object_inner->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);

@@ -21,7 +21,7 @@ void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *p
     SpriteFrameState *particle;
 
     effect->ticks++;
-    effect->parent->flags |= 0x8000;
+    effect->parent->flags |= SPELL_PART_ALIVE;
     advance_sprite_animation_and_textures(sprite);
     switch (effect->phase) {
     case 0:
@@ -54,8 +54,8 @@ void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *p
         }
         break;
     case 2:
-        if (sprite->scale_y >= 0xa00) {
-            sprite->scale_x = sprite->scale_y -= 0x200;
+        if (sprite->scale_y >= ONE * 5 / 8) {
+            sprite->scale_x = sprite->scale_y -= ONE / 8;
         } else {
             sprite->scale_x = sprite->scale_y = ONE / 2;
         }

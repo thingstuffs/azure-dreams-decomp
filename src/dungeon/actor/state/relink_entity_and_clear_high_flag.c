@@ -7,7 +7,7 @@
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/state_ids.h"
 
-extern s16 select_creature_action_and_target(ObjectPosition *, SpriteFrameState *, ActorRecord *, s16, s16, s8 *); /* Unprototyped: this call retains its local argument widths */
+#include "dungeon/actor.h"
 
 /* Process an entity and clear its high flag when relinking it into the active list. */
 s16 relink_entity_and_clear_high_flag(ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity,

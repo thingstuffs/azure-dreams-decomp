@@ -17,7 +17,7 @@
 /* Allocates and initializes an object and its child display items. */
 /* Creates Univern with frames at univern_slot_a_direction_frames and a directional child display linked to the actor's sprite
  * resources. */
-ActorRecord *spawn_univern_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_univern_slot_a(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ObjectNodeHeader *node;
     ObjectPosition *position;
@@ -53,7 +53,7 @@ ActorRecord *spawn_univern_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_he
             if (!(actor->flags14 & ACTOR_RESIST_SLEEP)) {
                 if (generate_random_value() & 1) {
                     actor->flags1C |= ACTOR_ASLEEP;
-                    set_or_clear_actor_status_slot(actor, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
+                    set_or_clear_actor_status_slot(actor, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
                     sprite->frameTable = univern_alt_spawn_direction_frames;
                 }
             }
@@ -83,7 +83,7 @@ ActorRecord *spawn_univern_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_he
                     SpriteFrameState *entry = &block->entries[entry_index];
                     struct SpriteBundle **bundle;
 
-                    block->flags |= 0x8000;
+                    block->flags |= BLOCK_SPRITES_HIDDEN;
                     bundle = sprite->animation_resource;
                     entry->tpage_abr = BLEND_ADD;
                     entry->color.word = COLOR_NEUTRAL;

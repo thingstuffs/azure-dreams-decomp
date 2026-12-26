@@ -75,15 +75,15 @@ ActorRecord *initialize_actor_and_companion(s16 mode_flags, s16 tile_x, s16 tile
         part_b->flags |= SPRITE_HIDDEN;
         try_move_actor_to_valid_position(work_copy, part_a, part_b, work);
         work->carried_item.kind = ITEM_KIND_COIN;
-        work->carried_item.subtype = 3;
+        work->carried_item.subtype = ITEM_GOLD_COIN;
         work->carried_item.amount = random_dungeon_range_16(0x10, 0x18);
         work->carried_item.flags = 1;
     }
 
     spawned = allocate_boss_actor(mode_flags, tile_x + 1, tile_y, spawn_height);
-    retain_spawn_resource(spawned->species, 1);
+    retain_spawn_resource(spawned->species, MONSTER_SLOT_FLOOR);
     func_80042640(spawned, spawned->species);
-    spawned->town_monster_slot = 0xFF;
-    spawned->ai_mode = 0;
+    spawned->town_monster_slot = TOWN_MONSTER_NONE;
+    spawned->ai_mode = FAMILIAR_USES_ALL;
     return work;
 }

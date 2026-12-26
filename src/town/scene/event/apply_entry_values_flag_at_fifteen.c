@@ -2,7 +2,7 @@
 #include "town/scene.h"
 #include "town/scene/flags.h"
 
-s32 apply_entry_values_flag_at_floor_15(TownObjectSet *set, s32 entry_index) {
+s32 apply_entry_values_flag_at_floor_15(SceneObjectSet *set, s32 entry_index) {
     if (get_deepest_floor() >= 15) {
         set_current_entry_script_flag();
     }

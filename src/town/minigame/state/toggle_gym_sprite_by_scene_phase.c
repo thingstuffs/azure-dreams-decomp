@@ -8,10 +8,10 @@
 void toggle_gym_sprite_by_scene_phase(GymPhaseSpriteBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     GymState *controller = body->controller;
 
-    if (controller->state == 4) {
+    if (controller->state == GYM_PICK_UP) {
         sprite->flags |= SPRITE_HIDDEN;
     }
-    if (controller->state == 0xFF) {
+    if (controller->state == GYM_END) {
         sprite->flags &= ~SPRITE_HIDDEN;
     }
 }

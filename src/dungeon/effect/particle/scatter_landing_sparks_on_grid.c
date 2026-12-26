@@ -44,7 +44,7 @@ void scatter_landing_sparks_on_grid(ObjectNodeHeader *source) {
                     particle->position->z.w.i = source->position->z.w.i - 0x100;
                     motion = particle->position;
                     motion->velocity_x.v = motion->velocity_y.v = 0;
-                    particle->position->velocity_z.v = 0x200000;
+                    particle->position->velocity_z.v = WORLD_UNITS(32);
                     register_node(particle, draw_linked_sprites_clipped);
                     sprite = particle->sprite;
                     sprite->flags = sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));

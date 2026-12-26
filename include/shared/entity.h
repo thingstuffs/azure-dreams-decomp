@@ -25,6 +25,23 @@
 #define ACTION_SPELL_RELEASED 0x80 /* the caster lets the waiting spell effect start */
 #define ACTION_ROLL_WON 0x100 /* this turn's one-in-n ability roll succeeded */
 #define ACTION_WAS_OFFSCREEN 0x400 /* the frame for the present facing is chosen when the sprite comes into view */
+
+/* ActorRecord.town_monster_slot of a monster that has no entry in GAME_STATE->town_monsters. advance_actor_removal shows
+ * another message for each. */
+enum TownMonsterSlotMark {
+    TOWN_MONSTER_SPLIT_BODY = 0xFD, /* the second body of a Manoeva that split: it goes without a message */
+    TOWN_MONSTER_EGG_BOMB = 0xFE,   /* hatched from an egg that was thrown as a bomb */
+    TOWN_MONSTER_NONE = 0xFF        /* hatched or created in the tower */
+};
+/* ActorRecord.ai_mode: what the player told the familiar to do. The menu shows them in the opposite order; from left to
+ * right they cost more MP. */
+enum FamiliarBehavior {
+    FAMILIAR_USES_ALL = 0,       /* goes for enemies with spells and attacks; also every monster of the tower */
+    FAMILIAR_ATTACKS = 1,        /* goes for enemies with direct attacks only */
+    FAMILIAR_SUPPORTS = 2,       /* follows the player and adds its magic to the player's attack */
+    FAMILIAR_FOLLOWS = 3,
+    FAMILIAR_STANDS = 4          /* keeps its place, and fights only an enemy beside it */
+};
 #define PLAYER_ATTACK_JOINED 0x1000 /* player only: an ally acts together with this attack */
 #define PLAYER_ATTACK_JOINABLE 0x2000 /* player only: the attack has begun and has not struck yet */
 
@@ -39,7 +56,7 @@
 
 #define ATTACK_HEIGHT_REACH 0x40 /* an attack finds a target whose height differs by less than this; the attack checks let the limit itself pass */
 
-#define SPELL_CAST_SCAN_TILES 16 /* tiles ahead in which a caster first looks for a target; the range of the spell itself is DefEntry.range */
+#define SPELL_CAST_SCAN_TILES 16 /* tiles ahead in which a caster first looks for a target; the range of the spell itself is SpellDefinition.range */
 
 /* ActorRecord.height_offset of most species with ACTOR_HOVERING, in world units; up is negative. The height is left alone
  * from HOVER_HEIGHT - HOVER_BAND to HOVER_HEIGHT and brought back by HOVER_STEP outside. Kid and Kraken add the terrain
@@ -75,6 +92,7 @@ typedef union Fixed1616 {
     int v; /* complete signed 16.16 value */
     struct { unsigned short frac; /* low 16 fractional bits */ short i; /* signed integer part, read by terrain and tile queries */ } w;   /* w.i: the integer half, read as a signed halfword */
 } Fixed1616;
+#define WORLD_UNITS(n) ((n) * 0x10000) /* n world units as the word of a Fixed1616; a tile is 64 units wide */
 
 /* A 16.16 value with an unsigned integer half for separately stored values.
  * UNION: FallingParticleEffectBody advances its own unk_1C value at
@@ -144,7 +162,7 @@ typedef struct ActorRecord {
     /* 0x006 */ unsigned short exp_reward; /* experience awarded for defeating this actor: init_monster_from_stats copies the species base, raise_entity_level and lower_entity_level recompute it (clamped to 0xFFFF), distribute_experience_awards shares it out */
     /* 0x008 */ ActorAbility abilities[3]; /* ability slots for action codes 1..3 (action_flags & ACTOR_ACTION_CODE_MASK) */
     /* 0x011 */ unsigned char level; /* experience level; indexes the level experience table */
-    /* 0x012 */ unsigned char ai_mode; /* familiar's Change AI setting; movement handlers skip adjacent attacks at 2 or higher */
+    /* 0x012 */ unsigned char ai_mode; /* enum FamiliarBehavior; movement handlers skip adjacent attacks from FAMILIAR_SUPPORTS on */
     /* 0x013 */ unsigned char species; /* monster species id (shared/monster_ids.h); init_monster_from_stats and the spawn factories store it */
     /* 0x014 */ unsigned int flags14; /* template/property mask; resistance and class bits are documented in shared/actor_property_flags.h; unsigned by opposite-sign compile trial (every function identical, 24 value casts drop) */
     /* 0x018 */ int experience; /* accumulated experience, compared with the next-level requirement */
@@ -162,8 +180,8 @@ typedef struct ActorRecord {
     /* 0x034 */ char name[13]; /* the creature's name text, 13 bytes: copy_entity_record copies all 13 into the town snapshot, party-member message text and the town status text print it from +0x34 */
     /* 0x041 */ signed char pending_experience_high; /* high byte of a pending experience award */
     /* 0x042 */ signed char pending_experience_low; /* low byte of a pending experience award */
-    /* 0x043 */ unsigned char town_monster_slot; /* index into the stored town monster table (town_monsters[64], 0x54 bytes each) when below 0x40; 0xFD..0xFF mark dungeon-made familiars (0xFF: released, 0xFE: vanished) */
-    /* 0x044 */ unsigned char unk_44; /* copied with the actor snapshot or cleared before it is taken; no other reader */
+    /* 0x043 */ unsigned char town_monster_slot; /* index into the stored town monster table (town_monsters[64], 0x54 bytes each) when below 0x40; above it enum TownMonsterSlotMark; random for a monster of the floor */
+    /* 0x044 */ unsigned char taken_from_hut; /* 1 while the stored familiar is out of the town hut (merge_creature_abilities_and_state), 0 after its return */
     /* 0x045 */ unsigned char approach_direction; /* direction, relative to the player's facing, of the player-adjacent tile this actor keeps station on or approaches (target tile = player tile + dir_step[(approach_direction + player facing >> 9) & 7]); familiars load it from the saved familiar direction, init_monster_from_stats starts monsters at 6 */
     /* 0x046 */ unsigned short action_flags; /* action selection flags; bit 0x8000 is cleared after pending actor updates */
     /* 0x048 */ DungeonItemEntry carried_item; /* the item this actor carries and drops: defeat passes the whole entry to item spawning, the town shop row and the fusion copy use the same four bytes; kind zero means no item, and bit 0x20 of the last byte prevents the defeat drop (fusion preserves entries carrying it); whole-entry copies stay word views */
@@ -198,10 +216,13 @@ typedef struct ActorRecord {
     /* 0x088 */ short ground_height; /* terrain height sampled beneath the actor, in world units */
     /* 0x08A */ short action_param; /* a value the current action keeps for itself. 32 of the 72 routines that use it keep an index into path_x and path_y;
                                       * others keep the facing to return to, a familiar slot, an item index, the steps of a throw, a height or an input mode */
+    /* UNION: update_actor_facing_and_lifecycle calls the handler of any actor with the actor's own record. The player's
+     * control routines take the whole PlayerRecord that this record begins: update_player_and_actor_turns installs and
+     * compares them through player_handler and then calls handler on the same actor, and update_actor_action_and_facing
+     * installs one too. */
     /* 0x08C */ union {
-        void *address; /* imported entry points */
         ActorActionHandler handler; /* called with body, position, sprite and the same body */
-        PlayerActionHandler player_handler; /* the player's control routines, installed by the player's own actions; called with the player's record */
+        PlayerActionHandler player_handler; /* the player's control routines */
     } action_callback; /* the routine run each frame for the current action */
     /* UNION: update_actor_gravity adds the fall speed to the whole 16.16 word of its actor (value) and, when
      * the actor meets the ground, stores the integer half alone (parts.high) on the same actor. A store into
@@ -319,10 +340,10 @@ typedef struct ActorRecord {
             struct {
                 /* 0x0A8 */ int velocity_step_x;
                 /* 0x0AC */ int velocity_step_y;
-                /* 0x0B0 */ int event_flags;
+                /* 0x0B0 */ int event_flags; /* enum KewneExplanation */
                 /* 0x0B4 */ short unk_B4;
                 /* 0x0B6 */ short unk_B6;
-                /* 0x0B8 */ unsigned char event_state;
+                /* 0x0B8 */ unsigned char event_state; /* enum KewneTalkState */
                 /* 0x0B9 */ unsigned char event_started;
             } kewne_uncached;
             struct {
@@ -539,6 +560,8 @@ typedef struct ActorRecord {
  * The tail after ActorRecord is player-only and must not be read from pooled monster/familiar bodies. */
 struct SpritePartCommand;
 
+#define PLAYER_DAMAGE_REACTION_DUE 1 /* PlayerRecord.damage_reaction_flags: a hit was taken; the next update starts the reaction */
+
 typedef struct PlayerRecord {
     /* 0x000 */ ActorRecord actor; /* shared player statistics and action state; occupies the first 0xBC bytes */
     /* 0x0BC */ struct DungeonItemEntry *held_item; /* item the player holds for the current action: begin_holding_item and the egg and menu target paths store it; the pickup animation renders it and tests its kind, the targeted action reads its slot number */
@@ -561,7 +584,7 @@ typedef struct PlayerRecord {
     /* 0x103 */ unsigned char pad_103[1];
     /* 0x104 */ ActorRecord *selected_familiar; /* selected familiar actor address during command selection; cleared when player input starts a new selection */
     /* 0x108 */ DungeonItemEntry shown_item; /* item entry the eating action and the item-use display point their held-item attachment at */
-    /* 0x10C */ unsigned short damage_reaction_flags;           /* completion/status bits of the timed sequence */
+    /* 0x10C */ unsigned short damage_reaction_flags;           /* PLAYER_DAMAGE_REACTION_DUE */
     /* 0x10E */ short action_frame_index;
     /* 0x110 */ struct DungeonItemEntry *pending_item_action; /* item whose use is deferred until the player's action runs; stored only when the owner is the player */
     /* 0x114 */ int upgrade_effect_color;                      /* word stores 0x202080 / 0x802020 before item-effect dispatch */

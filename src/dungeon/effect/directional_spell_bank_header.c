@@ -4,5 +4,5 @@
 const struct {
     void (*entry)(struct DirectionalSpell *, ObjectPosition *, SpriteFrameState *);
 } directional_spell_bank_header = {
-    update_directional_spell_sprites,
+    update_sled_spell,
 };

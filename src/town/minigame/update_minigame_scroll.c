@@ -7,16 +7,16 @@ void update_minigame_scroll(SlotReelBody *reel)
 {
     switch (reel->state) {
 
-    case 0:
+    case SLOT_REEL_DRAW:
         reel->angle = 0;
         reel->step = 0;
         draw_scrolling_column(reel->index,
                       reel->symbol,
                       reel->angle);
-        reel->state = 1;
+        reel->state = SLOT_REEL_STANDS;
         return;
 
-    case 2:
+    case SLOT_REEL_SPEEDS_UP:
     {
         u16 tick;
         tick = reel->counter++;
@@ -24,13 +24,13 @@ void update_minigame_scroll(SlotReelBody *reel)
             if (reel->step < 12) {
                 reel->step++;
             } else {
-                reel->state = 3;
+                reel->state = SLOT_REEL_SPINS;
             }
         }
     }
 
     /* fallthrough */
-    case 3:
+    case SLOT_REEL_SPINS:
         reel->angle = reel->angle - reel->step;
         if (reel->angle < 0) {
             do {
@@ -41,18 +41,18 @@ void update_minigame_scroll(SlotReelBody *reel)
         draw_scrolling_column(reel->index, reel->symbol, reel->angle);
         return;
 
-    case 4:
+    case SLOT_REEL_STOPS:
         reel->angle -= reel->angle >> 2;
         if (reel->angle < 4) {
             reel->angle = 0;
-            reel->state = 0;
+            reel->state = SLOT_REEL_DRAW;
         }
         draw_scrolling_column(reel->index,
                       reel->symbol,
                       reel->angle);
         return;
 
-    case 1:
+    case SLOT_REEL_STANDS:
         return;
     }
 }

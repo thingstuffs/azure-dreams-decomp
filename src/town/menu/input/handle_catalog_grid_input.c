@@ -11,6 +11,7 @@
 #include "slus.h"
 #include "slus/animation_tick_data.h"
 #include "dungeon/menu.h"
+#include "shared/pad_state.h"
 
 /* Handles input to update object selections, action states, and exit behavior. */
 void handle_catalog_grid_input(CatalogDisplay *display)
@@ -25,7 +26,7 @@ void handle_catalog_grid_input(CatalogDisplay *display)
     ItemMenuPart **reset_entries;
 
     input_flags = input_state->pressed_buttons;
-    if (input_flags & 0x40) {
+    if (input_flags & PAD_CROSS) {
         s32 slot_index;
 
         if (!is_catalog_entry_available(display->selected_entry)) {
@@ -36,7 +37,7 @@ void handle_catalog_grid_input(CatalogDisplay *display)
         target_value = display->selected_entry;
         active_value = display->choices[slot_index];
         if (active_value == target_value) {
-            display->phase = 6;
+            display->phase = CATALOG_OPEN_DETAIL;
             display->transition_frame = 1;
             display->transition_duration = 0x19;
             return;
@@ -46,7 +47,7 @@ void handle_catalog_grid_input(CatalogDisplay *display)
         if (alternate_value == target_value) {
             display->active_detail_slot = slot_index;
             select_paired_value_tables(display);
-            display->phase = 6;
+            display->phase = CATALOG_OPEN_DETAIL;
             display->transition_frame = 1;
             display->transition_duration = 0x19;
             return;
@@ -54,18 +55,18 @@ void handle_catalog_grid_input(CatalogDisplay *display)
         if (active_value != 0xFF && alternate_value == 0xFF) {
             display->active_detail_slot = slot_index;
             select_paired_value_tables(display);
-            display->phase = 5;
+            display->phase = CATALOG_LOAD_DETAIL;
             display->texture_load_phase = 0;
             return;
         }
-        display->phase = 5;
+        display->phase = CATALOG_LOAD_DETAIL;
         display->texture_load_phase = 0;
         return;
     }
 
-    if (input_flags & 0x20) {
+    if (input_flags & PAD_CIRCLE) {
         SD_Call(0x700);
-        if (scene_mode_code == 0x17) {
+        if (scene_mode_code == SCENE_PLACE_RUN) {
             create_deferred_resource_transition_task(0, 0, 0, 0);
             reset_entries = catalog_display_node_slots;
             for (entry_index = 0; entry_index < 98; entry_index++) {
@@ -81,7 +82,7 @@ void handle_catalog_grid_input(CatalogDisplay *display)
     }
 
     input_flags = input_state->pressed_buttons;
-    if (input_flags & 0x8000) {
+    if (input_flags & PAD_LEFT) {
         u8 selection_group;
         s32 group;
 
@@ -95,10 +96,10 @@ void handle_catalog_grid_input(CatalogDisplay *display)
         if ((selection_group == 3) && (display->final_page_locked != 0)) {
             display->page_index = 2;
         }
-        display->phase = 0;
+        display->phase = CATALOG_GRID_BEGIN;
         return;
     }
-    if (input_flags & 0x2000) {
+    if (input_flags & PAD_RIGHT) {
         u8 selection_group;
         s32 group;
 
@@ -112,12 +113,12 @@ void handle_catalog_grid_input(CatalogDisplay *display)
         if ((selection_group == 3) && (display->final_page_locked != 0)) {
             display->page_index = 0;
         }
-        display->phase = 0;
+        display->phase = CATALOG_GRID_BEGIN;
         return;
     }
 
     input_flags = input_state->buttons;
-    if (input_flags & 0x1000) {
+    if (input_flags & PAD_UP) {
         if (display->page_index != 3) {
             u32 selection_value;
             s32 previous_selection;
@@ -134,16 +135,16 @@ void handle_catalog_grid_input(CatalogDisplay *display)
             display->row_index = masked & 7;
             display->previous_row_index = previous_selection;
             if (display->row_index != 7) {
-                display->phase = 2;
+                display->phase = CATALOG_GRID_MOVE;
                 return;
             }
             side_value = display->column_index;
-            display->phase = 3;
+            display->phase = CATALOG_GRID_MOVE_COLUMN;
             display->column_index = side_value ^ 1;
             return;
         }
     } else {
-        if (!(input_flags & 0x4000)) {
+        if (!(input_flags & PAD_DOWN)) {
             return;
         }
         input_flags = 1;
@@ -163,17 +164,17 @@ void handle_catalog_grid_input(CatalogDisplay *display)
             display->transition_duration = 4;
             if (display->row_index == 0) {
                 side_value = display->column_index;
-                display->phase = 3;
+                display->phase = CATALOG_GRID_MOVE_COLUMN;
                 display->column_index = side_value ^ 1;
                 return;
             }
-            display->phase = 2;
+            display->phase = CATALOG_GRID_MOVE;
             return;
         }
     }
     side_value = 1;
     display->transition_frame = side_value;
     display->transition_duration = 4;
-    display->phase = 4;
+    display->phase = CATALOG_GRID_MOVE_LAST_PAGE;
     display->column_index ^= 1;
 }

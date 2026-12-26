@@ -7,10 +7,35 @@
 #include "modules/dungeon_native_abi.h"
 #include "sdk/libgpu.h"
 #include "dungeon/effect/sprite.h"
+#include "dungeon/effect/spell_effect.h"
 #include "shared/gpu_packets.h"
 #include "dungeon/effect/rotating_quad.h"
 #include "sdk/libgpu_types.h"
 #include "engine/graphics/sprite_scratch.h"
+
+/* Body of the ball that flies from the caster to its target and bursts into a ring there. */
+struct RadialSequenceBody {
+    /* PAD: Bytes 0x13, 0x1A-0x1D, 0x22-0x27, 0x30-0x57 keep the body layout. Nothing uses them after the node is cleared. */
+    SpellEffectHeader spell;
+    u16 target_x;
+    u16 target_y;
+    s16 target_z;       /* height the ball rises or sinks to */
+    u8 draw_flags;      /* bit 2: the sprite node is registered for drawing */
+    u8 pad_13[0x1];
+    u16 tiles_left;     /* new tiles the ball may still enter */
+    s16 direction;
+    s16 age;            /* turns the bobbing of the flight */
+    u8 pad_1A[0x4];
+    s8 tile_x;
+    s8 tile_y;
+    s8 last_tile_x;
+    s8 last_tile_y;
+    u8 pad_22[0x6];
+    ObjectNodeHeader *ring;
+    Fixed1616 height;
+    u8 pad_30[0x28];
+    s16 near_cue_played; /* the sound of the last four tiles has started */
+};
 
 ObjectNodeHeader *create_mesh_fade_effect(ObjectPosition *, SpriteFrameState *);
 void *create_offset_particle_emitter(ObjectPosition *, s16, s16, s16, ObjectNodeHeader *);

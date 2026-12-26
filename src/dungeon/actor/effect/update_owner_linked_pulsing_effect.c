@@ -82,7 +82,7 @@ void update_owner_linked_pulsing_effect(OwnerLinkedPulseBody *effect, ObjectPosi
 
         unlink_entity_node((ActorRecord *)effect);  /* ring-member view: this body is a live actor-list node (joined by insert_node_before_primary_actor) seen through the callback's own view */
         owner = NODE_HEADER(effect);
-        *(u32 *)&owner->update_callback |= 0x80000000;
+        *(u32 *)&owner->update_callback |= NODE_CALLBACK_RUNS;
         effect->scale_ticks = 0x10;
         effect->phase++;
         return;

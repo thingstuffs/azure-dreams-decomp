@@ -14,19 +14,19 @@ void update_record_chain_status_bit(DisplayCommand *record, s32 set_status_bit) 
         record = next_record;
         if (set_status_bit != 0) {
             record_flags = record->code;
-            record_flags |= 2;
+            record_flags |= GPU_CODE_SEMI_TRANS;
             record->code = record_flags;
         } else {
             record_flags = record->code;
-            record_flags &= 0xFD;
+            record_flags &= ~GPU_CODE_SEMI_TRANS;
             record->code = record_flags;
         }
         record_flags = record->code;
         record_flags &= 0xFC;
-        if (record_flags == 0x38) {
+        if (record_flags == GPU_POLY_G4) {
             next_record = record + 2;
         } else {
             next_record = record + 1;
         }
-    } while ((record->flags & 0x80) == 0);
+    } while ((record->flags & DISPLAY_LAST) == 0);
 }

@@ -5,5 +5,5 @@
 
 /* Stores address 0x80013720 in the pointer slot at 0x8001371C. */
 void reset_timed_sequence_data(void) {
-    GAME_STATE->log.data = GAME_STATE->log_data;
+    GAME_STATE->log.data = GAME_STATE->log.entries;
 }

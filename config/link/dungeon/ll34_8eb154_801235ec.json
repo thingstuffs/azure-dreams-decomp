@@ -1,0 +1,110 @@
+{
+  "schema": "azure-clean.linklist.v0",
+  "image": "dungeon/ll34_8eb154_801235ec",
+  "container": "dungeon",
+  "foff": "0x8EB154",
+  "size": "0x6AC",
+  "vma": "0x801235EC",
+  "evidence": "config/overlays/dungeon.rowbase.jsonl region img_8eb154_801235ec",
+  "entries": [
+    {
+      "row": "dungeon/func_808CB000",
+      "tu": "src/town/menu/store_cached_value_at_pointer.c",
+      "home": "town/func_8096B154",
+      "foff": "0x8EB154",
+      "vma": "0x801235EC",
+      "size": 24,
+      "evidence": "stale_town_copy: town code left in the last sectors of a part of DUNGEON.BIN, the same words at the same file offset as in TOWN.BIN; nothing in the dungeon enters it (docs/evidence/retail_byte_ownership.json)"
+    },
+    {
+      "row": "dungeon/func_808CB16C",
+      "tu": "src/town/menu/initialize_catalog_slot_records.c",
+      "home": "town/func_8096B16C",
+      "foff": "0x8EB16C",
+      "vma": "0x80123604",
+      "size": 252,
+      "evidence": "stale_town_copy: town code left in the last sectors of a part of DUNGEON.BIN, the same words at the same file offset as in TOWN.BIN; nothing in the dungeon enters it (docs/evidence/retail_byte_ownership.json)"
+    },
+    {
+      "row": "dungeon/func_808CB268",
+      "tu": "src/town/menu/initialize_linked_value_records.c",
+      "home": "town/func_8096B268",
+      "foff": "0x8EB268",
+      "vma": "0x80123700",
+      "size": 84,
+      "evidence": "stale_town_copy: town code left in the last sectors of a part of DUNGEON.BIN, the same words at the same file offset as in TOWN.BIN; nothing in the dungeon enters it (docs/evidence/retail_byte_ownership.json)"
+    },
+    {
+      "row": "dungeon/func_808CB2BC",
+      "tu": "src/town/menu/reset_linked_value_records.c",
+      "home": "town/func_8096B2BC",
+      "foff": "0x8EB2BC",
+      "vma": "0x80123754",
+      "size": 80,
+      "evidence": "stale_town_copy: town code left in the last sectors of a part of DUNGEON.BIN, the same words at the same file offset as in TOWN.BIN; nothing in the dungeon enters it (docs/evidence/retail_byte_ownership.json)"
+    },
+    {
+      "row": "dungeon/func_808CB30C",
+      "tu": "src/town/menu/select_paired_value_tables.c",
+      "home": "town/func_8096B30C",
+      "foff": "0x8EB30C",
+      "vma": "0x801237A4",
+      "size": 68,
+      "evidence": "stale_town_copy: town code left in the last sectors of a part of DUNGEON.BIN, the same words at the same file offset as in TOWN.BIN; nothing in the dungeon enters it (docs/evidence/retail_byte_ownership.json)"
+    },
+    {
+      "row": "dungeon/func_808CB350",
+      "tu": "src/town/menu/object/swap_catalog_paired_entries.c",
+      "home": "town/func_8096B350",
+      "foff": "0x8EB350",
+      "vma": "0x801237E8",
+      "size": 176,
+      "evidence": "stale_town_copy: town code left in the last sectors of a part of DUNGEON.BIN, the same words at the same file offset as in TOWN.BIN; nothing in the dungeon enters it (docs/evidence/retail_byte_ownership.json)"
+    },
+    {
+      "row": "dungeon/func_808CB400",
+      "tu": "src/town/menu/backup_and_clear_linked_values.c",
+      "home": "town/func_8096B400",
+      "foff": "0x8EB400",
+      "vma": "0x80123898",
+      "size": 76,
+      "evidence": "stale_town_copy: town code left in the last sectors of a part of DUNGEON.BIN, the same words at the same file offset as in TOWN.BIN; nothing in the dungeon enters it (docs/evidence/retail_byte_ownership.json)"
+    },
+    {
+      "row": "dungeon/func_808CB44C",
+      "tu": "src/town/menu/restore_linked_values_from_backup.c",
+      "home": "town/func_8096B44C",
+      "foff": "0x8EB44C",
+      "vma": "0x801238E4",
+      "size": 68,
+      "evidence": "stale_town_copy: town code left in the last sectors of a part of DUNGEON.BIN, the same words at the same file offset as in TOWN.BIN; nothing in the dungeon enters it (docs/evidence/retail_byte_ownership.json)"
+    },
+    {
+      "row": "dungeon/func_808CB490",
+      "tu": "src/town/menu/draw_vram_glyph_text.c",
+      "home": "town/func_8096B490",
+      "foff": "0x8EB490",
+      "vma": "0x80123928",
+      "size": 144,
+      "evidence": "stale_town_copy: town code left in the last sectors of a part of DUNGEON.BIN, the same words at the same file offset as in TOWN.BIN; nothing in the dungeon enters it (docs/evidence/retail_byte_ownership.json)"
+    },
+    {
+      "row": "dungeon/func_808CB520",
+      "tu": "src/town/menu/draw_cached_catalog_text.c",
+      "home": "town/func_8096B520",
+      "foff": "0x8EB520",
+      "vma": "0x801239B8",
+      "size": 168,
+      "evidence": "stale_town_copy: town code left in the last sectors of a part of DUNGEON.BIN, the same words at the same file offset as in TOWN.BIN; nothing in the dungeon enters it (docs/evidence/retail_byte_ownership.json)"
+    },
+    {
+      "row": "dungeon/func_808CB5C8",
+      "tu": "src/town/menu/draw_catalog_entry_page.c",
+      "home": "town/func_8096B5C8",
+      "foff": "0x8EB5C8",
+      "vma": "0x80123A60",
+      "size": 440,
+      "evidence": "stale_town_copy: town code left in the last sectors of a part of DUNGEON.BIN, the same words at the same file offset as in TOWN.BIN; nothing in the dungeon enters it (docs/evidence/retail_byte_ownership.json)"
+    }
+  ]
+}

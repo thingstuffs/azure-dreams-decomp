@@ -7,18 +7,18 @@
 
 
 /* Updates the indexed entry from the current selection in mode 2. */
-s32 store_mode_2_selection_in_entry(TownObjectSet *set, s32 entry_index) {
+s32 store_mode_2_selection_in_entry(SceneObjectSet *set, s32 entry_index) {
     u8 mode;
 
     mode = town_event_state->selection_mode;
     if (mode == 2) {
-        if (town_scene_root->services->callback_2D4(0) == mode) {
+        if (town_scene_root->services->get_player_homerank(0) == mode) {
             if (check_event_value_in_list(town_event_state->selected_entry) != 0) {
-                set->choices[entry_index].value =
+                set->choices.rows[entry_index].value =
                     build_selected_entry_output(town_event_state->selected_entry);
                 return 0;
             } else {
-                set->choices[entry_index].value =
+                set->choices.rows[entry_index].value =
                     build_selected_entry_output(0);
                 return 0;
             }
@@ -30,7 +30,7 @@ s32 store_mode_2_selection_in_entry(TownObjectSet *set, s32 entry_index) {
             } else {
                 selection = 0;
             }
-            set->choices[entry_index].value =
+            set->choices.rows[entry_index].value =
                 build_entry_list(selection);
             return 0;
         }

@@ -7,7 +7,7 @@
 
 
 extern u16 devkit_flag_id_pairs[][2];
-extern TownSceneListRow *devkit_grid_scene_row_tables[];
+extern TownSpawnEntry *devkit_grid_scene_row_tables[];
 extern s32 devkit_grid_list_busy_flag;
 extern u8 devkit_grid_assert_format[];
 extern u8 devkit_grid_assert_filename[];

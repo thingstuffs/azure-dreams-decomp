@@ -4,21 +4,14 @@
 #include "engine/audio.h"
 
 /*
- * When status flag 0x400 is set: sound_stream_task's level, scaled by volume scale [2], goes to
- * set_spu_cd_or_ext_volume (mode 0).
- *
- * Canonical status block shared across the sound_playback_state family (w_800540A8.c,
- * w_80054C58.c, w_8005405C.c, w_800559B4.c). Only flags1 is touched here.
- *
- * Canonical "task/timer object" struct established in w_800559B4.c. field0 is a callback pointer
- * (set to apply_scaled_cd_stream_volume there); field8/field10 are the two s16 fields this
- * function reads.
+ * While the CD stream plays (flag 0x400): the level of sound_stream_task, scaled by volume scale [2], becomes the
+ * CD input volume.
  */
 void apply_scaled_cd_stream_volume(void) {
     s16 level;
     s32 scaled;
 
-    if (sound_playback_state.flags00 & 0x400) {
+    if (sound_playback_state.flags00 & SOUND_STREAM_PLAYING) {
         SoundTask *task = &sound_stream_task;
 
         level = (task->fade_level * g_volume_scale[2]) / 32767;

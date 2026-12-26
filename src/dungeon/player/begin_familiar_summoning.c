@@ -42,7 +42,7 @@ s32 begin_familiar_summoning(PlayerRecord *player, ObjectPosition *unused_positi
     clear_player_linked_action_flags();
     sprite->frameTable = familiar_summon_frames;
     set_sprite_animation_frame(sprite, familiar_summon_frames[VIEW_DIRECTION(player->actor.facing)], 0, 1);
-    selected_item_record_alias.item = item;
+    selected_item_record_alias.subject.item = item;
     direction_index = FACING_DIRECTION(player->actor.facing);
     player->actor.target_tile_x = sprite->tile_x + dir_step_x[direction_index];
     next_y = sprite->tile_y + dir_step_y[direction_index];

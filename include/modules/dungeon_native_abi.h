@@ -13,8 +13,7 @@ typedef SpriteDirectionSteps UnalignedDirectionSteps __attribute__((aligned(1)))
 ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **head);
 #include "dungeon/level.h"
 #include "shared/dungeon_height_query.h"
-/* Some callers pass one more argument, a context word that is ignored. */
-s32 register_node(void *node, s32 (*draw_callback)(), ...);
+#include "engine/node/registration.h"
 #include "engine/graphics/sprite_animation.h"
 #include "dungeon/system.h"
 #endif

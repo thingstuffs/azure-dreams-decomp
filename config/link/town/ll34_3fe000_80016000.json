@@ -17,6 +17,18 @@
       "evidence": "The body lies in the TOWN image at +0x3fe000. References to this entry occur at +0x3ff6e4."
     },
     {
+      "row": "town/func_8047EA14",
+      "tu": "src/town/scene/hooks/has_carried_item.c",
+      "home": "town/func_8048189C",
+      "foff": "0x3FEA14",
+      "vma": "0x80016A14",
+      "size": 36,
+      "bindings": {
+        "0x80019ADC": "0x80016A38"
+      },
+      "evidence": "placement: the routine has the bytes of has_carried_item but for the call; the call goes to find_carried_item_index of the same image"
+    },
+    {
       "row": "town/func_8047F478",
       "tu": "src/town/shop/clear_bytes.c",
       "home": "town/func_8032EBF4",

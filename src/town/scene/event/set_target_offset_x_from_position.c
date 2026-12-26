@@ -7,7 +7,7 @@ s32 set_target_offset_x_from_position(s32 unused_0, s32 unused_1, s32 unused_2, 
 {
     TownPositionState *state;
     TownPositionState *state_2;
-    town_scene_root->services->callback_248(0);
+    town_scene_root->services->player_now_pos_get(0);
     state = town_scene_root->position;
     state->script_var_4 = state->x + 0x28;
     state_2 = town_scene_root->position;

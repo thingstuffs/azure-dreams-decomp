@@ -36,7 +36,7 @@ typedef s32 M2C_UNK;
 
 /* The module's entry pointer, the first word of its read-only data. The phase table of the switch below
  * follows it, and then the code. */
-void (*const dungeon_19a8800_entry)(TimedTargetHitSpellBody *, ObjectPosition *) = update_fragment_grid_area_strike_spell;
+void (*const dungeon_19a8800_entry)(TimedTargetHitSpellBody *, ObjectPosition *) = update_aqua_wheel_spell;
 
 /* spell.phase of the spell. */
 enum FragmentGridSpellPhase {
@@ -48,7 +48,7 @@ enum FragmentGridSpellPhase {
 };
 
 /* Advance a timed effect sequence, spawning objects and applying the effect to targets. */
-void update_fragment_grid_area_strike_spell(TimedTargetHitSpellBody *state_data, ObjectPosition *position_data)
+void update_aqua_wheel_spell(TimedTargetHitSpellBody *state_data, ObjectPosition *position_data)
 {
     SVECTOR offset;
     ObjectNodeHeader *object;
@@ -147,7 +147,7 @@ void update_fragment_grid_area_strike_spell(TimedTargetHitSpellBody *state_data,
                     grid_or_sprite->entries[entry_index].angle = 0;
                     grid_or_sprite->entries[entry_index].height = 0;
                 }
-                grid_or_sprite->unk_00 = state_data;
+                grid_or_sprite->spell = state_data;
                 grid_or_sprite->stage = 0;
             }
             state_data->ticks_left = 0x3D;
@@ -192,45 +192,44 @@ loop:
 }
 
 
-/* Projects linked items into textured quads and adds them to the ordering table. */
-s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *body) {
+/* Projects each linked sprite effect and queues a textured quad centred on its screen position into
+ * the ordering table.  The chain runs through each header's chain_next link. */
+s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *node) {
     SVECTOR world_pos;
     ScreenPoint16 screen_points[2];
     s32 projection_scratch;
+    GameWork *render_state = &g_game_work;
     ObjectNodeHeader *next_node;
-    GpuContext *context;
-    POLY_FT4 *packet;
-    POLY_GT4 *reservation;
-    u32 depth_index;
-    s32 half_width;
-    u8 tex_u;
-    u8 tex_v;
-    s32 i;
-    TargetFragmentEmitterBody *item;
-    GameWork *work = &g_game_work;
 
     for (;;) {
-        item = body;
+        TargetFragmentEmitterBody *item = node;
+        s32 i;
+        u32 depth;
+        s32 half_width;
+        POLY_FT4 *packet;
+        POLY_GT4 *reservation;
+        u8 tex_u;
+        u8 tex_v;
+
         world_pos.vx = item->x.w.i;
         world_pos.vy = item->y.w.i;
         world_pos.vz = item->z.w.i;
-        world_pos.vz -= item->angle >> 1;
+        world_pos.vz -= item->size >> 1;
         for (i = 0; i < 2; i++) {
-            depth_index = RotTransPers(&world_pos, (s32 *)&screen_points[i], &projection_scratch, &projection_scratch) - 8;
-            world_pos.vz += item->angle;
+            depth = RotTransPers(&world_pos, (s32 *)&screen_points[i], &projection_scratch, &projection_scratch) - 8;
+            world_pos.vz += item->size;
         }
 
         half_width = (screen_points[0].vy - screen_points[1].vy) >> 1;
-        if (depth_index < 0x1E0U) {
-            context = work->draw_buffer;
-            packet = context->packetCursor;
-            reservation = context->packetCursor;
-            context->packetCursor = reservation + 1;
+        if (depth < 0x1E0) {
+            packet = render_state->draw_buffer->packetCursor;
+            /* The cursor reserves a full textured slot for this quad. */
+            reservation = render_state->draw_buffer->packetCursor;
+            render_state->draw_buffer->packetCursor = reservation + 1;
             /* BYTES: writes the packed color and command together. */
-            *(s32 *)&packet->r0 = 0xA0A0A0;
+            *(u32 *)&packet->r0 = 0xA0A0A0;
             SetPolyFT4(packet);
             SetSemiTrans(packet, 1);
-
             packet->tpage = item->tpage;
             packet->clut = item->clut;
             packet->x0 = packet->x1 = screen_points[0].vx + half_width;
@@ -239,28 +238,24 @@ s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *body) {
             packet->y1 = packet->y3 = screen_points[1].vy;
             tex_u = item->tex_u;
             packet->u0 = packet->u1 = tex_u;
-            packet->u2 = packet->u3 = tex_u + item->size_a;
+            tex_u += item->tex_width;
+            packet->u2 = packet->u3 = tex_u;
             tex_v = item->tex_v;
             packet->v0 = packet->v2 = tex_v;
-            packet->v1 = packet->v3 = tex_v + item->size_b;
-            addPrim(&work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth_index], packet);
+            tex_v += item->tex_height;
+            packet->v1 = packet->v3 = tex_v;
+            addPrim(&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth], packet);
         }
 
-        next_node = NODE_HEADER(body)->chain_next;
-        if (next_node == NULL) {
+        next_node = NODE_HEADER(node)->chain_next;
+        if (next_node == 0) {
             break;
         }
-        body = NODE_BODY(next_node);
+        node = NODE_BODY(next_node);
     }
 
     return 0;
 }
-
-
-
-
-
-
 
 
 /* Moves an animated effect toward the actor's sprite offset and emits randomized fragments until it ends. */
@@ -282,10 +277,10 @@ void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *obj)
     case 0:
         obj->tpage = GetTPage(0, 1, 0x2C0, 0x100);
         obj->clut = GetClut(0x80, 0x1F7);
-        obj->size_b = 0x1F;
-        obj->size_a = 0x1F;
+        obj->tex_height = 0x1F;
+        obj->tex_width = 0x1F;
         obj->age = 0;
-        obj->angle = 0x30;
+        obj->size = 0x30;
         obj->phase++;
     /* fallthrough */
     case 1:
@@ -306,7 +301,7 @@ void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *obj)
         if (obj->age >= 11) {
             state_count = 4;
         }
-        obj->angle += 2;
+        obj->size += 2;
         if (resolve_record_orientation_or_fallback(reference_tile_object.source, &reference_tile_object, &hit, 0)) {
             obj->x.v += (hit.vx + view_reference_entity.x.w.i - obj->x.w.i) << 15;
             obj->y.v += (hit.vy + view_reference_entity.y.w.i - obj->y.w.i) << 15;

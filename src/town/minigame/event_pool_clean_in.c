@@ -26,7 +26,7 @@ s32 event_pool_clean_in(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
 
     object = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (object != NULL) {
-        SD_Call(0x512);
+        SD_Call(AUDIO_THROW);
         motion = object->position;
         object->update_callback = &update_motion_spawn_particles;
         body = NODE_BODY(object);

@@ -98,7 +98,7 @@ void update_ability_action_and_completion(ActorRecord *body, ObjectPosition *mot
                 u8 ability_kind;
 
                 ability_kind = *ability;
-                if (item_action_definitions[ability_kind].kind == SPELL_AIM_TARGET) {
+                if (spell_definitions[ability_kind].kind == SPELL_AIM_TARGET) {
                     target = actor->target;
                     if (target != NULL) {
                         target_sprite =

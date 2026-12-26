@@ -28,49 +28,36 @@
 
 /* Updates go-up trap motion, then advances the player or removes the affected actor. */
 void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct ObjectPosition *motion_state, struct SpriteFrameState *sprite) {
-    SpriteFrameState *animation = sprite;
-    SpriteFrameState *actor_data;
-    s32 tile_mask;
-    s32 vertical_speed;
+    SpriteFrameState *actor_sprite;
     ObjectPosition *position;
     ActorRecord *actor;
 
-    advance_sprite_animation_and_textures(animation);
+    advance_sprite_animation_and_textures(sprite);
     actor = trap_state->owner;
-    actor_data = NODE_HEADER(actor)->sprite;
+    actor_sprite = NODE_HEADER(actor)->sprite;
     position = NODE_HEADER(actor)->position;
-    vertical_speed = motion_state->velocity_z.v + (-0x60000);
-    motion_state->velocity_z.v = vertical_speed;
-    position->z.v += vertical_speed;
-    trap_state->ticks_remaining++;
-    if ((trap_state->ticks_remaining >= 0x41) || ((sprite = (void *)(u32)(animation->flags & SPRITE_OFFSCREEN), (u32)sprite) != 0)) {
+    motion_state->velocity_z.v -= WORLD_UNITS(6);
+    position->z.v += motion_state->velocity_z.v;
+    if ((++trap_state->ticks_remaining > 64) || (sprite->flags & SPRITE_OFFSCREEN)) {
         if (actor == dungeon_actor_ring_anchor) {
-            DungeonFloorGenerationState *trap_counts;
-            u8 transition_id;
-
             if (GAME_STATE->log.head.flags & LOG_DEMO_FLOOR) {
-                request_scene_dispatch_state(3U);
+                request_scene_dispatch_state(SCENE_TITLE);
             } else {
                 snapshot_inventory_and_familiars(actor);
                 snapshot_inventory_familiar_records();
                 check_action_boundary_and_set_flag();
-                trap_counts = &floor_generation_state;
-                transition_id = scene_mode_code;
-                GAME_STATE->dungeon_floor++; trap_counts->floor_number++;
-                request_scene_dispatch_state(transition_id);
+                GAME_STATE->dungeon_floor++;
+                floor_generation_state.floor_number++;
+                request_scene_dispatch_state(scene_mode_code);
                 mark_sprite_resources_for_purge();
             }
         } else {
-            s32 tile_x;
-            s32 tile_y;
+            s32 tile_x = actor_sprite->tile_x;
 
-            tile_x = actor_data->tile_x;
-            tile_y = actor_data->tile_y;
-            tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
-            if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-                tile_mask = TILE_PLAYER_SIDE_COUNT_MASK;
-            }
-            update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
+            /* BYTES: The parameter takes the actor's sprite here; read through actor_sprite alone, two parameters change registers. */
+            sprite = actor_sprite;
+            update_map_cell_flags_with_item_limit(tile_x, sprite->tile_y,
+                (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
             detach_record_and_update_slot_state(actor);
             unlink_entity_node(actor);
 
@@ -81,7 +68,3 @@ void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct Ob
         NODE_MARK_REMOVE(trap_state);
     }
 }
-/* The incoming animation parameter is reused for the masked condition value.
- * Combining that mask leaves the halfword load in a temporary; the earlier
- * references still put the animation pointer before trap_state in allocation.
- * Fused load/update expressions give the two counter blocks their local order. */

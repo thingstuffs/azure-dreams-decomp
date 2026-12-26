@@ -5,6 +5,7 @@
 #include "common.h"
 #include "slus/display_commands.h"
 
+union CommandSlot;
 struct CardDevDialogDisplay;
 struct ObjectNodeHeader;
 
@@ -12,7 +13,7 @@ struct ObjectNodeHeader;
 extern u8 *card_layout_text_items[][4];
 
 /* card_boot_build_four_layout_command_groups.c */
-ColorCommand *card_boot_build_four_layout_command_groups(ColorCommand *buffer, struct CardDevDialogDisplay *layout);
+union CommandSlot *card_boot_build_four_layout_command_groups(union CommandSlot *buffer, struct CardDevDialogDisplay *layout);
 
 /* card_boot_handle_menu_actions_and_repeat.c */
 void card_boot_handle_menu_actions_and_repeat(struct CardDevDialogDisplay *menu);

@@ -63,7 +63,7 @@ extern s32 tori_takeoff_sprite_entries[];
 struct ObjectPosition;
 #include "town/scene.h"
 #include "slus.h"
-extern s32 paired_actor_interaction_script_pointer;
+extern u8 *paired_actor_interaction_script_pointer;
 
 struct Dst;
 struct Elem;

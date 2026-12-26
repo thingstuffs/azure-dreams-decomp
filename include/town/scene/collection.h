@@ -36,6 +36,50 @@ extern struct SpriteFrameState devkit_reference_tile_object;
 /* Interior Y coordinate imported independently at 0x80132AEC. */
 extern volatile s32 collection_target_y;
 
+/* TownCollectionSequence.state: the snowball game, seen from the player. */
+enum SnowballState {
+    SNOWBALL_BEGIN = 0,
+    SNOWBALL_TWIRL = 1,        /* the player spins, flies to the start of the lane and lands */
+    SNOWBALL_TWIRL_ACROSS = 2,
+    SNOWBALL_TWIRL_LAND = 3,
+    SNOWBALL_PICK_UP = 4,      /* a round begins: until the actor that is thrown has been lifted */
+    SNOWBALL_STAND = 5,        /* three presses: where the player stands, */
+    SNOWBALL_AIM = 6,          /* the direction, */
+    SNOWBALL_CURVE = 7,        /* the curve */
+    SNOWBALL_ROLL = 8,         /* targets that are touched count */
+    SNOWBALL_ROLLED = 9,
+    SNOWBALL_NEXT_ROUND = 10,  /* waits for TOWN_COLLECTION_THROW_DONE */
+    SNOWBALL_END = 0xFF,       /* after the eighth round */
+    SNOWBALL_REMOVE = 0x100
+};
+
+/* TownCollectionActor.state: the same from the actor that is thrown. */
+enum SnowballActorState {
+    SNOWBALL_ACTOR_PLACE = 0,
+    SNOWBALL_ACTOR_WALK_DOWN = 1, /* comes beside the lane to the player */
+    SNOWBALL_ACTOR_TURN = 2,
+    SNOWBALL_ACTOR_WALK_ACROSS = 3,
+    SNOWBALL_ACTOR_JUMP = 4,
+    SNOWBALL_ACTOR_WAIT = 5,
+    SNOWBALL_ACTOR_LIFTED = 6,
+    SNOWBALL_ACTOR_CARRY_STAND = 7, /* carried during SNOWBALL_STAND, SNOWBALL_AIM and SNOWBALL_CURVE */
+    SNOWBALL_ACTOR_CARRY_AIM = 8,
+    SNOWBALL_ACTOR_CARRY_CURVE = 9,
+    SNOWBALL_ACTOR_ROLL = 10,
+    SNOWBALL_ACTOR_RETURN = 11,
+    SNOWBALL_ACTOR_END = 0xFF,    /* adds up the score, hops twice, turns round and fades away */
+    SNOWBALL_ACTOR_HOP_1 = 0x100, /* 30 ticks, then it leaves the ground */
+    SNOWBALL_ACTOR_IN_AIR_1 = 0x101,
+    SNOWBALL_ACTOR_HOP_2 = 0x102,
+    SNOWBALL_ACTOR_IN_AIR_2 = 0x103,
+    SNOWBALL_ACTOR_TURN_1 = 0x104,
+    SNOWBALL_ACTOR_TURN_2 = 0x105,
+    SNOWBALL_ACTOR_TURN_3 = 0x106,
+    SNOWBALL_ACTOR_FADE_BEGIN = 0x107,
+    SNOWBALL_ACTOR_FADE = 0x108,
+    SNOWBALL_ACTOR_REMOVE = 0x109
+};
+
 /* Collection controllers and their actor callbacks share this body. The snowball
  * initializer stores the actor node at controller +4 and stores the controller
  * body back at actor +0xAC. The paired callbacks exchange flags, angle and state
@@ -72,7 +116,13 @@ void old_snowball_retire_last_line(TownCollectionLine *line);
 void old_snowball_retire_transient_line(TownCollectionLine *line);
 s32 old_snowball_draw_gradient_lines(TownCollectionLine *line);
 
-enum { TOWN_COLLECTION_FINISHED = 1 };
+/* TownCollectionSequence.flags. */
+enum TownCollectionFlags {
+    TOWN_COLLECTION_FINISHED = 0x1,
+    TOWN_COLLECTION_THROW_DONE = 0x2,   /* set by the actor when a throw is over; the sequence clears it and goes on to the next round */
+    TOWN_COLLECTION_IN_GUTTER = 0x4,    /* the thrown actor left the lane for the gutter beside it and made its sound */
+    TOWN_COLLECTION_SWING_BACK = 0x8000 /* the markers of direction and curve swing to and fro: this is the way back */
+};
 
 /* Actor body linked back to the collection controller at +0xAC. The callback
  * switches on +0x68, decrements +0x6C, and sets/clears flag bit 0 at +0xA8 on

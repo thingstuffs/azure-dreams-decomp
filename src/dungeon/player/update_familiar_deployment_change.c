@@ -103,7 +103,7 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
             return;
         }
         message_text = get_unused_text_buffer();
-        remove_message = write_text_byte_and_advance(8, message_text);
+        remove_message = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_text);
         if (familiar_deployment_slots != 0) {
             remove_text = dungeon_familiar_blue_collar_label_message;
         } else {
@@ -116,11 +116,11 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
         familiar_removed_during_change = 1;
         mark_owned_linked_actor_actions(old_object);
         player->actor.tail.player.familiars[familiar_deployment_slots] = 0;
-        decrement_monster_entry_count(actor->target->species, 3);
+        decrement_monster_entry_count(actor->target->species, MONSTER_SLOT_FAMILIAR);
         unlink_entity_node(actor->target);
         removed_object = actor->target;
         NODE_MARK_REMOVE(removed_object);
-        if (selected_item_record_alias.item == NULL) {
+        if (selected_item_record_alias.subject.item == NULL) {
             player->actor.action_timer = 0;
             next_state = player->actor.action_phase + 4;
             break;
@@ -131,8 +131,8 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
         if (has_pending_dungeon_activity(0) != 0) {
             return;
         }
-        selected_item = &selected_item_record_alias.item;
-        load_id = find_or_retain_sprite_resource_slot((*selected_item)->subtype, 3);
+        selected_item = &selected_item_record_alias.subject.item;
+        load_id = find_or_retain_sprite_resource_slot((*selected_item)->subtype, MONSTER_SLOT_FAMILIAR);
         if (load_id != 0) {
             loaded_entity_sprite_resource = begin_sprite_resource_load((*selected_item)->subtype, &sprite_resource_completion_flag);
             load_monster_code_module((*selected_item)->subtype, load_id, 0);
@@ -146,13 +146,13 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
             return;
         }
         if (loaded_entity_sprite_resource != 0) {
-            register_and_upload_sprite_resource(selected_item_record_alias.item->subtype, loaded_entity_sprite_resource);
+            register_and_upload_sprite_resource(selected_item_record_alias.subject.item->subtype, loaded_entity_sprite_resource);
         }
         player->actor.action_phase++;
         return;
     case FAMILIAR_CHANGE_CREATE:
-        selected_item = &selected_item_record_alias.item;
-        create_id = find_or_retain_sprite_resource_slot((*selected_item)->subtype, 3);
+        selected_item = &selected_item_record_alias.subject.item;
+        create_id = find_or_retain_sprite_resource_slot((*selected_item)->subtype, MONSTER_SLOT_FAMILIAR);
         if (create_id != 0) {
             map_familiar_spawn_variant_code(*selected_item);
             new_object = load_monster_code_module((*selected_item)->subtype, create_id, 1)(1,
@@ -173,12 +173,12 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
                 object_flags = new_object->flags1C;
                 object_slot = familiar_deployment_slots;
                 new_object->flags1C = object_flags | ACTOR_ARRIVE_PENDING;
-                player->familiar_items[object_slot] = selected_item_record_alias.item;
-                selected_item_record_alias.item->flags |= ITEM_IN_USE;
+                player->familiar_items[object_slot] = selected_item_record_alias.subject.item;
+                selected_item_record_alias.subject.item->flags |= ITEM_IN_USE;
                 message_text = get_unused_text_buffer();
                 create_message = message_text;
                 if (familiar_removed_during_change == 0) {
-                    create_message = write_text_byte_and_advance(8, create_message);
+                    create_message = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, create_message);
                 }
                 if (familiar_deployment_slots != 0) {
                     create_text = dungeon_familiar_blue_collar_label_message;
@@ -190,7 +190,7 @@ void update_familiar_deployment_change(PlayerRecord *player, ObjectPosition *pos
                 display_text_with_fullwidth_adjustment(message_text);
                 cleanup_slot = familiar_deployment_slots;
                 familiar_turn_counters_alias[cleanup_slot] = 0;
-                retain_spawn_resource(selected_item_record_alias.item->subtype, 3);
+                retain_spawn_resource(selected_item_record_alias.subject.item->subtype, MONSTER_SLOT_FAMILIAR);
                 replay_actor_status_slots(new_object);
                 play_sound_if_enabled(AUDIO_FAMILIAR_MAGIC);
             }

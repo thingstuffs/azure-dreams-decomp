@@ -26,8 +26,8 @@ void end_status_effect_message(ActorRecord *actor, s16 action) {
     ActorRecord *created_actor;
     u8 *message_ctx;
     SpriteFrameState *child;
-    switch ((s16)(action - 1)) {
-    case STATUS_SLEEP - 1:
+    switch ((s16)action) {
+    case STATUS_SLEEP:
         actor->flags1C &= ~ACTOR_ASLEEP;
         if (actor->flags14 & ACTOR_PARTY_MEMBER) {
             message_ctx = get_unused_text_buffer();
@@ -35,7 +35,7 @@ void end_status_effect_message(ActorRecord *actor, s16 action) {
             display_text_with_fullwidth_adjustment(message_ctx);
         }
         break;
-    case STATUS_CONFUSION - 1:
+    case STATUS_CONFUSION:
         actor->flags1C &= ~ACTOR_CONFUSED;
         if (actor->flags14 & ACTOR_PARTY_MEMBER) {
             message_ctx = get_unused_text_buffer();
@@ -43,7 +43,7 @@ void end_status_effect_message(ActorRecord *actor, s16 action) {
             display_text_with_fullwidth_adjustment(message_ctx);
         }
         break;
-    case STATUS_BLIND - 1:
+    case STATUS_BLIND:
         actor->flags1C &= ~ACTOR_BLIND;
         if (actor->flags14 & ACTOR_PARTY_MEMBER) {
             message_ctx = get_unused_text_buffer();
@@ -54,7 +54,7 @@ void end_status_effect_message(ActorRecord *actor, s16 action) {
             refresh_actor_proximity_state(actor);
         }
         break;
-    case STATUS_PARALYSIS - 1:
+    case STATUS_PARALYSIS:
         actor->flags1C &= ~ACTOR_PARALYZED;
         if (actor->flags14 & ACTOR_PARTY_MEMBER) {
             message_ctx = get_unused_text_buffer();
@@ -62,7 +62,7 @@ void end_status_effect_message(ActorRecord *actor, s16 action) {
             display_text_with_fullwidth_adjustment(message_ctx);
         }
         break;
-    case STATUS_POISON - 1:
+    case STATUS_POISON:
         actor->flags1C &= ~ACTOR_POISONED;
         if (actor->flags14 & ACTOR_PARTY_MEMBER) {
             message_ctx = get_unused_text_buffer();
@@ -70,7 +70,7 @@ void end_status_effect_message(ActorRecord *actor, s16 action) {
             display_text_with_fullwidth_adjustment(message_ctx);
         }
         break;
-    case STATUS_MAGIC_BIND - 1:
+    case STATUS_MAGIC_BIND:
         actor->flags1C &= ~ACTOR_MAGIC_BOUND;
         if (actor->flags14 & ACTOR_PARTY_MEMBER) {
             message_ctx = get_unused_text_buffer();
@@ -78,17 +78,17 @@ void end_status_effect_message(ActorRecord *actor, s16 action) {
             display_text_with_fullwidth_adjustment(message_ctx);
         }
         break;
-    case STATUS_SPEED - 1:
+    case STATUS_SPEED:
         if (actor->flags14 & ACTOR_PARTY_MEMBER) {
             message_ctx = get_unused_text_buffer();
             clear_byte_and_advance(expand_text_control_codes(status_end_action_7_text, append_entity_display_text(actor, message_ctx)));
             display_text_with_fullwidth_adjustment(message_ctx);
         }
         break;
-    case STATUS_CURSE - 1:
+    case STATUS_CURSE:
         actor->flags1C &= ~ACTOR_CURSED;
         break;
-    case STATUS_ANGER - 1:
+    case STATUS_ANGER:
         actor->flags1C &= ~ACTOR_ANGRY;
         if (actor->flags14 & ACTOR_PARTY_MEMBER) {
             message_ctx = get_unused_text_buffer();
@@ -96,7 +96,7 @@ void end_status_effect_message(ActorRecord *actor, s16 action) {
             display_text_with_fullwidth_adjustment(message_ctx);
         }
         break;
-    case STATUS_FROG - 1:
+    case STATUS_FROG:
     {
         s16 spawn_mode;
         int is_registered;
@@ -109,7 +109,7 @@ void end_status_effect_message(ActorRecord *actor, s16 action) {
             create_colored_effect_with_event(NODE_HEADER(actor), 0x20A0A0, 0x613);
         }
         if (actor->species != 0) {
-            spawn_mode = 1;
+            spawn_mode = MONSTER_SLOT_FLOOR;
             if (actor->species == MONSTER_FROG) {
                 MonsterResourceSlot *resource;
                 int tile_x;
@@ -120,7 +120,7 @@ void end_status_effect_message(ActorRecord *actor, s16 action) {
                 entity_flags = actor->flags14;
                 actor->species = actor->tail.scratch.common.unk_A8;
                 if (entity_flags & ACTOR_PARTY_MEMBER) {
-                    spawn_mode = 3;
+                    spawn_mode = MONSTER_SLOT_FAMILIAR;
                 }
                 resource = find_or_retain_sprite_resource_slot(actor->species, spawn_mode);
                 tile_mask = TILE_OTHER_SIDE_COUNT_MASK;
@@ -200,18 +200,18 @@ L_print4B:
         }
         break;
     }
-    case STATUS_NO_TILE_OCCUPANCY - 1:
+    case STATUS_NO_TILE_OCCUPANCY:
         child = NODE_HEADER(actor)->sprite;
         cycle_map_cell_flags(child->tile_x, child->tile_y, (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         try_move_actor_to_valid_position(actor, NODE_HEADER(actor)->position, child, actor);
         break;
-    case STATUS_PLAYER_SIDE - 1:
+    case STATUS_PLAYER_SIDE:
         child = NODE_HEADER(actor)->sprite;
         update_map_cell_flags_with_item_limit(child->tile_x, child->tile_y, (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         actor->flags1C &= ~ACTOR_PLAYER_SIDE;
         cycle_map_cell_flags(child->tile_x, child->tile_y, (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         break;
-    case STATUS_BRAINWASH - 1:
+    case STATUS_BRAINWASH:
         if (actor->flags14 & ACTOR_PARTY_MEMBER) {
             message_ctx = get_unused_text_buffer();
             clear_byte_and_advance(expand_text_control_codes(status_end_action_12_text, append_entity_display_text(actor, message_ctx)));
@@ -222,7 +222,7 @@ L_print4B:
         actor->flags1C |= ACTOR_PLAYER_SIDE;
         cycle_map_cell_flags(child->tile_x, child->tile_y, (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         break;
-    case 25:
+    case STATUS_GO_WILD:
         child = NODE_HEADER(actor)->sprite;
         actor->action_state_flags &= ~TYRANT_WILD;
         update_map_cell_flags_with_item_limit(child->tile_x, child->tile_y, (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
@@ -232,37 +232,37 @@ L_print4B:
         cycle_map_cell_flags(child->tile_x, child->tile_y, (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         child->clut = actor->action_data.halves.high;
         break;
-    case STATUS_NO_MP_DRAIN - 1:
+    case STATUS_NO_MP_DRAIN:
         if (actor->flags14 & ACTOR_PARTY_MEMBER) {
             message_ctx = get_unused_text_buffer();
             clear_byte_and_advance(expand_text_control_codes(status_end_action_32_text, append_entity_display_text(actor, message_ctx)));
             display_text_with_fullwidth_adjustment(message_ctx);
         }
         break;
-    case 20:
-    case 21:
-    case 22:
+    case STATUS_FIRE_MIRROR:
+    case STATUS_WATER_MIRROR:
+    case STATUS_WIND_MIRROR:
         if (actor->flags14 & ACTOR_PARTY_MEMBER) {
             message_ctx = get_unused_text_buffer();
             clear_byte_and_advance(expand_text_control_codes(status_end_action_21_to_23_text, append_entity_display_text(actor, message_ctx)));
             display_text_with_fullwidth_adjustment(message_ctx);
         }
         break;
-    case STATUS_FIRE_PROTECT - 1:
+    case STATUS_FIRE_PROTECT:
         if (actor->flags14 & ACTOR_PARTY_MEMBER) {
             message_ctx = get_unused_text_buffer();
             clear_byte_and_advance(expand_text_control_codes(status_end_action_18_text, append_entity_display_text(actor, message_ctx)));
             display_text_with_fullwidth_adjustment(message_ctx);
         }
         break;
-    case STATUS_WATER_PROTECT - 1:
+    case STATUS_WATER_PROTECT:
         if (actor->flags14 & ACTOR_PARTY_MEMBER) {
             message_ctx = get_unused_text_buffer();
             clear_byte_and_advance(expand_text_control_codes(status_end_action_19_text, append_entity_display_text(actor, message_ctx)));
             display_text_with_fullwidth_adjustment(message_ctx);
         }
         break;
-    case STATUS_WIND_PROTECT - 1:
+    case STATUS_WIND_PROTECT:
         if (actor->flags14 & ACTOR_PARTY_MEMBER) {
             message_ctx = get_unused_text_buffer();
             clear_byte_and_advance(expand_text_control_codes(status_end_action_20_text, append_entity_display_text(actor, message_ctx)));

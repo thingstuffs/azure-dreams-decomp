@@ -43,6 +43,7 @@
 #include "shared/tile_object.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "dungeon/system/random.h"
+#include "modules/dungeon_engine_tile_map_fragment_b5d50.h"
 
 
 struct S_8003E2D8;
@@ -84,7 +85,7 @@ void draw_fullscreen_fade(void *effect, ObjectPosition *unused_position, SpriteF
     mode = packet;
     render_context->draw_buffer->packetCursor = mode + 1;
     /* Preserve the ordering link while setting the command count. */
-    ((GpuLinkTag *)&mode->tag)->len = 1;
+    ((GpuLinkTag *)&mode->tag)->len = GPU_DRAW_TPAGE_LENGTH;
     mode->code[0] = 0xE1000020;
     AddPrim(&render_context->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], mode);
     sprite->frame_ticks--;
@@ -128,7 +129,7 @@ void pass_quarter_damage_to_target(ActorRecord *body, ActorRecord *target) {
     SpriteFrameState *target_sprite;
 
     shield = body->shield;
-    if (shield != NULL && shield->subtype == 0xB && !(generate_random_value() & 3)) {
+    if (shield != NULL && shield->subtype == ITEM_LIVE_SHIELD && !(generate_random_value() & 3)) {
         amount = body->hp_delta >> 2;
         signed_amount = amount;
         target->hp_delta += amount;
@@ -194,7 +195,7 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
                                                          attacker->ground_height);
             if (item >= 0) {
                 message = get_unused_text_buffer();
-                cursor = write_text_byte_and_advance(8, message);
+                cursor = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message);
                 cursor = append_item_name_with_affixes(&floor_objects[item], cursor);
                 cursor = expand_text_control_codes(dungeon_battle_trap_discovered_tail_message, cursor);
                 clear_byte_and_advance(cursor);
@@ -216,7 +217,7 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
              !(target_sprite->flags & SPRITE_OFFSCREEN))) {
             cursor = append_entity_display_text(attacker, cursor);
             cursor = expand_text_control_codes(dungeon_battle_attack_possessive_tail_message, cursor);
-            cursor = write_text_byte_and_advance(0xA, cursor);
+            cursor = write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, cursor);
         } else if ((confused = attacker->flags14 & ACTOR_PARTY_MEMBER) || (target->flags14 & ACTOR_PARTY_MEMBER)) {
             speaker = target;
             if (confused) {
@@ -351,7 +352,7 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
         play_sound_if_enabled(0x700);
         create_fullscreen_fade((s16)(attacker->flags14 & ACTOR_CLASS_ENABLED), 4);
     }
-    play_sound_if_enabled(0x601);
+    play_sound_if_enabled(AUDIO_IMPACT_1);
     if (!(sprite->flags & SPRITE_OFFSCREEN)) {
         initialize_timed_motion_step(8, 0x10);
     }
@@ -368,8 +369,6 @@ void *resolve_attack_damage_and_effects(ActorRecord *attacker, SpriteFrameState 
                              (s16)(attacker->target->ground_height - 0x30), (s16)attack_elements, attacker->facing);
     return target;
 }
-
-extern ActorRecord *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 height);
 
 /* Finds a directional attack target, updates facing and hit flags, and rolls attack and evasion values. */
 ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, u32 coordArg, s32 mult, ActorRecord *target) {
@@ -457,7 +456,7 @@ ActorRecord *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sp
     if (target->species == 0) {
         DungeonItemEntry *p = target->shield;
 
-        if (p != 0 && p->subtype == 2) {
+        if (p != 0 && p->subtype == ITEM_LEATHER_SHIELD) {
             value -= (s16)value >> 2;
         }
     }
@@ -534,12 +533,12 @@ s32 get_masked_record_flags(ActorRecord *actor, s32 mask, s32 mode) {
         if (detail != NULL) {
             if (detail->kind == ITEM_KIND_SWORD) {
                 kind = detail->subtype;
-                if (kind == 5) {
+                if (kind == ITEM_FIRE_SWORD) {
                     third_kind = mask & 1;
-                } else if (kind == 6) {
+                } else if (kind == ITEM_BLIZZARD_SWORD) {
                     third_kind = mask & 2;
                 } else {
-                    third_kind = 7;
+                    third_kind = ITEM_GULFWIND_SWORD;
                     if (kind != third_kind) {
                         return flags;
                     }
@@ -547,12 +546,12 @@ s32 get_masked_record_flags(ActorRecord *actor, s32 mask, s32 mode) {
                 }
             } else {
                 kind = detail->subtype;
-                if (kind == 6) {
+                if (kind == ITEM_SCARLET_WAND) {
                     third_kind = mask & 1;
-                } else if (kind == 7) {
+                } else if (kind == ITEM_STREAM_WAND) {
                     third_kind = mask & 2;
                 } else {
-                    third_kind = 8;
+                    third_kind = ITEM_GULF_WAND;
                     if (kind != third_kind) {
                         return flags;
                     }
@@ -566,12 +565,12 @@ s32 get_masked_record_flags(ActorRecord *actor, s32 mask, s32 mode) {
     kind_ptr = actor->shield;
     if (kind_ptr != NULL) {
         kind = kind_ptr->subtype;
-        if (kind == 8) {
+        if (kind == ITEM_SCORCH_SHIELD) {
             third_kind = mask & 1;
-        } else if (kind == 9) {
+        } else if (kind == ITEM_ICE_SHIELD) {
             third_kind = mask & 2;
         } else {
-            third_kind = 10;
+            third_kind = ITEM_EARTH_SHIELD;
             if (kind != third_kind) {
                 return flags;
             }
@@ -704,9 +703,9 @@ void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power,
         if (!(NODE_HEADER(target)->sprite->flags & SPRITE_OFFSCREEN)) {
             initialize_timed_motion_step(8, 0x10);
         }
-        event_id = 0x601;
+        event_id = AUDIO_IMPACT_1;
         if ((source_bits != 0) && !(source_bits & 0x20000000)) {
-            event_id = 0x602;
+            event_id = AUDIO_IMPACT_2;
         }
         play_sound_if_enabled(event_id);
         position = NODE_HEADER(target)->sprite;
@@ -732,24 +731,24 @@ s32 try_trigger_target_record_effect(ActorRecord *actor, u16 flags, ActorRecord 
 
     if (!(flags & 8) && (record != NULL)) {
         if (flags & 1) {
-            if ((get_entity_effect_value(entity, 0x16) != 0) && ((s8)record->species >= 0)) {
+            if ((get_entity_effect_value(entity, STATUS_WATER_MIRROR) != 0) && ((s8)record->species >= 0)) {
                 create_owner_linked_pulsing_effect(NODE_HEADER(entity)->position, entity, record);
                 return 1;
             }
         } else if (flags & 2) {
-            if (((get_entity_effect_value(entity, 0x16) != 0) || (get_entity_effect_value(entity, 0x17) != 0))
+            if (((get_entity_effect_value(entity, STATUS_WATER_MIRROR) != 0) || (get_entity_effect_value(entity, STATUS_WIND_MIRROR) != 0))
                 && ((s8)record->species >= 0)) {
                 create_owner_linked_pulsing_effect(NODE_HEADER(entity)->position, entity, record);
                 return 1;
             }
-        } else if ((flags & 4) && ((get_entity_effect_value(entity, 0x16) != 0) || (get_entity_effect_value(entity, 0x15) != 0)) && ((s8)record->species >= 0)) {
+        } else if ((flags & 4) && ((get_entity_effect_value(entity, STATUS_WATER_MIRROR) != 0) || (get_entity_effect_value(entity, STATUS_FIRE_MIRROR) != 0)) && ((s8)record->species >= 0)) {
             create_owner_linked_pulsing_effect(NODE_HEADER(entity)->position, entity, record);
             return 1;
         }
         if (record != NULL) {
             value_ptr = entity->shield;
             if (value_ptr != NULL) {
-                if ((value_ptr->subtype == 3) && ((s8)record->species >= 0) && (generate_random_value() & 3)) {
+                if ((value_ptr->subtype == ITEM_MIRROR_SHIELD) && ((s8)record->species >= 0) && (generate_random_value() & 3)) {
                     create_owner_linked_pulsing_effect(NODE_HEADER(entity)->position, entity, record);
                     return 1;
                 }

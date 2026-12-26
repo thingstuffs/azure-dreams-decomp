@@ -37,9 +37,9 @@ void card_animate_selection_marker_rows(CardDevCommandPanel *panel)
         panel->entries[CARD_OPTION_LOWER + i]->block->fields.x = offset + 0x8F;
         panel->entries[CARD_OPTION_LEFT + i]->block->fields.x = offset + 9;
         panel->entries[CARD_OPTION_RIGHT + i]->block->fields.x = offset + 0x42;
-        panel->entries[CARD_OPTION_MIDDLE + i]->block->color.r = panel->row_offsets[i] * 3 + 0x68;
-        panel->entries[CARD_OPTION_MIDDLE + i]->block->color.g = panel->row_offsets[i] * 3 + 0x68;
-        panel->entries[CARD_OPTION_MIDDLE + i]->block->color.b = panel->row_offsets[i] * 4 + 0x60;
+        panel->entries[CARD_OPTION_MIDDLE + i]->block->color.c.r = panel->row_offsets[i] * 3 + 0x68;
+        panel->entries[CARD_OPTION_MIDDLE + i]->block->color.c.g = panel->row_offsets[i] * 3 + 0x68;
+        panel->entries[CARD_OPTION_MIDDLE + i]->block->color.c.b = panel->row_offsets[i] * 4 + 0x60;
     }
 
     if (panel->frame < panel->frames)

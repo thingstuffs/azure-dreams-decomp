@@ -30,16 +30,16 @@ void card_boot_update_copy_destination_selection(CardSlotMenuState *menu)
             (NODE_HEADER(menu))->update_callback = card_boot_resume_menu_after_slot_refresh;
         }
         buttons = g_game_work.pressed_buttons;
-        if (buttons & 0x40) {
+        if (buttons & PAD_CROSS) {
             SD_Call(AUDIO_MENU_CONFIRM);
             card_boot_prepare_copy_destination_message(menu);
         } else if (g_game_work.buttons & (PAD_UP | PAD_DOWN)) {
-            if (buttons & 0x5000) {
+            if (buttons & (PAD_UP | PAD_DOWN)) {
                 menu->repeat_ticks = 0;
                 buttons = g_game_work.pressed_buttons;
-                if (buttons & 0x1000) {
+                if (buttons & PAD_UP) {
                     selection_delta = -1;
-                } else if (buttons & 0x4000) {
+                } else if (buttons & PAD_DOWN) {
                     selection_delta = 1;
                 }
             } else {
@@ -47,9 +47,9 @@ void card_boot_update_copy_destination_selection(CardSlotMenuState *menu)
                 if (repeat_timer >= 13) {
                     menu->repeat_ticks = repeat_timer - 2;
                     buttons = g_game_work.buttons;
-                    if (buttons & 0x1000) {
+                    if (buttons & PAD_UP) {
                         selection_delta = -1;
-                    } else if (buttons & 0x4000) {
+                    } else if (buttons & PAD_DOWN) {
                         selection_delta = 1;
                     }
                 } else {
@@ -68,10 +68,10 @@ void card_boot_update_copy_destination_selection(CardSlotMenuState *menu)
 
     transition_status = card_boot_debounce_card_status_events();
     no_op_card_stub();
-    if (transition_status == 0) {
+    if (transition_status == CARD_STATUS_PENDING) {
         return;
     }
-    if (transition_status == 1) {
+    if (transition_status == CARD_STATUS_READY) {
         return;
     }
     card_boot_destroy_slot_selection_menu(NODE_HEADER(menu));

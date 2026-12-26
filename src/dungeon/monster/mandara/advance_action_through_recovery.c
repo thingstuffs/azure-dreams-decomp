@@ -89,7 +89,7 @@ void advance_action_through_recovery(ActorRecord *body, ObjectPosition *transfor
                 target_y = NODE_HEADER(target)->sprite;
                 actor->target_tile_x = target_y->tile_x;
                 actor->target_tile_y = target_y->tile_y;
-            } else if (item_action_definitions[*motion].kind == SPELL_AIM_TARGET) {
+            } else if (spell_definitions[*motion].kind == SPELL_AIM_TARGET) {
                 target = actor->target;
                 if (target != 0) {
                     target_y = NODE_HEADER(target)->sprite;

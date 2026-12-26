@@ -10,10 +10,10 @@
 s32 card_dev_clear_op_failed(void) {
     s32 result;
 
-    result = 0;
-    if (card_ui_operation_state != 0) {
-        result = 5;
-        card_ui_operation_state = 0;
+    result = CARD_STATUS_PENDING;
+    if (card_ui_operation_state != CARD_OPERATION_NONE) {
+        result = CARD_STATUS_FAILED;
+        card_ui_operation_state = CARD_OPERATION_NONE;
     }
     return result;
 }

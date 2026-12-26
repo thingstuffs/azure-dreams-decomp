@@ -80,7 +80,7 @@ void load_indexed_resource_record(struct CdReadCommand *key, s32 entry_index)
     image_load_data_base = paired_data;
     file_load_com(key);
 
-    if (runtime_dispatch_state.mode == 2) {
+    if (runtime_dispatch_state.mode == SCENE_CATEGORY_DUNGEON) {
         spell_effect_selector_cache = -2;
     }
 }
@@ -90,7 +90,7 @@ s32 find_or_load_runtime_resource_key(struct CdReadCommand *key)
 {
     s32 index;
 
-    if (runtime_dispatch_state.mode == 2 && spell_effect_selector_cache != -2) {
+    if (runtime_dispatch_state.mode == SCENE_CATEGORY_DUNGEON && spell_effect_selector_cache != -2) {
         index = -1;
     } else {
         index = find_runtime_table_key_index(key);
@@ -161,7 +161,7 @@ void initialize_runtime_resource_directory(void)
     GpTablePrefix default_state;
 
     __builtin_memcpy(&default_state, &runtime_directory_defaults, sizeof(default_state));
-    if (runtime_dispatch_state.mode != 2) {
+    if (runtime_dispatch_state.mode != SCENE_CATEGORY_DUNGEON) {
         runtime_resource_directory = runtime_directory_defaults;
         runtime_directory_entry_count = 4;
     } else {

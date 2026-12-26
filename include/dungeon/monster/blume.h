@@ -61,7 +61,7 @@ void project_sprite_entries_to_quads(struct BlumeFadingMotionBody *effect, struc
 
 void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *action_sprite, ActorRecord *actor_body);
 void begin_actor_directional_target_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-struct ActorRecord *spawn_blume_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_blume(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 #include "dungeon/monster/turn_dispatch.h"
 
 void resume_blume_actions_after_hop(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);

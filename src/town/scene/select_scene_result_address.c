@@ -9,7 +9,7 @@
 #include "shared/object_node.h"
 
 /* Selects the response by the target region of the player, the first visit, and the flag of the object set. */
-u8 *select_scene_result_address(TownObjectSet *set, s32 unused, s32 unused_entry_index) {
+u8 *select_scene_result_address(SceneObjectSet *set, s32 unused, s32 unused_entry_index) {
     const TownFlagDependency *pos;
 
     if (is_player_in_target_region() != 0) {

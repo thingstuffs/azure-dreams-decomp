@@ -4,15 +4,15 @@
 /* 12-byte struct; entries in D_80086C00[8] */
 
 
-/* Advances an entry's state from 1 to 3 when get_sequence_play_state returns 3, then returns the state. */
+/* Marks a playing slot as ended when all tracks are at their end, and returns its state. */
 s16 update_sequence_slot_state(s16 entry_index)
 {
     SoundSequenceSlot *entries = audio_sequence_slots;
     SoundSequenceSlot *entry = &entries[entry_index];
 
-    if (entry->state == 1) {
+    if (entry->state == SEQUENCE_SLOT_PLAYS) {
         s32 next_state = get_sequence_play_state();
-        if (next_state == 3) {
+        if (next_state == SEQUENCE_SLOT_ENDED) {
             entry->state = next_state;
         }
     }

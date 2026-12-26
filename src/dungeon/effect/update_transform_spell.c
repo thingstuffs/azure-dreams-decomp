@@ -34,7 +34,7 @@ enum IceWallSpellPhase {
     ICE_WALL_SPELL_FLY_IN_VAIN = 5, /* fly to a tile that cannot take an actor */
 };
 
-void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_deorock_spell(TransformSpellState *spell, ObjectPosition *motion, SpriteFrameState *sprite) {
     struct {
         ObjectPosition target;
         SVECTOR offset;
@@ -49,7 +49,6 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
     s16 duration_steps;
     s32 x_distance;
     s32 duration_fixed;
-    s32 direction_byte_offset;
     s32 axis_count;
     s32 y_distance;
     s32 z_distance;
@@ -70,8 +69,7 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
     switch (spell->spell.phase) {
     case ICE_WALL_SPELL_BEGIN:
         source_sprite = NODE_HEADER(source_actor)->sprite;
-        direction_byte_offset = (primary_actor_record->facing >> 8) & 0xE;
-        source_actor->facing = get_rounded_facing_and_rounding_flag(source_sprite->tile_x, source_sprite->tile_y, reference_tile_object.tile_x + dir_step_x[direction_byte_offset / 2], reference_tile_object.tile_y + dir_step_y[direction_byte_offset / 2], &result_flags[0]);
+        source_actor->facing = get_rounded_facing_and_rounding_flag(source_sprite->tile_x, source_sprite->tile_y, reference_tile_object.tile_x + dir_step_x[FACING_DIRECTION(primary_actor_record->facing)], reference_tile_object.tile_y + dir_step_y[FACING_DIRECTION(primary_actor_record->facing)], &result_flags[0]);
         spell->ticks = 0;
         spell->spell.phase++;
         spell->direction = FACING_DIRECTION(source_actor->facing);
@@ -95,7 +93,7 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
             } else {
                 motion->z.w.i = source_height - 0x40;
             }
-            if (*spell->spell.context & 0x80) {
+            if (*spell->spell.context & ACTION_SPELL_RELEASED) {
                 target = &travel.target;
                 /* BUG: `|` where `&` was meant, so the test is always true and the flag is never
                  * consulted. Retail compiles it as written. */

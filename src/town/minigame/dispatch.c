@@ -1,5 +1,6 @@
 #include "town/minigame/dispatch.h"
 #include "town/minigame.h"
+#include "town/minigame/keima.h"
 #include "common.h"
 #include "engine/object.h"
 #include "engine/cd_commands.h"
@@ -67,7 +68,7 @@ void load_town_resource(void) {
 }
 
 /* Run the two handlers for town script call 100. */
-void scr_func_sn_casino(void) {
+void scr_func_sn_casino(s32 unused_value) {
     load_town_resource();
     initialize_casino_minigame();
 }

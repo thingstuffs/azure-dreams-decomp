@@ -4,17 +4,18 @@
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 
-/* Stores status code 0x15 or 0x13 according to the callback low result bit. */
-s32 select_status_code_from_callback(void) {
-    s32 *statusCodePtr;
-    s32 statusCode;
+/* Chooses one of two buildings at random, 21 or 19; the game has no name for either. initialize_active_event_data
+ * asks for a new choice while the flag Ftt_pad01 is clear. */
+s32 choose_event_building(void) {
+    s32 *chosen_building;
+    s32 building_number;
 
-    statusCodePtr = &town_scene_root->town_state->town_progress[0].progress.value;
+    chosen_building = &town_scene_root->town_state->town_progress[0].progress.value;
     if (town_scene_root->services->rand_sn(2) & 1) {
-        statusCode = 0x15;
+        building_number = 0x15;
     } else {
-        statusCode = 0x13;
+        building_number = 0x13;
     }
-    *statusCodePtr = statusCode;
+    *chosen_building = building_number;
     return 1;
 }

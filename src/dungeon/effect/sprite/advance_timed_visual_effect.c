@@ -53,10 +53,10 @@ void advance_timed_visual_effect(ParticleCleanupEffectBody *body, ObjectPosition
     body->timer--;
     if (body->bob_phase == 0) {
         body->bob_phase = 1;
-        position->z.v += -0x20000;
+        position->z.v += WORLD_UNITS(-2);
     } else {
         body->bob_phase = 0;
-        position->z.v += 0x20000;
+        position->z.v += WORLD_UNITS(2);
     }
     object = body->target;
     linked_visual = NODE_HEADER(object)->sprite;
@@ -100,10 +100,10 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition 
     particle_update_flag = 1;
     if (effect->bob_phase == 0) {
         effect->bob_phase = 1;
-        position->z.v -= 0x20000;
+        position->z.v -= WORLD_UNITS(2);
     } else {
         effect->bob_phase = 0;
-        position->z.v += 0x20000;
+        position->z.v += WORLD_UNITS(2);
     }
     switch (effect->phase) {
     case 0:

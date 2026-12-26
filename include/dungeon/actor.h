@@ -66,7 +66,7 @@ s16 process_selected_actor_record(ActorRecord *body, ObjectPosition *position, S
 s16 check_scaled_value_threshold(ActorRecord *actor);
 
 
-s16 attempt_action_six_if_eligible(ActorRecord *entity, s16 threshold, s8 action_arg);
+s16 try_apply_magic_bind_status(ActorRecord *entity, s16 threshold, s8 action_arg);
 
 /* Functions and data declared for other files. */
 s16 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out);
@@ -92,8 +92,8 @@ s32 has_sleep_protection(ActorRecord *entity);
 s32 has_item_theft_protection(ActorRecord *entity, ActorRecord *unused_actor);
 void on_actor_status_updated(ActorRecord *actor);
 s32 resolve_actor_floor_trap_once(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-s16 resolve_alternate_spell_id(s32 tile_index);
-s32 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *creature, s32 lower_limit, u16 upper_limit, s8 *status_out_addr);
+s16 get_weapon_spell_id(s32 spell_id);
+s16 select_creature_action_and_target(ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *creature, s32 lower_limit, s16 upper_limit, s8 *status_out_addr);
 s16 select_highest_value_item(ActorRecord *actor, u16 element_mask);
 s32 update_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *entity_data);
 s32 update_actor_hop_and_grow(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
@@ -160,6 +160,6 @@ s32 update_actor_random_warp(ActorRecord *body, ObjectPosition *position, Sprite
 
 void no_op_hook_third(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
 
-s32 get_action_slot_range(ActorRecord *actor, s32 entry_index);
+s32 get_ability_slot_range(ActorRecord *actor, s32 slot_index);
 
 #endif

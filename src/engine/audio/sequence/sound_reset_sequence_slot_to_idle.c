@@ -23,6 +23,6 @@ void sound_reset_sequence_slot_to_idle(s16 slot_index)
     slots = audio_sequence_slots;
     slots[slot_index].right_gain = 0x7F;
     slots[slot_index].left_gain = 0x7F;
-    slots[slot_index].state = 2;
+    slots[slot_index].state = SEQUENCE_SLOT_LOADED;
     audio_update_guard = 0;
 }

@@ -17,7 +17,7 @@ typedef struct HeldItemAttachment {
     ObjectPosition *target_position;
     struct SpriteFrameState *source_sprite;
     u8 pad_94[4];
-    s32 item_copy; /* packed item entry copied as a word */
+    DungeonItemEntry item_copy; /* room for the item of this attachment */
     struct DungeonItemEntry *item;
     u8 pad_A0[2];
     s16 phase;

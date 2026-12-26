@@ -1,10 +1,11 @@
+#include "shared/town_person_ids.h"
 #include "town/person.h"
 #include "shared/sprite_frame_state.h"
 
-/* Register person slot 35 with its four data tables. */
+/* Register TOWN_PERSON_DAI with its four data tables. */
 #include "town/person/object_slots.h"
 #include "town/person/object.h"
 
-void init_person_slot_thirty_five(TownObjectRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
-    register_object_slot_with_tables(body, 35, town_slot_35_shared_state_handlers, town_slot_35_shared_indexed_handlers, town_slot_35_shared_animation_tables, town_slot_35_shared_descriptor);
+void init_dai_person(TownObjectRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
+    register_object_slot_with_tables(body, TOWN_PERSON_DAI, town_slot_35_shared_state_handlers, town_slot_35_shared_indexed_handlers, town_slot_35_shared_animation_tables, town_slot_35_shared_descriptor);
 }

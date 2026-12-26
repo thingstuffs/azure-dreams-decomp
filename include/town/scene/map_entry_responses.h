@@ -18,13 +18,13 @@ extern ScenePositionEntry town_map_nico_ghosh_response_entries;
 
 extern s32 scene_dispatch_started;
 
-struct TownObjectSet;
-void *select_response_checking_free_slots(struct TownObjectSet *request, s32 unused, s32 mode);
-void *select_response_setting_slefy_talk(struct TownObjectSet *set, s32 unused, s32 entry_key);
-void *select_response_with_override(struct TownObjectSet *set, s32 unused, s32 entry_id);
+struct SceneObjectSet;
+void *select_response_checking_free_slots(struct SceneObjectSet *request, s32 unused, s32 person_id);
+void *select_response_setting_slefy_talk(struct SceneObjectSet *set, s32 unused, s32 entry_key);
+void *select_response_with_override(struct SceneObjectSet *set, s32 unused, s32 entry_id);
 /* Linked copies of select_response_with_override with response entries of their own; the second asks for the target
  * flag of the entry where the others ask for its clear flag. */
-void *func_8001789C(struct TownObjectSet *set, s32 unused, s32 entry_id);
-void *func_80017DB4(struct TownObjectSet *set, s32 unused, s32 entry_id);
+void *func_8001789C(struct SceneObjectSet *set, s32 unused, s32 entry_id);
+void *func_80017DB4(struct SceneObjectSet *set, s32 unused, s32 entry_id);
 
 #endif

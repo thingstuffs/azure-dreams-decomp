@@ -1,3 +1,4 @@
+#include "shared/town_person_ids.h"
 #include "town/scene/map_entry_responses.h"
 #include "town/scene/record_queries.h"
 #include "common.h"
@@ -7,7 +8,7 @@
 
 
 /* Dispatch a code using the active table, with special handling for code 0x3E. */
-void *select_response_by_scene_started(struct TownObjectSet *set, s32 entry_index, s32 code) {
+void *select_response_by_scene_started(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
     s32 *active_table;
     void *response;
 
@@ -16,11 +17,11 @@ void *select_response_by_scene_started(struct TownObjectSet *set, s32 entry_inde
     } else {
         active_table = scene_pre_dispatch_responses;
     }
-    if (code >= 0x40 && code <= 0x42) {
+    if (person_id >= TOWN_PERSON_ORCHID && person_id <= TOWN_PERSON_MING) {
         scene_dispatch_started = 1;
     }
-    if (code != 0x3E) {
-        response = apply_entry_position(active_table, active_scene_dispatch_context, set, code);
+    if (person_id != TOWN_PERSON_POP) {
+        response = apply_entry_position(active_table, active_scene_dispatch_context, set, person_id);
     } else {
         response = select_data_for_pad82_flag(set, entry_index, 0x3E);
     }

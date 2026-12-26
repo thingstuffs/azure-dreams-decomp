@@ -14,7 +14,7 @@ void close_timer_2_update_event(void)
 {
     audio_timer_setup_guard = 1;
     EnterCriticalSection();
-    StopRCnt(0xF2000002);
+    StopRCnt(RCntCNT2);
     DisableEvent(audio_timer_event_handle);
     CloseEvent(audio_timer_event_handle);
     ExitCriticalSection();

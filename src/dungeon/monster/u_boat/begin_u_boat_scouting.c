@@ -21,7 +21,7 @@ void begin_u_boat_scouting(ActorRecord *actor, ObjectPosition *unused_position, 
         actor->action_id = U_BOAT_STATE_SCOUT;
         actor->action_phase = 0;
         actor->action_timer = 0;
-        actor->tail.scratch.u_boat.phase = 0;
+        actor->tail.scratch.u_boat.phase = U_BOAT_WALL_SEARCH;
         actor->tail.scratch.u_boat.step = 0;
         actor->tail.scratch.u_boat.substep = 0;
         entity->flags1C &= ~ACTOR_HOVERING;

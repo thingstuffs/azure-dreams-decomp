@@ -42,13 +42,13 @@ void create_ghosh_pulunpa_actor(u16 x, u16 y, s32 z) {
         actor->facing = ANGLE_STEP;
         facing_frames = sprite->frameTable;
         select_sprite_entry(sprite, facing_frames[VIEW_DIRECTION(actor->facing)], 0);
-        sprite->scale_x = sprite->scale_y = 0x1800;
+        sprite->scale_x = sprite->scale_y = ONE * 3 / 2;
         position->x.w.i -= 0x10;
         position->y.w.i -= 0x10;
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
             (actor->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
         unlink_entity_node(actor);
         ghosh_pulunpa_node = node;
-        *(u32 *)&node->update_callback |= 0x80000000;
+        *(u32 *)&node->update_callback |= NODE_CALLBACK_RUNS;
     }
 }

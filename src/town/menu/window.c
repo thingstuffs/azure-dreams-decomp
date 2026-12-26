@@ -1,3 +1,4 @@
+#include "shared/monster_ids.h"
 #include "town/data.h"
 #include "slus.h"
 #include "engine/graphics/select_sprite_entry_api.h"
@@ -177,7 +178,7 @@ s32 classify_object_against_bounds(TownObjectRecord *object, ObjectPosition *pos
 
     state = object->spawn_entry;
     if (state != NULL) {
-        if (!(state->flags & 1)) {
+        if (!(state->flags & TOWN_SPAWN_WHILE_CLEAR)) {
             if (test_resident_bitmap_bit(state->bitmap_bit) == 0) {
                 return 1;
             }
@@ -187,11 +188,11 @@ s32 classify_object_against_bounds(TownObjectRecord *object, ObjectPosition *pos
                 return result;
             }
         }
-        if (state->flags & 0x10) {
+        if (state->flags & TOWN_SPAWN_OUT_OF_VIEW) {
             result = 0;
             return result;
         }
-        if (map_runtime_state.scene_selector == 12) {
+        if (map_runtime_state.scene_selector == SCENE_PLACE) {
             result = 0;
             return result;
         }
@@ -232,7 +233,7 @@ s32 classify_record_by_state_and_position(TownObjectRecord *object, ObjectPositi
 
     state = object->spawn_entry;
     if (state != NULL) {
-        if (!(state->flags & 1)) {
+        if (!(state->flags & TOWN_SPAWN_WHILE_CLEAR)) {
             if (test_resident_bitmap_bit(state->bitmap_bit) == 0) {
                 return 1;
             }
@@ -242,7 +243,7 @@ s32 classify_record_by_state_and_position(TownObjectRecord *object, ObjectPositi
                 return result;
             }
         }
-        if (state->flags & 0x10) {
+        if (state->flags & TOWN_SPAWN_OUT_OF_VIEW) {
             result = 0;
             return result;
         }
@@ -363,7 +364,7 @@ s32 spawn_town_entry_object(s32 callback_id, s32 angle_index, s32 state_94, u8 s
     } else {
         saved_state_48 = state_48;
     }
-    state->creation_argument = saved_state_48;
+    state->creation_argument.number = saved_state_48;
     if (position != 0) {
         if (render_data != 0) {
             saved_entry = entry;
@@ -406,8 +407,8 @@ void initialize_town_resource_context(TownRectangle **entries) {
 
     town_state = &town_resource_context;
     mode = map_runtime_state.scene_selector;
-    town_state->bank = (mode == 12);
-    if (mode == 12) {
+    town_state->bank = (mode == SCENE_PLACE);
+    if (mode == SCENE_PLACE) {
         town_state->entry_index = map_runtime_state.map_index;
     } else {
         town_state->entry_index = 0;
@@ -465,11 +466,11 @@ void clear_script_entry_statuses(TownRectangle **entries) {
 
 /* Clear the active byte of every spawn entry before the terminator. */
 void clear_record_status_bytes(TownSpawnEntry *records) {
-    if ((records->flags & 0xC0) != 0x80) {
+    if ((records->flags & TOWN_SPAWN_END_MASK) != TOWN_SPAWN_LIST_END) {
         do {
             records->active = 0;
             records++;
-        } while ((records->flags & 0xC0) != 0x80);
+        } while ((records->flags & TOWN_SPAWN_END_MASK) != TOWN_SPAWN_LIST_END);
     }
 }
 
@@ -591,9 +592,10 @@ void process_eligible_entries(TownSpawnEntry *entries, const u16 *bounds, s32 or
     s32 flags;
 
     base_y = origin_y;
-    while (((flags = entries->flags) & 0xC0) != 0x80) {
+    while (((flags = entries->flags) & TOWN_SPAWN_END_MASK) != TOWN_SPAWN_LIST_END) {
         if (entries->active == 0) {
-            if (!(flags & 1) ? test_resident_bitmap_bit(entries->bitmap_bit) != 0 : test_resident_bitmap_bit(entries->bitmap_bit) != 1) {
+            if (!(flags & TOWN_SPAWN_WHILE_CLEAR) ? test_resident_bitmap_bit(entries->bitmap_bit) != 0
+                                                   : test_resident_bitmap_bit(entries->bitmap_bit) != 1) {
                 test_x = origin_x + entries->x_offset;
                 test_y = base_y + entries->y_offset;
                 entry_x = test_x;
@@ -607,14 +609,14 @@ void process_eligible_entries(TownSpawnEntry *entries, const u16 *bounds, s32 or
                          bounds[9] - test_y,
                          bounds[12] - test_x,
                          bounds[13] - test_y) != 0) ||
-                    (map_runtime_state.scene_selector == 12) ||
-                    (entries->flags & 0x10)) {
+                    (map_runtime_state.scene_selector == SCENE_PLACE) ||
+                    (entries->flags & TOWN_SPAWN_OUT_OF_VIEW)) {
                     if (spawn_town_entry_object(entries->callback_id, entries->facing_index, entries->state_94, entries->state_95,
-                            entries->variant, entries->flags & 0x20, entries->creation_argument,
+                            entries->variant, entries->flags & TOWN_SPAWN_HIGH, entries->creation_argument.value,
                             entry_x, entry_y, entries) != 0) {
                         entries->active = 1;
                     }
-                    while (!(entries->flags & 0xC0)) {
+                    while (!(entries->flags & TOWN_SPAWN_END_MASK)) {
                         entries++;
                     }
                 }
@@ -743,7 +745,7 @@ ObjectNodeHeader *create_selection_entry_object(DungeonItemEntry *item, Fixed161
     object = NODE_BODY(created);
     render_state->scale_x = render_state->scale_y = ONE;
     render_state->color.word = COLOR_NEUTRAL;
-    object->creation_argument = 0;
+    object->creation_argument.number = 0;
     object->spawn_entry = 0;
     object->shared_animation = 0;
 
@@ -853,7 +855,7 @@ s32 kewn_namewin_close_check(void) {
     close_flag = active_item_view->flags & NODE_REMOVE & 0xFFFF;
     if (close_flag != 0) {
         strcpy(GAME_STATE->kewne_name, GAME_STATE->town_monsters[0].name);
-        matched_item = find_item_by_kind_and_type(2, 0x13);
+        matched_item = find_carried_item(MONSTER_KEWNE, ITEM_KIND_FAMILIAR);
         if (matched_item != 0) {
             strcpy(GAME_STATE->item_monsters[matched_item->flags & FAMILIAR_RECORD_MASK].name,
                    GAME_STATE->town_monsters[0].name);
@@ -984,7 +986,7 @@ void init_pulsing_item_entity(TownObjectRecord *entity, ObjectPosition *position
 
     NODE_HEADER(entity)->update_callback = update_object_pulse_brightness;
     entity->tail.item.rest_height = -0x200000;
-    position->z.v = -0x200000;
+    position->z.v = WORLD_UNITS(-32);
     entity->item.subtype = game->town_monster_entries[entity->item_slot].subtype;
     entry_type = game->town_monster_entries[entity->item_slot].kind;
     entity->item.kind = entry_type;
@@ -1015,86 +1017,86 @@ void init_pulsing_item_entity(TownObjectRecord *entity, ObjectPosition *position
 
 /* Initializers selected by the low callback id in scene object records. */
 TownObjectCallback town_object_callbacks[172] = {
-    set_actor_flag_copy_global, /* 0 */
-    init_mother_person, /* 1 */
-    configure_actor_slot_5, /* 2 */
-    initialize_scene_slot_6_context, /* 3 */
+    init_kewne_person, /* 0 */
+    init_wreath_person, /* 1 */
+    init_weedy_person, /* 2 */
+    init_ghosh_person, /* 3 */
     init_selfi_person, /* 4 */
-    init_person_slot_eight, /* 5 */
+    init_patty_person, /* 5 */
     init_fur_person, /* 6 */
     init_mia_person, /* 7 */
-    initialize_scene_slot_11, /* 8 */
-    initialize_scene_slot_12_context, /* 9 */
-    initialize_scene_slot_thirteen, /* 10 */
-    init_cherrl_person, /* 11 */
-    configure_actor_slot_14, /* 12 */
+    init_nico_person, /* 8 */
+    init_vivian_person, /* 9 */
+    init_cherrl_everyday_person, /* 10 */
+    init_cherrl_nurse_person, /* 11 */
+    init_pen_person, /* 12 */
     init_fon_person, /* 13 */
-    configure_actor_slot_16, /* 14 */
-    initialize_scene_slot_18, /* 15 */
-    init_person_slot_nineteen, /* 16 */
-    configure_actor_slot_20, /* 17 */
-    configure_actor_slot_21_and_render_state, /* 18 */
-    configure_actor_slot_22, /* 19 */
-    init_librarian_person, /* 20 */
-    initialize_scene_slot_24, /* 21 */
-    configure_actor_slot_25_and_render_state, /* 22 */
-    configure_actor_slot_26_and_render_state, /* 23 */
-    initialize_scene_slot_27, /* 24 */
-    configure_actor_slot_28_and_render_state, /* 25 */
-    initialize_scene_slot_30, /* 26 */
-    initialize_scene_slot_31, /* 27 */
-    configure_actor_slot_32, /* 28 */
-    init_person_slot_thirty_three, /* 29 */
-    configure_actor_slot_34, /* 30 */
-    init_person_slot_thirty_five, /* 31 */
-    initialize_scene_slot_36, /* 32 */
-    init_cellist_person, /* 33 */
-    initialize_scene_slot_38, /* 34 */
-    initialize_scene_slot_39, /* 35 */
-    initialize_scene_slot_forty_sprite, /* 36 */
-    initialize_scene_slot_41_context, /* 37 */
-    initialize_scene_slot_42_context, /* 38 */
-    configure_actor_slot_43, /* 39 */
-    configure_actor_slot_44_and_render_state, /* 40 */
-    initialize_scene_slot_45_context, /* 41 */
-    initialize_scene_slot_46, /* 42 */
-    initialize_scene_slot_47_context, /* 43 */
+    init_barry_person, /* 14 */
+    init_okami_person, /* 15 */
+    init_barten_person, /* 16 */
+    init_wotta_person, /* 17 */
+    init_silver_person, /* 18 */
+    init_jorda_person, /* 19 */
+    init_dr_hal_person, /* 20 */
+    init_tonka_person, /* 21 */
+    init_hush_person, /* 22 */
+    init_nadia_person, /* 23 */
+    init_coppe_person, /* 24 */
+    init_nicos_dad_person, /* 25 */
+    init_issac_person, /* 26 */
+    init_jacof_person, /* 27 */
+    init_etto_person, /* 28 */
+    init_romi_person, /* 29 */
+    init_shin_person, /* 30 */
+    init_dai_person, /* 31 */
+    init_naco_person, /* 32 */
+    init_chero_person, /* 33 */
+    init_master_person, /* 34 */
+    init_mee_person, /* 35 */
+    init_kay_person, /* 36 */
+    init_big_brother_km_person, /* 37 */
+    init_little_brother_km_person, /* 38 */
+    init_narrator_person, /* 39 */
+    init_dar_person, /* 40 */
+    init_aunt_person, /* 41 */
+    init_uncle_person, /* 42 */
+    init_grandpa_person, /* 43 */
     init_granny_person, /* 44 */
-    init_gambler_person, /* 45 */
-    init_person_slot_fifty, /* 46 */
-    init_person_slot_fifty_one, /* 47 */
-    initialize_scene_slot_52_context, /* 48 */
-    initialize_scene_slot_53, /* 49 */
-    initialize_scene_slot_54, /* 50 */
-    initialize_scene_slot_55, /* 51 */
-    initialize_scene_slot_56, /* 52 */
-    initialize_scene_slot_57_context, /* 53 */
-    configure_actor_slot_58, /* 54 */
-    initialize_scene_slot_59_context, /* 55 */
-    initialize_scene_slot_60_context, /* 56 */
-    init_person_slot_sixty_one, /* 57 */
-    initialize_scene_slot_62_context, /* 58 */
-    configure_actor_slot_63, /* 59 */
-    configure_actor_slot_64_and_render_state, /* 60 */
-    configure_actor_slot_65_and_render_state, /* 61 */
-    configure_actor_slot_66_and_render_state, /* 62 */
+    init_bet_person, /* 45 */
+    init_kikka_person, /* 46 */
+    init_bunny_person, /* 47 */
+    init_hunter_52_person, /* 48 */
+    init_hunter_53_person, /* 49 */
+    init_hunter_54_person, /* 50 */
+    init_hunter_55_person, /* 51 */
+    init_hunter_56_person, /* 52 */
+    init_big_brother_person, /* 53 */
+    init_little_brother_person, /* 54 */
+    init_see_person, /* 55 */
+    init_hear_person, /* 56 */
+    init_nada_person, /* 57 */
+    init_pop_person, /* 58 */
+    init_customer_person, /* 59 */
+    init_orchid_person, /* 60 */
+    init_sung_person, /* 61 */
+    init_ming_person, /* 62 */
     initialize_camera_chase_object, /* 63 */
-    initialize_scene_slot_3, /* 64 */
-    initialize_scene_slot_1, /* 65 */
-    initialize_scene_slot_11_context_variant, /* 66 */
-    init_person_slot_four, /* 67 */
-    initialize_scene_slot_1_context, /* 68 */
-    initialize_scene_slot_68, /* 69 */
-    initialize_scene_slot_69, /* 70 */
-    configure_actor_slot_70_and_render_state, /* 71 */
-    configure_actor_slot_71_and_render_state, /* 72 */
-    configure_actor_slot_72_and_render_state, /* 73 */
-    configure_actor_slot_73_and_render_state, /* 74 */
-    init_reaction_object_slot_clut, /* 75 */
-    configure_actor_slot_75_and_copy_global, /* 76 */
-    configure_actor_slot_76_and_copy_global, /* 77 */
-    configure_actor_slot_77_and_copy_global, /* 78 */
-    configure_actor_slot_78_and_copy_global, /* 79 */
+    init_guy_person, /* 64 */
+    init_child_koh_person, /* 65 */
+    init_child_nico_person, /* 66 */
+    init_mother_in_bed_person, /* 67 */
+    init_newborn_koh_person, /* 68 */
+    init_cat_person, /* 69 */
+    init_man_person, /* 70 */
+    init_dancer_70_person, /* 71 */
+    init_dancer_71_person, /* 72 */
+    init_dancer_72_person, /* 73 */
+    init_dancer_73_person, /* 74 */
+    init_aunt_74_person, /* 75 */
+    init_horse_75_person, /* 76 */
+    init_horse_76_person, /* 77 */
+    init_horse_77_person, /* 78 */
+    init_horse_78_person, /* 79 */
     initialize_door_variant, /* 80 */
     initialize_person_resources, /* 81 */
     initialize_town_object_by_mode, /* 82 */
@@ -1117,42 +1119,42 @@ TownObjectCallback town_object_callbacks[172] = {
     init_fur_with_follower_sprite, /* 99 */
     func_800C65C8, /* 100 */
     func_800C83F0, /* 101 */
-    initialize_scene_slot_ten, /* 102 */
+    init_mia_on_floor_person, /* 102 */
     initialize_falling_object_sprite, /* 103 */
-    initialize_variant_object, /* 104 */
+    init_patty_carrying_person, /* 104 */
     initialize_record_from_table_index, /* 105 */
-    initialize_scene_slot_79, /* 106 */
+    init_shiela_person, /* 106 */
     initialize_reaction_context, /* 107 */
-    configure_actor_slot_80, /* 108 */
+    init_butler_person, /* 108 */
     initialize_scaled_effect_object, /* 109 */
-    initialize_scene_slot_48, /* 110 */
-    initialize_scene_slot_16, /* 111 */
-    initialize_scene_slot_59, /* 112 */
-    initialize_scene_slot_13, /* 113 */
+    init_granny_pool_person, /* 110 */
+    init_barry_pool_person, /* 111 */
+    init_see_pool_person, /* 112 */
+    init_cherrl_pool_person, /* 113 */
     init_fur_pool_person, /* 114 */
-    initialize_scene_slot_60, /* 115 */
-    initialize_scene_slot_52, /* 116 */
-    initialize_scene_slot_41, /* 117 */
-    initialize_scene_slot_42, /* 118 */
+    init_hear_pool_person, /* 115 */
+    init_hunter_52_pool_person, /* 116 */
+    init_big_brother_km_pool_person, /* 117 */
+    init_little_brother_km_pool_person, /* 118 */
     init_mia_pool_person, /* 119 */
-    initialize_scene_slot_11_context, /* 120 */
-    initialize_scene_slot_45, /* 121 */
-    initialize_scene_slot_62, /* 122 */
-    initialize_scene_slot_57, /* 123 */
+    init_nico_pool_person, /* 120 */
+    init_aunt_pool_person, /* 121 */
+    init_pop_pool_person, /* 122 */
+    init_big_brother_pool_person, /* 123 */
     init_patty_pool_person, /* 124 */
     init_ghosh_pool_person, /* 125 */
-    init_ghosh_sibling_pool_person, /* 126 */
+    init_selfi_pool_person, /* 126 */
     init_vivian_pool_person, /* 127 */
-    initialize_scene_slot_83, /* 128 */
-    initialize_scene_slot_84, /* 129 */
-    initialize_scene_slot_58, /* 130 */
-    initialize_scene_slot_47, /* 131 */
+    init_girl1_pool_person, /* 128 */
+    init_girl2_pool_person, /* 129 */
+    init_little_brother_pool_person, /* 130 */
+    init_grandpa_pool_person, /* 131 */
     func_800C60DC, /* 132 */
-    configure_actor_mode_13, /* 133 */
+    init_cherrl_in_bed_person, /* 133 */
     func_800C620C, /* 134 */
     init_directional_sprite_loop, /* 135 */
     init_paired_actor_motion, /* 136 */
-    initialize_scene_slot_18_context, /* 137 */
+    init_okami_asleep_person, /* 137 */
     no_op_secondary_effect_callback, /* 138 */
     initialize_timed_scale_object, /* 139 */
     initialize_effect_object, /* 140 */

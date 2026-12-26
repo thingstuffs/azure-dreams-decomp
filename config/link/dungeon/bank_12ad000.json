@@ -793,20 +793,21 @@
     },
     {
       "row": "dungeon/func_81290460",
-      "tu": "src/dungeon/monster/beldo/reset_and_release_beldo_effect_slots_variant.c",
-      "home": "dungeon/func_8127E460",
+      "tu": "src/dungeon/monster/beldo/reset_and_release_beldo_effect_slots.c",
+      "home": "dungeon/func_81254460",
       "foff": "0x12B0460",
-      "vma": "0x80160c60",
+      "vma": "0x80160C60",
       "size": 268,
       "bindings": {
-        "0x80173710": "0x80161710",
-        "0x80173718": "0x80161718",
-        "0x80172F90": "0x80160F90",
-        "0x80172FBC": "0x80160FBC",
-        "0x80173714": "0x80161714",
-        "0x80098E28": "0x80098E28"
+        "0x8009A028": "0x80098E28",
+        "0x800E3D7C": "0x800E397C",
+        "0x80173F84": "0x80160F84",
+        "0x80173FBC": "0x80160FBC",
+        "0x80174710": "0x80161710",
+        "0x80174714": "0x80161714",
+        "0x80174718": "0x80161718"
       },
-      "evidence": "r124w_dupes1: current complete objects and dependent placements re-paired by tools/tu/copy_place.py; scoped retail proof required"
+      "evidence": "placement: re-homed from relinked copy dungeon/func_8127E460 onto dungeon/func_81254460; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
     {
       "row": "dungeon/func_8129056C",

@@ -21,6 +21,6 @@ void submit_three_word_command(s32 command_value) {
     command_value |= 0xFF000000;
     context = town_scene_root;
     command_words[2] = command_value;
-    context->services->callback_208(0);
-    town_scene_root->services->callback_224(command_words);
+    context->services->tcame_chase_set(0);
+    town_scene_root->services->tcame_chase_fix(command_words);
 }

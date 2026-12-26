@@ -8,7 +8,7 @@
 
 
 /* Select a data array based on flag 0x507, setting the flag on first use. */
-void *select_response_marking_sbs07_pad16(TownObjectSet *first_input, s32 second_input) {
+void *select_response_marking_sbs07_pad16(SceneObjectSet *first_input, s32 second_input) {
     void *result;
 
     set_indexed_entry_flag(first_input, second_input);

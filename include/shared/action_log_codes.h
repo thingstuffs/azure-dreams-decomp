@@ -13,6 +13,11 @@ enum ActionLogFlags {
 /* ActionLogEntry.action: a code in the upper five bits, the player's direction in the lower three.
  * Most payloads hold an item slot in bits 0-4 and a familiar's index in bits 5-6. */
 #define LOG_ACTION_CODE_MASK 0xF8
+#define LOG_VALUE_MASK 0x1F     /* the item slot, or the behavior or action chosen for the familiar */
+#define LOG_FAMILIAR_MASK 0x60  /* which familiar */
+#define LOG_FAMILIAR_SHIFT 5
+#define LOG_DIRECTION_MASK 0x7  /* LOG_ACTION_FAMILIAR_FACING and _FORMATION: a direction in place of the value */
+#define LOG_SCRIPT_VALUE_MASK 0x7F /* LOG_ACTION_CALL_HANDLER: the index of the routine; LOG_ACTION_POSE: how many frames */
 enum ActionLogCode {
     LOG_ACTION_MOVE = 0x08,
     LOG_ACTION_WAIT = 0x10,

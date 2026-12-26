@@ -9,8 +9,8 @@ u32 invoke_state_callback(void) {
     s8 callback_args[4];
     u32 scaled_result;
 
-    callback_args[1] = 1;
-    callback_args[0] = 1;
+    callback_args[1] = ITEM_KIND_HERB;
+    callback_args[0] = ITEM_MEDICINAL_HERB;
     callback_args[2] = 0;
     callback_args[3] = 0;
     scaled_result = (u32) (town_scene_root->services->get_item_buy_money(callback_args) * 3) >> 2;
@@ -23,7 +23,7 @@ void give_herb_item(void) {
     DungeonItemEntry request;
 
     request.kind = ITEM_KIND_HERB;
-    request.subtype = 1;
+    request.subtype = ITEM_MEDICINAL_HERB;
     request.amount = 0;
     request.flags = 0;
     append_town_item(&request);

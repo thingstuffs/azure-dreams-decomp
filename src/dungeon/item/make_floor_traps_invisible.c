@@ -43,7 +43,7 @@ s32 make_floor_traps_invisible(ActorRecord *entity, DungeonItemEntry *event, s16
         display_actor_item_status_message(entity, event);
         if (feed_actor_restore_mp(
                 entity,
-                entity_action_selectors[entity->species] & 3,
+                entity_action_selectors[entity->species] & FEED_GAIN_MASK,
                 event) == 0) {
             place_actor_item(entity, event);
             return 1;

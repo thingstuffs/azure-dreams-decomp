@@ -11,7 +11,7 @@ void attach_scene_event_data_and_run_callback(void)
 
     state->position->default_script = scene_event_data;
     home_bath_active_sets = &home_bath_object_set_data;
-    state->services->callback_28C(2);
+    state->services->p_came_set(2);
 }
 /* One complete terminal choice; the next scene object begins at +0x84. */
 TownTerminalChoice scene_terminal_choices[1] = {

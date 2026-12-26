@@ -28,7 +28,7 @@
 /* Creates a dungeon actor and initializes its parts, flags, and image regions. */
 /* Creates Mandara with frames at mandara_slot_f_direction_frames, copies its palette row and four strips, and attempts tile
  * placement. */
-ActorRecord *create_mandara_actor_with_parts(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_mandara_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ActorRecord *work;
     ObjectNodeHeader *obj;
@@ -92,12 +92,12 @@ ActorRecord *create_mandara_actor_with_parts(s16 spawn_flags, s16 tile_x, s16 ti
         actor_value = part_b->clut;
         pin_actor->action_id = ACTOR_STATE_NONE;
         pin_actor->route_room = -1;
-        pin_actor->action_callback.address = update_mandara_behavior;
+        pin_actor->action_callback.handler = update_mandara_behavior;
         pin_actor->tail.scratch.mandara.palette = actor_value;
 
         entry = part_b->source;
         while (1) {
-            if (!(entry[entry_index].flags & 0x20)) {
+            if (!(entry[entry_index].flags & SPRITE_PART_CALLBACK)) {
                 entry = part_b->source;
                 rect.y = entry[entry_index].clut >> 6;
                 break;

@@ -9,7 +9,7 @@ s32 dispatch_scene_stage_if_counter_positive(s32 fallback_result)
 {
     DevkitPageState *state;
 
-    if ((check_devkit_secondary_condition_8070021c(1) != 0) &&
+    if ((check_devkit_secondary_condition(1) != 0) &&
         (*devkit_overlay_page.selection_work.stage_counter->value > 0)) {
         clear_devkit_flag_for_index(1);
         state = devkit_state_block_pointer;

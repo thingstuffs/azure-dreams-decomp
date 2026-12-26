@@ -1,3 +1,4 @@
+#include "shared/item_ids.h"
 #include "shared/actor_status_flags.h"
 #include "shared/entity.h"
 #include "shared/dungeon_item_entries.h"
@@ -59,13 +60,13 @@ s32 apply_holy_beam_tile_item(ActorRecord *body, DungeonItemEntry *object_data, 
     placed_effect = NODE_BODY(node);
     entry_index = place_floor_trap_at_tile(entity->tile_x,
                           entity->tile_y,
-                          body->ground_height, 6, node);
+                          body->ground_height, TRAP_ID_HOLY_LIGHT, node);
     entries = dungeon_floor_object_positions;
     placed_effect->slot_index = entry_index;
-    entries[entry_index].sprite_source_word = 0;
+    entries[entry_index].sprite_source = 0;
 
     handle = get_unused_text_buffer();
-    text = write_text_byte_and_advance(8, handle);
+    text = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, handle);
 
     if (action_type == 13) {
         text = write_status_prefix_bytes(expand_text_control_codes(holy_beam_period,

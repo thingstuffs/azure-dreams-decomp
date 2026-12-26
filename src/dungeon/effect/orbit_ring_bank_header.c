@@ -5,4 +5,4 @@
 const struct {
     void (*entry)(OrbitRingSpell *, ObjectPosition *, SpriteFrameState *);
     u32 padding;
-} orbit_ring_bank_header = { update_orbit_ring_spell, 0 };
+} orbit_ring_bank_header = { update_deaheal_spell, 0 };

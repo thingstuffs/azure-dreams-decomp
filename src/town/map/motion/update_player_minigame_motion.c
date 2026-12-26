@@ -1,3 +1,4 @@
+#include "script_symbols.h"
 #include "sdk/libc.h"
 #include "shared/game_state.h"
 #include "common.h"
@@ -28,6 +29,7 @@ struct IntVector3;
 #include "town/scene/collision.h"
 #include "dungeon/actor.h"
 #include "shared/pad_state.h"
+#include "script_symbols.h"
 
 /* Updates movement, jumping, course progress, and sprite orientation from player input. */
 void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
@@ -70,7 +72,7 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
     ground_probe = *motion;
     course_type = course->runner_zone[0];
     if ((course_type == 2) || (course_type == 6)) {
-        ground_probe.z.v = 0xFE000000;
+        ground_probe.z.v = WORLD_UNITS(-0x200);
     }
     ground_height = query_lowered_transform_position(&ground_probe);
     if (ground_height > 0) {
@@ -191,11 +193,11 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
     }
     actor->flags = motion_flags;
     if ((controls->pressed_buttons & PAD_TRIANGLE) && (ground_height == motion->z.w.i)) {
-        motion->velocity_z.v = -0x140000;
+        motion->velocity_z.v = WORLD_UNITS(-20);
     }
-    motion->velocity_z.v += 0x20000;
+    motion->velocity_z.v += WORLD_UNITS(2);
     switch (actor->state) {
-    case 0:
+    case KEIMA_PLAYER_STANDS:
         actor->facing = 3 * ANGLE_QUARTER_TURN;
         motion->z.v = 0;
         progress->checkpoint_index = 0;
@@ -203,12 +205,12 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
         controls->view.camera_rotation.parts.viewAngle = 3 * ANGLE_QUARTER_TURN;
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         break;
-    case 1:
+    case KEIMA_PLAYER_SETS_OFF:
         controls->view.camera_rotation.parts.viewAngle = ((0x20 - course->timer) << 5) + 0xC00;
         actor->facing = 3 * ANGLE_QUARTER_TURN;
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         break;
-    case 2:
+    case KEIMA_PLAYER_GALLOPS:
         controls->view.camera_rotation.parts.viewAngle = (0x10 - course->timer) << 5;
         wait_stage = progress->lap_count;
         if (wait_stage < 4) {
@@ -216,7 +218,7 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
         }
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         break;
-    case 3:
+    case KEIMA_PLAYER_RACES:
         prev_stage = progress->lap_count;
         advance_path_waypoint(motion, progress);
         fill_eligible_negative_slots(course, progress, 0);
@@ -228,7 +230,7 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
             if (stage_time < *best_time) {
                 *best_time = stage_time;
                 course->times[4] = stage_time;
-                set_resident_bit(0x596);
+                set_resident_bit(F_sbs10_pad30); /* a new best time for one lap */
             }
         }
         active_stage = progress->lap_count;
@@ -239,7 +241,7 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
             }
         }
         break;
-    case 4:
+    case KEIMA_PLAYER_LEAVES:
         event_params = race_track_exit_map_change;
         reserve_tw_mon_load(2);
         change_map(&event_params);

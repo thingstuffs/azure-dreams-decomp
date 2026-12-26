@@ -119,16 +119,16 @@ void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *moti
         node_position = NODE_HEADER(obj)->position;
         motion->z.v += motion->velocity_z.v;
         node_position->z.v = motion->z.v;
-        motion->velocity_z.v -= 0x40000;
+        motion->velocity_z.v -= WORLD_UNITS(4);
         if (obj->owner->species == 0 &&
             (NODE_HEADER(dungeon_actor_ring_anchor)->sprite->flags & SPRITE_ANIM_DONE)) {
-            s16 entry_index = reserve_transition_slot(6, 0x20);
+            s16 entry_index = reserve_transition_slot(SCREEN_FADE_OUT, 0x20);
             transition_runtime_slot_index = entry_index;
             runtime_transition_slots[entry_index].blend_mode = index_or_phase;
             snapshot_inventory_and_familiars(dungeon_actor_ring_anchor);
             snapshot_inventory_familiar_records();
-            runtime_dispatch_state.flags16 = 0x8000;
-            request_scene_state_with_parameters(6, 0, 0, 0, 0x8000);
+            runtime_dispatch_state.flags16 = TOWN_ENTRY_FROM_DUNGEON;
+            request_scene_state_with_parameters(SCENE_TOWN_ENTRY, 0, 0, 0, TOWN_ENTRY_FROM_DUNGEON);
             obj->phase++;
         }
     }

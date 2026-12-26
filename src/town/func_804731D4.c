@@ -1,7 +1,7 @@
 #include "common.h"
 #include "town.h"
 
-/* Returns zero. */
-s32 func_8001A1D4(void) {
+/* Returns zero. No reference to it was found. */
+s32 general_store_return_zero(void) {
     return 0;
 }

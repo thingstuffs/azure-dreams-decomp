@@ -11,10 +11,10 @@
 
 
 /* Updates position history, motion and shading, and flags objects whose positions have settled. */
-void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *coords_out, SpriteFrameState *sprite)
+void update_position_history_and_shading(LinkedGraphicTrailBody *obj, ObjectPosition *coords_out, SpriteFrameState *sprite)
 {
     ObjectNodeHeader *linked_obj;
-    ActorTrailWork *linked_data;
+    LinkedGraphicTrailBody *linked_data;
     SpriteFrameState *room;
     s16 *x_adjust;
     s16 *y_adjust;

@@ -1,3 +1,4 @@
+#include "script_symbols.h"
 #include "town/minigame/image_labels.h"
 #include "common.h"
 #include "shared/game_state.h"
@@ -15,6 +16,7 @@
 #include "engine/node.h"
 #include "slus.h"
 #include "town/minigame.h"
+#include "script_symbols.h"
 
 typedef struct {
     s16 h0;
@@ -32,7 +34,7 @@ typedef struct {
 
 
 /* Initializes the interface owner, widgets, and sprite objects. */
-s32 initialize_race_track_interface(void) {
+s32 initialize_race_track_interface(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
     s32 widget_index;
     KeimaExitState *widget_params;
     s32 sprite_index;
@@ -55,8 +57,8 @@ s32 initialize_race_track_interface(void) {
     s32 index;
     s32 template_page;
 
-    set_resident_bit(0x58D);
-    set_resident_bit(0x58E);
+    set_resident_bit(F_sbs10_pad21);
+    set_resident_bit(F_sbs10_pad22);
     set_packed_2bit_flag(0xE, 0);
 
     obj = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
@@ -164,7 +166,7 @@ s32 initialize_race_track_interface(void) {
             sprite->clut = -CLUT_ROWS(1);
             obj->position->x.v = ((index >> 2) << 22) + 0x0FD00000;
             obj->position->y.v = ((index % 4) << 22) + 0x04100000;
-            obj->position->z.v = -0xA00000;
+            obj->position->z.v = WORLD_UNITS(-160);
             timed = NODE_BODY(obj);
             timed->owner = owner;
         }
@@ -178,7 +180,7 @@ s32 initialize_race_track_interface(void) {
             obj->update_callback = update_path_following_actor;
             register_node(obj, project_sprite_chain);
             sprite = obj->sprite;
-            obj->position->x.v = 0x10000000;
+            obj->position->x.v = WORLD_UNITS(0x1000);
             obj->position->y.v = (index << 22) + 0x04200000;
             child_data = NODE_BODY(obj);
             obj->position->z.w.i = query_lowered_transform_position(obj->position);
@@ -199,8 +201,8 @@ s32 initialize_race_track_interface(void) {
         obj->update_callback = update_keima_view_actor_facing_and_frames;
         register_node(obj, project_sprite_chain);
         sprite = obj->sprite;
-        obj->position->x.v = 0x10000000;
-        obj->position->y.v = 0x03E00000;
+        obj->position->x.v = WORLD_UNITS(0x1000);
+        obj->position->y.v = WORLD_UNITS(0x3E0);
         child_data = NODE_BODY(obj);
         template_page = query_lowered_transform_position(obj->position);
         obj->position->z.w.i = template_page;

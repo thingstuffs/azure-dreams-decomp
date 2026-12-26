@@ -3,212 +3,162 @@
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 #include "engine/graphics/sprite_scratch.h"
+#include "engine/graphics/sprite_packet.h"
 #include "sdk/libgpu_packets.h"
 #include "shared/gpu_packets.h"
 #include "shared/sprite_part_command.h"
 
 /* Build visible textured quads for the matching sprite and link them into the ordering table. */
-void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *render_state_addr, SpritePartCommand *placement, POLY_FT4 *packet_buf)
+void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *parent, SpritePartCommand *placement, SpriteQuadPacket *packet)
 {
-    s16 sprite_count;
     SpriteQuadScratch *scratch;
     s32 index;
-
     BlockSpriteBody *sprite;
-    POLY_FT4 *packet;
     SpriteFrameState *part;
     SpritePartCommand *quad;
 
-    sprite = 0;
-    index = 0;
-    packet = packet_buf;
+    sprite = NULL;
     scratch = SPRITE_SCRATCH;
-    sprite_count = actor->action_count;
-    for (; index < sprite_count; index++) {
+    for (index = 0; index < actor->action_count; index++) {
         ObjectNodeHeader *sprite_entry = actor->action_data.child_nodes[index];
-        if (sprite_entry != 0) {
+        if (sprite_entry != NULL) {
             sprite = NODE_BODY(sprite_entry);
             if (placement->clut == sprite->source_id) {
                 break;
             }
         }
     }
-    index = 0;
-    if (sprite->entry_count > 0) {
-        do {
-            part = &sprite->entries[index];
-            quad = part->source;
-            for (;;) {
-                if (!(quad->flags & 0x20)) {
-                    s16 x_3;
-                    s16 x_2;
-                    s16 y_3;
-                    s16 y_2;
+    for (index = 0; index < sprite->entry_count; index++) {
+        part = &sprite->entries[index];
+        quad = part->source;
+        for (;;) {
+            if (!(quad->flags & SPRITE_PART_CALLBACK)) {
+                s16 edge_x;
+                s16 placed_x;
+                s16 edge_y;
+                s16 placed_y;
 
-                    scratch->uv_u_start = quad->data.texture.u0;
-                    scratch->uv_v_start = quad->data.texture.v0;
-                    scratch->uv_u_extent = quad->data.texture.width;
-                    scratch->uv_v_extent = quad->data.texture.height;
-                    if ((quad->flags ^ scratch->sprite_flags) & 1) {
-                        s32 width;
-                        x_3 = -quad->offset_x - scratch->extent_x;
-                        width = (u16)scratch->uv_u_extent;
-                        scratch->vertices[0].vx = scratch->vertices[2].vx = x_3;
-                        x_3 -= width;
-                        scratch->vertices[1].vx = scratch->vertices[3].vx = x_3;
-                    }
-                    else {
-                        s32 width;
-                        width = (u16)scratch->uv_u_extent;
-                        x_3 = quad->offset_x + scratch->extent_x;
-                        scratch->vertices[0].vx = scratch->vertices[2].vx = x_3;
-                        x_3 += width;
-                        scratch->vertices[1].vx = scratch->vertices[3].vx = x_3;
-                    }
-                    if ((placement->flags ^ render_state_addr->flags) & 1) {
-                        x_2 = scratch->vertices[2].vx - placement->offset_x;
-                        scratch->vertices[0].vx = scratch->vertices[2].vx = x_2;
-                        x_2 = scratch->vertices[3].vx - placement->offset_x;
-                        scratch->vertices[1].vx = scratch->vertices[3].vx = x_2;
-                    }
-                    else {
-                        x_2 = scratch->vertices[2].vx + placement->offset_x;
-                        scratch->vertices[0].vx = scratch->vertices[2].vx = x_2;
-                        x_2 = scratch->vertices[3].vx + placement->offset_x;
-                        scratch->vertices[1].vx = scratch->vertices[3].vx = x_2;
-                    }
-                    if ((quad->flags ^ scratch->sprite_flags) & 2) {
-                        s32 width;
-                        y_3 = -quad->offset_y - scratch->extent_y;
-                        width = (u16)scratch->uv_v_extent;
-                        scratch->vertices[0].vy = scratch->vertices[1].vy = y_3;
-                        y_3 -= width;
-                        scratch->vertices[2].vy = scratch->vertices[3].vy = y_3;
-                    }
-                    else {
-                        s32 width;
-                        width = (u16)scratch->uv_v_extent;
-                        y_3 = quad->offset_y - scratch->extent_y;
-                        scratch->vertices[0].vy = scratch->vertices[1].vy = y_3;
-                        y_3 += width;
-                        scratch->vertices[2].vy = scratch->vertices[3].vy = y_3;
-                    }
-                    if ((placement->flags ^ render_state_addr->flags) & 2) {
-                        y_2 = scratch->vertices[1].vy - placement->offset_y;
-                        scratch->vertices[0].vy = scratch->vertices[1].vy = y_2;
-                        y_2 = scratch->vertices[3].vy - placement->offset_y;
-                        scratch->vertices[2].vy = scratch->vertices[3].vy = y_2;
-                    }
-                    else {
-                        y_2 = scratch->vertices[1].vy + placement->offset_y;
-                        scratch->vertices[0].vy = scratch->vertices[1].vy = y_2;
-                        y_2 = scratch->vertices[3].vy + placement->offset_y;
-                        scratch->vertices[2].vy = scratch->vertices[3].vy = y_2;
-                    }
-                    RotTransPers4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
-                        (s32 *)&scratch->projected_vertices[0], (s32 *)&scratch->projected_vertices[1], (s32 *)&scratch->projected_vertices[2], (s32 *)&scratch->projected_vertices[3],
-                        &scratch->depth_cue,
-                        &scratch->gte_flag);
-                    packet->x0 = scratch->projected_vertices[0].x + scratch->screen_origin.x;
-                    packet->y0 = scratch->projected_vertices[0].y + scratch->screen_origin.y;
-                    packet->x1 = scratch->projected_vertices[1].x + scratch->screen_origin.x;
-                    packet->y1 = scratch->projected_vertices[1].y + scratch->screen_origin.y;
-                    packet->x2 = scratch->projected_vertices[2].x + scratch->screen_origin.x;
-                    packet->y2 = scratch->projected_vertices[2].y + scratch->screen_origin.y;
-                    packet->x3 = scratch->projected_vertices[3].x + scratch->screen_origin.x;
-                    packet->y3 = scratch->projected_vertices[3].y + scratch->screen_origin.y;
-                    if (SPRITE_ON_SCREEN(packet->x0, packet->y0) |
-                        SPRITE_ON_SCREEN(packet->x1, packet->y1) |
-                        SPRITE_ON_SCREEN(packet->x2, packet->y2) |
-                        SPRITE_ON_SCREEN(packet->x3, packet->y3)) {
-                        u16 blend_mode;
-                        u16 tpage;
-                        s32 bottom_right_uv;
-                        s32 right_x;
-                        s32 count_or_x;
-                        u16 part_flags;
-                        u8 quad_code;
-                        u8 new_code;
+                scratch->uv_u_start = quad->data.texture.u0;
+                scratch->uv_v_start = quad->data.texture.v0;
+                scratch->uv_u_extent = quad->data.texture.width;
+                scratch->uv_v_extent = quad->data.texture.height;
+                if ((quad->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_X) {
+                    edge_x = -quad->offset_x - scratch->extent_x;
+                    scratch->vertices[0].vx = scratch->vertices[2].vx = edge_x;
+                    edge_x -= scratch->uv_u_extent;
+                    scratch->vertices[1].vx = scratch->vertices[3].vx = edge_x;
+                } else {
+                    edge_x = quad->offset_x + scratch->extent_x;
+                    scratch->vertices[0].vx = scratch->vertices[2].vx = edge_x;
+                    edge_x += scratch->uv_u_extent;
+                    scratch->vertices[1].vx = scratch->vertices[3].vx = edge_x;
+                }
+                if ((placement->flags ^ parent->flags) & SPRITE_PART_FLIP_X) {
+                    placed_x = scratch->vertices[2].vx - placement->offset_x;
+                    scratch->vertices[0].vx = scratch->vertices[2].vx = placed_x;
+                    placed_x = scratch->vertices[3].vx - placement->offset_x;
+                    scratch->vertices[1].vx = scratch->vertices[3].vx = placed_x;
+                } else {
+                    placed_x = scratch->vertices[2].vx + placement->offset_x;
+                    scratch->vertices[0].vx = scratch->vertices[2].vx = placed_x;
+                    placed_x = scratch->vertices[3].vx + placement->offset_x;
+                    scratch->vertices[1].vx = scratch->vertices[3].vx = placed_x;
+                }
+                if ((quad->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_Y) {
+                    edge_y = -quad->offset_y - scratch->extent_y;
+                    scratch->vertices[0].vy = scratch->vertices[1].vy = edge_y;
+                    edge_y -= scratch->uv_v_extent;
+                    scratch->vertices[2].vy = scratch->vertices[3].vy = edge_y;
+                } else {
+                    edge_y = quad->offset_y - scratch->extent_y;
+                    scratch->vertices[0].vy = scratch->vertices[1].vy = edge_y;
+                    edge_y += scratch->uv_v_extent;
+                    scratch->vertices[2].vy = scratch->vertices[3].vy = edge_y;
+                }
+                if ((placement->flags ^ parent->flags) & SPRITE_PART_FLIP_Y) {
+                    placed_y = scratch->vertices[1].vy - placement->offset_y;
+                    scratch->vertices[0].vy = scratch->vertices[1].vy = placed_y;
+                    placed_y = scratch->vertices[3].vy - placement->offset_y;
+                    scratch->vertices[2].vy = scratch->vertices[3].vy = placed_y;
+                } else {
+                    placed_y = scratch->vertices[1].vy + placement->offset_y;
+                    scratch->vertices[0].vy = scratch->vertices[1].vy = placed_y;
+                    placed_y = scratch->vertices[3].vy + placement->offset_y;
+                    scratch->vertices[2].vy = scratch->vertices[3].vy = placed_y;
+                }
+                RotTransPers4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
+                    (s32 *)&scratch->projected_vertices[0], (s32 *)&scratch->projected_vertices[1], (s32 *)&scratch->projected_vertices[2], (s32 *)&scratch->projected_vertices[3],
+                    &scratch->depth_cue,
+                    &scratch->gte_flag);
+                packet->x0 = scratch->projected_vertices[0].x + scratch->screen_origin.x;
+                packet->y0 = scratch->projected_vertices[0].y + scratch->screen_origin.y;
+                packet->x1 = scratch->projected_vertices[1].x + scratch->screen_origin.x;
+                packet->y1 = scratch->projected_vertices[1].y + scratch->screen_origin.y;
+                packet->x2 = scratch->projected_vertices[2].x + scratch->screen_origin.x;
+                packet->y2 = scratch->projected_vertices[2].y + scratch->screen_origin.y;
+                packet->x3 = scratch->projected_vertices[3].x + scratch->screen_origin.x;
+                packet->y3 = scratch->projected_vertices[3].y + scratch->screen_origin.y;
+                if (SPRITE_ON_SCREEN(packet->x0, packet->y0) |
+                    SPRITE_ON_SCREEN(packet->x1, packet->y1) |
+                    SPRITE_ON_SCREEN(packet->x2, packet->y2) |
+                    SPRITE_ON_SCREEN(packet->x3, packet->y3)) {
+                    u16 blend_mode;
 
-                        setlen(packet, 9);
-                        scratch->uv_u_extent += scratch->uv_u_start;
-                        if (scratch->uv_u_extent & 0x100) {
-                            scratch->uv_u_extent -= 1;
-                        }
-                        scratch->uv_v_extent += scratch->uv_v_start;
-                        if (scratch->uv_v_extent & 0x100) {
-                            scratch->uv_v_extent -= 1;
-                        }
-                        scratch->uv_v_extent <<= 8;
-                        scratch->uv_v_start <<= 8;
-                        /* BYTES: The first UV pair and palette selector are stored together. Separate members generate two byte stores and one halfword store. */
-                        *(s32 *)&packet->u0 = (scratch->uv_v_start + scratch->uv_u_start)
-                            + ((render_state_addr->clut
-                            + quad->clut) << 16);
-                        /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-                        *(s16 *)&packet->u1 =
-                            scratch->uv_v_start + scratch->uv_u_extent;
-                        blend_mode = render_state_addr->tpage_abr;
-                        if (blend_mode != 0) {
-                            tpage = blend_mode + (quad->tpage & 0xFF9F);
-                        }
-                        else {
-                            tpage = quad->tpage;
-                        }
-                        packet->tpage = tpage;
-                        /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-                        *(s16 *)&packet->u2 =
-                            scratch->uv_v_extent + scratch->uv_u_start;
-                        bottom_right_uv = (u16)scratch->uv_v_extent;
-                        bottom_right_uv += (u16)scratch->uv_u_extent;
-                        /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
-                        *(s16 *)&packet->u3 = bottom_right_uv;
-                        count_or_x = packet->x0;
-                        right_x = packet->x3;
-                        if (right_x < count_or_x) {
-                            packet->u1 -= 1;
-                            packet->u3 -= 1;
-                        }
-                        if (packet->y0 > packet->y3) {
-                            packet->v2 -= 1;
-                            packet->v3 -= 1;
-                        }
-                        part_flags = part->flags;
-                        quad_code = quad->code;
-                        part->color.c.code = quad_code;
-                        if (part_flags & SPRITE_SET_SEMI_TRANS) {
-                            u8 draw_flags;
-                            if (part_flags & SPRITE_SEMI_TRANS) {
-                                draw_flags = quad_code | 2;
-                            }
-                            else {
-                                draw_flags = quad_code & 0xFD;
-                            }
-                            part->color.c.code = draw_flags;
-                        }
-                        if (part->flags & SPRITE_SHADE_TEXTURE) {
-                            new_code = part->color.c.code | 1;
-                        }
-                        else {
-                            new_code = part->color.c.code & 0xFE;
-                        }
-                        part->color.c.code = new_code;
-                        /* BYTES: Sprite RGB and command are copied with one word load and store. Separate members copy four individual bytes. */
-                        *(s32 *)&packet->r0 = part->color.word;
-                        if (!(sprite->flags & 0x8000)) {
-                            addPrim(scratch->ordering_table + scratch->sort_depth, packet);
-                        }
-                        packet++;
+                    setlen(packet, GPU_POLY_FT4_LENGTH);
+                    scratch->uv_u_extent += scratch->uv_u_start;
+                    if (scratch->uv_u_extent & 0x100) {
+                        scratch->uv_u_extent -= 1;
                     }
+                    scratch->uv_v_extent += scratch->uv_v_start;
+                    if (scratch->uv_v_extent & 0x100) {
+                        scratch->uv_v_extent -= 1;
+                    }
+                    scratch->uv_v_extent <<= 8;
+                    scratch->uv_v_start <<= 8;
+                    packet->tex0.word = (scratch->uv_v_start + scratch->uv_u_start)
+                        + ((parent->clut + quad->clut) << 16);
+                    packet->tex1.halves.uv = scratch->uv_v_start + scratch->uv_u_extent;
+                    blend_mode = parent->tpage_abr;
+                    if (blend_mode != 0) {
+                        packet->tex1.halves.attr = blend_mode + (quad->tpage & ~BLEND_MASK);
+                    } else {
+                        packet->tex1.halves.attr = quad->tpage;
+                    }
+                    packet->tex2.halves.uv = scratch->uv_v_extent + scratch->uv_u_start;
+                    packet->tex3.halves.uv = scratch->uv_v_extent + scratch->uv_u_extent;
+                    if (packet->x0 > packet->x3) {
+                        packet->tex1.bytes.u--;
+                        packet->tex3.bytes.u--;
+                    }
+                    if (packet->y0 > packet->y3) {
+                        packet->tex2.bytes.v--;
+                        packet->tex3.bytes.v--;
+                    }
+                    part->color.c.code = quad->code;
+                    if (part->flags & SPRITE_SET_SEMI_TRANS) {
+                        if (part->flags & SPRITE_SEMI_TRANS) {
+                            part->color.c.code |= GPU_CODE_SEMI_TRANS;
+                        } else {
+                            part->color.c.code &= ~GPU_CODE_SEMI_TRANS;
+                        }
+                    }
+                    if (part->flags & SPRITE_SHADE_TEXTURE) {
+                        part->color.c.code |= GPU_CODE_RAW_TEXTURE;
+                    } else {
+                        part->color.c.code &= ~GPU_CODE_RAW_TEXTURE;
+                    }
+                    packet->color.word = part->color.word;
+                    if (!(sprite->flags & BLOCK_SPRITES_HIDDEN)) {
+                        addPrim(scratch->ordering_table + scratch->sort_depth, packet);
+                    }
+                    packet++;
                 }
-                if ((s8) quad->flags < 0) {
-                    break;
-                }
-                quad++;
             }
-            index += 1;
-        } while (index < sprite->entry_count);
-
+            if ((s8) quad->flags < 0) {
+                break;
+            }
+            quad++;
+        }
     }
     return packet;
 }

@@ -74,7 +74,7 @@ void draw_random_tinted_quad_pair(struct DoorTransitionEffect *effect)
         quad->vertices[2].y = scratch->screen.halves[2][1];
         quad->vertices[3].x = scratch->screen.halves[3][0];
         quad->vertices[3].y = scratch->screen.halves[3][1];
-        if (scratch->depth >= 0x1E0)
+        if (scratch->depth >= GPU_ORDER_DEPTH_COUNT)
             scratch->depth = 0x1DF;
         if (scratch->depth < 0)
             scratch->depth = 0;
@@ -83,7 +83,7 @@ void draw_random_tinted_quad_pair(struct DoorTransitionEffect *effect)
         render_ctx = *render_ctx_addr;
         draw_mode = render_ctx->packetCursor;
         render_ctx->packetCursor = draw_mode + 1;
-        SetDrawMode(draw_mode, 1, 0, GetTPage(0, 1, 0x140, 0), 0);
+        SetDrawMode(draw_mode, 1, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x140, 0), 0);
         AddPrim(scratch->ordering_table + scratch->depth, draw_mode);
     } while (vertex_index < 6);
 }

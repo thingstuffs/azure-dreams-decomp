@@ -7,7 +7,7 @@
 
 /* Invoke the context callback and check whether the stored value is below 0x3E0. */
 s32 is_player_x_below_limit(void) {
-    town_scene_root->services->callback_248(0);
+    town_scene_root->services->player_now_pos_get(0);
     return town_scene_root->position->x
     < 0x3E0;
 }

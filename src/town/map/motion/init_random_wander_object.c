@@ -19,5 +19,5 @@ void init_random_wander_object(TownObjectRecord *body, ObjectPosition *motion, s
     body->tail.wander.direction = 2;
     init_scene_node_mode_1(&body->collider.head, motion, town_map_motion_defaults);
     select_record_entry_and_value(anim, random_wander_direction_sprite_sources[body->tail.wander.direction], 0);
-    body->creation_argument = (s32)random_wander_interaction_script_pointer;
+    body->creation_argument.script = random_wander_interaction_script_pointer;
 }

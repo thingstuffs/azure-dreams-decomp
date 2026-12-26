@@ -10,6 +10,37 @@ typedef struct {
     s16 right;
 } SpuVolume;
 
+/* SpuVoiceAttr_.mask: the members that a call sets. */
+#define SPU_VOICE_VOLL (1 << 0)
+#define SPU_VOICE_VOLR (1 << 1)
+#define SPU_VOICE_VOLMODEL (1 << 2)
+#define SPU_VOICE_VOLMODER (1 << 3)
+#define SPU_VOICE_PITCH (1 << 4)
+#define SPU_VOICE_NOTE (1 << 5)
+#define SPU_VOICE_SAMPLE_NOTE (1 << 6)
+#define SPU_VOICE_WDSA (1 << 7)
+#define SPU_VOICE_ADSR_AMODE (1 << 8)
+#define SPU_VOICE_ADSR_SMODE (1 << 9)
+#define SPU_VOICE_ADSR_RMODE (1 << 10)
+#define SPU_VOICE_ADSR_AR (1 << 11)
+#define SPU_VOICE_ADSR_DR (1 << 12)
+#define SPU_VOICE_ADSR_SR (1 << 13)
+#define SPU_VOICE_ADSR_RR (1 << 14)
+#define SPU_VOICE_ADSR_SL (1 << 15)
+#define SPU_VOICE_LSAX (1 << 16)
+#define SPU_VOICE_ADSR_ADSR1 (1 << 17)
+#define SPU_VOICE_ADSR_ADSR2 (1 << 18)
+
+/* Modes of a volume (volmode) and of the attack, sustain and release (a_mode, s_mode, r_mode). */
+#define SPU_VOICE_DIRECT 0
+#define SPU_VOICE_LINEARIncN 1
+#define SPU_VOICE_LINEARIncR 2
+#define SPU_VOICE_LINEARDecN 3
+#define SPU_VOICE_LINEARDecR 4
+#define SPU_VOICE_EXPIncN 5
+#define SPU_VOICE_EXPIncR 6
+#define SPU_VOICE_EXPDec 7
+
 typedef struct SpuVoiceAttr_ {
     u32 voice;          /* 0x00 */
     u32 mask;           /* 0x04 */

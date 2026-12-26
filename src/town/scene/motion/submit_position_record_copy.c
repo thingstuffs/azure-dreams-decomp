@@ -13,6 +13,6 @@ void submit_position_record_copy(void) {
     record[0] = state->position->x;
     record[1] = state->position->x;
     record[2] = 0;
-    state->services->callback_208(0);
+    state->services->tcame_chase_set(0);
     town_scene_root->services->tcame_chase_fix_reset(record);
 }

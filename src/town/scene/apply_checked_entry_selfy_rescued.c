@@ -8,10 +8,9 @@
 #include "town/scene/event.h"
 #include "town/scene/entry_requests.h"
 #include "town/scene/flags.h"
+#include "town/scene/hooks.h"
 
-extern s32 return_zero_fn(void);
-
-s32 apply_checked_entry_selfi_rescued(TownObjectSet *set, s32 entry_index) {
+s32 apply_checked_entry_selfi_rescued(SceneObjectSet *set, s32 entry_index) {
     if (get_script_flag_mask(5000) != 0) {
         set_script_flag_bit(set->entry_flag);
     }
@@ -19,7 +18,7 @@ s32 apply_checked_entry_selfi_rescued(TownObjectSet *set, s32 entry_index) {
 }
 
 /* Complete choice array, including its terminal fallback record. */
-TownSceneChoice square_flag_choices[17] = {
+SceneChoice square_flag_choices[17] = {
     { apply_record_value_when_enabled, get_shared_entry_buffer, town_map_default_spawn_entries, 3412, 0 },
     { apply_entry_and_write_flag_range, dispatch_through_table_bb_5_c, town_map_square_flag_spawn_entries, 3413, 0 },
     { apply_record_value_for_either_flag, dispatch_through_table_bb_64, town_map_square_flag_spawn_entries, 3414, 0 },

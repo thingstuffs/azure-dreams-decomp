@@ -43,8 +43,8 @@ void update_encounter_retreat_fade(void) {
             effect->action_id++;
             initialize_timed_motion_step(6, 12);
             create_fixed_offset_effect_sprite(effect, position, sprite);
-            play_sound_if_enabled(0x601);
-            position->velocity_x.v = -0x200000;
+            play_sound_if_enabled(AUDIO_IMPACT_1);
+            position->velocity_x.v = WORLD_UNITS(-32);
             sprite->tpage_abr = BLEND_ADD;
             sprite->frameTable = ghosh_retreat_fade_direction_frames;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;

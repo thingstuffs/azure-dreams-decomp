@@ -29,7 +29,7 @@
  * two bits of the spawn flags select (or a random sleep status when none are set), then moves it
  * to a valid tile.
  */
-ActorRecord *spawn_weadog_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_weadog(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     s32 flags0;
@@ -77,7 +77,7 @@ ActorRecord *spawn_weadog_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spa
         } else if ((spawn_flags & -4) == 0 &&
                    (result->flags14 & ACTOR_RESIST_SLEEP) == 0 &&
                    (generate_random_value() & 1) != 0) {
-            set_or_clear_actor_status_slot(result, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
+            set_or_clear_actor_status_slot(result, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
             part1->frameTable = weadog_frame_set_1;
         }
 

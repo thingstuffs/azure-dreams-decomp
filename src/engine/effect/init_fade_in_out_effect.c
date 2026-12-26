@@ -42,7 +42,7 @@ void init_fade_in_out_effect(ObjectNodeHeader *object, struct Controller *owner)
     register_node(object, draw_linked_sprites);
 
     render_vector = object->position;
-    render_vector->x.v = 0x380000;
-    render_vector->y.v = 0x280000;
-    render_vector->z.v = 0x900000;
+    render_vector->x.v = WORLD_UNITS(56);
+    render_vector->y.v = WORLD_UNITS(40);
+    render_vector->z.v = WORLD_UNITS(144);
 }

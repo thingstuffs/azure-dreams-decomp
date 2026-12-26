@@ -34,6 +34,15 @@ s32 draw_gradient_line_chain(struct FallingParticleEffectBody *body);
 /* Spawns a timed particle effect, processes its midpoint target, and marks completion. */
 
 
+/* FallingParticleEffectBody.phase */
+enum FallingParticlePhase {
+    FALLING_PARTICLE_BEGIN = 0,
+    FALLING_PARTICLE_GROW = 1, /* the head falls, the tail stays */
+    FALLING_PARTICLE_FALL = 2,
+    FALLING_PARTICLE_LAND = 3, /* the tail follows to the ground */
+    FALLING_PARTICLE_END = 0xFF, /* also when there is no floor below */
+};
+
 typedef struct FallingParticleEffectBody {
     FallingParticleFieldSpellBody *owner;
     u8 pad_04[0x8];
@@ -65,9 +74,9 @@ typedef struct FallingParticleImpactBody {
 
 
 
-ObjectNodeHeader *allocate_list_node(s32, void *);
+#include "engine/node/allocation.h"
 #include "engine/node/registration.h"
 s32 decrement_flagged_item_parameters(ActorRecord *actor);
-void update_random_particle_field(FallingParticleFieldSpellBody *self, ObjectPosition *position);
+void update_acid_rain_spell(FallingParticleFieldSpellBody *self, ObjectPosition *position);
 void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody *effect);
 #endif

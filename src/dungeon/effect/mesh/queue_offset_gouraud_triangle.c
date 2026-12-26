@@ -28,9 +28,9 @@ s32 queue_offset_gouraud_triangle(s32 vertex_color0, s32 vertex_color1, s32 vert
     packet = state->packetCursor;
     state->packetCursor = packet + 1;
 
-    setlen(packet, 9);
-    packet->code = 0x36;
-    packet->tpage = GetTPage(0, 3, 0x300, 0x100);
+    setlen(packet, GPU_POLY_GT3_LENGTH);
+    packet->code = GPU_POLY_GT3 | GPU_CODE_SEMI_TRANS;
+    packet->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD_QUARTER, 0x300, 0x100);
     screen_xy1 = &scratch->screen[1].word;
     screen_xy2 = &scratch->screen[2].word;
     depth_cue = &scratch->depth_cue;
@@ -76,7 +76,7 @@ s32 queue_offset_gouraud_triangle(s32 vertex_color0, s32 vertex_color1, s32 vert
     packet->x2 = scratch->screen[2].parts.x;
     packet->y2 = scratch->screen[2].parts.y;
 
-    if (scratch->ot_index < 0x1E0U) {
+    if (scratch->ot_index < GPU_ORDER_DEPTH_LIMIT) {
         addPrim(&scratch->ordering_table[scratch->ot_index], packet);
     }
 

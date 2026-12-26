@@ -5,17 +5,21 @@
 
 struct ObjectNodeHeader;
 
+/* DungeonFloorObjectPosition.flags, beside SPRITE_ANIM_PAUSED: the picture stands still until the trap is seen or steps in */
+#define FLOOR_OBJECT_ANIMATED 0x40
+#define FLOOR_OBJECT_LIES_FLAT 0x100 /* drawn in the plane of the floor, not turned to the camera */
+
 /* Position and sprite state for a floor object. Each slot has a matching
  * floor_objects entry. The attached node is cleared when the slot is freed. */
 typedef struct DungeonFloorObjectPosition {
     u8 pad_00[6];
     u8 x;
     u8 y;
-    u32 sprite_source_word;
+    struct SpritePartTexture *sprite_source; /* 0: nothing is drawn */
     struct ObjectNodeHeader *attached_node;
     s16 height;
     s16 ground_height;
-    u16 flags;
+    u16 flags; /* FLOOR_OBJECT_ bits and SPRITE_ANIM_PAUSED */
     u8 pad_16[2];
 } DungeonFloorObjectPosition;
 

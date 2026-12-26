@@ -26,7 +26,7 @@
 
 /* Creates a U-Boat actor, initializes its status and tile placement, and creates a linked directional
  * display. */
-ActorRecord *create_configured_actor_sprite(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_u_boat(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s8 saved_tile_x = tile_x;
     s8 saved_tile_y = tile_y;
@@ -66,7 +66,7 @@ ActorRecord *create_configured_actor_sprite(s16 mode, s16 tile_x, s16 tile_y, s1
             if ((work->flags14 & ACTOR_RESIST_SLEEP) == 0) {
                 if (generate_random_value() & 1) {
                     set_or_clear_actor_status_slot(work, STATUS_SLEEP,
-                                  (generate_random_value() & 0x3F) | 0x20);
+                                  NEW_MONSTER_SLEEP_TIME());
                     part_b->frameTable = uboat_action_frames;
                 }
             }

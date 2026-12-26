@@ -15,8 +15,9 @@
 #include "dungeon/level/movement_limits.h"
 #include "sdk/libgpu_types.h"
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "shared/actor_property_flags.h"
 #include "shared/ot_link.h"
-void (*const dungeon_ovl_1930844_entry)(ApproachingImpactSpellBody *state, ObjectPosition *motion, SpriteFrameState *appearance) = update_approaching_impact_effect;
+void (*const dungeon_ovl_1930844_entry)(ApproachingImpactSpellBody *state, ObjectPosition *motion, SpriteFrameState *appearance) = update_lagrave_spell;
 
 /* Moves a rotating, shrinking sprite along its velocity with a sinusoidal height offset until its
    duration ends. */
@@ -81,7 +82,7 @@ void * create_shrinking_arc_effect(ApproachingImpactSpellBody *owner, ObjectPosi
             rounded_random = random_value + 0xFFF;
         }
         sprite->angle_z = (random_value % 4096);
-        sprite->scale_x = sprite->scale_y = 0x400;
+        sprite->scale_x = sprite->scale_y = ONE / 4;
         register_node(effect, project_sprite_chain);
         position = effect->position;
         *position = *source_position;
@@ -106,8 +107,8 @@ void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *or
     for (i = 0; i < 5; i++) {
         line = work->draw_buffer->packetCursor;
         work->draw_buffer->packetCursor = line + 1;
-        setlen(line, 4);
-        line->code = 0x52;
+        setlen(line, GPU_LINE_G2_LENGTH);
+        line->code = GPU_LINE_G2 | GPU_CODE_SEMI_TRANS;
         line->r0 = effect_data->red;
         line->g0 = effect_data->green;
         line->b0 = effect_data->blue;
@@ -135,11 +136,11 @@ void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *or
         line->x1 = scratch->screen[1].parts.x;
         line->y1 = scratch->screen[1].parts.y;
         scratch->ot_index = (scratch->start_depth + scratch->end_depth) / 2;
-        if (scratch->ot_index < 0x1E0) {
+        if (scratch->ot_index < GPU_ORDER_DEPTH_COUNT) {
             addPrim(&scratch->ordering_table[scratch->ot_index], line);
             mode = work->draw_buffer->packetCursor;
             work->draw_buffer->packetCursor = mode + 1;
-            SetDrawMode(mode, 0, 0, GetTPage(0, effect_data->blend_mode, 0, 0) & 0xFFFF, 0);
+            SetDrawMode(mode, 0, 0, GetTPage(TEXTURE_4BIT, effect_data->blend_mode, 0, 0) & 0xFFFF, 0);
             addPrim(&scratch->ordering_table[scratch->ot_index], mode);
         }
     }
@@ -170,8 +171,8 @@ void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePo
         packet = gfx_slot->draw_buffer->packetCursor;
         gfx_slot->draw_buffer->packetCursor = packet + 1;
 
-        setlen(packet, 8);
-        packet->code = 0x3A;
+        setlen(packet, GPU_POLY_G4_LENGTH);
+        packet->code = GPU_POLY_G4 | GPU_CODE_SEMI_TRANS;
         packet->red0 = shape->red;
         packet->green0 = shape->green;
         packet->blue0 = shape->blue;
@@ -234,14 +235,14 @@ void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePo
         packet->y3 = scratch->screen[3].parts.y;
 
         depth = scratch->ot_index;
-        if (depth < 0x1E0) {
+        if (depth < GPU_ORDER_DEPTH_COUNT) {
 
             addPrim(&scratch->ordering_table[scratch->ot_index], packet);
 
             mode_packet = gfx_slot->draw_buffer->packetCursor;
             gfx_slot->draw_buffer->packetCursor = mode_packet + 1;
             SetDrawMode(mode_packet, 0, 0,
-                GetTPage(0, shape->blend_mode, 0, 0), 0);
+                GetTPage(TEXTURE_4BIT, shape->blend_mode, 0, 0), 0);
 
 
             addPrim(&scratch->ordering_table[scratch->ot_index], mode_packet);
@@ -308,8 +309,8 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect, ObjectPosition *
         target_y = radial_y;
         quad = context_slot->draw_buffer->packetCursor;
         context_slot->draw_buffer->packetCursor = quad + 1;
-        setlen(quad, 8);
-        quad->code = 0x3A;
+        setlen(quad, GPU_POLY_G4_LENGTH);
+        quad->code = GPU_POLY_G4 | GPU_CODE_SEMI_TRANS;
         quad->red0 = effect->red;
         quad->green0 = effect->green;
         quad->blue0 = effect->blue;
@@ -357,7 +358,7 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect, ObjectPosition *
         quad->x3 = scratch->screen[3].parts.x;
         quad->y3 = scratch->screen[3].parts.y;
         ot_index = scratch->ot_index;
-        if (ot_index < 0x1E0) {
+        if (ot_index < GPU_ORDER_DEPTH_COUNT) {
             u32 ot_address = ot_index << 2;
 
             link_mask = 0xFF000000;
@@ -368,14 +369,14 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect, ObjectPosition *
             mode = context_slot->draw_buffer->packetCursor;
             context_slot->draw_buffer->packetCursor = mode + 1;
             SetDrawMode(mode, 0, 0,
-                GetTPage(0, effect->blend_mode, 0, 0),
+                GetTPage(TEXTURE_4BIT, effect->blend_mode, 0, 0),
                 0);
             addPrim(&scratch->ordering_table[scratch->ot_index], mode);
         }
         quad = context_slot->draw_buffer->packetCursor;
         context_slot->draw_buffer->packetCursor = quad + 1;
-        setlen(quad, 8);
-        quad->code = 0x3A;
+        setlen(quad, GPU_POLY_G4_LENGTH);
+        quad->code = GPU_POLY_G4 | GPU_CODE_SEMI_TRANS;
         quad->red0 = effect->red;
         quad->green0 = effect->green;
         quad->blue0 = effect->blue;
@@ -412,7 +413,7 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect, ObjectPosition *
         quad->x3 = scratch->screen[3].parts.x;
         quad->y3 = scratch->screen[3].parts.y;
         ot_index = scratch->ot_index;
-        if (ot_index < 0x1E0) {
+        if (ot_index < GPU_ORDER_DEPTH_COUNT) {
             u32 ot_address = ot_index << 2;
 
             link_mask = 0xFF000000;
@@ -423,7 +424,7 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect, ObjectPosition *
             mode = context_slot->draw_buffer->packetCursor;
             context_slot->draw_buffer->packetCursor = mode + 1;
             SetDrawMode(mode, 0, 0,
-                GetTPage(0, effect->blend_mode, 0, 0),
+                GetTPage(TEXTURE_4BIT, effect->blend_mode, 0, 0),
                 0);
             addPrim(&scratch->ordering_table[scratch->ot_index], mode);
         }
@@ -521,7 +522,7 @@ void update_five_point_orbit_effect(FivePointOrbitBody *effect, ObjectPosition *
         if (effect->timer < effect->duration) {
             return;
         }
-        effect->blend_mode = 3;
+        effect->blend_mode = BLEND_RATE_ADD_QUARTER;
         effect->timer = 0;
         effect->duration = 0x10;
         effect->state++;
@@ -626,7 +627,7 @@ void *create_five_point_orbit_effect(ApproachingImpactSpellBody *owner, ObjectPo
         fields->duration = 8;
         fields->quad_height = 2;
         fields->scale = 0x48;
-        fields->blend_mode = 1;
+        fields->blend_mode = BLEND_RATE_ADD;
         fields->state = 0;
         fields->timer = 0;
         fields->angle = 0;
@@ -654,7 +655,7 @@ enum ApproachingImpactPhase {
 
 /* Moves an effect toward an actor or terrain endpoint, starts its impact visuals, and applies a
    delayed attack. */
-void update_approaching_impact_effect(ApproachingImpactSpellBody *body, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_lagrave_spell(ApproachingImpactSpellBody *body, ObjectPosition *motion, SpriteFrameState *sprite) {
     ObjectPosition fallback;
     SVECTOR offset;
     s16 floor_height;
@@ -683,7 +684,6 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *body, ObjectPo
     ObjectPosition *origin;
     ActorRecord *entity;
     SpriteFrameState *grid_source;
-    s16 *y_lookup_first;
     s16 *step_table;
     s16 *table_origin;
     s16 end_tile_y;
@@ -716,7 +716,7 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *body, ObjectPo
         } else {
             motion->z.w.i -= 0x40;
         }
-        if (!(*body->spell.context & 0x80)) {
+        if (!(*body->spell.context & ACTION_SPELL_RELEASED)) {
             break;
         }
         target = owner->target;
@@ -767,11 +767,8 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *body, ObjectPo
                     goto grid_hit;
                 }
                 direction = body->direction;
-                /* BYTES: The step address waits in the local of the target actor; a local of its own changes the code. */
-                entity = (void *)&dir_step_x[direction];
-                y_lookup_first = &dir_step_y[direction];
-                floor_height = sample_terrain_surface_height(tile_center(tile_x + *((s16 *)entity)),
-                    tile_center(tile_y + *y_lookup_first), owner->ground_height - HEIGHT_STEP);
+                floor_height = sample_terrain_surface_height(tile_center(tile_x + dir_step_x[direction]),
+                    tile_center(tile_y + dir_step_y[direction]), owner->ground_height - HEIGHT_STEP);
                 if (floor_height > TERRAIN_NO_FLOOR) {
                     break;
                 }
@@ -852,7 +849,7 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *body, ObjectPo
         if (body->timer < 0x44) {
             break;
         }
-        apply_attack_power_and_element_effects(owner->target, 0x18, body->spell.variant, 1,
+        apply_attack_power_and_element_effects(owner->target, 0x18, body->spell.variant, ACTOR_ELEMENT_FIRE,
             body->direction << DIRECTION_SHIFT, owner, 1);
         body->timer = 0;
         body->spell.phase++;

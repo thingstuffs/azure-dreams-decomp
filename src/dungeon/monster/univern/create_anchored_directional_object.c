@@ -26,14 +26,14 @@
 #include "dungeon/level/room_flags.h"
 #include "dungeon/level/tile.h"
 
-ActorRecord *(*const resource17_slot0_entry0)(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height) = spawn_univern_actor;
+ActorRecord *(*const resource17_slot0_entry0)(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height) = spawn_univern_slot_g;
 void (*const resource17_slot0_entry1)(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *object) = update_univern_motion_and_facing;
 #include "dungeon/monster/univern.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/level/room_flags.h"
 
 /* Creates a Univern actor and its linked directional display, then initializes status and tile placement. */
-ActorRecord *spawn_univern_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_univern_slot_g(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ObjectNodeHeader *node;
     ObjectPosition *position;
@@ -449,19 +449,19 @@ void dispatch_univern_actions(ActorRecord *body, ObjectPosition *context, Sprite
             }
         }
 
-        switch ((actor->action_flags & ACTOR_ACTION_CODE_MASK) - 1) {
+        switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
 
-        case TURN_ACTION_ATTACK - 1:
-        case TURN_ACTION_SPECIAL - 1:
+        case TURN_ACTION_ATTACK:
+        case TURN_ACTION_SPECIAL:
             if (try_univern_attack(body, context, sprite, actor) != 0) {
                 return;
             }
             begin_univern_attack(body, context, sprite, actor);
             return;
 
-        case TURN_ACTION_COMBINED_1 - 1:
-        case TURN_ACTION_COMBINED_2 - 1:
-        case TURN_ACTION_COMBINED_3 - 1:
+        case TURN_ACTION_COMBINED_1:
+        case TURN_ACTION_COMBINED_2:
+        case TURN_ACTION_COMBINED_3:
             target_angle = get_rounded_facing_and_rounding_flag(sprite->tile_x, sprite->tile_y, reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
             active_actor = primary_actor_record;
             actor->facing = target_angle;
@@ -473,21 +473,21 @@ void dispatch_univern_actions(ActorRecord *body, ObjectPosition *context, Sprite
             begin_actor_spell_action(body, context, sprite, univern_spell_start_direction_frames, resume_handler);
             return;
 
-        case TURN_ACTION_WAIT - 1:
+        case TURN_ACTION_WAIT:
             update_actor_status_and_mp(actor);
             return;
 
-        case TURN_ACTION_ABILITY_1 - 1:
-        case TURN_ACTION_ABILITY_2 - 1:
-        case TURN_ACTION_ABILITY_3 - 1:
+        case TURN_ACTION_ABILITY_1:
+        case TURN_ACTION_ABILITY_2:
+        case TURN_ACTION_ABILITY_3:
             resume_handler = dispatch_univern_actions;
 
             begin_actor_spell_action(body, context, sprite, univern_spell_start_direction_frames, resume_handler);
             return;
 
-        case TURN_ACTION_UNUSED - 1:
-        case TURN_ACTION_SPECIAL_2 - 1:
-        case TURN_ACTION_MOVE - 1:
+        case TURN_ACTION_UNUSED:
+        case TURN_ACTION_SPECIAL_2:
+        case TURN_ACTION_MOVE:
         default:
             choose_univern_move(body, context, sprite, actor);
             return;
@@ -932,7 +932,7 @@ void finish_univern_tile_move(ActorRecord *body, ObjectPosition *motion, SpriteF
  */
 void finish_univern_linked_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if ((update_linked_actor_motion(body, position, sprite, actor) != 0) && (check_actor_floor_trap(sprite, actor) > 0)) {
-        body->action_callback.address = &dispatch_univern_actions;
+        body->action_callback.handler = dispatch_univern_actions;
     }
 }
 #include "dungeon/monster/univern.h"
@@ -1109,26 +1109,23 @@ void advance_univern_spell_action(ActorRecord *body, ObjectPosition *pos, Sprite
     switch (state_index) {
     case ACTOR_WIND_UP_SPELL_CAST:
         if (ent->flags1C & ACTOR_PLAYER_SIDE) {
-            s32 slot_index;
-
-            slot_index = (ent->action_flags & ACTOR_ACTION_CODE_MASK) - 1;
-            switch (slot_index) {
-            case TURN_ACTION_COMBINED_3 - 1:
+            switch (ent->action_flags & ACTOR_ACTION_CODE_MASK) {
+            case TURN_ACTION_COMBINED_3:
                 use_main_link = 1;
                 /* fall through */
-            case TURN_ACTION_ABILITY_3 - 1:
+            case TURN_ACTION_ABILITY_3:
                 item_slot = &ent->abilities[2];
                 break;
-            case TURN_ACTION_COMBINED_2 - 1:
+            case TURN_ACTION_COMBINED_2:
                 use_main_link = 1;
                 /* fall through */
-            case TURN_ACTION_ABILITY_2 - 1:
+            case TURN_ACTION_ABILITY_2:
                 item_slot = &ent->abilities[1];
                 break;
-            case TURN_ACTION_COMBINED_1 - 1:
+            case TURN_ACTION_COMBINED_1:
                 use_main_link = 1;
                 /* fall through */
-            case TURN_ACTION_ABILITY_1 - 1:
+            case TURN_ACTION_ABILITY_1:
                 item_slot = &ent->abilities[0];
                 break;
             default:
@@ -1170,7 +1167,7 @@ void advance_univern_spell_action(ActorRecord *body, ObjectPosition *pos, Sprite
                 target_entity = NODE_HEADER(target_actor)->sprite;
                 ent->target_tile_x = target_entity->tile_x;
                 ent->target_tile_y = target_entity->tile_y;
-            } else if (item_action_definitions[item_slot->id].kind == SPELL_AIM_TARGET) {
+            } else if (spell_definitions[item_slot->id].kind == SPELL_AIM_TARGET) {
                 if ((target_actor = ent->target) != 0) {
                     target_entity = NODE_HEADER(target_actor)->sprite;
                     ent->target_tile_x = target_entity->tile_x;
@@ -1712,9 +1709,7 @@ void advance_univern_status_action(ActorRecord *action, ObjectPosition *context,
     s32 direction;
 
     saved_context = context;
-#define action action
 #define context saved_context
-#define sprite sprite
 
     state = action->action_phase;
     saved_entity = entity;
@@ -1846,7 +1841,7 @@ void update_univern_parent_motion(ActorRecord *body, ObjectPosition *motion, Spr
  */
 void finish_univern_thrown_travel(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if ((update_thrown_actor_travel(body, position, sprite, actor) != 0) && (check_actor_floor_trap(sprite, actor) > 0)) {
-        body->action_callback.address = &dispatch_univern_actions;
+        body->action_callback.handler = dispatch_univern_actions;
     }
 }
 #include "dungeon/monster/univern.h"

@@ -3,21 +3,13 @@
 
 #include "common.h"
 #include "town/scene/collision.h"
+#include "town/map/variant_data.h"
 
-/* Each loader installs a list at owner +0x10, then resolves the word
- * at +0x0C until the row tag is 0x80. The program that loads these scenes owns both records; only the
- * members named here are read in this source. */
-typedef struct TownSceneListRow {
-    u8 unk_00;
-    u8 tag;
-    u8 pad_02[0xA];
-    s32 key;
-    u8 pad_10[4];
-} TownSceneListRow;
-
+/* Each loader installs a list of spawn entries at owner +0x10 and replaces the index in callback_id by the routine
+ * address, up to the entry with flags 0x80. The program that loads these scenes owns the record. */
 typedef struct TownSceneListOwner {
     u8 pad_00[0x10];
-    TownSceneListRow *rows;
+    TownSpawnEntry *rows;
 } TownSceneListOwner;
 
 struct ObjectPosition;
@@ -35,12 +27,12 @@ void init_scene_node_mode_2(struct SceneCollider *collider, struct ObjectPositio
 
 extern u8 devkit_setup_assert_format[];
 extern u8 devkit_setup_assert_filename[];
-extern TownSceneListRow devkit_setup_scene_list_rows[];
+extern TownSpawnEntry devkit_setup_scene_list_rows[];
 extern s32 devkit_setup_list_entered_flag;
 extern s32 *devkit_setup_row_index_lookup_pointer[];
 extern char devkit_indexed_list_assert_format[];
 extern char devkit_indexed_list_assert_filename[];
-extern TownSceneListRow *devkit_indexed_scene_row_tables[];
+extern TownSpawnEntry *devkit_indexed_scene_row_tables[];
 extern s32 devkit_indexed_list_entered_flag;
 extern s32 *devkit_indexed_row_index_lookup_pointer[];
 extern void *countdown_follow_up_heading_entries[];

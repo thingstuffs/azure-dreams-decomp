@@ -105,7 +105,7 @@ void update_noise_play_flute(ActorRecord *body, ObjectPosition *position, Sprite
             anchor_pos = effect_body->reference_position;
             *effect_mesh = *sprite;
             mesh_flags = effect_mesh->flags;
-            effect_mesh->scale_x = effect_mesh->scale_y = 0x400;
+            effect_mesh->scale_x = effect_mesh->scale_y = ONE / 4;
             effect_mesh->color.c.r = effect_mesh->color.c.g = effect_mesh->color.c.b = COLOR_NEUTRAL_LEVEL;
             effect_mesh->tpage_abr = BLEND_ADD;
             effect_mesh->clut = -CLUT_ROWS(2);

@@ -1,3 +1,4 @@
+#include "shared/actor_status_ids.h"
 #include "shared/sprite_part_command.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/actor.h"
@@ -26,7 +27,7 @@ typedef void (*Callback)(void);
 
 
 /* Creates a Mandara actor, initializes status and tile placement, and prepares sprite image rectangles. */
-ActorRecord *spawn_mandara_in_slot_d(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_mandara_slot_d(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ObjectNodeHeader *created;
     ActorRecord *work = 0;
@@ -73,7 +74,7 @@ ActorRecord *spawn_mandara_in_slot_d(s16 flags, s16 tile_x, s16 tile_y, s16 spaw
                 if (value & 1) {
                     work->flags1C |= ACTOR_ASLEEP;
                     value = generate_random_value();
-                    set_or_clear_actor_status_slot(work, 1, (value & 0x3F) | 0x20);
+                    set_or_clear_actor_status_slot(work, STATUS_SLEEP, (value & 0x3F) | 0x20);
                     monster->frameTable = mandara_slot_d_sleep_direction_frames;
                 }
             }

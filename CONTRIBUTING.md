@@ -40,8 +40,8 @@ explains the rights boundary. Original contributions use the project
 Run from the repository root. These commands need no disc:
 
 ```sh
-python3 tools/source_layout.py path town/func_8008D54C
-python3 tools/source_layout.py ids src/town/scene/copy_words_backward_from_offset.c
+python3 tools/source_layout.py path town/func_800A201C
+python3 tools/source_layout.py ids src/town/shop/item/find_stored_item.c
 python3 tools/evidence.py show town/func_8032F844
 ```
 
@@ -66,8 +66,8 @@ Keep the registered compiler and assembler recipe. With your extracted disc
 and tools available, a candidate check for the example row is:
 
 ```sh
-nice -n 10 python3 tools/verify.py town/func_8008D54C \
-    src/town/scene/copy_words_backward_from_offset.c --gate
+nice -n 10 python3 tools/verify.py town/func_800A201C \
+    src/town/shop/item/find_stored_item.c --gate
 ```
 
 Replace the ID and path for your change. `--gate` requests the additional

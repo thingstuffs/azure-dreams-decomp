@@ -1,3 +1,4 @@
+#include "script_symbols.h"
 #include "town/minigame/snowball.h"
 #include "shared/entity.h"
 #include "common.h"
@@ -14,6 +15,7 @@
 
 
 #include "slus.h"
+#include "script_symbols.h"
 
 /* Initializes the town display objects, panel lines, and image tiles. */
 /* The dispatcher passes four explicit zero arguments. */
@@ -32,7 +34,7 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
 
     root_part = 0;
     SD_Call(0x704);
-    set_resident_bit(0xA5);
+    set_resident_bit(F_minigame_tyu);
     set_packed_2bit_flag(0x3D, 0);
     set_packed_2bit_flag(0x3E, 0);
 
@@ -52,9 +54,9 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
 
         object_part = NODE_BODY(object);
         object_data = object->sprite;
-        object->position->x.v = 0x03A00000;
-        object->position->y.v = 0x01E00000;
-        object->position->z.v = 0x00200000;
+        object->position->x.v = WORLD_UNITS(0x3A0);
+        object->position->y.v = WORLD_UNITS(0x1E0);
+        object->position->z.v = WORLD_UNITS(32);
         object_part->sequence = root_part;
         object_data->scale_x = object_data->scale_y = ONE;
         select_record_entry_and_value(object_data, snowball_actor_jump_animation, 0);
@@ -63,32 +65,35 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
     }
 
     index = 7;
+    /* The starting texts of the scores are stored as one number each: "0" and its end here, a blank and "0" below. For the
+     * text of four bytes, strcpy, memcpy, the copy of a record and a store for each character give other code; for the
+     * text of two bytes, strcpy does. */
     initial_value = 0x30;
     do {
         snowball_round_scores[index] = 0;
-        snowball_round_score_text[index] = initial_value;
+        *(s16 *)snowball_round_score_text[index] = initial_value;
         index--;
     } while (index >= 0);
 
     draw_ptr = &draw;
-    snowball_total_score_text[0] = 0x3020;
+    *(s32 *)snowball_total_score_text = 0x3020;
     draw.panel.x = 0x30;
     draw.panel.y = 0xA0;
     draw.panel.width = 0xE0;
     draw.panel.height = 0x22;
-    draw.panel.blend_mode = 2;
+    draw.panel.blend_mode = BLEND_RATE_SUBTRACT;
     draw.panel.color = 0x404040;
     draw.state = 0;
     draw.timer = 0x10;
     draw.owner = root_part;
-    draw.panel.flags |= 3;
+    draw.panel.flags |= MENU_LINE_SEMI_TRANS | MENU_LINE_HIDDEN;
     create_menu_line_object(fade_delayed_scene_tile_on_completion, draw_ptr);
 
     draw.panel.x = 0x7A;
     draw.panel.y = 0x40;
     draw.panel.width = 0x50;
     draw.panel.height = 0x10;
-    draw.panel.blend_mode = 2;
+    draw.panel.blend_mode = BLEND_RATE_SUBTRACT;
     draw.panel.color = 0;
     draw.state = 0;
     draw.timer = 0x10;
@@ -99,7 +104,7 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
     draw.panel.y = 0xA2;
     draw.panel.width = 1;
     draw.panel.height = 0x1E;
-    draw.panel.blend_mode = 0;
+    draw.panel.blend_mode = BLEND_RATE_HALF;
     draw.panel.color = COLOR_NEUTRAL;
     draw.state = 0;
     draw.owner = root_part;
@@ -117,7 +122,7 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
     tile.color = COLOR_NEUTRAL;
     tile.x = 0x34;
     tile.y = 0xB6;
-    tile.blend_mode = 3;
+    tile.blend_mode = BLEND_RATE_ADD_QUARTER;
     tile.flags = 2;
     tile.clut = CLUT_ID(0, 498);
     tile.state = 0;
@@ -137,7 +142,7 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
 
     tile.x = 0xF4;
     tile.y = 0xB6;
-    tile.text = (u8 *)snowball_total_score_text;
+    tile.text = snowball_total_score_text;
     create_text_sprite_object(tick_summed_scene_value_text, &tile);
 
     tile.x = 0x7E;

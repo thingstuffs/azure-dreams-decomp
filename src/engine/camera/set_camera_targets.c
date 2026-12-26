@@ -14,7 +14,7 @@ void set_camera_targets(s16 *target_position, Vec3s *target_rotation, u16 transi
     s32 angle_delta;
     s32 within_half_turn;
     if (target_position != 0) {
-        initialize_three_component_interpolation(&state->slot[0].work, target_position, transition_param, &state->camera_position.vx);
+        initialize_three_component_interpolation(&state->slot[0].work.interpolation, target_position, transition_param, &state->camera_position.vx);
     }
     if (target_rotation != 0) {
         s32 current_angle_wide_m;
@@ -102,6 +102,6 @@ void set_camera_targets(s16 *target_position, Vec3s *target_rotation, u16 transi
         if (!within_half_turn) {
             target_rotation->z = (current_angle & 0xF000) | (angle_bits & ANGLE_MASK);
         }
-        initialize_three_component_interpolation(&state->slot[2].work, &target_rotation->x, transition_param, &state->camera_rotation.parts.camera_rotation_x);
+        initialize_three_component_interpolation(&state->slot[2].work.interpolation, &target_rotation->x, transition_param, &state->camera_rotation.parts.camera_rotation_x);
     }
 }

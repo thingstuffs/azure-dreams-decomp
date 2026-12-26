@@ -22,6 +22,7 @@ struct ObjectPosition;
 #include "dungeon/effect/camera_follow.h"
 #include "dungeon/level/floor_flags.h"
 #include "shared/action_log_codes.h"
+#include "shared/audio_commands.h"
 
 /* Processes the selected record, checks eligibility, and clears completed state. */
 s16 process_selected_actor_record(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -36,7 +37,7 @@ s16 process_selected_actor_record(ActorRecord *body, ObjectPosition *position, S
                     if (!(g_dungeon_status.flags & TURN_PLAYER_STEP)) {
                         select_nearby_target_and_initialize_slot(NODE_HEADER(body), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
                         raise_entity_level(actor, 1);
-                        play_sound_if_enabled(0x201);
+                        play_sound_if_enabled(AUDIO_LEVEL_UP);
                         if (!(GAME_STATE->log.head.flags & LOG_RESTORE)) {
                             dungeon_music_restart_pending = 1;
                             scene_music_hold = 0;

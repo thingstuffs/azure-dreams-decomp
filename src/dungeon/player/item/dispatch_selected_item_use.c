@@ -21,26 +21,26 @@ s16 dispatch_selected_item_use(PlayerRecord *player, s16 item_id, s16 other_item
     position = NODE_HEADER(player)->position;
     saved_sprite = NODE_HEADER(player)->sprite;
     result = 1;
-    selected_item_record_alias.item = select_item_record_pointer(item_id);
+    selected_item_record_alias.subject.item = select_item_record_pointer(item_id);
     if (other_item_id != 0) {
         selected_item_record_alias.secondary_item = select_item_record_pointer(other_item_id);
     } else {
         selected_item_record_alias.secondary_item = NULL;
     }
-    item_type = selected_item_record_alias.item->kind;
+    item_type = selected_item_record_alias.subject.item->kind;
     switch (item_type) {
     case ITEM_KIND_SWORD:
     case ITEM_KIND_WAND:
         equipment_item = NULL;
-        if (selected_item_record_alias.item != actor->weapon) {
-            equipment_item = selected_item_record_alias.item;
+        if (selected_item_record_alias.subject.item != actor->weapon) {
+            equipment_item = selected_item_record_alias.subject.item;
         }
         equip_item_and_update_status(actor, equipment_item);
         break;
     case ITEM_KIND_SHIELD:
         accessory_item = NULL;
-        if (selected_item_record_alias.item != actor->shield) {
-            accessory_item = selected_item_record_alias.item;
+        if (selected_item_record_alias.subject.item != actor->shield) {
+            accessory_item = selected_item_record_alias.subject.item;
         }
         change_equipped_item_and_notify(actor, accessory_item);
         break;
@@ -58,10 +58,10 @@ s16 dispatch_selected_item_use(PlayerRecord *player, s16 item_id, s16 other_item
     case ITEM_KIND_GOODS:
     case ITEM_KIND_TOWN_ITEM:
     case ITEM_KIND_COIN:
-        result = dispatch_dungeon_category_action(actor, selected_item_record_alias.item, 3, 0);
+        result = dispatch_dungeon_category_action(actor, selected_item_record_alias.subject.item, 3, 0);
         break;
     case ITEM_KIND_EGG:
-        player->held_item = selected_item_record_alias.item;
+        player->held_item = selected_item_record_alias.subject.item;
         begin_target_flagged_action(player, position, saved_sprite, actor);
         break;
     case ITEM_KIND_FAMILIAR:

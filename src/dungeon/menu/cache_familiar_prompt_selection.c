@@ -1,3 +1,4 @@
+#include "script_symbols.h"
 #include "shared/dungeon_item_entries.h"
 #include "dungeon/menu_cache_stats.h"
 #include "dungeon/menu_cache.h"
@@ -139,7 +140,7 @@ void poll_familiar_prompt_input(CachedFamiliarPrompt *prompt)
                 }
                 disable_familiar_prompt_flow_input(prompt->owner);
             }
-        } else if ((held & 0xf000) && prompt->actor_count != 0) {
+        } else if ((held & PAD_DIRECTIONS) && prompt->actor_count != 0) {
             s32 slot;
 
             if (pressed & PAD_DIRECTIONS) {
@@ -155,13 +156,13 @@ void poll_familiar_prompt_input(CachedFamiliarPrompt *prompt)
                     direction = 1;
                 }
             } else if (prompt->repeat_delay >= 9) {
-                if (held & 0x8000) {
+                if (held & PAD_LEFT) {
                     direction = -5;
-                } else if (held & 0x2000) {
+                } else if (held & PAD_RIGHT) {
                     direction = 5;
-                } else if (held & 0x1000) {
+                } else if (held & PAD_UP) {
                     direction = -1;
-                } else if (held & 0x4000) {
+                } else if (held & PAD_DOWN) {
                     direction = 1;
                 }
                 prompt->repeat_delay--;
@@ -198,8 +199,8 @@ void poll_familiar_prompt_input(CachedFamiliarPrompt *prompt)
             prompt->assignment_slot = slot;
         }
     }
-    if (test_resident_bitmap_bit(2)) {
-        clear_resident_bitmap_bit(2);
+    if (test_resident_bitmap_bit(sn_win_sw0)) {
+        clear_resident_bitmap_bit(sn_win_sw0);
         schedule_familiar_prompt_close(prompt->owner);
     }
 }

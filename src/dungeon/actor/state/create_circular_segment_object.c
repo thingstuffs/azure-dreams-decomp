@@ -40,12 +40,12 @@ void create_circular_segment_object(s16 new_state) {
         obj->position->z.w.i = 0x4000;
         mode = GAME_STATE->dungeon_mode_state;
         obj_state = NODE_BODY(obj);
-        if (mode == 0) {
-            if (current_dungeon_floor == 0x28) {
+        if (mode == DUNGEON_MODE_STORY) {
+            if (current_dungeon_floor == DUNGEON_TOP_FLOOR) {
                 obj_state->state = 1;
                 return;
             }
-        } else if (mode == 2) {
+        } else if (mode == DUNGEON_MODE_SECOND_TOWER) {
             obj_state->state = 2;
         }
     }

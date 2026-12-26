@@ -77,7 +77,7 @@ ActorRecord *spawn_baloon(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
                     left = generate_random_value();
                     if (left & 1) {
                         set_or_clear_actor_status_slot(work, STATUS_SLEEP,
-                                      (generate_random_value() & 0x3F) | 0x20);
+                                      NEW_MONSTER_SLEEP_TIME());
                         part_b->frameTable = baloon_frame_set_1;
                     }
                 }

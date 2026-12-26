@@ -12,7 +12,7 @@ void fade_manager_step_black(
     s32 intensity;
 
     intensity = sprite->color.c.b - 0x10;
-    sprite->scale_x -= 0x200;
+    sprite->scale_x -= ONE / 8;
 
     if (intensity < 0) {
         intensity = 0;

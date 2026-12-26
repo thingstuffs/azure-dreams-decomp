@@ -2,10 +2,9 @@
 #include "town/scene.h"
 #include "town/map/variant_data.h"
 
-typedef void (*EntryCallback)(void *);
-
-/* Copy each packed spawn entry, or let its source callback amend the current destination. */
-TownSpawnEntry *populate_and_dispatch_entry_records(TownSpawnEntry *records, void *entries, s32 flags, s32 tag)
+/* Copies each spawn entry and marks the copy as packed. A source entry with `active` set has its routine called with the address of the
+ * output slot, and the next entry is copied into the same slot. */
+TownSpawnEntry *populate_and_dispatch_entry_records(TownSpawnEntry *records, TownSpawnEntry *entries, s32 flags, s32 tag)
 {
     TownSpawnEntry *record;
     TownSpawnEntry *entry;
@@ -34,20 +33,20 @@ TownSpawnEntry *populate_and_dispatch_entry_records(TownSpawnEntry *records, voi
 loop_0:
     copy_words((s32 *)header_or_addr, entry, 5);
     if (record_flags != 0) {
-        record->creation_argument = header_word;
+        record->creation_argument.value = header_word;
     }
     packed_word = tag_bits | 0xC0000000;
     packed_word |= flag_bits & ~packed_word;
     half_bits = (u16)record->callback_id;
     record->callback_id = packed_word | half_bits;
     if (entry->active != 0) {
-        ((EntryCallback)entry->creation_argument)(record);
+        entry->creation_argument.routine(record);
     } else {
         record++;
     }
     entry++;
     header_or_addr = (unsigned long)record;
-    if (entry[-1].flags != 0x80)
+    if (entry[-1].flags != TOWN_SPAWN_LIST_END)
         goto loop_0;
     return record;
 }

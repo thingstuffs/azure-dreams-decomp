@@ -15,7 +15,7 @@ const char *select_item_data(DungeonItemEntry *item, s32 *out_mode)
     const char *item_text;
     u8 kind;
     *out_mode = 0;
-    if (runtime_dispatch_mode_alias[0] != 1) {
+    if (runtime_dispatch_mode_alias[0] != SCENE_CATEGORY_TOWN) {
         if (item->kind == ITEM_KIND_FAMILIAR) {
             item_text = resolve_item_record_slot_value(item)->name;
         }
@@ -23,7 +23,7 @@ const char *select_item_data(DungeonItemEntry *item, s32 *out_mode)
             item_flags = get_item_category_flags(item);
             if (item_flags != 0) {
                 kind = item->kind;
-                if ((((u32) (kind - ITEM_KIND_SWORD)) < 3U) || ((kind == ITEM_KIND_BALL) && ((item_flags & 0x400) == 0))) {
+                if ((((u32) (kind - ITEM_KIND_SWORD)) < 3U) || ((kind == ITEM_KIND_BALL) && ((item_flags & ITEM_NAME_UNKNOWN) == 0))) {
                     item_text =
                         itemCategoryTable[item->kind].records.full[item->subtype].text_04;
                 }

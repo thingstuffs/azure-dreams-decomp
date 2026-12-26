@@ -40,10 +40,10 @@ s32 build_text_glyph_sprites(TextGlyphBody *first_text, struct ObjectPosition *u
                 sprite->height = glyph_rect[3];
                 cursor_x += glyph_rect[2];
                 SetSprt(sprite);
-                if (text->flags & 1) {
+                if (text->flags & TEXT_SEMI_TRANS) {
                     SetSemiTrans(sprite, 1);
                 }
-                if (!(text->flags & 2)) {
+                if (!(text->flags & TEXT_HIDDEN)) {
                     addPrim(&draw_work->draw_buffer->orderTag[0], sprite);
                 }
                 char_index++;
@@ -52,7 +52,7 @@ s32 build_text_glyph_sprites(TextGlyphBody *first_text, struct ObjectPosition *u
         }
         draw_mode = draw_work->draw_buffer->packetCursor;
         draw_work->draw_buffer->packetCursor = draw_mode + 1;
-        SetDrawMode(draw_mode, 0, 0, texture_page = GetTPage(0, text->blend_mode, 0x3C0, 0) & 0xFFFF, 0);
+        SetDrawMode(draw_mode, 0, 0, texture_page = GetTPage(TEXTURE_4BIT, text->blend_mode, 0x3C0, 0) & 0xFFFF, 0);
         addPrim(&draw_work->draw_buffer->orderTag[0], draw_mode);
         next_node = NODE_HEADER(text_record)->chain_next;
         if (next_node == 0)

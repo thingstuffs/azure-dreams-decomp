@@ -32,18 +32,17 @@ void set_no_op_scene_handler(struct TownPlayerRecord *out_ptr, struct ObjectPosi
 
 /* Callback entry points. */
 s32 draw_entry_overlays(void);
-void *read_and_clear_stored_value(void *unused_0, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite,
-                                  struct SpritePartCommand *unused_3, void *unused_4);
+void *read_and_clear_stored_value(void);
 void *store_pending_value_and_get_source(void *unused_0, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite,
-                                         struct SpritePartCommand *part, void *unused_4);
-void dispatch_deferred_callback(s32 callback_first_value, s32 callback_second_value, s32 callback_third_value, s32 unused_value);
+                                         struct SpritePartCommand *part);
+void dispatch_deferred_callback(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 unused_value);
 void dispatch_state_callback_by_mode(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 unused);
 void forward_player_state_update(TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void forward_state_callback_dispatch(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 mode);
 void no_op_scene_callback_b(void);
 /* The deferred player action: installed by the item and interaction states, run with the player body,
- * its position and sprite (dispatch_state_callback_by_mode) or three words (dispatch_deferred_callback). */
-extern void (*town_player_action_callback)();
+ * its position and sprite (dispatch_state_callback_by_mode, dispatch_deferred_callback). */
+extern void (*town_player_action_callback)(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 /* An action routine installed in the player body; no C definition yet. */
 void update_threshold_object_with_interaction();
 
@@ -141,7 +140,7 @@ void run_action_with_idle_fallback(struct TownPlayerRecord *player, ObjectPositi
 
 void update_countdown_and_fallback(struct TownPlayerRecord *player, ObjectPosition *position, struct SpriteFrameState *sprite);
 
-void dispatch_fallback_request(struct TownPlayerRecord *request, ObjectPosition *position, SpriteFrameState *sprite, s32 check_param);
+void dispatch_fallback_request(struct TownPlayerRecord *request, ObjectPosition *position, SpriteFrameState *sprite);
 void invoke_object_state_callback(struct TownPlayerRecord *player, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 void initialize_record_and_select_active_data(struct TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite);

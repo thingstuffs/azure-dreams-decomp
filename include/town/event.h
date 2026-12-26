@@ -44,7 +44,7 @@ s32 check_slot_threshold_or_fallback(s32 slot);
 s32 classify_item_check_result(s32 input);
 s32 classify_listed_entry_type(struct DungeonItemEntry *item);
 s32 filter_entry_by_kind(s32 unused, struct DungeonItemEntry *item);
-u8 *get_group_record_table_entry(s32 group_id, struct DungeonItemEntry *item);
+u8 *get_group_record_table_entry(s32 person_id, struct DungeonItemEntry *item);
 void increment_query_group_count_capped_at_three(s32 entry_index);
 s32 is_expected_movie_state(void);
 s32 test_nico_kenkatyu(void);

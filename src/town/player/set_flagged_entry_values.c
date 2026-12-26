@@ -12,10 +12,10 @@ void set_flagged_entry_values(SpritePartCommand **recordLists, SpritePartCallbac
         entryIndex = 0;
         do {
             /* BYTES: the callback flag is tested in the whole first word; tested as the member it is loaded as a byte. */
-            if (*(u32 *)&(*recordLists)[entryIndex].flags & 0x20) {
+            if (*(u32 *)&(*recordLists)[entryIndex].flags & SPRITE_PART_CALLBACK) {
                 (*recordLists)[entryIndex].data.callback = callback;
             }
-            isLastRecord = (*recordLists)[entryIndex].flags & 0x80;
+            isLastRecord = (*recordLists)[entryIndex].flags & SPRITE_PART_LAST;
             entryIndex++;
         } while (!isLastRecord);
         recordLists++;

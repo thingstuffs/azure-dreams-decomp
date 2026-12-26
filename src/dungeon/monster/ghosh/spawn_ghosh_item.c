@@ -1,3 +1,4 @@
+#include "shared/item_ids.h"
 #include "shared/object_node.h"
 #include "dungeon/monster/ghosh.h"
 #include "shared/entity.h"
@@ -60,8 +61,8 @@ void spawn_ghosh_item(void)
         object_state->tile_y = source_pos->y.w.i / TILE_SIZE;
         render_part->color.c.r = render_part->color.c.g = render_part->color.c.b = COLOR_NEUTRAL_LEVEL;
         render_part->source = &ghosh_dropped_item_sprite_source;
-        object_state->item_subtype = 0xF;
-        object_state->item_kind = 1;
+        object_state->item_subtype = ITEM_MEDICINAL_HERB_MAX_HP;
+        object_state->item_kind = ITEM_KIND_HERB;
         object_state->item_amount = 0;
         object_state->item_flags = 0;
     }

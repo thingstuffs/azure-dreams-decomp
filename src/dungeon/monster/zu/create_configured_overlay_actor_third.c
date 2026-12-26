@@ -25,7 +25,7 @@
 
 /* Spawn this overlay's 0x112 object: put it at the given tile and height, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or, with all flags clear, put it to sleep half of the time unless it resists sleep), and run the two setup calls. */
 /* Creates Zu with default frames at zu_slot_e_direction_frames, applies spawn flags, and attempts valid tile placement. */
-ActorRecord *create_configured_overlay_actor_third(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_zu_slot_e(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ActorRecord *work = 0;
@@ -73,7 +73,7 @@ ActorRecord *create_configured_overlay_actor_third(s16 flags, s16 tile_x, s16 ti
                     if (left & 1) {
                         work->flags1C |= ACTOR_ASLEEP;
                         set_or_clear_actor_status_slot(work, STATUS_SLEEP,
-                                      (generate_random_value() & 0x3F) | 0x20);
+                                      NEW_MONSTER_SLEEP_TIME());
                         part_b->frameTable = zu_slot_e_sleep_direction_frames;
                     }
                 }

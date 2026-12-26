@@ -4,13 +4,13 @@
 
 
 
-/* Return 1 if any slot is active, or 3 if all slots are finished. */
+/* Tells whether a track of the sequence still plays or all have ended. */
 s32 get_sequence_play_state(void) {
     u32 i;
     for (i = 0; i < audio_sequence_track_count; i++) {
         if (audio_sequence_tracks[i].track_finished == 0) {
-            return 1;
+            return SEQUENCE_SLOT_PLAYS;
         }
     }
-    return 3;
+    return SEQUENCE_SLOT_ENDED;
 }

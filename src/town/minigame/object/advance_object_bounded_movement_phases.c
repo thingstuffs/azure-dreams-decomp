@@ -15,35 +15,35 @@ void advance_object_bounded_movement_phases(BoundedMovementObject *object, Objec
         object->movement_state = linked_state;
     switch (object->movement_state) {
     case 1:
-        position->y.v += 0x40000;
+        position->y.v += WORLD_UNITS(4);
         if (position->y.v > 0x023FFFFF) {
-            position->y.v = 0x02400000;
+            position->y.v = WORLD_UNITS(0x240);
             object->movement_state++;
             return;
         }
         return;
 
     case 2:
-        position->x.v += 0x40000;
-        if (position->x.v == 0x10000000) {
+        position->x.v += WORLD_UNITS(4);
+        if (position->x.v == WORLD_UNITS(0x1000)) {
             if ((GAME_STATE->town_money % 1000U) == 777U) {
-                event_pos.x.v = 0x0FA00000;
+                event_pos.x.v = WORLD_UNITS(0xFA0);
                 event_pos.y.v = position->y.v;
-                event_pos.z.v = -0x80000;
+                event_pos.z.v = WORLD_UNITS(-8);
                 create_directional_sprite_effect(&event_pos, 0x200);
             }
         }
         if (position->x.v > 0x105FFFFF) {
-            position->x.v = 0x10600000;
+            position->x.v = WORLD_UNITS(0x1060);
             object->movement_state = 0;
             return;
         }
         return;
 
     case 3:
-        position->x.v += -0x40000;
-        if (position->x.v <= 0x0FA00000) {
-            position->x.v = 0x0FA00000;
+        position->x.v += WORLD_UNITS(-4);
+        if (position->x.v <= WORLD_UNITS(0xFA0)) {
+            position->x.v = WORLD_UNITS(0xFA0);
         } else {
             return;
         }
@@ -51,10 +51,10 @@ void advance_object_bounded_movement_phases(BoundedMovementObject *object, Objec
         return;
 
     case 4:
-        position->y.v += -0x40000;
-        if (position->y.v > 0x02300000)
+        position->y.v += WORLD_UNITS(-4);
+        if (position->y.v > WORLD_UNITS(0x230))
             return;
-        position->y.v = 0x02300000;
+        position->y.v = WORLD_UNITS(0x230);
         object->movement_state = 0;
         return;
     case 0:

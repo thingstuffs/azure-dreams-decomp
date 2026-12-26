@@ -22,6 +22,7 @@
 #include "dungeon/level/movement_limits.h"
 #include "shared/direction.h"
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "shared/actor_property_flags.h"
 extern s32 D_800C9034();
 
 
@@ -42,7 +43,7 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
     s32 delta_x;
     s32 delta_y;
     s32 target_x;
-    struct SpriteAttachmentEntry *transform_result;
+    struct SpritePartCommand *transform_result;
     s32 tile_component;
     s32 probe_y;
     ActorRecord *target_actor;
@@ -63,7 +64,7 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
         func_80026548(&effect_in->transform, sprite->frame_entry);
         switch (effect_in->phase) {
         case 0:
-            motion->z.v += -0x10000;
+            motion->z.v += WORLD_UNITS(-1);
             brightness = sprite->color.c.r;
             next_brightness = brightness + ((COLOR_NEUTRAL_LEVEL - brightness) / effect_in->ticks_left);
             sprite->color.c.r = next_brightness;
@@ -120,7 +121,7 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
                     effect_in->ground_height - 0x20, effect_in->direction << DIRECTION_SHIFT) != 0
                     || (steps_left = effect_in->steps_left - 1,
                         effect_in->steps_left = steps_left, steps_left <= 0)) {
-                    effect_in->phase = 0x10;
+                    effect_in->phase = LINKED_CHAIN_FADE;
                     motion->velocity_x.w.i =
                         dir_step_x[effect_in->direction] * 8;
                     motion->velocity_y.w.i =
@@ -154,7 +155,7 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
                 target_actor = find_eligible_entry_at_coordinates(dungeon_actor_ring_anchor, (u16) effect_in->tile_x,
                     (u16) effect_in->tile_y);
                 if (target_actor != 0) {
-                    apply_attack_power_and_element_effects(target_actor, 0xC, linked_effect_chain_attack_option, 9,
+                    apply_attack_power_and_element_effects(target_actor, 0xC, linked_effect_chain_attack_option, ACTOR_ELEMENT_FIRE | HIT_NOT_REFLECTED,
                         effect_in->direction << DIRECTION_SHIFT, linked_effect_chain_attack_event[0], 5);
                 }
             }

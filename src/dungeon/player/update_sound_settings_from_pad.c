@@ -1,3 +1,4 @@
+#include "script_symbols.h"
 #include "common.h"
 #include "shared/game_state.h"
 #include "shared/dungeon_floor.h"
@@ -20,6 +21,7 @@
 #include "dungeon/player/action_handlers_data.h"
 #include "dungeon/level/floor_flags.h"
 #include "shared/action_log_codes.h"
+#include "script_symbols.h"
 /* Config-screen input step: apply the pad's sound-setting changes and report whether input is still accepted. */
 s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_motion,
     SpriteFrameState *unused_sprite, ActorRecord *unused_actor)
@@ -90,7 +92,7 @@ s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_mo
                 advance_wrapped_cycle_index();
             }
         }
-        if (test_resident_bit(0xA2) != 0) {
+        if (test_resident_bit(F_end_ending) != 0) {
             if (base->pressed_buttons & PAD_SECOND(PAD_L1 | PAD_R1)) {
                 animation_tick_scale = 1;
             }

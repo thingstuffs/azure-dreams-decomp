@@ -51,7 +51,7 @@ s32 fix_monster_fusion_appearance(ActorRecord *entity, DungeonItemEntry *item, s
             if (!(entity->status_flags & TALENT_KEEPS_APPEARANCE)) {
                 if (entity->carried_item.kind == 0) {
                     if (feed_actor_restore_mp(entity,
-                            (entity_action_selectors[entity->species] >> 6) & 3,
+                            (entity_action_selectors[entity->species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK,
                             0) == 0) {
                         place_actor_item(entity, item);
                         return 1;

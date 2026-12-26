@@ -1,12 +1,13 @@
 /* Run the operation selected by the global mode. */
+#include "shared/town_person_ids.h"
 #include "town/scene/global_mode_dispatch_g00734.h"
 #include "town/scene.h"
 
 /* Processes the selected entry for event eight, then runs the completion callback. */
-s32 select_mode_response_and_mark_entry(s32 unused_context, s32 unused_arg, s32 event_kind) {
+s32 select_mode_response_and_mark_entry(s32 unused_context, s32 unused_arg, s32 person_id) {
     s32 result = 0;
 
-    if (event_kind == 8) {
+    if (person_id == TOWN_PERSON_PATTY) {
         result = select_fallback_when_below_threshold(restaurant_marked_mode_response_pointers[scene_dispatch_mode_index]);
     }
     func_80018570();

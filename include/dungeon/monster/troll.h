@@ -64,12 +64,10 @@ struct SpriteFrameState;
 
 void select_kind_display_entry(ActorRecord *body, ObjectPosition *position, SpriteFrameState *display_arg, ActorRecord *actor);
 
-/* carried_item.subtype of a troll: the item id of its sword. The level at creation picks one; an item equipped later replaces it. */
-enum TrollSword {
-    TROLL_SWORD_THIRD = 0xD, /* of a troll created at level 13 or above; accuracy 0x78, attack bonus 8 */
-    TROLL_SWORD_FIRST = 0xE, /* of a troll created below level 10, or on the side of the player without being a party member; accuracy 0x70, attack bonus 2 */
-    TROLL_SWORD_SECOND = 0xF, /* of a troll created at level 10 to 12; accuracy 0x74, attack bonus 1; strikes up to 10 tiles away */
-};
+/* carried_item.subtype of a troll is the id of its weapon (SwordId). The level at creation picks one; one equipped later replaces it.
+ * ITEM_HAMMER: created below level 10, or on the side of the player without being a party member; accuracy 0x70, attack bonus 2.
+ * ITEM_BOW_GUN: created at level 10 to 12; accuracy 0x74, attack bonus 1; strikes up to 10 tiles away.
+ * ITEM_TROLL_SWORD: created at level 13 or above; accuracy 0x78, attack bonus 8. */
 
 /* ActorRecord.action_phase of the attack. */
 enum TrollAttackPhase {

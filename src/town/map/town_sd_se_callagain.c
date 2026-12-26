@@ -5,7 +5,7 @@
 #include "town/map.h"
 #include "town/map/sound_selection_g00648.h"
 
-/* town_sd_se_callagain: replay the selected town entry's effect and sound when the town state is 12. */
+/* town_sd_se_callagain: replay the selected town entry's effect and sound in SCENE_PLACE. */
 s32 town_sd_se_callagain(void) {
     MapRuntimeState *town_state;
     s32 entry_index;
@@ -15,7 +15,7 @@ s32 town_sd_se_callagain(void) {
     town_state = &map_runtime_state;
     entry_index = find_sound_entry_or_terminator_index(town_state->map_index);
     reset_audio_command_state();
-    if (town_state->scene_selector == 12) {
+    if (town_state->scene_selector == SCENE_PLACE) {
         entries = map_sound_settings;
         entry = &entries[entry_index];
         if (entry->sound_effect_bank != -1) {

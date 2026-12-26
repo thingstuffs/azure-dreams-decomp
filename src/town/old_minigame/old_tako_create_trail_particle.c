@@ -16,7 +16,7 @@ void old_tako_create_trail_particle(ObjectPosition *source_motion) {
     ObjectPosition *motion;
     ObjectNodeHeader *slot;
 
-    slot = allocate_flagged_object_node_800373DC(0x136);
+    slot = allocate_flagged_object_node_800373DC(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (slot != 0) {
         slot->update_callback = old_tako_move_particle_until_animation_ends;
         register_node_8003BC18(slot, project_sprite_chain_8003C558);

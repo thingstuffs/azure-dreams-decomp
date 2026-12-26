@@ -42,7 +42,8 @@ enum ActorValuePopupLabel {
 /* Body created for the player tile actor's fading primitive callback. */
 typedef struct SourceLinkedFadeEffectBody {
     /* PAD: Bytes 0x00-0x95, 0x98-0xA7, 0xAC-0xB3 keep the body layout.
-     * Nothing uses them after the node is cleared. Observed in a running object. */
+     * Nothing uses them after the node is cleared. Observed from creation to removal with copy_position set; the object that
+     * follows its source node was observed in part of its life. */
     u8 pad_00[0x96];
     s16 fade_steps_left;
     u8 pad_98[0x10];
@@ -99,8 +100,8 @@ void update_oriented_offset_effect_position(PayloadObjectBody *body, ObjectPosit
 struct Other;
 s32 prepare_quarter_damage_return(ActorRecord *target, ActorRecord *source);
 s32 draw_linked_segment_aligned_quads(void *initial_state, struct ObjectPosition *position, SpriteFrameState *sprite);
-s16 select_nearby_target_and_initialize_slot(void *tracked_object, ObjectPosition *target, s32 target_id, s32 slot_value);
-void setup_object_within_planar_range(void *object, s32 x, s32 y, s32 height, s32 mode, s32 settings);
+s16 select_nearby_target_and_initialize_slot(struct ObjectNodeHeader *tracked_object, ObjectPosition *target, s32 target_id, s32 slot_value);
+void setup_object_within_planar_range(struct ObjectNodeHeader *object, s32 x, s32 y, s32 height, s32 mode, s32 settings);
 
 struct ObjectNodeHeader;
 struct DungeonItemEntry;
@@ -111,10 +112,10 @@ void transform_mesh_and_append_draw_packets(struct OrbitingTeleportEffectBody *b
 s32 apply_camera_offset_and_select_target(ObjectNodeHeader *object, struct ObjectPosition *source_pos, s32 helper_arg, s32 slot_value);
 
 void add_ground_item_value_at_tile(s16 x, s16 y, s16 amount);
-void * create_dual_grid_trap_effect(s32 center_x, s32 center_y, s16 unused_value, ActorRecord *unused_actor, s32 reverse_offset);
-void create_five_part_target_effect(u16 x, u16 y, s16 z);
-void *create_owned_tile_center_effect(s16 tile_x, u16 tile_y, s16 height, struct ActorRecord *owner);
-void *create_tile_center_quad_effect(s16 tile_x, s16 tile_y, s16 z, s16 tail_value, s16 render_mode, u16 tail_config);
+void * create_uneven_ground_trap(s32 center_x, s32 center_y, s16 unused_value, ActorRecord *unused_actor, s32 reverse_offset);
+void create_bomb_trap_explosion(u16 x, u16 y, s16 z);
+void *create_go_up_trap_effect(s16 tile_x, u16 tile_y, s16 height, struct ActorRecord *owner);
+void *create_bomb_trap_ray(s16 tile_x, s16 tile_y, s16 z, s16 tail_value, s16 render_mode, u16 tail_config);
 struct DampedParticleBurstBody;
 void damp_effect_motion_and_fade(struct DampedParticleBurstBody *body, ObjectPosition *motion, SpriteFrameState *primitive);
 struct FloorCollapseWork;
@@ -125,7 +126,7 @@ void mark_all_actors_with_high_flag(void);
 s32 apply_frog_status_if_eligible(ActorRecord *entity, s8 action_arg);
 void set_ground_item_value_at_tile(s16 x, s16 y, s16 ground_height);
 void spawn_vertical_particle_burst(s16 x, s16 y, s16 z, s32 sprite_id, s16 play_sound);
-s32 take_map_item_slot(ActorRecord *actor, s16 slot);
+s32 spring_bomb_trap(ActorRecord *actor, s16 slot);
 void update_target_tracking_and_transition(struct ViewSlotWork *tracker);
 
 struct ActorValuePopupBody;
@@ -134,7 +135,7 @@ void update_attached_fading_effect(struct ActorValuePopupBody *effect, ObjectPos
 
 struct OrbitRingSpell;
 struct ObjectPosition;
-void update_orbit_ring_spell(struct OrbitRingSpell *spell, struct ObjectPosition *motion, SpriteFrameState *sprite);
+void update_deaheal_spell(struct OrbitRingSpell *spell, struct ObjectPosition *motion, SpriteFrameState *sprite);
 /* The callback at 0x80024714 reads only its first argument. */
 struct GrowingTargetRipple;
 s32 draw_rippled_screen_strips(struct GrowingTargetRipple *ripple);
@@ -155,7 +156,7 @@ s32 choose_random_sign(void);
 
 struct TravelingSpellBody;
 struct SpriteFrameState;
-void update_pulsing_bolt_spell(struct TravelingSpellBody *spell, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void update_lesleep_spell(struct TravelingSpellBody *spell, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* The action table forwards the same actor as the first and last arguments. */
 void advance_actor_removal_callback(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);

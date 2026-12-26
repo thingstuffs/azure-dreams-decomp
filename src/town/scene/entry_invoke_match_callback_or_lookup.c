@@ -6,6 +6,6 @@
 /* The scene image's two entry records (include/shared/town_scene_image.h); the entry
  * functions are this image's own code at its 0x80016000 load base. */
 const TownSceneEntry scene_image_entry_records[2] __attribute__((aligned(4))) = {
-    { 0x4C070707, init_runtime_pointers_from_shared_buffer, 0x1 },
-    { 0x4C070707, dispatch_flag_test_state, 0x10F48 },
+    { TOWN_SCENE_CALL, init_runtime_pointers_from_shared_buffer, SCRIPT_OP_END_MESSAGE },
+    { TOWN_SCENE_CALL, dispatch_flag_test_state, SCRIPT_BYTES(SCRIPT_OP_JUMP_TO_VARIABLE, 15, SCRIPT_OP_END_MESSAGE, 0) },
 };

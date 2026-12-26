@@ -20,12 +20,10 @@ void *create_moving_fading_particle(ObjectPosition *origin, s16 angle, s16 radiu
     s16 height;
     s16 limit;
     s16 slot_index;
-    RotatingQuadVertex *position_slot;
-    RotatingQuadVertex *position_table;
     ObjectPosition *positions;
     ObjectNodeHeader *object;
-    RotatingQuadVertex *paired_slot;
     GradientLineParticleBody *object_data;
+    u32 *color;
 
     object = allocate_list_node(NODE_SPRITE | NODE_EVICTABLE, allocation_head);
     if (object != 0) {
@@ -42,8 +40,10 @@ void *create_moving_fading_particle(ObjectPosition *origin, s16 angle, s16 radiu
         positions->velocity_x.w.i = origin->x.w.i;
         positions->velocity_y.w.i = origin->y.w.i;
         positions->velocity_z.w.i = origin->z.w.i;
-        object_data = (void *) 0x40E020;
-        (*(void **)((u8 *)(object->sprite) + 0xC)) = object_data;
+        color = &object->sprite->color.word;
+        /* BYTES: The packed color and the body share one local; separate locals change the registers. */
+        object_data = (void *)0x40E020;
+        *color = (u32)object_data;
         slot_index = particle_quad_count;
         object_data = NODE_BODY(object);
         object_data->angle = angle;
@@ -51,12 +51,9 @@ void *create_moving_fading_particle(ObjectPosition *origin, s16 angle, s16 radiu
         object_data->radius = radius;
         object_data->slot = slot_index;
         if (slot_index < 0x71) {
-            position_table = particle_quad_vertices;
-            position_slot = &position_table[slot_index];
-            paired_slot = &position_table[(u32)(slot_index + 16)];
-            paired_slot->xy.parts.x = position_slot->xy.parts.x = positions->velocity_x.w.i;
-            paired_slot->xy.parts.y = position_slot->xy.parts.y = positions->velocity_y.w.i;
-            paired_slot->z = position_slot->z = positions->velocity_z.w.i;
+            particle_quad_vertices[slot_index + 16].xy.parts.x = particle_quad_vertices[slot_index].xy.parts.x = positions->velocity_x.w.i;
+            particle_quad_vertices[slot_index + 16].xy.parts.y = particle_quad_vertices[slot_index].xy.parts.y = positions->velocity_y.w.i;
+            particle_quad_vertices[slot_index + 16].z = particle_quad_vertices[slot_index].z = positions->velocity_z.w.i;
             particle_quad_count = slot_index + 1;
         }
     }

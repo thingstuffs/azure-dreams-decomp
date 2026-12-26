@@ -13,7 +13,7 @@ s32 is_player_in_target_region(void) {
     s32 x;
     s32 y;
 
-    town_scene_root->services->callback_248(1);
+    town_scene_root->services->player_now_pos_get(1);
 
     position = town_scene_root->position;
     x = position->x;

@@ -28,7 +28,7 @@
 #include "dungeon/system.h"
 #include "dungeon/effect/screen.h"
 
-TintParticleSequenceCallback const dungeon_1960800_entry = advance_actor_tint_particle_sequence;
+TintParticleSequenceCallback const dungeon_1960800_entry = update_flay_finger_spell;
 const RectTable high_particle_texture_rects = {{{832,320,64,64},{832,384,64,64},{832,448,64,64},{896,256,64,64},{896,320,64,64},{896,384,64,64},{896,448,64,64},{832,256,64,64}}};
 
 /* Advance the effect fade and mark it finished when its countdown expires. */
@@ -180,26 +180,26 @@ s32 draw_brightness_scaled_point_chain(PointRecord *first_point, ObjectPosition 
         scratch->position.vy = position->y.w.i;
         scratch->position.vz = position->z.w.i;
         scratch->packet_cursor = tile + 1;
-        scratch->sort_depth = RotTransPers(&scratch->position, &tile->data,
+        scratch->sort_depth = RotTransPers(&scratch->position, &tile->xy,
                                        &scratch->depth_cue, &scratch->gte_flag);
 
-        if (scratch->sort_depth < 0x1E0U) {
-            *(u32 *)&tile->r = point->color;
+        if (scratch->sort_depth < GPU_ORDER_DEPTH_LIMIT) {
+            tile->color.word = point->color;
 
-            tile->r = tile->r * point->brightness / 128;
+            tile->color.c.r = tile->color.c.r * point->brightness / 128;
 
-            tile->g = tile->g * point->brightness / 128;
+            tile->color.c.g = tile->color.c.g * point->brightness / 128;
 
-            color_value = tile->b * point->brightness;
-            tile->b = (color_value / 128);
+            color_value = tile->color.c.b * point->brightness;
+            tile->color.c.b = (color_value / 128);
 
-            setlen(tile, 2);
-            tile->code = 0x6A;
+            setlen(tile, GPU_TILE_1_LENGTH);
+            tile->color.c.code = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
             addPrim(&scratch->ordering_table[scratch->sort_depth], tile);
 
             draw_mode = scratch->packet_cursor;
             scratch->packet_cursor = draw_mode + 1;
-            draw_page = GetTPage(0, 1, 0, 0);
+            draw_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0);
             SetDrawMode(draw_mode, 0, 0, draw_page, 0);
 
             addPrim(&scratch->ordering_table[scratch->sort_depth], draw_mode);
@@ -223,7 +223,7 @@ s32 draw_brightness_scaled_point_chain(PointRecord *first_point, ObjectPosition 
 /* Fade the point as it falls and remove it when its brightness runs out. */
 void lower_timed_effect_position(PointRecord *point, ObjectPosition *position)
 {
-    position->z.v -= 0x18000;
+    position->z.v -= WORLD_UNITS(3) / 2;
     tint_particle_effect_updated = 1;
     point->brightness -= 8;
     if (point->brightness <= 0) {
@@ -354,7 +354,7 @@ enum TintParticlesPhase {
 };
 
 /* Updates a dungeon effect, spawning particles and fading the actor model through its states. */
-void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPosition *effect_pos, SpriteFrameState *effect_data)
+void update_flay_finger_spell(TintParticleSequence *effect, ObjectPosition *effect_pos, SpriteFrameState *effect_data)
 {
     ObjectPosition *position = effect_pos;
     SpriteFrameState *effect_context = effect_data;
@@ -403,7 +403,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
 
     /* fallthrough */
     case TINT_PARTICLES_WAIT_RELEASE:
-        if ((*effect->spell.context & 0x80) == 0) {
+        if ((*effect->spell.context & ACTION_SPELL_RELEASED) == 0) {
             return;
         }
         init_object = &effect->spell;
@@ -443,7 +443,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
             effect->spell.phase++;
         }
         if (effect->timer == 0x13) {
-            if (read_sound_mode_blocking_status(4) != 2) {
+            if (read_sound_mode_blocking_status(SOUND_KIND_STREAM) != SOUND_STATUS_PAUSED) {
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
             } else {
                 play_sound_if_enabled(AUDIO_RESUME_CD);

@@ -16,6 +16,7 @@
 
 #include "dungeon/data.h"
 #include "dungeon/effect/mesh.h"
+#include "shared/direction.h"
 
 /* Spawn an effect offset from the source with randomized directional velocity. */
 void spawn_randomized_directional_effect(ObjectNodeHeader *parent, short angle, int effect_value, int unused_particle_value)
@@ -37,7 +38,7 @@ void spawn_randomized_directional_effect(ObjectNodeHeader *parent, short angle, 
             parent->position->y.w.i;
         effect->position->z.w.i =
             parent->position->z.w.i - 0x14;
-        direction = &actor_direction_step_pairs[(angle >> 9) & 7];
+        direction = &actor_direction_step_pairs[FACING_DIRECTION(angle)];
         pos_x = effect->position;
         pos_x->x.w.i += direction->x * 0x10;
         pos_y = effect->position;

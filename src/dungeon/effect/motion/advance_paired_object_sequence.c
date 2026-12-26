@@ -24,6 +24,7 @@
 #include "engine/cd_commands.h"
 #include "shared/actor_property_flags.h"
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "shared/disc_layout.h"
 
 
 /* ActorRecord.action_phase of PLAYER_STATE_FUSE_FAMILIARS. */
@@ -67,14 +68,14 @@ void advance_paired_object_sequence(ActorRecord *body, ObjectPosition *position,
             body->action_phase = PLAYER_FUSION_FINISH;
             return;
         }
-        sound_set_cd_cue_parameters(0, cd_cue_base, 0, 0x1000530);
+        sound_set_cd_cue_parameters(0, cd_cue_base, TOWER_SOUND_FUSION_FROM, TOWER_SOUND_FUSION_TO);
         Control_CD(CdlSeekL, read_stream_cue_start_offset(), 0);
         body->action_phase++;
         return;
 
     case PLAYER_FUSION_TURN:
     {
-        if (VIEW_DIRECTION(actor->facing) == 2) {
+        if (VIEW_DIRECTION(actor->facing) == VIEW_DIRECTION_FRONT) {
             sprite->frameTable = player_facing_camera_direction_frames;
             set_sprite_animation_frame(sprite, player_facing_camera_direction_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
             body->action_phase++;
@@ -123,7 +124,7 @@ void advance_paired_object_sequence(ActorRecord *body, ObjectPosition *position,
             child_position->y.w.i += (((sprite->tile_y + dir_step_y[table_index_m]) << TILE_SHIFT) + TILE_SIZE / 2 - child_position->y.w.i) / body->action_timer;
             child_position->z.w.i += (position->z.w.i - child_position->z.w.i) / body->action_timer;
 
-            if (VIEW_DIRECTION(familiar->facing) != 2) {
+            if (VIEW_DIRECTION(familiar->facing) != VIEW_DIRECTION_FRONT) {
                 familiar->facing += ANGLE_STEP;
             }
         }
@@ -132,7 +133,7 @@ void advance_paired_object_sequence(ActorRecord *body, ObjectPosition *position,
             return;
         }
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-        tint->word = 0x2C202020;
+        tint->word = GPU_COLOR_WORD(GPU_POLY_FT4, 0x202020);
         for (object_index_m = 0; object_index_m < 2; object_index_m++) {
             s32 table_index;
             s32 x;
@@ -203,7 +204,7 @@ void advance_paired_object_sequence(ActorRecord *body, ObjectPosition *position,
             return;
         }
         message_id = get_unused_text_buffer();
-        message_text = write_text_byte_and_advance(8, message_id);
+        message_text = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_id);
         message_text = append_entity_display_text(body->tail.player.familiars[0], message_text);
         message_text = expand_text_control_codes(paired_sequence_link_text, message_text);
         message_text = append_entity_display_text(body->tail.player.familiars[1], message_text);
@@ -243,7 +244,7 @@ void advance_paired_object_sequence(ActorRecord *body, ObjectPosition *position,
             body->action_timer = 38;
             body->action_phase++;
         } else {
-            message_text = write_text_byte_and_advance(10, message_text);
+            message_text = write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, message_text);
             message_text = expand_text_control_codes(paired_sequence_second_line_text, message_text);
             body->action_timer = 32;
             body->action_phase += PLAYER_FUSION_PAUSE - PLAYER_FUSION_CHOOSE_RESULT;
@@ -290,7 +291,7 @@ void advance_paired_object_sequence(ActorRecord *body, ObjectPosition *position,
             message_text = expand_text_control_codes(fusion_period, message_text);
             message_text = write_status_prefix_bytes(message_text);
             message_text = clear_byte_and_advance(message_text);
-            message_text = write_text_byte_and_advance(17, message_text);
+            message_text = write_text_byte_and_advance(SCRIPT_OP_WAIT_BUTTON, message_text);
             display_text_with_fullwidth_adjustment(message_id);
             familiar = merge_creature_abilities_and_state(body->tail.player.familiars[0],
                 body->tail.player.familiars[1], 0);
@@ -375,7 +376,7 @@ update_familiar_slot:
         if (body->action_timer > 0) {
             return;
         }
-        tint->word = 0x2C808080;
+        tint->word = GPU_COLOR_WORD(GPU_POLY_FT4, 0x808080);
         for (object_index_m = 0; object_index_m < 2; object_index_m++) {
             familiar = body->tail.player.familiars[object_index_m];
             if (familiar != 0) {

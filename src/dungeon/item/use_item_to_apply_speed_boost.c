@@ -32,7 +32,7 @@ s32 use_item_to_apply_speed_boost(ActorRecord *entity, DungeonItemEntry *event_i
     }
     if ((u32)entity < KSEG1_BASE) {
         display_item_status_message(entity, event_id, event_param);
-        if (feed_actor_restore_mp(entity, (entity_action_selectors[entity->species] >> 6) & 3, 0) == 0) {
+        if (feed_actor_restore_mp(entity, (entity_action_selectors[entity->species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
             place_actor_item(entity, event_id);
             return 1;
         }

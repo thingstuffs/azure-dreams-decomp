@@ -4,7 +4,7 @@
 
 /* Builds the menu drawing and assigns screen positions and sources to its four entries. */
 void initialize_menu_item_positions(CardDevSlotDetails *panel) {
-    CardShadedPanelPackets *storage = &panel->border_packets;
+    CommandSlot *storage = panel->border_packets.slots;
     CardDevMenuEntry *item;
     card_background_build_border_packets(storage, 0xF8, 0x48);
     item = panel->entries[3];

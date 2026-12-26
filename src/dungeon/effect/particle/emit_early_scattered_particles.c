@@ -4,6 +4,8 @@
 #include "dungeon/effect/head_bank_imports.h"
 #include "dungeon/data.h"
 #include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
+#include "shared/object_node.h"
 
 /* Emit scattered particles during the first 19 ticks and mark the entity expired when its timer ends. */
 void emit_early_scattered_particles(TimedParticleEmitter *self, ObjectPosition *origin, SpriteFrameState *sprite) {
@@ -18,7 +20,7 @@ void emit_early_scattered_particles(TimedParticleEmitter *self, ObjectPosition *
     origin->z.w.i = header->position->z.w.i + self->offset_z;
     if (++self->age < 20) {
         for (spawn_count = 0; spawn_count < 4; spawn_count++) {
-            particle = func_7003CF18(0x212);
+            particle = func_7003CF18(NODE_WITH_SPRITE | NODE_EVICTABLE);
             if (particle != 0) {
                 func_7010B30C(particle, self, origin, sprite);
                 particle->body.remaining_ticks = 10;
@@ -35,7 +37,7 @@ void emit_early_scattered_particles(TimedParticleEmitter *self, ObjectPosition *
         u16 *flag_word = &NODE_HEADER(self)->flags;
 
         *flag_word |= NODE_REMOVE;
-        particle_object_flags |= 0x8000;
+        particle_object_flags |= OBJECT_REMOVE_PENDING;
         emitted_effect_counter[0]--;
     }
 }

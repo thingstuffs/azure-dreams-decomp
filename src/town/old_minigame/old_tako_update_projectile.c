@@ -13,6 +13,7 @@
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
 
 
 /* A projectile of the older tako game: runs its modes, counts a hit and updates its sprite. */
@@ -41,11 +42,11 @@ void old_tako_update_projectile(RisingEffectObject *obj, ObjectPosition *state_h
     s32 delta;
 
     root = obj->root;
-    root->flags |= 1;
+    root->flags |= TAKO_TARGET_SHOT_ALIVE;
     root_obj = root->score;
 
     if (root->progress == 9) {
-        if (obj->mode == 1 && state_held->x.v <= 0x04DFFFFF) {
+        if (obj->mode == TAKO_SHOT_FLIGHT && state_held->x.v <= 0x04DFFFFF) {
             switch (root->column) {
             case 0:
                 incoming->color.c.r = 0xFF;
@@ -68,11 +69,11 @@ void old_tako_update_projectile(RisingEffectObject *obj, ObjectPosition *state_h
     }
 
     switch (obj->mode) {
-    case 0:
+    case TAKO_SHOT_WIND_UP:
         if (obj->timer == 0x10) {
-            root->flags |= 4;
+            root->flags |= TAKO_TARGET_THROWING;
         } else {
-            root->flags &= 0xFFFB;
+            root->flags &= 0xFFFF & ~TAKO_TARGET_THROWING;
         }
         obj->timer--;
         if (obj->timer > 0) {
@@ -80,11 +81,11 @@ void old_tako_update_projectile(RisingEffectObject *obj, ObjectPosition *state_h
         }
         SD_Call_80058F88(0x518);
         root->score->completed++;
-        obj->mode = 1;
+        obj->mode = TAKO_SHOT_FLIGHT;
         incoming->flags &= ~SPRITE_HIDDEN;
         break;
 
-    case 1:
+    case TAKO_SHOT_FLIGHT:
         step = obj->velocity_x + obj->accel_x;
         obj->velocity_x = step;
         new_x = state_held->x.v + obj->velocity_x;
@@ -97,7 +98,7 @@ void old_tako_update_projectile(RisingEffectObject *obj, ObjectPosition *state_h
             }
             incoming->flags |= SPRITE_HIDDEN;
             SD_Call_80058F88(0x506);
-            obj->mode = 2;
+            obj->mode = TAKO_SHOT_BURST;
             break;
         }
 
@@ -109,7 +110,7 @@ void old_tako_update_projectile(RisingEffectObject *obj, ObjectPosition *state_h
         if (new_x > 0x043FFFFF) {
             break;
         }
-        if (obj->flags & 4) {
+        if (obj->flags & TAKO_SHOT_ANSWERED) {
             break;
         }
 
@@ -117,8 +118,8 @@ void old_tako_update_projectile(RisingEffectObject *obj, ObjectPosition *state_h
         if (kind < 3U) {
             SD_Call_80058F88(0x513);
             obj->velocity_x = 0x180000;
-            obj->mode = 3;
-            obj->flags |= 4;
+            obj->mode = TAKO_SHOT_DEFLECTED;
+            obj->flags |= TAKO_SHOT_ANSWERED;
             data1 = root->score;
             root->progress++;
             data1->score += 2;
@@ -133,13 +134,13 @@ void old_tako_update_projectile(RisingEffectObject *obj, ObjectPosition *state_h
         }
 
         SD_Call_80058F88(0x510);
-        obj->flags |= 4;
+        obj->flags |= TAKO_SHOT_ANSWERED;
         spawn_data = root->score;
         count = 1;
         spawn_data->score++;
         scale = ONE;
         do {
-            child = allocate_flagged_object_node_800373DC(0x136);
+            child = allocate_flagged_object_node_800373DC(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
             if (child != NULL) {
                 child->update_callback = old_tako_drift_and_shrink_effect;
                 register_node_8003BC18(child, project_sprite_chain_8003C558);
@@ -155,10 +156,10 @@ void old_tako_update_projectile(RisingEffectObject *obj, ObjectPosition *state_h
                 child_sprite->scale_x = child_sprite->scale_y = scale;
                 if (count != 0) {
                     child_sprite->source = rising_effect_split_positive_velocity_y_sprite_source;
-                    position->velocity_y.v = 0x80000;
+                    position->velocity_y.v = WORLD_UNITS(8);
                 } else {
                     child_sprite->source = rising_effect_split_negative_velocity_y_sprite_source;
-                    position->velocity_y.v = -0x80000;
+                    position->velocity_y.v = WORLD_UNITS(-8);
                 }
                 child_sprite->frame_index = 0;
                 child_sprite->frame_ticks = 0;
@@ -166,10 +167,10 @@ void old_tako_update_projectile(RisingEffectObject *obj, ObjectPosition *state_h
             }
             count--;
         } while (count >= 0);
-        obj->mode = 0xFF;
+        obj->mode = TAKO_SHOT_REMOVE;
         break;
 
-    case 2:
+    case TAKO_SHOT_BURST:
         for (count = 7; count >= 0; count--) {
             x = (((rand_80071494() & 0xFF) - 0x80) << 14) + state_held->x.v;
             rnd = rand_80071494();
@@ -178,23 +179,23 @@ void old_tako_update_projectile(RisingEffectObject *obj, ObjectPosition *state_h
         }
         obj->timer--;
         if (obj->timer <= 0) {
-            obj->mode = 0xFF;
+            obj->mode = TAKO_SHOT_REMOVE;
         }
         break;
 
-    case 3:
-        root->flags |= 2;
+    case TAKO_SHOT_DEFLECTED:
+        root->flags |= TAKO_TARGET_DARKEN;
         sum3 = state_held->x.v + obj->velocity_x;
         state_held->x.v = sum3;
         if (sum3 > 0x055FFFFF) {
             obj->timer = 5;
             SD_Call_80058F88(0x50C);
-            obj->mode = 4;
+            obj->mode = TAKO_SHOT_DEFLECTED_BURST;
         }
         break;
 
-    case 4:
-        root->flags |= 2;
+    case TAKO_SHOT_DEFLECTED_BURST:
+        root->flags |= TAKO_TARGET_DARKEN;
         for (count = 7; count >= 0; count--) {
             x4 = (((rand_80071494() & 0xFF) - 0x80) << 14) + 0x05600000;
             color = ((rand_80071494() & 0x3F) << 16) | 0xFFC00000;
@@ -203,17 +204,17 @@ void old_tako_update_projectile(RisingEffectObject *obj, ObjectPosition *state_h
 
         obj->timer--;
         if (obj->timer <= 0) {
-            obj->mode = 0xFF;
+            obj->mode = TAKO_SHOT_REMOVE;
         }
         break;
 
-    case 0xFF:
-        root->flags &= 0xFFFE;
+    case TAKO_SHOT_REMOVE:
+        root->flags &= 0xFFFF & ~TAKO_TARGET_SHOT_ALIVE;
         {
             u16 *flags = &NODE_HEADER(obj)->flags;
             *flags |= NODE_REMOVE;
         }
-        scene_object_flags |= 0x8000;
+        scene_object_flags |= OBJECT_REMOVE_PENDING;
         break;
 
     default:

@@ -29,7 +29,7 @@ void update_picket_throw_up(ActorRecord *body, ObjectPosition *position, SpriteF
 
     switch (body->action_phase) {
     case PICKET_THROW_UP_BEGIN:
-        play_sound_if_enabled(0x50C);
+        play_sound_if_enabled(AUDIO_PUT_DOWN);
         body->action_timer = 10;
         create_picket_held_item_sprite(position, animation, entity);
         entity->carried_item.subtype = 0;

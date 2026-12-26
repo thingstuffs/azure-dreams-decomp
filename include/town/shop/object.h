@@ -37,10 +37,10 @@ typedef struct ShopFirstCallbackObject {
     /* 0x7C */ ItemMenuDisplayPosition resource_position;
     /* 0x88 */ ItemMenuPart display;
     /* 0x98 */ ItemMenuPart **parts;
-    /* 0x9C */ u16 *allocations[6]; /* part table, two banks of two buffers and the null terminator */
+    /* 0x9C */ void *allocations[6]; /* part table, two banks of two buffers and the null terminator */
     /* 0xB4 */ u8 pad_B4[0x1C];
-    /* 0xD0 */ s32 read_handle;
-    /* 0xD4 */ s32 completion_handle;
+    /* 0xD0 */ struct CdQueueEntry *read_handle;
+    /* 0xD4 */ struct CdQueueEntry *completion_handle;
     /* 0xD8 */ MonsterStatusCdDescriptor read_descriptor;
     /* 0xE0 */ s32 transfer_data;
 } ShopFirstCallbackObject;

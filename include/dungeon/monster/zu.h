@@ -23,7 +23,7 @@ struct SpriteFrameState;
 extern ActorActionHandler zu_callbacks[];
 extern u8 zu_default_frames[];
 /* This retail bank used the signed-halfword declaration. */
-struct ActorRecord *spawn_zu_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_zu_slot_g(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void update_zu_movement(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite_arg);
 void update_zu_behavior(ActorRecord *body, ObjectPosition *context, struct SpriteFrameState *sprite, ActorRecord *actor);
 void advance_zu_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -93,6 +93,6 @@ enum ZuBarkPhase {
 #endif
 
 /* Functions and data declared for other files. */
-struct ActorRecord *create_actor_kind_object(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-struct ActorRecord *create_configured_overlay_actor_third(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_zu_slot_a(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_zu_slot_e(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 struct ActorRecord *spawn_zu_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);

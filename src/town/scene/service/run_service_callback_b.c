@@ -5,5 +5,5 @@
 
 /* Run town service callback 0x1E8 with (1). */
 void run_service_callback_1(s32 unused_value, s32 unused_context) {
-    town_scene_root->services->callback_1E8(1);
+    town_scene_root->services->reserve_twch_load(1);
 }

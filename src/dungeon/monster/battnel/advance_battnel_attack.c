@@ -114,12 +114,12 @@ void advance_battnel_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         }
         motion->velocity_x.v = (0 - x_step) << 19;
         motion->velocity_y.v = (0 - y_step) << 19;
-        motion->velocity_z.v = -0x80000;
+        motion->velocity_z.v = WORLD_UNITS(-8);
         body->action_phase = BATTNEL_ATTACK_RETURN;
         return;
 
     case BATTNEL_ATTACK_RETURN:
-        motion->velocity_z.v += 0x18000;
+        motion->velocity_z.v += WORLD_UNITS(3) / 2;
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;
         }

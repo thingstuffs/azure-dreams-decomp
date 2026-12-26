@@ -15,7 +15,7 @@
 #include "shared/dungeon_height_query.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-void (*const dungeon_ovl_18b8824_entry)(LaunchedEffectBody *state, ObjectPosition *motion, SpriteFrameState *part) = advance_launched_effect;
+void (*const dungeon_ovl_18b8824_entry)(LaunchedEffectBody *state, ObjectPosition *motion, SpriteFrameState *part) = update_derock_spell;
 
 /* Advances and spins a particle, increments its owner's counter, and removes it after its lifetime. */
 void spin_and_expire_particle(RandomRotationSpriteEffectBody *body, ObjectPosition *motion, SpriteFrameState *sprite)
@@ -213,7 +213,7 @@ ObjectNodeHeader *create_sprite_effect_with_data(LaunchedEffectBody *owner, Obje
         body = NODE_BODY(obj);
         body->owner = owner;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-        sprite->scale_x = sprite->scale_y = 0x1400;
+        sprite->scale_x = sprite->scale_y = ONE * 5 / 4;
         select_record_entry_and_value(sprite, sprite_effect_with_data_sprite_sources, 0);
         register_node(obj, project_sprite_chain);
 
@@ -242,7 +242,7 @@ enum LaunchedSpellPhase {
 };
 
 /* Launches an effect toward a checked tile, emits timed visuals, and creates an actor there when allowed. */
-void advance_launched_effect(LaunchedEffectBody *body, ObjectPosition *motion, SpriteFrameState *part)
+void update_derock_spell(LaunchedEffectBody *body, ObjectPosition *motion, SpriteFrameState *part)
 {
     ActorRecord *owner;
     ObjectNodeHeader *owner_header;
@@ -311,7 +311,7 @@ void advance_launched_effect(LaunchedEffectBody *body, ObjectPosition *motion, S
         } else {
             motion->z.w.i = source_z - 0x40;
         }
-        if (!(*body->spell.context & 0x80)) {
+        if (!(*body->spell.context & ACTION_SPELL_RELEASED)) {
             break;
         }
 

@@ -9,7 +9,7 @@
 
 
 // Returns event-specific data, running the fallback action when the object check fails.
-void *select_sero_end_response(struct TownObjectSet *set, s32 unused, s32 eventCode) {
+void *select_sero_end_response(struct SceneObjectSet *set, s32 unused, s32 eventCode) {
     if (eventCode == 0x25) {
         if (get_script_flag_mask(set->entry_flag) != 0) {
             return town_map_sero_end_repeat_response;

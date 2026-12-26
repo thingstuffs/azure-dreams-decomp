@@ -16,7 +16,8 @@ typedef struct GlacierProjectedDepthBody {
 
 struct ObjectNodeHeader;
 struct ObjectPosition;
-void initialize_depth_sprite_object(struct ObjectNodeHeader *object, void *state_value, struct ObjectPosition *origin);
+struct ActorRecord;
+void initialize_depth_sprite_object(struct ObjectNodeHeader *object, struct ActorRecord *owner, struct ObjectPosition *origin);
 
 struct SpriteFrameState;
 void apply_relative_projected_depth(GlacierProjectedDepthBody *effect, ObjectPosition *position, struct SpriteFrameState *sprite);

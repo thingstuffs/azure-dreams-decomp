@@ -6,5 +6,5 @@
 /* Reserve the fixed value through the map monster-load service. */
 void reserve_town_monster_load_two(struct MapRuntimeState *unused_transition, struct CdReadCommand *unused_map_data)
 {
-    town_scene_root->services->callback_1F4(2);
+    town_scene_root->services->reserve_tw_mon_load(2);
 }

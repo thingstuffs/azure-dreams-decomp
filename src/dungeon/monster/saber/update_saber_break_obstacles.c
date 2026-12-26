@@ -51,7 +51,7 @@ void update_saber_break_obstacles(ActorRecord *body, ObjectPosition *motion, Spr
         if ((body->action_timer == 0x0A) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            play_sound_if_enabled(0x605);
+            play_sound_if_enabled(AUDIO_SWING_WEAPON);
         }
         if ((body->action_timer == 9) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {

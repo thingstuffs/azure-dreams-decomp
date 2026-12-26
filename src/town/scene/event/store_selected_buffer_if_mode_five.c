@@ -7,9 +7,9 @@
 
 
 /* In selection mode five, stores the buffer built for town_event_state->selected_entry in the indexed entry and returns zero. Otherwise returns one. */
-s32 store_selected_buffer_if_mode_five(TownObjectSet *set, s32 index) {
+s32 store_selected_buffer_if_mode_five(SceneObjectSet *set, s32 index) {
     if (town_event_state->selection_mode == 5) {
-        set->choices[index].value = build_selected_record_buffer(town_event_state->selected_entry);
+        set->choices.rows[index].value = build_selected_record_buffer(town_event_state->selected_entry);
         return 0;
     }
     return 1;

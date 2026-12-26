@@ -65,7 +65,7 @@ void draw_nearby_map_markers(u32 *ordering_table, InactiveTypeTwelveObjectBody *
         brightness = 0xff;
     }
     player = &reference_tile_object;
-    colour.c.code = 0x68;
+    colour.c.code = GPU_TILE_1;
     colour.c.b = 0;
     colour.c.r = colour.c.g = brightness;
     append_map_dot_tile(player->tile_x, player->tile_y, firstColour, ordering_table);

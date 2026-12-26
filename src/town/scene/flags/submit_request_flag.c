@@ -7,7 +7,7 @@
 
 /* Return the id's special data when it has some, else submit the request with the shared data and return the
  * selected response. */
-void *submit_request_flag(TownObjectSet *request_id, s32 unused, s32 flag_id) {
+void *submit_request_flag(SceneObjectSet *request_id, s32 unused, s32 flag_id) {
     u8 *special_data = get_special_data_for_low_value_id(flag_id);
 
     if (special_data == 0) {

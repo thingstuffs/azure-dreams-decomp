@@ -13,6 +13,6 @@ s32 install_scene_handler_and_close_dialogue(void) {
     set_script_flag_sbs32_pad34();
     town_scene_root->position->default_script = dialogue_close_default_script;
     call_scene_service_2f4_fixed();
-    town_scene_root->services->callback_2F8(0xE, 0x200);
+    town_scene_root->services->town_seq_reserve(0xE, 0x200);
     return 0;
 }

@@ -34,7 +34,7 @@ void update_airborne_actor_motion(PlayerRecord *player, ObjectPosition *motion, 
         dir_offset = FACING_DIRECTION(actor->facing);
         motion->velocity_x.v = (dir_step_x[dir_offset] << 0x11);
         dir_y = dir_step_y[dir_offset];
-        motion->velocity_z.v = -0x144000;
+        motion->velocity_z.v = WORLD_UNITS(-81) / 4;
         motion->velocity_y.v = (dir_y << 0x11);
         player->actor.action_timer = 3;
         player->actor.action_state_flags &= ~ACTION_NO_GRAVITY;

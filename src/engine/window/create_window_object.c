@@ -15,7 +15,7 @@ void create_window_object(ObjectNodeHeader *object_addr, WindowModel *model, Scr
     SpriteFrameState *appearance;
     ObjectNodeHeader *object;
 
-    object = initialize_runtime_node_storage(0x11, object_addr, 0x49, &window_node_list_storage);
+    object = initialize_runtime_node_storage(0x11, object_addr, 0x49, &window_node_list_storage.task.header.next);
     current_window_object = object;
     object->update_callback = invoke_window_object_callback;
     register_node(object, &draw_linked_sprite_nodes);
@@ -23,13 +23,13 @@ void create_window_object(ObjectNodeHeader *object_addr, WindowModel *model, Scr
     appearance = object->sprite;
     init_unit_scale_record(model, 0);
     state = NODE_BODY(object);
-    state->render.model = model;
+    state->head.draw.render.model = model;
     model->ordering_depth = 6;
-    state->render.model->offset_x = 0;
-    state->render.model->rotation_x = ANGLE_QUARTER_TURN;
-    state->render.image = 0;
-    state->render.draw_callback = 0;
-    prepend_embedded_object_node(config, state);
+    state->head.draw.render.model->offset_x = 0;
+    state->head.draw.render.model->rotation_x = ANGLE_QUARTER_TURN;
+    state->head.draw.render.image = 0;
+    state->head.draw.render.draw_callback = 0;
+    prepend_embedded_object_node(config, &state->head);
     state->handler = init_window_object;
     transform->x.w.i = -0x86;
     transform->y.w.i = 0x78;
@@ -40,7 +40,7 @@ void create_window_object(ObjectNodeHeader *object_addr, WindowModel *model, Scr
     appearance->frame_index = 0;
     appearance->frame_ticks = 0;
     state->controller = config;
-    state->render.model->offset_y =
+    state->head.draw.render.model->offset_y =
         window_variant_model_values[config->mode];
     appearance->source =
         window_variant_render_data[state->controller->mode];

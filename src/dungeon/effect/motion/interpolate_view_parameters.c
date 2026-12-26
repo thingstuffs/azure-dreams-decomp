@@ -15,7 +15,7 @@
 
 #include "shared/dungeon_status.h"
 /* Selector entry invokes this complete native state machine. */
-void (*const targeted_damage_spell_entry_pointer)(TargetedDamageSpell *action, ObjectPosition *motion, SpriteFrameState *visual) = launch_effect_to_target_and_apply_damage;
+void (*const targeted_damage_spell_entry_pointer)(TargetedDamageSpell *action, ObjectPosition *motion, SpriteFrameState *visual) = update_leograve_spell;
 
 /* Eases the camera toward its tracked object, blends the vertical view offset, and damps horizontal
    view offsets. */
@@ -59,7 +59,7 @@ void interpolate_view_parameters(ViewSlotWork *tracker) {
    change flags. */
 s32 begin_view_parameter_transition(ObjectNodeHeader *unused, ObjectPosition *target_position, s32 request_value, s16 request_param) {
     GameView *state = &g_game_work.view;
-    ViewSlotWork *dispatch = &state->slot[0].work;
+    ViewSlotWork *dispatch = &state->slot[0].work.tracking;
     void *payload_start = &dispatch->target_x;
     s16 saved_value;
     ObjectPosition *prev_request_id;
@@ -562,23 +562,16 @@ void update_growing_orbit_sprite(AttachedRandomAngleEffectBody *effect, ObjectPo
 
 /* Creates a randomly rotated attached sprite with copied motion and staggered phase and timing from
    its index. */
-void * create_growing_orbit_sprite(void *object, ObjectPosition *src_transform, s16 effect_index) {
-    ObjectNodeHeader *owner_node;
-    s32 first_word;
-    s32 second_word;
-    s32 random_value;
-    s32 adjusted_random;
+void *create_growing_orbit_sprite(TargetedDamageSpell *owner, ObjectPosition *src_transform, s16 effect_index) {
     AttachedRandomAngleEffectBody *state;
     ObjectPosition *transform;
     ObjectNodeHeader *effect;
-    owner_node = NODE_HEADER(object);
-    effect = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &owner_node->next);
+    effect = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &NODE_HEADER(owner)->next);
     if (effect != NULL) {
-        SpriteFrameState *animated;
         SpriteFrameState *sprite;
         state = NODE_BODY(effect);
+        state->owner = owner;
         effect->update_callback = &update_growing_orbit_sprite;
-        state->owner = object;
         state->launch_delay = effect_index * 7;
         state->phase = 0;
         state->timer = 0;
@@ -587,30 +580,20 @@ void * create_growing_orbit_sprite(void *object, ObjectPosition *src_transform, 
         state->target_x = src_transform->velocity_x.v;
         state->target_y = src_transform->velocity_y.v;
         state->target_z = src_transform->velocity_z.v;
-        /* The local object is used again for the sprite on purpose, to match the original. */
-        object = effect->sprite;
-        sprite = object;
+        sprite = effect->sprite;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x20;
         sprite->clut = CLUT_ID(240, 503);
-        sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
+        sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->tpage_abr |= BLEND_ADD;
         sprite->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(sprite, shared_effect_sprite_entries, 0);
-        adjusted_random = rand();
-        random_value = adjusted_random;
-        if (random_value < 0) {
-            adjusted_random = random_value + 0xFFF;
-        }
-        animated = object;
-        animated->angle_z = random_value % 4096;
-        animated->scale_x = animated->scale_y = 0x400;
+        sprite->angle_z = rand() % 4096;
+        sprite->scale_x = sprite->scale_y = 0x400;
         register_node(effect, project_sprite_chain);
         transform = effect->position;
         *transform = *src_transform;
-        first_word = transform->x.v;
-        second_word = transform->y.v;
-        transform->velocity_x.v = first_word;
-        transform->velocity_y.v = second_word;
+        transform->velocity_x.v = transform->x.v;
+        transform->velocity_y.v = transform->y.v;
         return effect;
     }
     return 0;
@@ -629,7 +612,7 @@ enum ViewShiftSpellPhase {
 
 /* Stages an effect's launch and particle burst, moves it to the target, and applies damage after child
    completion. */
-void launch_effect_to_target_and_apply_damage(TargetedDamageSpell *action, ObjectPosition *motion, SpriteFrameState *visual)
+void update_leograve_spell(TargetedDamageSpell *action, ObjectPosition *motion, SpriteFrameState *visual)
 {
     ActorRecord *actor;
     ActorRecord *target;

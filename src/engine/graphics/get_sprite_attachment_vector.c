@@ -1,4 +1,4 @@
-#include "engine/graphics/sprite_attachments.h"
+#include "shared/sprite_part_command.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 
@@ -12,10 +12,10 @@
  * transform_sprite_attachment_point. */
 
 /* Looks up an entry and fills its vector, using a fixed fallback for flagged entities. */
-SpriteAttachmentEntry *get_sprite_attachment_vector(SpriteAttachmentEntry *table, SpriteFrameState *sprite, SVECTOR *out_vec, s16 entry_id) {
+SpritePartCommand *get_sprite_attachment_vector(SpritePartCommand *table, SpriteFrameState *sprite, SVECTOR *out_vec, s16 entry_id) {
     SVECTOR vector;
     u16 entry_index;
-    SpriteAttachmentEntry *entry;
+    SpritePartCommand *entry;
 
     entry = find_last_flagged_record_by_id(table, entry_id, &entry_index);
     if (entry != NULL) {

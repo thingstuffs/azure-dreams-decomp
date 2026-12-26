@@ -38,7 +38,7 @@ typedef struct ReturningSpriteEffect {
 void update_shrinking_sprite_effect(ReturningSpriteEffect *effect, ObjectPosition *position,
                                     SpriteFrameState *sprite);
 
-extern EffectDirectionOffsets saber_direction_tile_offsets;
+extern const EffectDirectionOffsets saber_direction_tile_offsets;
 
 /* Monster-owned imports; preserve their registered declaration contracts. */
 void saber_behavior_entry(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -92,28 +92,6 @@ extern ActorActionHandler saber_callbacks[];
 struct ActorRecord *spawn_saber(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void prepare_attack_on_actors_on_tile(ActorRecord *cursor, s32 tile_x, s32 tile_y, s16 target_height);
 void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-
-/* Interior code addresses stored in saber_slot_g_callback_table. */
-extern u8 func_80171AAC[];
-extern u8 func_80171AE4[];
-extern u8 func_80171B00[];
-extern u8 func_80171B44[];
-extern u8 func_80171B54[];
-extern u8 func_80171B80[];
-extern u8 func_80173020[];
-extern u8 func_80173070[];
-extern u8 func_80173158[];
-extern u8 func_801731D0[];
-extern u8 func_8017329C[];
-extern u8 func_801732E8[];
-extern u8 func_801732F0[];
-extern u8 func_801732F8[];
-extern u8 func_8017333C[];
-extern u8 func_80173344[];
-extern u8 func_8017334C[];
-extern u8 func_801734CC[];
-extern u8 func_80173744[];
-extern u8 func_801737CC[];
 
 struct ActorRecord;
 struct ObjectPosition;

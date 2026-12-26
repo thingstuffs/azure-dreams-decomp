@@ -6,5 +6,5 @@
 
 /* Dispatch the callback selected by the byte at the current state offset and return its result. */
 s32 dispatch_item_menu_entry_callback(ItemMenuTransition *transition, struct DungeonItemEntry *callback_arg) {
-    return item_menu_entry_callbacks[transition->entry_ids[transition->end_row]](callback_arg);
+    return item_menu_entry_callbacks[transition->entry_ids[transition->motion.selected_row]](callback_arg);
 }

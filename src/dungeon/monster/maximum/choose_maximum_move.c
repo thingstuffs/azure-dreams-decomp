@@ -53,7 +53,7 @@ void choose_maximum_move(ActorRecord *body, ObjectPosition *position, SpriteFram
     limit_turns = 0;
     flags = g_dungeon_status.flags;
     if ((flags & TURN_ACTORS_DONE) || ((s8)actor->movement_queue_state >= 0)) {
-        if ((actor->ai_mode >= 2) ||
+        if ((actor->ai_mode >= FAMILIAR_SUPPORTS) ||
             (try_monster_attack(body, position, sprite, actor) == 0)) {
             update_actor_status_and_mp(actor);
             return;

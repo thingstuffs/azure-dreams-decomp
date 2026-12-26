@@ -38,7 +38,7 @@ void hop_ifrit_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     case ACTOR_HOP_TAKE_OFF:
         if (body->action_timer < 8) {
             body->action_state_flags |= ACTION_NO_GRAVITY;
-            position->velocity_z.v = -0x120000;
+            position->velocity_z.v = WORLD_UNITS(-18);
             actor->flags1C &= ~ACTOR_GROUNDED;
             body->action_work.height = 0; body->action_phase++;
         }
@@ -61,7 +61,7 @@ void hop_ifrit_to_tile(ActorRecord *body, ObjectPosition *position, SpriteFrameS
                 ((tile_origin(sprite->tile_y) - current_y) << 16) /
                 body->action_timer;
             body->action_work.height += position->velocity_z.v;
-            position->velocity_z.v += 0x40000;
+            position->velocity_z.v += WORLD_UNITS(4);
         }
         body->height_offset.value += body->action_work.height;
         if (body->action_timer < 3) {

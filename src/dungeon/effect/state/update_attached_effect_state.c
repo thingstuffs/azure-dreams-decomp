@@ -16,7 +16,8 @@
 
 #include "shared/dungeon_floor.h"
 #include "shared/item_ids.h"
-extern volatile u8 *dungeon_actor_ring_anchor[];
+#include "shared/record_ptrs.h"
+#include "shared/spell_ids.h"
 /* Applies secondary spell and event-record effects, updating actor status, values, and displayed messages. */
 s32 update_attached_effect_state(s16 tile_index, ActorRecord *target, ActorRecord *caster)
 {
@@ -30,18 +31,18 @@ s32 update_attached_effect_state(s16 tile_index, ActorRecord *target, ActorRecor
     s16 range;
     DungeonItemEntry *equipped_item;
     s16 value;
-    code = resolve_alternate_spell_id(tile_index);
+    code = get_weapon_spell_id(tile_index);
     total = target->hp + target->hp_delta;
     blocked = total < 1;
     if (code != 0) {
         switch (code) {
-        case 0x10:
-        case 0x13:
+        case SPELL_DEAWALL:
+        case SPELL_DEAMIRROR:
         {
             if (!blocked) {
                 value = generate_random_value();
-                range = (dungeon_actor_ring_anchor[0][0xA9] >> 2) + 0x10;
-                if (roll_blind_effect(target, dungeon_actor_ring_anchor[0][0xA9] + 0x80, range + (value & 3)) != 0) {
+                range = (dungeon_actor_ring_anchor->tail.player.attack_spell_variant >> 2) + 0x10;
+                if (roll_blind_effect(target, dungeon_actor_ring_anchor->tail.player.attack_spell_variant + 0x80, range + (value & 3)) != 0) {
                     saved = get_unused_text_buffer();
                     text = expand_text_control_codes(dungeon_attached_effect_magic_blind_lead_message, saved);
                     text = append_entity_display_text(target, text);
@@ -52,13 +53,13 @@ s32 update_attached_effect_state(s16 tile_index, ActorRecord *target, ActorRecor
             }
             break;
         }
-        case 0x12:
-        case 0x15:
+        case SPELL_DEOWALL:
+        case SPELL_DEOMIRROR:
         {
             if (!(blocked || (target->flags1C & ACTOR_PARALYZED))) {
                 value = generate_random_value();
-                range = (dungeon_actor_ring_anchor[0][0xA9] >> 2) + 2;
-                if (roll_paralysis_effect(target, dungeon_actor_ring_anchor[0][0xA9] + 0x80, range + (value & 3)) != 0) {
+                range = (dungeon_actor_ring_anchor->tail.player.attack_spell_variant >> 2) + 2;
+                if (roll_paralysis_effect(target, dungeon_actor_ring_anchor->tail.player.attack_spell_variant + 0x80, range + (value & 3)) != 0) {
                     saved = get_unused_text_buffer();
                     text = expand_text_control_codes(dungeon_attached_effect_magic_paralyze_lead_message, saved);
                     text = append_entity_display_text(target, text);
@@ -82,7 +83,7 @@ s32 update_attached_effect_state(s16 tile_index, ActorRecord *target, ActorRecor
     }
     value = equipped_item->subtype;
     switch (value) {
-    case 3:
+    case ITEM_LIFE_WAND:
     {
         delta = -(target->hp_delta >> 3);
 
@@ -94,7 +95,7 @@ s32 update_attached_effect_state(s16 tile_index, ActorRecord *target, ActorRecor
         create_actor_value_popup(POPUP_HP_RESTORED, caster, amount, 1);
         return 0;
     }
-    case 4:
+    case ITEM_PARALYZE_WAND:
     {
         if (blocked || (target->flags1C & ACTOR_PARALYZED)) {
             return 0;
@@ -111,7 +112,7 @@ s32 update_attached_effect_state(s16 tile_index, ActorRecord *target, ActorRecor
         display_text_with_fullwidth_adjustment(saved);
         return 0;
     }
-    case 5:
+    case ITEM_MONEY_WAND:
     {
         s32 low; /* The random range bounds are kept in the separate locals low and high to match the original. */
         s32 high;
@@ -125,29 +126,29 @@ s32 update_attached_effect_state(s16 tile_index, ActorRecord *target, ActorRecor
         if ((generate_random_value() & 3) != 0) {
             return 0;
         }
-        saved[1] = 0xE;
-        if ((GAME_STATE->dungeon_mode_state != 2) && (current_dungeon_floor < 0xC)) {
+        saved[1] = ITEM_KIND_COIN;
+        if ((GAME_STATE->dungeon_mode_state != DUNGEON_MODE_SECOND_TOWER) && (current_dungeon_floor < 0xC)) {
             low = 0x10;
             high = 0x18;
-            saved[0] = 1;
+            saved[0] = ITEM_COPPER_COIN;
             saved[2] = random_dungeon_range_16(low, high);
             saved[3] = 0;
         }
-        else if ((GAME_STATE->dungeon_mode_state != 2) && (current_dungeon_floor < 0x16)) {
+        else if ((GAME_STATE->dungeon_mode_state != DUNGEON_MODE_SECOND_TOWER) && (current_dungeon_floor < 0x16)) {
             low = 0x50;
             high = 0x78;
-            saved[0] = 2;
+            saved[0] = ITEM_SILVER_COIN;
             saved[2] = random_dungeon_range_16(low, high);
             saved[3] = 0;
         }
         else {
-            target->carried_item.subtype = 3;
+            target->carried_item.subtype = ITEM_GOLD_COIN;
             saved[2] = random_dungeon_range_16(0x10, 0x18);
             saved[3] = 1;
         }
         return 0;
     }
-    case 9:
+    case ITEM_SEAL_WAND:
     {
         if (blocked) {
             return 0;

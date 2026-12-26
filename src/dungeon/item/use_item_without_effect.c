@@ -21,7 +21,7 @@ struct DroppedObjectMotionBody;
 #include "shared/dungeon_floor.h"
 
 /* Dispatch an item action using its category flags and target selector, then decrement the counter. */
-s32 dispatch_item_target_action(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
+s32 use_item_without_effect(ActorRecord *target, DungeonItemEntry *item, s16 action_type,
     struct DroppedObjectMotionBody *action_value) {
     s32 item_index;
     s32 category_index;
@@ -43,12 +43,12 @@ s32 dispatch_item_target_action(ActorRecord *target, DungeonItemEntry *item, s16
         category_index = item->kind;
         item_index = item->subtype;
         item_entries = item_category_groups[category_index].records.full;
-        if (!((s16)item_entries[item_index].flags & 0x8000)) {
-            selector = entity_action_selectors[target->species] & 3;
+        if (!((s16)item_entries[item_index].flags & ITEM_METAL)) {
+            selector = entity_action_selectors[target->species] & FEED_GAIN_MASK;
         } else {
             selector_table = entity_action_selectors;
             selector_bits = selector_table[target->species];
-            selector = (selector_bits >> 4) & 3;
+            selector = (selector_bits >> FEED_EQUIPMENT_SHIFT) & FEED_GAIN_MASK;
         }
         if (feed_actor_restore_mp(target, selector, item) == 0) {
             place_actor_item(target, item);

@@ -13,7 +13,7 @@ s32 card_dev_verify_save_xor_checksum(CardDevSaveWork *save)
     s32 count;
 
     checksum = 0;
-    word = save->words;
+    word = &save->dungeon_save_marker;
     if (save != 0) {
         count = checksum;
     } else {

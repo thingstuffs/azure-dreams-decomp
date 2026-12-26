@@ -4,9 +4,6 @@
 #include "slus.h"
 #include "sdk/libcd.h"
 
-/* Canonical status-block struct at D_800847D0 (see src/w_800552C8.c, src/w_800553D4.c, etc). */
-
-
 /* CD attenuator-volume struct, matches libcd.h CdlATV. */
 typedef struct CdlATV {
     u8 val0;
@@ -23,12 +20,12 @@ void set_cd_audio_mix_mode(s32 mix_mode) {
         audio_enable_mono_mix();
         cd_volume.val0 = cd_volume.val2 = 0x4F;
         cd_volume.val1 = cd_volume.val3 = 0x4F;
-        sound_playback_state.flags00 = (sound_playback_state.flags00 & ~0x10) | 0x20;
+        sound_playback_state.flags00 = (sound_playback_state.flags00 & ~SOUND_STEREO) | SOUND_MONO;
     } else {
         audio_disable_mono_mix();
         cd_volume.val0 = cd_volume.val2 = 0x7F;
         cd_volume.val1 = cd_volume.val3 = 0;
-        sound_playback_state.flags00 = (sound_playback_state.flags00 & ~0x20) | 0x10;
+        sound_playback_state.flags00 = (sound_playback_state.flags00 & ~SOUND_MONO) | SOUND_STEREO;
     }
 
     CdMix(&cd_volume);

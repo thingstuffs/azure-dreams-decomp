@@ -3,6 +3,6 @@
 
 #include "common.h"
 
-extern u8 nico_house_low_id_required_flags[16];
+extern s16 nico_house_low_id_required_flags[8];
 
 #endif

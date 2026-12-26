@@ -1,16 +1,17 @@
 #include "common.h"
 #include "engine/graphics.h"
 #include "engine/texture.h"
+#include "shared/monster_ids.h"
 #include "slus.h"
 #include "engine/cd_commands.h"
 
-/* Gets the code's bundle, refreshing for code 0x38, and initializes callback state on success. */
+/* Gets the code's bundle, refreshing for the large Beldo, and initializes callback state on success. */
 SpriteBundle *begin_sprite_resource_load(s32 packed_code, s32 *callback_state)
 {
     s16 code = packed_code;
     SpriteBundle *bundle;
 
-    if (code == 0x38) {
+    if (code == MONSTER_BELDO_LARGE) {
         mark_sprite_resources_for_purge();
         clear_marked_slot_entries();
     }

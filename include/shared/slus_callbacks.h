@@ -8,7 +8,7 @@ struct ObjectPosition;
 struct SpriteFrameState;
 
 /* Draw callback for sprite groups: walks a body's chain of linked nodes, projecting each visible sprite. */
-int project_sprite_chain(void *group_data, struct ObjectPosition *position, struct SpriteFrameState *sprite, int unused);
+int project_sprite_chain(void *group_data, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* project_sprite_chain at 0x80045340. */
 

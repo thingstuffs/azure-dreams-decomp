@@ -40,7 +40,7 @@ typedef struct MenuSelectionBody {
     u8 pad_4C[0xC];
     MenuDisplayNode gauge; /* The factory installs this embedded display at node +0x0C. */
     MenuSelectionWidgets *widgets;
-    u16 *buffers[12];
+    void *buffers[12];
     u8 pad_9C[4];
     struct ObjectNodeHeader *owner;
     u8 highlight[6];

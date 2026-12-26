@@ -6,7 +6,7 @@
 
 
 /* Look up a key in theater_entry_value_response_entries and return the entry value. */
-void *lookup_entry_value(struct TownObjectSet *unused_0, s32 unused_1, s32 lookup_key) {
+void *lookup_entry_value(struct SceneObjectSet *unused_0, s32 unused_1, s32 lookup_key) {
     ScenePositionEntry *table_base = theater_entry_value_response_entries;
     s32 entry_index = find_eight_byte_entry_or_assert(table_base, lookup_key);
 

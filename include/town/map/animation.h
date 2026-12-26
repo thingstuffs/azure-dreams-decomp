@@ -25,6 +25,15 @@ typedef struct TownMapFallingMotion {
     ObjectPosition fixed;
 } TownMapFallingMotion;
 
+/* TownMapFallingObject.state */
+enum TownFallingStreakState {
+    TOWN_STREAK_BEGIN = 0,
+    TOWN_STREAK_GROW = 1, /* the head falls, the tail stays */
+    TOWN_STREAK_FALL = 2,
+    TOWN_STREAK_LAND = 3, /* the tail follows to the ground */
+    TOWN_STREAK_END = 0xFF,
+};
+
 typedef struct TownMapFallingObject {
     u8 pad_00[0xC];
     SVECTOR tail; /* the upper end of the streak */

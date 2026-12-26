@@ -66,7 +66,7 @@ ActorRecord *spawn_dreamin_slot_c(s16 init_flags, s16 tile_x, s16 tile_y, s16 sp
                     data_arg = position;
                     if (generate_random_value() & 1) {
                         state->flags1C |= ACTOR_ASLEEP;
-                        set_or_clear_actor_status_slot(state, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
+                        set_or_clear_actor_status_slot(state, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
                     }
                 }
             }

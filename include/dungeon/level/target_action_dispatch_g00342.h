@@ -6,7 +6,7 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/level/floor_object_positions.h"
 #include "dungeon/level.h"
-#include "dungeon/level/trap_request_blocked.h"
+#include "dungeon/level/trap_always_works.h"
 
 
 struct ActorRecord;

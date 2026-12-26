@@ -19,6 +19,6 @@ s32 check_hospital_scene06_prerequisites(void)
         return 1;
     }
 
-    town_scene_root->services->callback_2F8(0x10, 0x200);
+    town_scene_root->services->town_seq_reserve(0x10, 0x200);
     return 0;
 }

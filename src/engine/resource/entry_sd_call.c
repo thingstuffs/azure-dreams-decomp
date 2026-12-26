@@ -12,23 +12,23 @@ void request_scene_dispatch_state(s32 requested_state)
     u16 state_index = requested_state & 0xFFFF;
     DispatchResourceRecord *state_entry = &dispatch_resource_records[state_index];
     s32 current_state;
-    if (runtime_dispatch_state.next_entry == 3) {
+    if (runtime_dispatch_state.next_entry == SCENE_TITLE) {
         return;
     }
-    if ((state_index == 6) && (runtime_dispatch_state.mode == 2)) {
+    if ((state_index == SCENE_TOWN_ENTRY) && (runtime_dispatch_state.mode == SCENE_CATEGORY_DUNGEON)) {
         reset_tagged_entry_states();
     }
     runtime_dispatch_state.transition_requested = 1;
     current_state = runtime_dispatch_state.mode;
     runtime_dispatch_state.next_entry = requested_state;
     if (current_state != state_entry->mode) {
-        if ((requested_state & 0xFFFF) == 5) {
+        if ((requested_state & 0xFFFF) == SCENE_DUNGEON_RESUME) {
             SD_Call(AUDIO_STOP_EFFECTS);
         }
         scene_music_hold = 0;
     }
     if (scene_music_hold == 0) {
-        SD_Call(0xCF);
+        SD_Call(AUDIO_FADE_ALL);
         drain_audio_commands_and_service_channels();
     }
 }

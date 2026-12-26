@@ -3,6 +3,7 @@
 /* Prototypes of the functions defined in src/frontend/card/. */
 
 #include "common.h"
+#include "frontend/card/card_status.h"
 struct CardDevCommandPanel;
 #include "frontend/card/server_menu.h"
 #include "frontend/card/choice_panel.h"
@@ -16,6 +17,7 @@ struct CardDevCommandPanel;
 #include "frontend/libcard/save_menu.h"
 #include "shared/entity.h"
 #include "slus/display_commands.h"
+#include "engine/menu/backdrop.h"
 #include "shared/object_node.h"
 
 #include "frontend/card/save_slot.h"
@@ -32,33 +34,20 @@ struct CardDevSaveMenuBody;
 struct CardDevDialogDisplay;
 struct CardDevSlotDetails;
 struct CardDevSlotScreenBody;
-struct CardDisplayNode;
+struct MenuDisplayNode;
 struct CardDevMenuEntry;
 struct S_8001EC4C_0;
 struct ObjectNodeHeader;
-
-typedef struct MainPacket12 {
-    u8 tag;
-    u8 code;
-    u8 pad2[2];
-    s16 x;
-    s16 y;
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 a;
-} MainPacket12;
 
 /* The background creator clears 0x304 bytes and binds its seven display rows.
  * The first, sixth and seventh rows draw distinct packet buffers. */
 typedef struct CardBackgroundBody {
     ObjectNodeHeader *owner;
     s32 *selection_flag;
-    EllipseGlowBuffer first_packets;
-    EllipseGlowBuffer alternate_packets;
-    EllipseGlowBuffer selected_packets;
-    MainPacket12 shared_packets[4];
-    u8 pad_1A0[0x78 - 0x30];
+    CommandSlot first_packets[BACKDROP_COMMAND_SLOTS]; /* a fan, its colours and a draw mode, as the next two */
+    CommandSlot alternate_packets[BACKDROP_COMMAND_SLOTS];
+    CommandSlot selected_packets[BACKDROP_COMMAND_SLOTS];
+    Prim12 shared_packets[BACKDROP_COMMAND_SLOTS];
     MenuDisplayBlock primary;
     StorageVector secondary;
     s32 settings[3];
@@ -90,11 +79,11 @@ MenuDisplayNode *card_background_bind_dialog_template(struct CardDevMenuEntry **
 MenuDisplayNode *card_background_bind_template(CardDevMenuEntry **entries);
 
 /* card_background_build_border_packets.c */
-struct CardShadedPanelPackets;
-void *card_background_build_border_packets(struct CardShadedPanelPackets *packets, s32 width, s32 height);
+union CommandSlot;
+void *card_background_build_border_packets(union CommandSlot *slot, s32 width, s32 height);
 
 /* card_background_build_draw_packets.c */
-MainPacket12 *card_background_build_draw_packets(MainPacket12 *packet);
+Prim12 *card_background_build_draw_packets(Prim12 *packet);
 
 /* card_background_init_components.c */
 void card_background_init_components(struct CardBackgroundBody *background);
@@ -103,13 +92,13 @@ void card_background_init_components(struct CardBackgroundBody *background);
 void card_background_init_entry_tables(struct CardBackgroundBody *background, s32 entry_count);
 
 /* card_background_init_overlay_prims.c */
-void *card_background_init_overlay_prims(EllipseFanCommand *fan);
+CommandSlot *card_background_init_overlay_prims(CommandSlot *slot);
 
 /* card_background_init_prims.c */
-void *card_background_init_prims(EllipseFanCommand *fan);
+CommandSlot *card_background_init_prims(CommandSlot *slot);
 
 /* card_background_init_selected_prims.c */
-void *card_background_init_selected_prims(EllipseFanCommand *fan);
+CommandSlot *card_background_init_selected_prims(CommandSlot *slot);
 
 /* card_background_layout_entries.c */
 void card_background_layout_entries(struct CardBackgroundBody *background);
@@ -558,13 +547,13 @@ typedef struct CardDevAllocatedObject {
 } CardDevAllocatedObject;
 
 CardDevAllocatedObject *create_card_object(s32 unused, s32 *init_data, s32 init_index);
-void refresh_object_value(CardDevAllocatedObject *object);
+void refresh_object_value(ObjectNodeHeader *node);
 
 /* reset_card_selection_state.c */
 void reset_card_selection_state(void);
 
 /* run_flag_handler_set_flags.c */
-void create_settings_controller_and_flag_removal(void *entry);
+void create_title_menu_when_task_done(void *entry);
 
 /* save_copy_completion_g00392.c */
 void initialize_save_description(struct CardSaveImage *save, s32 record_index);
@@ -596,7 +585,7 @@ void card_boot_close_events(void);
 
 /* Functions and data declared for other files. */
 struct MenuLineBody;
-void sync_settings_object_with_child(struct MenuLineBody *body);
+void update_title_menu_highlight(struct MenuLineBody *body);
 
 extern s32 card_dev_saved_slot_marker_commands[];
 
@@ -640,7 +629,5 @@ void func_804069FC(struct CardSaveOperationBody *);
 
 /* card_dev_write_file_units_128 at 0x80401D28. */
 
-/* 1 when init_save_header_buffer ran with mode 2, else 0. */
-extern s32 dungeon_save_marker_word;
 
 #endif

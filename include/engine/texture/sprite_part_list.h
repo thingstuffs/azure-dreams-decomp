@@ -8,10 +8,26 @@
  * entries up to listEnd. An entry of kind 2 points at a chain of part commands that ends at the command with flag
  * 0x80; the loaders mark the first command of a processed chain with flag 8. The list is passed to the chain stamper
  * after its pointers are adjusted to where it was loaded. */
+/* UNION: the word of a frame group is an offset until relocate_sprite_metadata_pointers has moved it; then
+ * select_indirect_table_entry reads the entry of the group that its caller asks for. */
+typedef union SpriteFrameGroup {
+    s32 offset;
+    AnimationFrameEntry *entries;
+} SpriteFrameGroup;
+
 typedef struct SpritePartList {
-    AnimationFrameEntry **list; /* frame-group pointers, followed by the frame entries themselves */
+    /* UNION: an offset until relocate_sprite_metadata_pointers has moved it; then that routine walks the groups. */
+    union {
+        s32 offset;
+        SpriteFrameGroup *groups;
+    } list; /* frame-group pointers, followed by the frame entries themselves */
     s32 index;
-    AnimationFrameEntry *listEnd;
+    /* UNION: an offset until relocate_sprite_metadata_pointers has moved it; then the end of its entry walk and of the one of
+     * offset_sprite_part_chains. */
+    union {
+        s32 offset;
+        AnimationFrameEntry *entry;
+    } listEnd;
 } SpritePartList;
 
 /* Header of a loaded sprite bundle (the resources of indexed_sprite_bundle_records, the input buffer of the

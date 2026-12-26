@@ -16,7 +16,7 @@ extern u8 cd_verify_read_tail;
 extern u16 cd_command_poll_ticks;
 extern u16 cd_retry_counters_pending;
 extern s32 cd_read_sync_result;
-extern void *cd_event_payload;
+extern u32 cd_event_payload;
 extern u32 *cd_read_tail_word_address;
 extern u8 cd_command_read_index;
 extern u8 cd_command_mode_byte;

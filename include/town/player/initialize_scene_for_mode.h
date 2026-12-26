@@ -43,7 +43,7 @@ void clear_record_state_or_update(struct ObjectPosition *position);
 #include "town/person/object.h"
 #include "town/map/position.h"
 #include "town/player/object.h"
-extern void submit_object_resource_data(void *owner);
+#include "town/scene/resource/resource_install_g00520.h"
 #include "engine/resource.h"
 #include "engine/texture.h"
 #include "engine/graphics.h"

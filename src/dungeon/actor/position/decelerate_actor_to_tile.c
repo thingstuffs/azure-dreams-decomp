@@ -78,7 +78,7 @@ void decelerate_actor_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteF
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = (ObjectNodeHeader *)((unsigned long)g_dungeon_status.pending_display_owner & ~0x80000000UL);
         }
-        body->action_callback.address = advance_actor_status_turn;
+        body->action_callback.handler = advance_actor_status_turn;
         body->action_id = ACTOR_STATE_NO_OP;
     }
     }

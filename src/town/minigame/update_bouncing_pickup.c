@@ -9,6 +9,7 @@
 #include "shared/town_state.h"
 #include "sdk/libc.h"
 #include "slus.h"
+#include "town/scene/animation.h"
 #include "town/scene/object.h"
 #include "town/minigame/pickup_data.h"
 #include "town/minigame/source_bounds_data.h"
@@ -25,7 +26,7 @@ void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *moti
     s16 timer;
     s32 reward = 1;
 
-    if (source_object->flags & 8) {
+    if (source_object->flags & WHEEL_BET_COUNTED) {
         pickup->kind = PICKUP_RETIRE;
     }
 
@@ -83,13 +84,13 @@ void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *moti
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
-        motion->velocity_z.v += 0x30000;
+        motion->velocity_z.v += WORLD_UNITS(3);
         timer = --pickup->timer;
         if (timer > 0) {
             return;
         }
         SD_Call(0x501);
-        motion->z.v = -0x400000;
+        motion->z.v = WORLD_UNITS(-64);
         motion->velocity_z.v = ((rand() & 0xFF) << 11) + (-0x180000);
         pickup->timer = (rand() & 0xF) + 30;
         pickup->kind = PICKUP_BOUNCE;
@@ -102,14 +103,14 @@ void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *moti
 
         advance_sprite_animation_and_textures(sprite);
         motion->z.v += motion->velocity_z.v;
-        motion->velocity_z.v += 0x30000;
+        motion->velocity_z.v += WORLD_UNITS(3);
         if (floor_z < motion->z.v) {
             SD_Call(0x501);
             motion->z.v = floor_z;
             motion->velocity_z.v = -motion->velocity_z.v >> 1;
         }
         if (offset_boxes_overlap(minigame_source_bounds, motion, &view_reference_bounds, &view_reference_entity) != 0) {
-            SD_Call(0x516);
+            SD_Call(AUDIO_COINS);
             reward = reward_units[pickup->x] * 100;
             GAME_STATE->town_money += reward;
             pickup_reward_total[0] += reward;
@@ -132,7 +133,7 @@ void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *moti
 
     case PICKUP_REST:
         if (offset_boxes_overlap(minigame_source_bounds, motion, &view_reference_bounds, &view_reference_entity) != 0) {
-            SD_Call(0x516);
+            SD_Call(AUDIO_COINS);
             reward = reward_units[pickup->x] * 100;
             GAME_STATE->town_money += reward;
             pickup_reward_total[0] += reward;
@@ -153,7 +154,7 @@ void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *moti
             sprite->flags &= ~SPRITE_HIDDEN;
         }
         if (offset_boxes_overlap(minigame_source_bounds, motion, &view_reference_bounds, &view_reference_entity) != 0) {
-            SD_Call(0x516);
+            SD_Call(AUDIO_COINS);
             reward = reward_units[pickup->x] * 100;
             GAME_STATE->town_money += reward;
             pickup_reward_total[0] += reward;

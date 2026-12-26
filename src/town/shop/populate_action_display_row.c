@@ -8,16 +8,16 @@
 #include "town/shop/position.h"
 
 /* Populate a display row with entry text and a positioned icon. */
-void populate_action_display_row(ActorAbility *ability, ItemMenuPart **parts, s32 row_index) {
+void populate_spell_display_row(ActorAbility *ability, ItemMenuPart **parts, s32 row_index) {
     u8 text_buffer[12];
     s32 icon_id;
     s32 text_y = row_index * 0x10 + 0xD8;
-    DefEntry *entry = &item_action_definitions[ability->id];
+    SpellDefinition *entry = &spell_definitions[ability->id];
 
     set_display_entry_text_and_position(parts[row_index + 8], entry->normal_name, 0, 0x58, text_y);
     set_storage_entry_text(parts[row_index + 11], build_encoded_display_sequence(ability->effective_level, text_buffer), 0, 0xA0, text_y);
     icon_id = get_low_flag_priority(entry->element_flags);
-    parts[row_index + 14]->handler = test_item_action_pattern(ability->id) != 0 ? lookup_patterned_display_icon(icon_id) : lookup_unpatterned_display_icon(icon_id);
+    parts[row_index + 14]->handler = test_spell_element_pattern(ability->id) != 0 ? lookup_patterned_display_icon(icon_id) : lookup_unpatterned_display_icon(icon_id);
     parts[row_index + 14]->position->x = -0x30;
     parts[row_index + 14]->position->y = row_index * 0x10 + 0x67;
 }

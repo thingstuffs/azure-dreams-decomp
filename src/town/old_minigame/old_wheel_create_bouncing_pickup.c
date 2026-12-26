@@ -16,7 +16,7 @@ void old_wheel_create_bouncing_pickup(BouncingScoreBody *source_data, ObjectPosi
     SpriteFrameState *part;
     const u8 *interaction_script;
 
-    allocated = allocate_flagged_object_node_800373DC(0x136);
+    allocated = allocate_flagged_object_node_800373DC(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     interaction_script = devkit_score_empty_interaction_script;
     object = allocated;
     if (object != 0) {

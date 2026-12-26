@@ -1,4 +1,6 @@
-/* Packed resource lookup, cache reordering and loading, and object script submission. */
+/* Packed resource lookup, cache reordering and loading, and object script submission.
+ * Code of the town program. The copy in DUNGEON.BIN is what the build left in the last sectors of a part of that file:
+ * no caller, table or load record of the dungeon was found that enters it (link/leftovers/README.md, "Old copies"). */
 #include "dungeon/system/resource.h"
 #include "shared/town_object.h"
 #include "shared/town_scene_image.h"
@@ -163,7 +165,10 @@ void ensure_resource_at_front(s32 resource_flag, s32 resource_group, s32 resourc
 
 /* Resolves tagged object resource data through the cache, or uses the direct data pointer, then runs
    its script. */
-void submit_object_resource_data(TownObjectRecord *object) {
+void submit_object_resource_data(SceneCollider *collider) {
+    /* A town object begins with its collider. A minigame body may hold it further in, with its script 0x48 behind
+     * it and zero in the place of spawn_entry. */
+    TownObjectRecord *object = (TownObjectRecord *)collider;
     TownSpawnEntry *item;
     u32 tag_mask;
     u32 extra_flags;
@@ -174,13 +179,13 @@ void submit_object_resource_data(TownObjectRecord *object) {
     u16 data_offset;
 
     item = object->spawn_entry;
-    if ((item != 0) && (tag_mask = item->creation_argument & 0xC0000000, tag_mask == 0xC0000000)) {
+    if ((item != 0) && (tag_mask = item->creation_argument.value & 0xC0000000, tag_mask == 0xC0000000)) {
         town_resource_context.slot = object->slot;
-        option_bit = (item->creation_argument >> 23) & 1;
+        option_bit = (item->creation_argument.value >> 23) & 1;
         town_resource_context.bank = option_bit;
-        high_field = (item->creation_argument & 0x3F000000) >> 24;
+        high_field = (item->creation_argument.value & 0x3F000000) >> 24;
         town_resource_context.entry_index = high_field;
-        middle_field = (item->creation_argument & 0x007F0000) >> 16;
+        middle_field = (item->creation_argument.value & 0x007F0000) >> 16;
         town_resource_context.resource_id = middle_field;
         extra_flags = item->callback_id;
         if ((extra_flags & tag_mask) == tag_mask) {
@@ -188,10 +193,10 @@ void submit_object_resource_data(TownObjectRecord *object) {
             town_resource_context.extra_id = (item->callback_id & 0x007F0000) >> 16;
         }
         ensure_resource_at_front(option_bit, high_field, middle_field);
-        data_offset = item->creation_argument;
+        data_offset = item->creation_argument.value;
         data = LOADED_IMAGE_BASE + data_offset;
     } else {
-        data = (u8 *)object->creation_argument;
+        data = object->creation_argument.script;
     }
     call_script(data);
 }

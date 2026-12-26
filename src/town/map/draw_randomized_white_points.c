@@ -35,8 +35,8 @@ s32 draw_randomized_white_points(TownObjectRecord *object, ObjectPosition *coord
             arena = render_state->draw_buffer;
             packet = arena->packetCursor;
             arena->packetCursor = packet + 1;
-            setlen(packet, 2);
-            packet->code = 0x68;
+            setlen(packet, GPU_TILE_1_LENGTH);
+            packet->code = GPU_TILE_1;
             packet->r0 = 0xFF;
             packet->g0 = 0xFF;
             packet->b0 = 0xFF;
@@ -65,7 +65,7 @@ s32 draw_randomized_white_points(TownObjectRecord *object, ObjectPosition *coord
             packet->x0 = scratch->screen.x;
             packet->y0 = scratch->screen.y;
 
-            if (scratch->ot_index < 0x1E0) {
+            if (scratch->ot_index < GPU_ORDER_DEPTH_COUNT) {
                 addPrim(&scratch->ordering_table[scratch->ot_index], packet);
             }
         } while (++point_index < 0x180);

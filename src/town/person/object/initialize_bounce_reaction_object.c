@@ -17,5 +17,5 @@ void initialize_bounce_reaction_object(TownObjectRecord *object, ObjectPosition 
     entry_value = object_index_slots[object->slot].motion_param;
     object->handler = &rise_until_apex_then_advance_position;
     object->unk_90 = entry_value;
-    motion->velocity_z.v = -0xA0000;
+    motion->velocity_z.v = WORLD_UNITS(-10);
 }

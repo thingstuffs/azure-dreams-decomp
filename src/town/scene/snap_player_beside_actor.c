@@ -1,3 +1,4 @@
+#include "shared/town_person_ids.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
@@ -17,15 +18,15 @@ s32 snap_player_beside_actor(void) {
     s32 current_value;
 
     object_slot = &town_scene_root;
-    (*object_slot)->services->callback_258(15);
+    (*object_slot)->services->anyone_now_pos_get(TOWN_PERSON_FON);
 
     object = *object_slot;
     methods = object->services;
     initial_state = object->position;
     saved_value = initial_state->x;
-    methods->callback_248(1);
+    methods->player_now_pos_get(1);
 
-    (*object_slot)->services->callback_244(1);
+    (*object_slot)->services->player_now_ang_get(1);
 
     updated_state = (*object_slot)->position;
     if (updated_state->script_var_0 != 3) {

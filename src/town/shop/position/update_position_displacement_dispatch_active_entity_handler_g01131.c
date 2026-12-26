@@ -60,7 +60,7 @@ void move_entity_toward_view_reference(TownObjectRecord *entity, MovingCollider 
             if (entity->item.kind == ITEM_KIND_FAMILIAR) {
                 GameState *game = GAME_STATE;
                 s32 record_index = game->town_monster_entries[slot].flags & TOWN_MONSTER_RECORD_MASK;
-                game->town_monsters[record_index].unk_44 = 1;
+                game->town_monsters[record_index].taken_from_hut = 1;
                 spawn_entry = entity->spawn_entry;
                 if (spawn_entry != NULL) {
                     spawn_entry->active = 0;
@@ -98,7 +98,7 @@ void start_entity_bob(TownObjectRecord *entity, MovingCollider *collider, Object
     position->velocity_y.v = 0;
     position->velocity_z.v = 0;
     entity->tail.item.rest_height = -0x200000;
-    position->z.v = -0x200000;
+    position->z.v = WORLD_UNITS(-32);
     entity->state_callback = bob_entity_and_dispatch_handler;
     entity->timer = scale_random_by_limit(0x1000);
     variant_id = ITEM_KIND_EGG;

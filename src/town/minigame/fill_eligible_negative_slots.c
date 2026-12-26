@@ -1,13 +1,9 @@
+#include "common.h"
 #include "shared/game_work.h"
 #include "shared/minigame_body.h"
 #include "town/minigame/entry_state.h"
 
-
 /* Fill negative slots when eligibility is at least four, then clear a duplicate second slot. */
-typedef unsigned char u8;
-typedef short s16;
-typedef int s32;
-
 void fill_eligible_negative_slots(KeimaState *record, MinigameProgressPair16 *progress, s16 new_value)
 {
     s32 slot_index;

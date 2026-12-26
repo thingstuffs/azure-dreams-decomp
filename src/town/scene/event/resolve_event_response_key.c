@@ -1,3 +1,4 @@
+#include "shared/town_person_ids.h"
 #include "town/scene/event/home_responses.h"
 #include "town/scene/event_lookup_data.h"
 #include "shared/town_event_state.h"
@@ -12,7 +13,7 @@ typedef s32 (*Callback)(s32, void *);
 
 
 /* Resolve the key to its table entry, using the slot-4 special case or the paged lookup table. */
-void *resolve_event_response_key(struct TownObjectSet *object_set, s32 entry_index, s32 key)
+void *resolve_event_response_key(struct SceneObjectSet *object_set, s32 entry_index, s32 person_id)
 {
     s32 index;
     TownEventState *state0;
@@ -27,12 +28,12 @@ void *resolve_event_response_key(struct TownObjectSet *object_set, s32 entry_ind
         table = home_repeat_event_response_pointers;
     }
 
-    if (key == 1) {
+    if (person_id == TOWN_PERSON_PLAYER) {
         TownEventState *state1;
 
         state1 = town_event_state;
         if (state1->selected_entry == 4) {
-            if (town_scene_root->services->callback_2D4(0, table) == 2) {
+            if (town_scene_root->services->get_player_homerank(0, table) == 2) {
                 if (count_enabled_town_entries() >= 3) {
                     return home_entry_4_three_enabled_response;
                 }
@@ -44,7 +45,7 @@ void *resolve_event_response_key(struct TownObjectSet *object_set, s32 entry_ind
 
     for (index = 0; town_response_key_indices[index] != 0; index += 2) {
         entry = &town_response_key_indices[index];
-        if (*entry == key)
+        if (*entry == person_id)
             return table[entry[1]];
     }
     return home_default_event_response;

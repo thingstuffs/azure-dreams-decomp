@@ -52,7 +52,7 @@ void create_three_trail_objects(ObjectNodeHeader *parent, s16 *source_facing) {
             register_node(object, project_sprite_chain);
             if (object_index == 0) {
                 texture_entry = parent->sprite->source;
-                while (texture_entry->flags & 0x20) {
+                while (texture_entry->flags & SPRITE_PART_CALLBACK) {
                     texture_entry++;
                 }
                 clut_id = texture_entry->clut;

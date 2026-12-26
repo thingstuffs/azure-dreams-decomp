@@ -6,6 +6,7 @@
 #include "town/devkit/old_minigame_imports.h"
 #include "town/scene/effect.h"
 #include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
 
 /* Advance position by velocity, update the object, and propagate its status flags. */
 void old_tako_move_particle_until_animation_ends(void *body, ObjectPosition *motion, SpriteFrameState *sprite) {
@@ -16,6 +17,6 @@ void old_tako_move_particle_until_animation_ends(void *body, ObjectPosition *mot
     if (sprite->flags & SPRITE_ANIM_DONE) {
         u16 *flags = &NODE_HEADER(body)->flags;
         *flags |= NODE_REMOVE;
-        scene_object_flags |= 0x8000;
+        scene_object_flags |= OBJECT_REMOVE_PENDING;
     }
 }

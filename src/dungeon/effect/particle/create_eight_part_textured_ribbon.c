@@ -39,10 +39,10 @@ void create_eight_part_textured_ribbon(ActorRecord *actor, ObjectPosition *origi
             if (segment == 2 || segment == 5) {
                 effect->ticks_remaining -= 2;
             }
-            effect->unk_1A = actor->action_timer;
+            effect->action_timer = actor->action_timer;
             effect->segment_index = segment;
             effect->frame_counter = 0;
-            effect->unk_24 = effect_position;
+            effect->view_reference_position = effect_position;
             object->update_callback = update_animated_textured_ribbon;
             register_node(object, project_sprite_chain);
             sprite = object->sprite;
@@ -79,7 +79,7 @@ void create_eight_part_textured_ribbon(ActorRecord *actor, ObjectPosition *origi
             effect->base_red = sprite->color.c.r;
             effect->base_green = sprite->color.c.g;
             effect->base_blue = sprite->color.c.b;
-            select_record_entry_and_value(sprite, &ribbon_sprite_entries, 0);
+            select_record_entry_and_value(sprite, ribbon_sprite_entries, 0);
             ribbon_vertices[effect->segment_index][0][0][0] = effect->vertices[2][0];
             ribbon_vertices[effect->segment_index][0][0][1] = effect->vertices[2][1];
             ribbon_vertices[effect->segment_index][0][0][2] = effect->vertices[2][2];

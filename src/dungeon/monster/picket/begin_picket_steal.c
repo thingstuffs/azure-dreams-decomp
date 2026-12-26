@@ -43,7 +43,7 @@ void begin_picket_steal(ActorRecord *body, ObjectPosition *unused_position, Spri
             item = func_80170908(part, actor);
             if (item != NULL) {
                 actor->carried_item = *item;
-                anim = append_item_name_with_value(item, expand_text_control_codes(&dungeon_picket_steal_item_lead_message, write_text_byte_and_advance(0xA, expand_text_control_codes(&picket_steal_actor_suffix_text,
+                anim = append_item_name_with_value(item, expand_text_control_codes(&dungeon_picket_steal_item_lead_message, write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, expand_text_control_codes(&picket_steal_actor_suffix_text,
                     append_entity_display_text(actor, session)))));
                 anim = expand_text_control_codes(&dungeon_picket_exclamation_message, anim);
             } else {

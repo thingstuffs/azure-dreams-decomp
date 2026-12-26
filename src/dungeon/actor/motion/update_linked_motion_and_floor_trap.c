@@ -8,6 +8,6 @@
  */
 void update_linked_motion_and_floor_trap(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if ((update_linked_actor_motion(body, position, sprite, actor) != 0) && (check_actor_floor_trap(sprite, actor) > 0)) {
-        body->action_callback.address = &update_actor_facing_animation;
+        body->action_callback.handler = update_actor_facing_animation;
     }
 }

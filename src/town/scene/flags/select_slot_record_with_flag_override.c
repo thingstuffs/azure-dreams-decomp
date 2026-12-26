@@ -14,7 +14,7 @@
 
 
 /* Look up the slot's record, substituting fixed records when it is claimed or the 7-flag is set. */
-void *select_slot_record_with_flag_override(TownObjectSet *set, s32 unused, s32 selection)
+void *select_slot_record_with_flag_override(SceneObjectSet *set, s32 unused, s32 selection)
 {
     void *result;
 

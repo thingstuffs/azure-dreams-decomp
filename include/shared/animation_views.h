@@ -19,7 +19,12 @@ typedef struct AnimEntry {
 typedef struct AnimationFrameEntry {
     /* 0x00 */ unsigned short value; /* frame rate/delay value divided by animation_tick_scale before storage at sprite +5 */
     /* 0x02 */ short kind; /* 0 ends the sequence; 1 continues at the frame entry source points at */
-    /* 0x04 */ struct SpritePartCommand *source; /* the frame's sprite command source; for kind 1 the frame entry to continue at */
+    /* UNION: an offset until relocate_sprite_metadata_pointers has moved it; then select_indirect_table_entry copies it into the
+     * sprite as the part commands of the frame. For kind 1 it is the frame entry to continue at. */
+    /* 0x04 */ union {
+        s32 offset;
+        struct SpritePartCommand *commands;
+    } source;
 } AnimationFrameEntry;
 
 #endif

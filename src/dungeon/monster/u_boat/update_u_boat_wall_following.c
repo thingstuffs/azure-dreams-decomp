@@ -23,13 +23,13 @@ void update_u_boat_wall_following(ActorRecord *body, ObjectPosition *position, S
     ObjectNodeHeader *node;
     u16 saved_facing;
     s32 i;
-    if (body->tail.scratch.u_boat.phase == 0) {
+    if (body->tail.scratch.u_boat.phase == U_BOAT_WALL_SEARCH) {
         switch (body->tail.scratch.u_boat.step) {
         case 0:
             switch (body->tail.scratch.u_boat.substep) {
             case 0:
                 if (sprite->flags & SPRITE_OFFSCREEN) {
-                    body->tail.scratch.u_boat.phase = 2;
+                    body->tail.scratch.u_boat.phase = U_BOAT_WALL_STOP;
                     break;
                 }
                 if (body->tail.scratch.u_boat.mode >= 7) {
@@ -73,7 +73,7 @@ void update_u_boat_wall_following(ActorRecord *body, ObjectPosition *position, S
             switch (body->tail.scratch.u_boat.substep) {
             case 0:
                 if (sprite->flags & SPRITE_OFFSCREEN) {
-                    body->tail.scratch.u_boat.phase = 2;
+                    body->tail.scratch.u_boat.phase = U_BOAT_WALL_STOP;
                     break;
                 }
                 if (check_forward_collision_and_height(position, actor) != 0) {
@@ -96,12 +96,12 @@ void update_u_boat_wall_following(ActorRecord *body, ObjectPosition *position, S
             break;
         }
     }
-    if (body->tail.scratch.u_boat.phase == 1) {
+    if (body->tail.scratch.u_boat.phase == U_BOAT_WALL_FOLLOW) {
         if (sprite->flags & SPRITE_OFFSCREEN) {
-            body->tail.scratch.u_boat.phase = 2;
+            body->tail.scratch.u_boat.phase = U_BOAT_WALL_STOP;
         } else {
             if (body->tail.scratch.u_boat.ticks++ >= 300) {
-                body->tail.scratch.u_boat.phase = 3;
+                body->tail.scratch.u_boat.phase = U_BOAT_WALL_FINISH;
                 body->tail.scratch.u_boat.step = 0;
                 goto finish;
             }
@@ -109,7 +109,7 @@ void update_u_boat_wall_following(ActorRecord *body, ObjectPosition *position, S
                 spot = NODE_BODY(body->tail.scratch.u_boat.effect);
                 if ((spot->history[1].x != 0 || spot->history[1].y != 0) && spot->history[0].x == position->x.w.i &&
                     spot->history[0].y == position->y.w.i) {
-                    body->tail.scratch.u_boat.phase = 3;
+                    body->tail.scratch.u_boat.phase = U_BOAT_WALL_FINISH;
                     body->tail.scratch.u_boat.step = 0;
                     goto finish;
                 }
@@ -123,7 +123,7 @@ void update_u_boat_wall_following(ActorRecord *body, ObjectPosition *position, S
                         spot = NODE_BODY(history_node);
                         for (i = 2; i < 6; i++) {
                             if (history_x == spot->history[i].x && spot->history[1].y == spot->history[i].y) {
-                                body->tail.scratch.u_boat.phase = 3;
+                                body->tail.scratch.u_boat.phase = U_BOAT_WALL_FINISH;
                                 body->tail.scratch.u_boat.step = 0;
                                 goto finish;
                             }
@@ -239,7 +239,7 @@ state1_minus_angle:
             }
         }
     }
-    if (body->tail.scratch.u_boat.phase == 2) {
+    if (body->tail.scratch.u_boat.phase == U_BOAT_WALL_STOP) {
         actor->facing &= 0xFC00;
         body->action_phase++;
         sprite->flags |= SPRITE_HIDDEN;
@@ -252,7 +252,7 @@ state1_minus_angle:
         play_sound_if_enabled(0x80F);
     }
 finish:
-    if (body->tail.scratch.u_boat.phase == 3) {
+    if (body->tail.scratch.u_boat.phase == U_BOAT_WALL_FINISH) {
         switch (body->tail.scratch.u_boat.step) {
         case 0:
             body->action_timer = 10;

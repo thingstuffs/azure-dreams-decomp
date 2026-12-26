@@ -3485,7 +3485,9 @@
 {"id": "dungeon/func_80A9F3BC", "container": "dungeon", "module": "resource08_slot0.c", "module_index": 1, "confidence": "strong", "evidence": "docs/evidence/dungeon_resource08_slot0.membership.json", "reviewer": "orchestrator-r120"}
 {"id": "dungeon/func_80A9F3F4", "container": "dungeon", "module": "resource08_slot0.c", "module_index": 1, "confidence": "strong", "evidence": "docs/evidence/dungeon_resource08_slot0.membership.json", "reviewer": "orchestrator-r120"}
 {"id": "dungeon/func_80ABF07C", "container": "dungeon", "module": "ovl_adf07c.c", "module_index": 23, "confidence": "weak"}
-{"id": "dungeon/func_80AC5000", "container": "dungeon", "module": "ovl_ae5000.c", "module_index": 24, "confidence": "weak"}
+{"id": "dungeon/D_80AC5000", "container": "dungeon", "module": "ovl_ae5000.c", "module_index": 24, "confidence": "weak", "evidence": "physical carrier association only; data owner separately recorded"}
+{"id": "dungeon/D_80AC5084", "container": "dungeon", "module": "ovl_ae5000.c", "module_index": 24, "confidence": "weak", "evidence": "physical carrier association only; data owner separately recorded"}
+{"id": "dungeon/func_80AC50A4", "container": "dungeon", "module": "ovl_ae5000.c", "module_index": 24, "confidence": "weak"}
 {"id": "dungeon/func_80AC5284", "container": "dungeon", "module": "ovl_ae5000.c", "module_index": 24, "confidence": "weak"}
 {"id": "dungeon/func_80AC5470", "container": "dungeon", "module": "ovl_ae5000.c", "module_index": 24, "confidence": "weak"}
 {"id": "dungeon/func_80AC55DC", "container": "dungeon", "module": "ovl_ae5000.c", "module_index": 24, "confidence": "weak"}

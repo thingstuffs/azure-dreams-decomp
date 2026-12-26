@@ -14,10 +14,7 @@ void update_minigame_child_positions(PairedIndicators *indicators, struct Object
     s32 abs_rest_distance;
     ObjectNodeHeader *child_obj;
     IndicatorChild *child_state;
-    s32 kind;
     SpriteFrameState *sprite;
-    s32 mask_index;
-    s32 color;
     s32 child_index;
 
     switch (indicators->state) {
@@ -29,8 +26,7 @@ void update_minigame_child_positions(PairedIndicators *indicators, struct Object
         indicators->second_z = -0x60;
         indicators->first_z = -0x60;
 
-        kind = indicators->kind;
-        switch (kind) {
+        switch (indicators->kind) {
         case 0:
             indicators->second_target_z = -0x60;
             indicators->first_target_z = -0x60;
@@ -58,15 +54,13 @@ void update_minigame_child_positions(PairedIndicators *indicators, struct Object
                 child_state = NODE_BODY(child_obj);
                 child_obj->update_callback = apply_minigame_object_tint;
                 register_node(child_obj, project_sprite_chain);
-                kind = (s32)child_obj->sprite;
-                sprite = (SpriteFrameState *)kind;
-                sprite->flags = SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-                color = COLOR_NEUTRAL;
+                sprite = child_obj->sprite;
                 sprite->scale_x = sprite->scale_y = ONE / 2;
+                sprite->flags = SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 sprite->source = minigame_paired_indicator_sprite_source;
                 sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
-                sprite->color.word = color;
+                sprite->color.word = COLOR_NEUTRAL;
                 child_state->source = indicators;
                 child_state->use_first = child_index;
             }
@@ -83,9 +77,7 @@ void update_minigame_child_positions(PairedIndicators *indicators, struct Object
 
     indicators->blink_ticks++;
     if (((indicators->blink_ticks >> 2) & 1) != 0) {
-        mask_index = indicators->kind;
-        color = (s32)indicators->owner;
-        if ((((SlotMachineBody *)color)->win_flags & indicator_blink_flag_masks[mask_index]) != 0) {
+        if ((indicators->owner->win_flags & indicator_blink_flag_masks[indicators->kind]) != 0) {
             indicators->blink_color = 0;
         } else {
             indicators->blink_color = 0x00FFFFFF;

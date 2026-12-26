@@ -6,30 +6,28 @@
 
 /* Fills the translucent flat quad for a rectangle and the draw mode after it that ends the list
  * (a FlatQuadCommands). */
-void initialize_shop_display_records(ColorCommand *quad, const RECT *rect) {
+void initialize_shop_display_records(CommandSlot *slot, const RECT *rect) {
     u8 width;
     u8 height;
-    DrawModeCommand *end;
 
-    quad->code = 0x2A;
+    slot->color.code = GPU_POLY_F4 | GPU_CODE_SEMI_TRANS;
     width = rect->w;
-    quad->width = width;
+    slot->color.width = width;
     height = rect->h;
-    quad->color = 0x401010;
-    quad->height = height;
-    quad->x = rect->x;
-    quad->y = rect->y;
+    slot->color.color = 0x401010;
+    slot->color.height = height;
+    slot->color.x = rect->x;
+    slot->color.y = rect->y;
 
-    quad++;
-    end = (DrawModeCommand *)quad;
-    end->opcode = 0x81;
-    end->tpage = 0;
-    end->dither = 1;
-    end->flags |= 0x80;
+    slot++;
+    slot->mode.opcode = DISPLAY_DRAW_MODE;
+    slot->mode.tpage = 0;
+    slot->mode.dither = 1;
+    slot->mode.flags |= DISPLAY_LAST;
 }
 
 /* Builds the shop window's header panel: the two-colour panel and the translucent quad over it. */
 void build_shop_panel_records(ShopPanelCommands *panel) {
-    build_panel_rectangle_packets(&panel->frame, &shop_panel_rect_spec);
-    initialize_shop_display_records(&panel->shade.quad, &shop_panel_rect_spec);
+    build_panel_rectangle_packets(panel->frame.slots, &shop_panel_rect_spec);
+    initialize_shop_display_records(panel->shade.slots, &shop_panel_rect_spec);
 }

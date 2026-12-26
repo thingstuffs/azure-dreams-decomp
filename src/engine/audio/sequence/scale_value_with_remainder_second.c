@@ -22,19 +22,19 @@ s32 initialize_audio_sequence_tracks(void)
     s32 mode;
 
     audio_sequence_timing_word = 0;
-    audio_sequence_format = 1;
+    audio_sequence_format = SEQUENCE_FORMAT_MIDI;
     offset = 0;
-    format = *audio_sequence_data_base;
-    if (format == 0x70) {
-        audio_sequence_format = 0;
-    } else if (format == 0x4B) {
-        audio_sequence_format = 2;
+    format = audio_sequence_data_base->bytes[0];
+    if (format == 'p') {
+        audio_sequence_format = SEQUENCE_FORMAT_SEQ;
+    } else if (format == 'K') {
+        audio_sequence_format = SEQUENCE_FORMAT_KDT;
     }
     init_sequence_playback();
     mode = audio_sequence_format;
     if (mode >= 0) {
-        if (mode >= 2) {
-            if (mode != 2) {
+        if (mode >= SEQUENCE_FORMAT_KDT) {
+            if (mode != SEQUENCE_FORMAT_KDT) {
                 return 0;
             }
         } else {
@@ -45,7 +45,7 @@ s32 initialize_audio_sequence_tracks(void)
             default_value = 0x68;
             do {
                 entity = &audio_sequence_tracks[entity_index];
-                if (audio_sequence_format == 1) {
+                if (audio_sequence_format == SEQUENCE_FORMAT_MIDI) {
                     entity->position = offset + 1;
                     entity->tick_step = default_value;
                     entity->tempo = default_value;
@@ -67,7 +67,7 @@ s32 initialize_audio_sequence_tracks(void)
             return 0;
         }
         offset = sizeof(*header);
-        header = (PackedSequenceHeader *)audio_sequence_data_base;
+        header = &audio_sequence_data_base->packed;
         entity_index = 0;
         if (audio_sequence_track_count == 0) {
             return 0;

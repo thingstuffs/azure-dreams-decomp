@@ -5,11 +5,11 @@
 #include "town/system.h"
 
 /* Apply the selected record from the fixed tables to the context. */
-void apply_selected_fixed_record(struct TownObjectSet *set, s32 unused, s32 selector)
+void *apply_selected_fixed_record(struct SceneObjectSet *set, s32 unused_index, s32 selector)
 {
     /* Keep the fixed byte imports and their assembly symbol sizes. */
     void *record_data = flag_test_record_response_entries;
     void *condition_data = flag_test_record_required_flags;
 
-    process_flag_test_record(record_data, condition_data, set, selector);
+    return process_flag_test_record(record_data, condition_data, set, selector);
 }

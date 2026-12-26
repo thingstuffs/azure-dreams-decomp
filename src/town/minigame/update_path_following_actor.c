@@ -84,12 +84,12 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
     actor->impulse_x = offset_x >> 1;
     actor->impulse_y = offset_y >> 1;
     state = actor->state;
-    idle_state = 2;
+    idle_state = KEIMA_RUNNER_STAND;
     switch (state) {
-    case 0:
+    case KEIMA_RUNNER_BEGIN:
         actor->state = old_state + 1;
         return;
-    case 1:
+    case KEIMA_RUNNER_SET_FRAMES:
         actor->facing = ANGLE_HALF_TURN;
         sprite_config = loaded_town_resource_attributes[0];
         directions = path_actor_direction_frames;
@@ -99,20 +99,20 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
             0);
         actor->state++;
         break;
-    case 3:
+    case KEIMA_RUNNER_SET_VIEW:
         SELECT_VIEW_FRAMES(sprite, path_actor_direction_frames - 8, actor->facing);
         actor->state = idle_state;
         break;
-    case 0x100:
+    case KEIMA_RUNNER_RUN:
         path_ticks = ++actor->path_ticks;
-        if ((actor->speed <= 0x200000) && (waypoint->flags & 2)) {
+        if ((actor->speed <= 0x200000) && (waypoint->flags & KEIMA_POINT_SPURT)) {
             if ((path_ticks % paths[actor->path_index].effect_period) == 0) {
                 spawn_person_radial_effects(motion);
                 actor->speed += 0x80000;
             }
         }
         path_speed = actor->speed;
-        if ((path_speed <= 0xFFFFF) && (waypoint->flags & 1)) {
+        if ((path_speed <= 0xFFFFF) && (waypoint->flags & KEIMA_POINT_FASTER)) {
             actor->speed = path_speed + 0x20000;
         }
         heading = actor_ref->facing;
@@ -127,9 +127,9 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
         }
         heading_error = angle_delta;
         path_flags = waypoint->flags;
-        path_flag = path_flags & 8;
+        path_flag = path_flags & KEIMA_POINT_ALONG_X;
         if (path_flag != 0) {
-            path_flag = path_flags & 0x10;
+            path_flag = path_flags & KEIMA_POINT_FORWARD;
             if (path_flag != 0) {
                 target_x = waypoint->x;
                 turn_limit = town_minigame_path_records[actor->path_index].turn_limit;
@@ -156,7 +156,7 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
                 }
             }
         } else {
-            path_flag = path_flags & 0x10;
+            path_flag = path_flags & KEIMA_POINT_FORWARD;
             if (path_flag != 0) {
                 target_y = waypoint->y;
                 turn_limit = town_minigame_path_records[actor->path_index].turn_limit;
@@ -183,18 +183,18 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
                 }
             }
         }
-        if ((waypoint->flags & 4) && (reached_point != 0)) {
-            motion->velocity_z.v = -0x140000;
+        if ((waypoint->flags & KEIMA_POINT_JUMP) && (reached_point != 0)) {
+            motion->velocity_z.v = WORLD_UNITS(-20);
         }
         bias_step = turn_step >> 4;
         actor_ref->facing += turn_step;
         actor->turn_bias += bias_step;
         actor->waypoint_index += reached_point;
-        if ((reached_point != 0) && (waypoint->flags & 0x20)) {
+        if ((reached_point != 0) && (waypoint->flags & KEIMA_POINT_CHANCE)) {
             if (rand(bias_step, heading_error, turn_limit, turn_step) & 1) {
-                waypoint[1].flags |= 2;
+                waypoint[1].flags |= KEIMA_POINT_SPURT;
             } else {
-                waypoint[1].flags &= 0xFFFD;
+                waypoint[1].flags &= 0xFFFF & ~KEIMA_POINT_SPURT;
             }
         }
         if (actor->waypoint_index >= 0xF) {
@@ -202,8 +202,8 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
             actor->waypoint_index = 0;
         }
         break;
-    case 2:
-    case 0x101: /* states with no per-frame setup */
+    case KEIMA_RUNNER_STAND:
+    case KEIMA_RUNNER_FINISHED: /* states with no per-frame setup */
         break;
     }
     turn_bias = actor->turn_bias;
@@ -233,7 +233,7 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
     ground_probe = *motion;
     surface_kind = model_base->runner_zone[actor->lane];
     if ((surface_kind == 2) || (surface_kind == 6)) {
-        ground_probe.z.v = 0xFE000000;
+        ground_probe.z.v = WORLD_UNITS(-0x200);
     }
     ground_height = query_lowered_transform_position(&ground_probe);
     motion->velocity_x.v =
@@ -260,7 +260,7 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
     } else {
         actor->speed = 0;
     }
-    motion->velocity_z.v += 0x20000;
+    motion->velocity_z.v += WORLD_UNITS(2);
     final_state = actor->state;
     if (final_state != 0) {
         update_directional_record(actor_ref, actor, sprite);

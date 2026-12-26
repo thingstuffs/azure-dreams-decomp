@@ -40,7 +40,7 @@ struct ObjectPosition;
 #include "engine/graphics/sprite_scratch.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-void (*const dungeon_19de800_entry)(ImpactFadeSpell *effect) = advance_particle_fade_and_cleanup;
+void (*const dungeon_19de800_entry)(ImpactFadeSpell *effect) = update_dark_shoot_spell;
 const ImpactGrid impact_grid_offsets = {{
     {-1,-1}, {0,-1}, {1,-1}, {-1,0}, {0,0}, {1,0}, {-1,1}, {0,1}, {1,1}
 }};
@@ -489,7 +489,7 @@ void project_visible_textured_quad(ImpactParticleWork *quad, ObjectPosition *pos
 
     PushMatrix();
 
-    scratch->scale.vx = scratch->scale.vy = scratch->scale.vz = 0x2000;
+    scratch->scale.vx = scratch->scale.vy = scratch->scale.vz = ONE * 2;
     scratch->angles.vx = render_state->angle_x;
     scratch->angles.vz = render_state->angle_z;
     scratch->angles.vy = render_state->angle_y;
@@ -527,7 +527,7 @@ void project_visible_textured_quad(ImpactParticleWork *quad, ObjectPosition *pos
                              &scratch->depth_cue, &scratch->gte_flag) - depth_bias - 6;
     scratch->ot_index = ot_index;
 
-    if ((u32)ot_index < 0x1E0) {
+    if ((u32)ot_index < GPU_ORDER_DEPTH_COUNT) {
         if (SPRITE_ON_SCREEN(packet->x0, packet->y0) |
             SPRITE_ON_SCREEN(packet->x1, packet->y1) |
             SPRITE_ON_SCREEN(packet->x2, packet->y2) |
@@ -553,8 +553,8 @@ void project_visible_textured_quad(ImpactParticleWork *quad, ObjectPosition *pos
             texture_flags = texture[1];
             render_state->color.c.code = texture_flags;
             draw_flags = scratch->render_flags;
-            if (draw_flags & 8) {
-                render_state->color.c.code = (draw_flags & 4) ?
+            if (draw_flags & SPRITE_SET_SEMI_TRANS) {
+                render_state->color.c.code = (draw_flags & SPRITE_SEMI_TRANS) ?
                     (texture_flags | 2) : (texture_flags & 0xFD);
             }
 
@@ -1002,7 +1002,7 @@ extern ObjectNodeHeader *allocate_list_node(s32, void *);
 s32 draw_linked_model_chain(void *, s32, void *);
 
 /* Creates 21 linked objects at an angle-dependent offset, marking them for cleanup if allocation fails. */
-s32 func_80025CE8(x, y, z, angle)
+ObjectNodeHeader *func_80025CE8(x, y, z, angle)
 u16 x;
 u16 y;
 u16 z;
@@ -1065,10 +1065,10 @@ u16 angle;
                 object_flag_block.flags |= OBJECT_REMOVE_PENDING;
                 node->flags = flags | NODE_REMOVE;
             }
-            return 0;
+            return NULL;
         }
     }
-    return (s32)objects[0];
+    return objects[0];
 }
 
 /* Expands an animation entry into a matrix, and scales it to zero when the entry is disabled. */
@@ -1186,7 +1186,7 @@ void create_impact_particle_at_offset(
         effect_state->accel_y = 0 - ((offset_y << 0x10) >> 7);
         effect_state->accel_z = 0 - ((offset_z << 0x10) >> 7);
         sprite = effect->sprite;
-        sprite->scale_x = sprite->scale_y = 0x3000;
+        sprite->scale_x = sprite->scale_y = ONE * 3;
         color_channel = random_below_limit(3);
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0;
         if (color_channel == 0) {
@@ -1217,7 +1217,7 @@ enum ImpactSpellPhase {
 };
 
 /* Advances a particle effect through its timed color fade and cleanup states. */
-void advance_particle_fade_and_cleanup(ImpactFadeSpell *effect)
+void update_dark_shoot_spell(ImpactFadeSpell *effect)
 {
     s32 rect[2];
     SpriteDirectionSteps offsets = impact_direction_steps;
@@ -1234,7 +1234,7 @@ void advance_particle_fade_and_cleanup(ImpactFadeSpell *effect)
         rect[0] = rect_xy;
         rect[1] = 0x00400020;
         decode_and_upload_image(particle_fade_image, rect);
-        upload_vram_row_and_cache(particle_fade_pixels, 0x7AC0, 1, 2);
+        upload_vram_row_and_cache(particle_fade_pixels, CLUT_ID(0, 491), 1, PALETTES_NOT_KEPT);
         clear_circular_list_flags();
 
         owner = (PlayerRecord *)primary_actor_record;
@@ -1244,7 +1244,7 @@ void advance_particle_fade_and_cleanup(ImpactFadeSpell *effect)
         effect->unk_2A = 0; effect->spell.phase++;
     /* fallthrough */
     case IMPACT_SPELL_WAIT_RELEASE:
-        if ((*effect->spell.context & 0x80) == 0) {
+        if ((*effect->spell.context & ACTION_SPELL_RELEASED) == 0) {
             return;
         }
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);

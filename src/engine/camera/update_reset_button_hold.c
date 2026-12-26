@@ -19,7 +19,7 @@ int update_reset_button_hold(void)
     int saved_setting;
     GameWork *input_state;
     input_state = &g_game_work;
-    if (runtime_dispatch_state.flags0F & 0x80) {
+    if (runtime_dispatch_state.flags0F & SCENE_RESET_LOCKED) {
         return 0;
     }
     trigger_flags = input_state->pressed_buttons;
@@ -59,25 +59,25 @@ int update_reset_button_hold(void)
         camera_shoulder_repeat_latch = 0;
         camera_shoulder_hold_ticks = 0;
         drain_cd_command_queue();
-        while (read_sound_mode_blocking_status(4) == 0x100) {
+        while (read_sound_mode_blocking_status(SOUND_KIND_STREAM) == SOUND_STATUS_STARTING) {
             service_cd_command_queue();
             service_sound_on_vsync_elapsed_change(2);
         }
 
         SD_Call(AUDIO_STOP_CD);
-        while (read_sound_mode_blocking_status(4) != 0) {
+        while (read_sound_mode_blocking_status(SOUND_KIND_STREAM) != SOUND_STATUS_IDLE) {
             service_cd_command_queue();
             service_sound_on_vsync_elapsed_change(2);
         }
 
         drain_cd_command_queue();
-        request_scene_dispatch_state(3);
+        request_scene_dispatch_state(SCENE_TITLE);
         saved_setting = (s16)saved_cd_playback_volume_scale;
         flags = runtime_dispatch_state.status_flags;
         runtime_state_restore_requested = 0;
         scene_music_hold = 0;
         dungeon_music_restart_pending = 0;
-        runtime_dispatch_state.status_flags = flags & ~2;
+        runtime_dispatch_state.status_flags = flags & ~SCENE_LOADING_STILL;
         sound_set_cd_playback_volume_scale(saved_setting);
         sound_set_sequence_volume_scale(saved_sequence_volume_scale);
         sound_set_voice_gain_scale(saved_voice_gain_scale);

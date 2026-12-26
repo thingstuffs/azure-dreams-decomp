@@ -115,7 +115,7 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
         }
         actor->facing = direction << 9;
 
-        if ((GAME_STATE->dungeon_mode_state != 0) || (current_dungeon_floor != 0x28)) {
+        if ((GAME_STATE->dungeon_mode_state != DUNGEON_MODE_STORY) || (current_dungeon_floor != DUNGEON_TOP_FLOOR)) {
             if (actor->level >= current_dungeon_floor) {
                 for (slot = 0; slot < 2; slot++) {
                     companion = dungeon_actor_ring_anchor->tail.player.familiars[slot];
@@ -206,7 +206,7 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
         }
         body->action_timer = 0;
 
-        if ((GAME_STATE->dungeon_mode_state == 0) && (current_dungeon_floor == 0x28)) {
+        if ((GAME_STATE->dungeon_mode_state == DUNGEON_MODE_STORY) && (current_dungeon_floor == DUNGEON_TOP_FLOOR)) {
             body->action_phase = BALOON_RIDE_REFUSE;
         } else if (actor->level >= current_dungeon_floor) {
             body->action_phase++;
@@ -257,12 +257,12 @@ void update_actor_approach_descent_return(ActorRecord *body, ObjectPosition *mot
         }
         body->action_phase++;
 
-        if ((GAME_STATE->dungeon_mode_state != 0) || (current_dungeon_floor != 0x28)) {
+        if ((GAME_STATE->dungeon_mode_state != DUNGEON_MODE_STORY) || (current_dungeon_floor != DUNGEON_TOP_FLOOR)) {
             text_start = get_unused_text_buffer();
             text_end = expand_text_control_codes(dungeon_baloon_ascent_lead_message, text_start);
-            text_end = write_text_byte_and_advance(0xA, text_end);
+            text_end = write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, text_end);
             text_end = expand_text_control_codes(dungeon_baloon_ascent_impossible_message, text_end);
-            text_end = write_text_byte_and_advance(0xA, text_end);
+            text_end = write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, text_end);
             text_end = expand_text_control_codes(dungeon_baloon_ascent_with_infix_message, text_end);
             text_end = append_entity_display_text(actor, text_end);
             text_end = expand_text_control_codes(dungeon_baloon_ascent_current_level_tail_message, text_end);

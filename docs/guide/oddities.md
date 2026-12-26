@@ -23,7 +23,7 @@ instead of time may run faster (inferred).
 **2. The second controller moves the town map.** Up and Down on controller 2
 shift the height of the map picture by 16 units. This was probably used to
 adjust the picture (inferred).
-[Source](../../src/town/map/handle_town_map_input.c)
+[Source](../../src/dungeon/level/townmap.c)
 
 **3. A building selector for developers.** A routine reads the direction buttons
 of controller 2, goes through the 67 building records, and enters the chosen

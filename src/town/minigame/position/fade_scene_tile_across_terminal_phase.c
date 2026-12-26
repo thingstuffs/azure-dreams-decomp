@@ -19,10 +19,10 @@ void fade_scene_tile_across_terminal_phase(MenuLineBody *effect) {
 
     switch (state) {
     case 0:
-        if (object->state != 0xFF) {
+        if (object->state != SNOWBALL_END) {
             break;
         }
-        effect->panel.flags &= 0xFFFD;
+        effect->panel.flags &= ~MENU_LINE_HIDDEN;
         effect->state++;
         break;
     case 1:

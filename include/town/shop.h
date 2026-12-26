@@ -51,7 +51,7 @@ void handle_grid_menu_input(GridMenuObject *menu);
 void handle_twin_shop_input(GridMenuObject *menu);
 void refresh_selected_item_name_with_fallback(GridMenuObject *entry_table);
 void populate_display_row(DungeonItemEntry *item, ItemMenuPart **parts, s32 row);
-void populate_action_display_row(struct ActorAbility *ability, ItemMenuPart **parts, s32 row_index);
+void populate_spell_display_row(struct ActorAbility *ability, ItemMenuPart **parts, s32 row_index);
 void fade_shop_change_indicators(struct ShopWindow *window);
 s32 select_choice_from_input_flags(StorageMenuObject *menu);
 void set_shop_slot_colors(struct ShopWindow *window, s32 index);
@@ -111,7 +111,7 @@ void write_choice_template_value(StorageMenuObject *menu, s32 entry_index);
 void fade_choice_slot_colors(StorageMenuObject *menu);
 void update_active_entry_and_notify_handlers(struct ItemMenuInputObject *menu, s32 cursor_step);
 
-void *format_compared_stat_pairs(void *text, ActorRecord *actor);
+char *format_compared_stat_pairs(char *text, ActorRecord *actor);
 
 DungeonItemEntry *build_shop_goods_entries(DungeonItemEntry *entries);
 
@@ -140,7 +140,7 @@ void update_storage_page_indicators(StorageOwner *control);
 void forward_record_fields_to_page_loader(ItemMenuPart **outputs, StorageOwner *storage);
 
 /* Functions defined in this file. */
-void *format_gauge_text(void *output, ActorRecord *actor);
+char *format_gauge_text(char *text, ActorRecord *actor);
 
 void spawn_queued_item_object(struct ObjectPosition *position);
 

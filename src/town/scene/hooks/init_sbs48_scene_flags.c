@@ -16,7 +16,7 @@ void init_sbs48_scene_flags(void) {
     s32 state;
     s32 slot;
 
-    state = town_scene_root->services->callback_330(0);
+    state = town_scene_root->services->akichi_vivian_chk(0);
     for (slot = 0; slot < 4; slot++) {
         if (state == vivian_outing_state_match_values[slot]) {
             set_script_flag_bit(vivian_outing_state_script_flags[slot]);
@@ -24,7 +24,7 @@ void init_sbs48_scene_flags(void) {
             clear_script_flag_bit(vivian_outing_state_script_flags[slot]);
         }
     }
-    if (town_scene_root->services->callback_334(0) != 5) {
+    if (town_scene_root->services->event_fountain_chk(0) != 5) {
         set_script_flag_bit(F_sbs48_pad06);
     } else {
         clear_script_flag_bit(F_sbs48_pad06);

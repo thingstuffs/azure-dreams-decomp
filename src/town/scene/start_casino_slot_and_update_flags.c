@@ -19,7 +19,7 @@ void start_casino_slot_and_update_flags(void)
 
     owner = town_scene_root;
     table = owner->services;
-    callback = table->callback_2C8;
+    callback = table->scr_func_sn_casino_slot;
     casino_slot_active_sets = &casino_slot_scene_record;
     callback(0);
 

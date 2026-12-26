@@ -41,7 +41,7 @@ ObjectNodeHeader *begin_holding_item(PlayerRecord *player, ObjectPosition *posit
     actor_state = &player->actor;
     if (item != &held_item_record && held_item_record.kind != ITEM_KIND_NONE) {
         message_id = get_unused_text_buffer();
-        text_cursor = write_text_byte_and_advance(8, message_id);
+        text_cursor = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_id);
         text_cursor = append_item_name_with_value(item, text_cursor);
         text_cursor = expand_text_control_codes(dungeon_item_hold_conflict_lead_message, text_cursor);
         text_cursor = append_item_name_with_value(&held_item_record, text_cursor);
@@ -56,7 +56,7 @@ print_message:
 
     if (item->flags & ITEM_IN_USE) {
         message_id = get_unused_text_buffer();
-        text_cursor = write_text_byte_and_advance(8, message_id);
+        text_cursor = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_id);
         if (item->flags & ITEM_CURSED) {
             play_sound_if_enabled(AUDIO_CURSE);
             text_cursor = append_item_name_with_value(item, text_cursor);
@@ -97,7 +97,7 @@ print_message:
     state->source_sprite = sprite;
     state->target_position = position;
     state->lifetime = 6;
-    state->item_copy = data_word;
+    *(s32 *)&state->item_copy = data_word;
     player->held_item = item;
     held_word = *(s32 *)item;
     state->item = &held_item_record;

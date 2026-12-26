@@ -9,6 +9,7 @@
 #include "slus.h"
 #include "town/minigame/object.h"
 #include "town/player.h"
+#include "shared/disc_layout.h"
 
 /* Update object motion, scoring, and timed state transitions. */
 void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
@@ -24,8 +25,8 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
     ticks_left = --obj->timer;
 
     switch (obj->state) {
-    case 0:
-    case 0x40:
+    case GYM_OBJECT_FLY:
+    case GYM_OBJECT_LAST_FLY:
     {
         s32 y;
         u16 score;
@@ -37,18 +38,18 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
 
         y = motion->z.v;
         if (y > (s32)0xFFF00000) {
-            if (!(controller->flags & 1)) {
-                SD_Call(0x506);
+            if (!(controller->flags & GYM_MISSED)) {
+                SD_Call(AUDIO_REFUSED);
             }
-            controller->flags |= 1;
-            obj->state = 0xFF;
+            controller->flags |= GYM_MISSED;
+            obj->state = GYM_OBJECT_REMOVE;
             return;
         }
         if (y <= (s32)0xFFA00000) {
             break;
         }
 
-        if (obj->state == 0 && (controller->flags & 1)) {
+        if (obj->state == GYM_OBJECT_FLY && (controller->flags & GYM_MISSED)) {
             break;
         }
         if (gym_lane_delay != 0) {
@@ -58,11 +59,11 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
             break;
         }
 
-        SD_Call(0x512);
+        SD_Call(AUDIO_THROW);
         signed_score = controller->score;
         score = controller->score;
         if (signed_score < 9999) {
-            if (obj->state == 0) {
+            if (obj->state == GYM_OBJECT_FLY) {
                 score++;
                 controller->score = score;
                 if ((GAME_STATE->gym_high_score << 16) < (score << 16)) {
@@ -70,7 +71,7 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
                 }
             }
         }
-        if (obj->state != 0) {
+        if (obj->state != GYM_OBJECT_FLY) {
             obj->timer = 8;
         } else {
             obj->timer = 4;
@@ -83,7 +84,7 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
         return;
     }
 
-    case 1:
+    case GYM_OBJECT_HELD:
         if (ticks_left > 0) {
             break;
         }
@@ -93,17 +94,17 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
         obj->state++;
         return;
 
-    case 2:
+    case GYM_OBJECT_RETURN:
         if (ticks_left >= 0) {
             break;
         }
         SD_Call(0x525);
         obj->timer = 6;
         motion->velocity_x.v = motion->velocity_z.v = motion->velocity_y.v;
-        obj->state = 0xFF;
+        obj->state = GYM_OBJECT_REMOVE;
         return;
 
-    case 0x20:
+    case GYM_OBJECT_FIRST:
         if (ticks_left > 0) {
             break;
         }
@@ -111,7 +112,7 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
         obj->state++;
         return;
 
-    case 0x21:
+    case GYM_OBJECT_FIRST_RISE:
     {
         ObjectPosition *target = &view_reference_entity;
         s32 target_z = target->y.v;
@@ -121,12 +122,12 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
         motion->y.v = z + ((target_z - z) >> 1);
         motion->z.v = y + ((target->z.v - offset_y) >> 1);
         if (obj->timer <= 0) {
-            obj->state = 1;
+            obj->state = GYM_OBJECT_HELD;
         }
         break;
     }
 
-    case 0x41:
+    case GYM_OBJECT_LAST_HELD:
     {
 
         if (ticks_left > 0) {
@@ -134,24 +135,24 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
         }
 
         if (GAME_STATE->gym_high_score == controller->score) {
-            sound_set_cd_cue_parameters(0, 0x2C3D, 0x01000001, 0x01000271);
+            sound_set_cd_cue_parameters(0, DISC_TOWN_SOUND, TOWN_SOUND_RECORD_FROM, TOWN_SOUND_RECORD_TO);
             SD_Call(AUDIO_PLAY_CD_CUE);
             obj->timer = 7; obj->state++;
             return;
         }
-        sound_set_cd_cue_parameters(0, 0x2C3D, 0, 0x01000290);
+        sound_set_cd_cue_parameters(0, DISC_TOWN_SOUND, TOWN_SOUND_NO_RECORD_FROM, TOWN_SOUND_NO_RECORD_TO);
         SD_Call(AUDIO_PLAY_CD_CUE);
         obj->timer = 7; obj->state++;
         return;
     }
 
-    case 0x42:
+    case GYM_OBJECT_LAST_PLACE:
     {
         s32 x;
         s32 z;
         s32 y;
 
-        controller->flags |= 2;
+        controller->flags |= GYM_LAST_DONE;
         x = motion->x.v;
         z = motion->y.v;
         y = motion->z.v;
@@ -163,11 +164,11 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
             break;
         }
         obj->timer = 4;
-        obj->state = 0xFF;
+        obj->state = GYM_OBJECT_REMOVE;
         return;
     }
 
-    case 0xFF:
+    case GYM_OBJECT_REMOVE:
     {
         u16 *object_flags = &NODE_HEADER(obj)->flags;
         s32 *global_flags_ptr = &object_flag_block.flags;

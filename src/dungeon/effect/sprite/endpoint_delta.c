@@ -34,8 +34,8 @@ s32 draw_animated_shaded_lines(SpiralEffectController *effect, SpriteFrameState 
     for (i = 7; i >= 0; i--) {
         packet = work->draw_buffer->packetCursor;
         work->draw_buffer->packetCursor = packet + 1;
-        setlen(packet, 4);
-        packet->code = 0x50;
+        setlen(packet, GPU_LINE_G2_LENGTH);
+        packet->code = GPU_LINE_G2;
 
         scratch->vertices[0].vx = effect->saved.x.w.i;
         scratch->vertices[0].vy = effect->saved.y.w.i;
@@ -118,7 +118,7 @@ s32 draw_animated_shaded_lines(SpiralEffectController *effect, SpriteFrameState 
         packet->y1 = scratch->screen[1].parts.y;
 
         scratch->ot_index = (scratch->start_depth + scratch->end_depth) / 2;
-        if (scratch->ot_index < 0x1E0) {
+        if (scratch->ot_index < GPU_ORDER_DEPTH_COUNT) {
             link = scratch->ordering_table[scratch->ot_index];
             packet->tag = (packet->tag & 0xFF000000) | (link & 0x00FFFFFF);
             scratch->ordering_table[scratch->ot_index] = (scratch->ordering_table[scratch->ot_index] & 0xFF000000) | ((u32)packet & 0x00FFFFFF);

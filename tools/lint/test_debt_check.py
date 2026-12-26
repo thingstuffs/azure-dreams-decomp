@@ -131,6 +131,21 @@ class MacroCastReport(unittest.TestCase):
                 D.census(root, ['src/test/example.c'], True, cache)
                 self.assertEqual(analyze.call_count, 3)
 
+    def test_an_include_is_looked_up_from_the_folder_of_the_file_that_names_it(self):
+        """Two folders each have a kind.h, and one source in each includes it: each gets its own, whichever comes first."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, body in (('one', '((char *)(x))'), ('two', '(x)')):
+                (root / 'include' / name).mkdir(parents=True)
+                (root / 'src' / name).mkdir(parents=True)
+                (root / 'include' / name / 'kind.h').write_text('#define VIEW(x) %s\n' % body)
+                (root / 'include' / name / 'all.h').write_text('#include "kind.h"\n')
+                (root / 'src' / name / 'use.c').write_text(
+                    '#include "%s/all.h"\nvoid use(void *p) { take(VIEW(p)); }\n' % name)
+            rows = D.census(root, macro_casts=True)['by_function']
+            self.assertEqual([rows['src/%s/use.c' % name]['use#1']['header_macro_casts'].get('casts', 0)
+                              for name in ('one', 'two')], [1, 0])
+
     def test_reachable_header_macros_and_local_shadow(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)

@@ -25,8 +25,8 @@ typedef struct ColoredLinearParticleBody {
 /* Phase, timer, and launch parameters shared by landing sparks. */
 typedef struct ScatterLandingSparksOnGridBody {
     s32 launch_color;
-    s32 unk_04;
-    s32 unk_08;
+    s32 launch_color_copy; /* copied, not read */
+    s32 launch_color_copy_2; /* copied, not read */
     u8 pad_0C[0x8];
     s16 unk_14;
     u8 pad_16[0x1];

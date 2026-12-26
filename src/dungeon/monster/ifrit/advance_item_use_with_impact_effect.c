@@ -36,8 +36,6 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
     SVECTOR pos;
     SVECTOR delta;
     u32 anim_id;
-    u32 action_kind;
-    u32 dispatch_index;
     s16 special_mode;
     s32 special_test;
     s32 particle_count;
@@ -56,25 +54,23 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
     switch (body->action_phase) {
     case ACTOR_HELD_SPELL_CAST:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            action_kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
-            dispatch_index = action_kind - 1;
-            switch (dispatch_index) {
-            case TURN_ACTION_COMBINED_3 - 1:
+            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+            case TURN_ACTION_COMBINED_3:
                 special_mode = 1;
             /* fallthrough */
-            case TURN_ACTION_ABILITY_3 - 1:
+            case TURN_ACTION_ABILITY_3:
                 anim = &actor->abilities[2].id;
                 break;
-            case TURN_ACTION_COMBINED_2 - 1:
+            case TURN_ACTION_COMBINED_2:
                 special_mode = 1;
             /* fallthrough */
-            case TURN_ACTION_ABILITY_2 - 1:
+            case TURN_ACTION_ABILITY_2:
                 anim = &actor->abilities[1].id;
                 break;
-            case TURN_ACTION_COMBINED_1 - 1:
+            case TURN_ACTION_COMBINED_1:
                 special_mode = 1;
             /* fallthrough */
-            case TURN_ACTION_ABILITY_1 - 1:
+            case TURN_ACTION_ABILITY_1:
                 anim = &actor->abilities[0].id;
                 break;
             default:
@@ -108,7 +104,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
                 actor->target_tile_y = target_sprite->tile_y;
             } else {
                 anim_id = *anim;
-                if (item_action_definitions[anim_id].kind == SPELL_AIM_TARGET) {
+                if (spell_definitions[anim_id].kind == SPELL_AIM_TARGET) {
                     if (actor->target != 0) {
                         target_sprite = NODE_HEADER(actor->target)->sprite;
                         actor->target_tile_x = target_sprite->tile_x;

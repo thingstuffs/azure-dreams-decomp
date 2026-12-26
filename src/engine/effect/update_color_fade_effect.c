@@ -57,5 +57,5 @@ void update_color_fade_effect(CdCueEffectBody *effect, ObjectPosition *unused_po
         u16 *flags = &NODE_HEADER(effect)->flags;
         *flags |= NODE_REMOVE;
     }
-    D_800814A0_abs |= 0x8000;
+    D_800814A0_abs |= OBJECT_REMOVE_PENDING;
 }

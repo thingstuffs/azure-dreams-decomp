@@ -1,3 +1,4 @@
+#include "shared/town_person_ids.h"
 #include "town/scene/choice_data.h"
 #include "common.h"
 #include "town/scene.h"
@@ -6,8 +7,8 @@
 #include "shared/object_node.h"
 
 /* Returns the byte array selected by the variant. */
-void *select_variant_data(struct TownObjectSet *unused_set, s32 entry_index, s32 variant) {
-    if (variant != 1) {
+void *select_variant_data(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id) {
+    if (person_id != TOWN_PERSON_PLAYER) {
         return variant_default_response;
     }
     return paired_scene_shared_choice_response;

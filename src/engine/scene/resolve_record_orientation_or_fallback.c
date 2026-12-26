@@ -8,9 +8,9 @@
 /* sprite: only its flags are read here (SPRITE_ANIM_DONE); the rest goes on to transform_sprite_attachment_point. */
 
 /* Compute orientation from a matching record, or reset it when the sprite's animation is done. */
-SpriteAttachmentEntry *resolve_record_orientation_or_fallback(SpriteAttachmentEntry *records, SpriteFrameState *sprite, SVECTOR *out_vec, s16 record_id) {
+SpritePartCommand *resolve_record_orientation_or_fallback(SpritePartCommand *records, SpriteFrameState *sprite, SVECTOR *out_vec, s16 record_id) {
     SVECTOR orientation;
-    SpriteAttachmentEntry *record;
+    SpritePartCommand *record;
 
     record = find_flagged_record_by_id(records, record_id);
     if (record != NULL) {

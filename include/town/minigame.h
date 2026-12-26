@@ -16,6 +16,16 @@
 #include "town/minigame/state.h"
 struct SpinPhaseWork;
 
+/* BouncingPickupAfterHitObject.state: a coin that the slot machine pays out. The player takes it from SLOT_COIN_SETTLES on. */
+enum SlotCoinState {
+    SLOT_COIN_FALLS = 0,
+    SLOT_COIN_ROLLS = 1, /* away from the machine, jumping */
+    SLOT_COIN_SETTLES = 2, /* on the spot */
+    SLOT_COIN_LIES = 3,
+    SLOT_COIN_BLINKS = 4,
+    SLOT_COIN_GONE = 255, /* taken or lost */
+};
+
 /* Slot-payout pickup body received by update_bouncing_pickup_after_hit. */
 typedef struct BouncingPickupAfterHitObject {
     /* 0x00 */ SlotMachineBody *slot_state;
@@ -59,18 +69,18 @@ struct TakoChildNode;
  * allocates and gives update_tako_minigame). */
 typedef struct TakoMinigameState {
     /* 0x00 */ struct TakoChildNode *objects[3]; /* the three target nodes */
-    /* 0x0C */ s16 state;
+    /* 0x0C */ s16 state; /* enum TakoGameState */
     /* 0x0E */ s16 timer;
     /* 0x10 */ s16 table_x;
     /* 0x12 */ s16 field_12;
     /* 0x14 */ s16 threshold;
     /* 0x16 */ u16 counter;
     /* 0x18 */ s16 table_y;
-    /* 0x1A */ u16 flags;
+    /* 0x1A */ u16 flags; /* enum TakoGameFlag */
 } TakoMinigameState;
 
 /* Body of a tako projectile. update_tako_target fills one from the target's timing table while the minigame
- * state's flag 0x1 is set, and create_tako_projectile copies it into a new node, the only one that installs
+ * state's TAKO_GAME_THROW is set, and create_tako_projectile copies it into a new node, the only one that installs
  * update_object_movement_proximity_reactions: phase 1 accelerates it along X; close to the player the minigame
  * counter decides between a deflection (3 to 5, two points) and a one-point hit (6 to 9), and a projectile that
  * gets past (X at or below 0x427FFFF) bursts instead. */
@@ -81,7 +91,7 @@ typedef struct TakoProjectileBody {
     /* 0x08 */ s32 acceleration_x; /* added to velocity_x each phase-1 update */
     /* 0x0C */ s16 phase; /* 0 wind-up, 1 flight, 2 and 4 particle bursts, 3 flight after a deflection, 0xFF removal */
     /* 0x0E */ s16 timer; /* ticks left in the wind-up and burst phases */
-    /* 0x10 */ u16 flags; /* 0x4: already deflected or hit */
+    /* 0x10 */ u16 flags; /* TAKO_SHOT_ANSWERED */
 } TakoProjectileBody;
 
 /* Body of the two shrinking sprites a one-point hit leaves: update_object_movement_proximity_reactions creates them
@@ -227,16 +237,6 @@ struct TownCollectionLine;
 
 /* Linked copy of draw_translucent_gradient_line_list. */
 s32 draw_translucent_gradient_line_list(struct TownCollectionLine *);
-
-/* TakoProjectileBody.phase. */
-enum TakoProjectilePhase {
-    TAKO_SHOT_WIND_UP = 0, /* wind-up */
-    TAKO_SHOT_FLIGHT = 1, /* flight */
-    TAKO_SHOT_BURST = 2, /* burst */
-    TAKO_SHOT_DEFLECTED = 3, /* flight after a deflection */
-    TAKO_SHOT_DEFLECTED_BURST = 4, /* its burst */
-    TAKO_SHOT_REMOVE = 0xFF, /* removal */
-};
 
 extern const u8 slot_machine_empty_interaction_script[];
 

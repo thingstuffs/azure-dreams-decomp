@@ -11,5 +11,5 @@ void dispatch_flag_test_state(void) {
     s32 set_id = town_scene_root->extra_id;
     u8 state_index = installed_object_sets[set_id].flags;
 
-    installed_object_sets[set_id].choices[state_index].text(&installed_object_sets[set_id], state_index, town_scene_root->slot);
+    installed_object_sets[set_id].choices.rows[state_index].text(&installed_object_sets[set_id], state_index, town_scene_root->slot);
 }

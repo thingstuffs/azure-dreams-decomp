@@ -125,7 +125,7 @@ void update_spark_emitter_effect(DirectionalParticleChainBody *effect, ObjectPos
                     }
                 }
                 if (effect->chain_index == 4) {
-                    apply_attack_power_and_element_effects(effect->target, 0x10, effect->spell_variant, 1,
+                    apply_attack_power_and_element_effects(effect->target, 0x10, effect->spell_variant, ACTOR_ELEMENT_FIRE,
                         (effect->direction << DIRECTION_SHIFT), effect->caster, 2);
                     if (effect->chain_index == 4) {
                         effect->state = 1;

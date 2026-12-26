@@ -66,7 +66,7 @@ void advance_transition_animation(ActorRecord *body, ObjectPosition *motion, Spr
                 body->action_callback.handler = update_main_actor_action_and_facing;
                 g_dungeon_status.active_actor = 0;
                 g_dungeon_status.activity_counts.parts.pending_action_count++;
-                actor->action_flags &= 0x7FFF;
+                actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
                 GAME_STATE->log.head.flags |= LOG_SCRIPTED_SCENE;
                 queue_pool_service_script(effect);
                 entry_index = 0;
@@ -81,7 +81,7 @@ void advance_transition_animation(ActorRecord *body, ObjectPosition *motion, Spr
 
                         clear_actor_action_markers(entry);
                         resource_header = NODE_HEADER(dungeon_actor_ring_anchor->tail.player.familiars[entry_index]);
-                        *(u32 *)&resource_header->update_callback |= 0x80000000;
+                        *(u32 *)&resource_header->update_callback |= NODE_CALLBACK_RUNS;
                     }
                     entry_index++;
                     if (entry_index >= 2) {

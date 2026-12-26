@@ -26,7 +26,7 @@ typedef struct FixedInteractionEffectBody {
 
 /* advance_actor_state_nearby_activation.c */
 struct TownObjectRecord;
-void advance_actor_state_nearby_activation(struct TownObjectRecord *actor, struct ObjectPosition *position, s32 check_param, s32 check_mode);
+void advance_actor_state_nearby_activation(struct TownObjectRecord *actor, struct ObjectPosition *position, struct SpriteFrameState *unused_sprite);
 
 /* advance_interaction_state_animating_cursor.c */
 void advance_interaction_state_animating_cursor(FixedInteractionEffectBody *self, struct ObjectPosition *position, struct LitMeshSprite *cursor_data);

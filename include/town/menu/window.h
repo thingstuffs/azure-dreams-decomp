@@ -114,16 +114,16 @@ extern ObjectNodeHeader *active_item_view;
 extern ObjectNodeHeader *storage_window_handle;
 
 void func_800C65C8(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-void initialize_scene_slot_12_context(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
+void init_vivian_person(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 void select_object_state_by_mode_2(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 
 void func_800C60DC(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-void init_cherrl_person(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
+void init_cherrl_nurse_person(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 void init_selfi_person(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-void initialize_scene_slot_1(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-void initialize_scene_slot_11(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-void initialize_scene_slot_11_context_variant(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-void initialize_scene_slot_18_context(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
-void initialize_scene_slot_6_context(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
+void init_child_koh_person(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
+void init_nico_person(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
+void init_child_nico_person(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
+void init_okami_asleep_person(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
+void init_ghosh_person(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 
 #endif

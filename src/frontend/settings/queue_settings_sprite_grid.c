@@ -14,8 +14,8 @@
 
 
 
-/* Queue a 2x2 grid of textured sprites for each linked entry. */
-s32 queue_settings_sprite_grid(SettingsMenuBody *menu, ObjectPosition *position)
+/* Draws the picture of the title screen, two by two parts of 256 pixels. */
+s32 draw_title_background(TitleMenuBody *menu, ObjectPosition *position)
 {
     TexturedSpritePacket *sprite;
     DR_MODE *draw_mode;
@@ -47,7 +47,7 @@ s32 queue_settings_sprite_grid(SettingsMenuBody *menu, ObjectPosition *position)
 
                 draw_mode = draw_work->draw_buffer->packetCursor;
                 draw_work->draw_buffer->packetCursor = draw_mode + 1;
-                texture_page = GetTPage(1, 0, (0x200 + column * 0x80), base_y);
+                texture_page = GetTPage(TEXTURE_8BIT, BLEND_RATE_HALF, (0x200 + column * 0x80), base_y);
                 SetDrawMode(draw_mode, 0, 0, texture_page & 0xFFFF, 0);
                 column--;
                 addPrim(&draw_work->draw_buffer->orderTag[495], draw_mode);

@@ -1,52 +1,49 @@
 #ifndef ENGINE_WINDOW_CURSOR_BODY_H
 #define ENGINE_WINDOW_CURSOR_BODY_H
 #include "common.h"
-#include "engine/window/model.h"
+#include "engine/window/params.h"
 #include "engine/object/runtime_linked_node.h"
-struct WindowOverlayBody;
 struct ScriptController;
-struct WindowDrawDescriptor;
-struct MessageWindowImage;
 
-/* Body prefix of every node drawn by draw_linked_sprite_nodes (the six 0x11 window and cursor constructors and
- * the two town-map object initializers): its first word selects the model, the transform record made by
- * init_unit_scale_record, and its third word is 0 or the node's extra drawer, which the walker calls with the
- * node body. */
-typedef struct WindowRenderPrefix {
-    WindowModel *model;
-    struct MessageWindowImage *image;
-    void (*draw_callback)(struct WindowDrawDescriptor *);
-} WindowRenderPrefix;
-
-/* Body prefix shared by the cursor constructors (node + 0x20 of a window-list node); the cursor's sprite is
- * the node's SpriteFrameState, which the update callbacks receive as their third argument. */
-typedef struct WindowCursorBody {
-    WindowRenderPrefix render;
-    u8 pad_0C[0x38];
-    struct WindowOverlayBody *overlay;
-    u8 enabled; /* nonzero while the cursor is live; unlink_cursor_when_finished tests it before checking the parent entry state */
+/* Head of the bodies in a script controller's window list: the window object, the attached message window and the
+ * menu overlay it makes, and the cursors the overlay makes. A child has its own number in its parent: the parent
+ * asks it to close through child_state, and the child sets its finished byte when it is gone. */
+typedef struct WindowNodeHead {
+    DRAW_DESC draw; /* the window object and the cursors have a sprite and use only the first three words */
+    struct WindowNodeHead *parent; /* the window that made this one; not set in the window object */
+    u8 active; /* nonzero once the constructor has set the parent and the number */
     u8 pad_49;
-    s16 cursor_offset;
-    u8 pad_4C[8];
-    RuntimeLinkedNode owner_link;
+    s16 index; /* number of this window in the two arrays of its parent */
+    u8 child_state[2]; /* window object: attached message window, menu overlay; overlay: advance cursor, choice cursor */
+    u8 pad_4E[2];
+    u8 finished[2] __attribute__((aligned(2))); /* wait_both_window_flags tests both together */
+    u8 pad_52[2];
+    RuntimeLinkedNode owner_link; /* prepend_embedded_object_node links the window into its controller's list here */
+} WindowNodeHead;
+
+/* child_state: what a window asks of a child */
+enum WindowPartState {
+    WINDOW_PART_CLOSE = 0xFE,  /* fade out or shrink, and end the cursors */
+    WINDOW_PART_REMOVE = 0xFF  /* the child's node removes itself */
+};
+
+/* Body of the cursors (node + 0x20 of a window-list node); the cursor's sprite is the node's SpriteFrameState,
+ * which the update callbacks receive as their third argument. unlink_cursor_when_finished tests the parent's
+ * state byte only while head.active is set. */
+typedef struct WindowCursorBody {
+    WindowNodeHead head;
     u8 pad_60[4];
     u16 blink_frame;
     s16 variant_offset;
 } WindowCursorBody;
 
-/* Body of the window object create_window_object makes (the same node class as the cursor bodies: render prefix
- * first). Its handler slot runs the opening sequence init_window_object, scroll_window_x, scroll_window_x_down_to_zero,
- * await_window_signal, wait_both_window_flags, then advance_window_close_counter and cleanup_window_object; the handlers
- * take this body and some pass on one more argument, so the slot has no parameter list. The controller word at
- * +0x74 is the script controller whose first byte await_window_signal tests. */
+/* Body of the window object create_window_object makes. Its handler slot runs the opening sequence init_window_object,
+ * scroll_window_x, scroll_window_x_down_to_zero, await_window_signal, wait_both_window_flags, then
+ * advance_window_close_counter and cleanup_window_object; the handlers take this body and some pass on one more
+ * argument, so the slot has no parameter list. The controller word at +0x74 is the script controller whose first byte
+ * await_window_signal tests. */
 typedef struct WindowObjectBody {
-    WindowRenderPrefix render;
-    u8 pad_0C[0x40];
-    u8 child_state[2]; /* attached message window, then menu overlay */
-    u8 pad_4E[2];
-    u8 finished[2] __attribute__((aligned(2))); /* two flag bytes (+0x50, +0x51), each set when a linked object finishes; wait_both_window_flags tests both together */
-    u8 pad_52[2];
-    RuntimeLinkedNode owner_link; /* prepend_embedded_object_node links the body into its controller's object list here */
+    WindowNodeHead head;
     u8 pad_60[8];
     void (*handler)();
     u8 pad_6C[8];

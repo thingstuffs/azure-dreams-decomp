@@ -20,7 +20,7 @@ s32 is_town_state_pair_accepted(void) {
 
     isAcceptedStatePair = 0;
     primaryState = map_runtime_state.scene_selector;
-    if (primaryState == 12) {
+    if (primaryState == SCENE_PLACE) {
         secondaryState = map_runtime_state.map_index;
         if (secondaryState == 6 ||
             secondaryState == 8 ||

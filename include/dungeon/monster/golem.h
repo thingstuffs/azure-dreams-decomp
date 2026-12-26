@@ -17,6 +17,15 @@ typedef struct CopiedRenderObjectBody {
     SpriteFrameState *render_data;
 } CopiedRenderObjectBody;
 
+/* RandomizedOffsetObjectBody.phase: the free end of the jagged line */
+enum GolemLinePhase {
+    GOLEM_LINE_BEGIN = 0,
+    GOLEM_LINE_FLY_OUT = 1,
+    GOLEM_LINE_WHIRL = 2, /* around the target; an attack hits when this ends */
+    GOLEM_LINE_RETURN = 3,
+    GOLEM_LINE_WAIT = 4, /* until the sprite of the attack ends */
+};
+
 typedef struct RandomizedOffsetObjectBody {
     s16 phase;
     s16 phase_ticks;
@@ -75,7 +84,7 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *effect, Object
 
 extern ActorActionHandler golem_behavior_handlers[];
 
-struct ActorRecord *create_golem_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_golem(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 void initialize_directional_action_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 

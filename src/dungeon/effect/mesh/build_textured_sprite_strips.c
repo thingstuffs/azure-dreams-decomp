@@ -25,7 +25,7 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/effect/mesh_callbacks_api.h"
 #include "shared/monster_ids.h"
-void (*const dungeon_1924800_entry)(TravelingSpellBody *, ObjectPosition *, SpriteFrameState *) = update_traveling_strip_effect;
+void (*const dungeon_1924800_entry)(TravelingSpellBody *, ObjectPosition *, SpriteFrameState *) = update_ledown_spell;
 
 
 /* Apply a chance-based effect that halves the target actor's current defense and reports the result. */
@@ -68,7 +68,7 @@ void try_halve_actor_counter(ActorRecord *entity, s32 chance, ActorRecord *caste
         entity->current_defense -= removed_count;
 
         message_arg = get_unused_text_buffer();
-        format_code = 8;
+        format_code = SCRIPT_OP_CLEAR_TEXT_WINDOW;
         result_arg = message_arg;
         message_arg = write_text_byte_and_advance(format_code, result_arg);
         message_arg = append_entity_display_text(entity, message_arg);
@@ -182,7 +182,7 @@ void build_textured_sprite_strips(u16 screen_pos[2], TravelingSpriteEffectBody *
     SetRotMatrix(&scratch->matrix_50);
     scratch->sprite_flags = frame->flags;
     for (;;) {
-        if (!(part->flags & 0x20)) {
+        if (!(part->flags & SPRITE_PART_CALLBACK)) {
             s16 edge_x;
             s16 edge_y;
             s32 last_u;
@@ -473,25 +473,25 @@ s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *firs
         scratch->position.vy = position->y.w.i;
         scratch->position.vz = position->z.w.i;
         scratch->packet_cursor = tile + 1;
-        scratch->sort_depth = RotTransPers(&scratch->position, &tile->data,
+        scratch->sort_depth = RotTransPers(&scratch->position, &tile->xy,
                                        &scratch->depth_cue, &scratch->gte_flag);
 
-        if (scratch->sort_depth < 0x1E0U) {
-            *(u32 *)&tile->r = point->color; /* BYTES: Channel stores change brightness scaling. */
+        if (scratch->sort_depth < GPU_ORDER_DEPTH_LIMIT) {
+            tile->color.word = point->color;
 
-            tile->r = tile->r * point->brightness / 256;
+            tile->color.c.r = tile->color.c.r * point->brightness / 256;
 
-            tile->g = tile->g * point->brightness / 256;
+            tile->color.c.g = tile->color.c.g * point->brightness / 256;
 
-            tile->b = tile->b * point->brightness / 256;
+            tile->color.c.b = tile->color.c.b * point->brightness / 256;
 
-            setlen(tile, 2);
-            tile->code = 0x6A;
+            setlen(tile, GPU_TILE_1_LENGTH);
+            tile->color.c.code = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
             addPrim(&scratch->ordering_table[scratch->sort_depth], tile);
 
             draw_mode = scratch->packet_cursor;
             scratch->packet_cursor = draw_mode + 1;
-            draw_page = GetTPage(0, 1, 0, 0);
+            draw_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0);
             SetDrawMode(draw_mode, 0, 0, draw_page, 0);
 
             addPrim(&scratch->ordering_table[scratch->sort_depth], draw_mode);
@@ -560,7 +560,7 @@ void spawn_jittered_rising_tile_effect(ObjectNodeHeader *parent, s16 field_34, s
     ObjectPosition *dest_z;
 
     /* the parent's next slot is the list head the new node links behind */
-    spawned = allocate_list_node(0x211, &parent->next);
+    spawned = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (spawned != 0) {
         spawned->update_callback = raise_effect_to_height_limit;
         jitter_x = rand() & 0x1F;
@@ -635,19 +635,15 @@ void update_effect_animation_slots(TravelingSpriteEffectBody *anim_state)
     }
 }
 
-/*
- * Decrement the record counter and set completion flags when it reaches zero.
- *
- * Effect record: the object header precedes it.
- */
-void tick_strip_effect_countdown(StripCountdownBody *strip)
+/* Counts the mask's timer down and removes the node when it reaches zero. */
+void tick_strip_effect_countdown(TravelingSpriteEffectBody *strip)
 {
     s16 counter;
 
-    counter = strip->counter;
+    counter = strip->timer;
     traveling_strip_effect_updated[0] = 1;
     counter--;
-    strip->counter = counter;
+    strip->timer = counter;
     if (counter <= 0) {
         NODE_MARK_REMOVE(strip);
     }
@@ -778,7 +774,7 @@ void update_inverted_mask_strip_effect(TravelingSpriteEffectBody *body, ObjectPo
 }
 
 /* Updates a traveling effect, its target animation, and its cleanup state. */
-void update_traveling_strip_effect(TravelingSpellBody *effect, ObjectPosition *motion, SpriteFrameState *sprite)
+void update_ledown_spell(TravelingSpellBody *effect, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     ActorRecord *owner = effect->effect.caster;
     SpritePartTexture *source_part;
@@ -1083,8 +1079,8 @@ update_coords:
             flags = child_render->flags;
             child_render->flags = flags | SPRITE_HIDDEN;
             child_motion = upper_effect->position;
-            child_data->unk_0A = 0;
-            child_data->unk_0C = 0;
+            child_data->reserved_0A = 0;
+            child_data->reserved_0C = 0;
 
             target_motion_m = NODE_HEADER(owner->target)->position;
             child_motion->x.v = target_motion_m->x.v;
@@ -1099,7 +1095,7 @@ update_coords:
             child_render->offset_y = (-target_height) / 2;
             child_data->parts[0] = traveling_strip_mask_command;
             child_render->source = child_data->parts;
-            part_tpage = GetTPage(2, 1, 832, 340);
+            part_tpage = GetTPage(TEXTURE_16BIT, BLEND_RATE_ADD, 832, 340);
             source_part = child_render->source;
             source_part->tpage = part_tpage;
         }
@@ -1118,8 +1114,8 @@ update_coords:
             child_data->parent = effect;
             child_render->depth_bias = 0;
             child_motion = lower_effect->position;
-            child_data->unk_0A = 0;
-            child_data->unk_0C = 0;
+            child_data->reserved_0A = 0;
+            child_data->reserved_0C = 0;
 
             target_motion_m = NODE_HEADER(owner->target)->position;
             child_motion->x.v = target_motion_m->x.v;
@@ -1130,7 +1126,7 @@ update_coords:
             child_render->color.c.r = child_render->color.c.g = child_render->color.c.b = COLOR_NEUTRAL_LEVEL;
             child_data->parts[0] = traveling_strip_pulse_command;
             child_render->source = child_data->parts;
-            part_tpage = GetTPage(2, 1, 832, 424);
+            part_tpage = GetTPage(TEXTURE_16BIT, BLEND_RATE_ADD, 832, 424);
             source_part = child_render->source;
             source_part->tpage = part_tpage;
         }
@@ -1151,8 +1147,8 @@ update_coords:
             flags = child_render->flags;
             child_render->flags = flags | SPRITE_HIDDEN;
             child_motion = ring_effect->position;
-            child_data->unk_0A = 0;
-            child_data->unk_0C = 0;
+            child_data->reserved_0A = 0;
+            child_data->reserved_0C = 0;
             index = 0;
 
             target_motion_m = NODE_HEADER(owner->target)->position;
@@ -1203,8 +1199,8 @@ update_coords:
             flags = child_render->flags;
             child_render->flags = flags | SPRITE_HIDDEN;
             child_motion = control_effect->position;
-            child_data->unk_0A = 0;
-            child_data->unk_0C = 0;
+            child_data->reserved_0A = 0;
+            child_data->reserved_0C = 0;
 
             target_motion_m = NODE_HEADER(owner->target)->position;
             child_motion->x.v = target_motion_m->x.v;

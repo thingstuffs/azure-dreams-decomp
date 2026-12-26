@@ -4,7 +4,7 @@
 
 /* Increases the sprite's horizontal scale by 0x200, clamps it to 0x1000, and switches steps at the limit. */
 void ramp_fade_up_slow(FadeManagerBody *manager, ObjectPosition *unused_position, SpriteFrameState *sprite) {
-    sprite->scale_x += 0x200;
+    sprite->scale_x += ONE / 8;
     if (sprite->scale_x < ONE) {
         return;
     }

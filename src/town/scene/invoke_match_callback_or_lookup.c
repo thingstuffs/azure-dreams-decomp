@@ -1,3 +1,4 @@
+#include "shared/item_ids.h"
 #include "modules/town_ovl_3ef1c8.h"
 #include "town/scene.h"
 
@@ -5,11 +6,11 @@ void invoke_match_callback_or_lookup(void)
 {
     s32 lookup_result;
 
-    if (check_callback_record_bytes(0xD, 3) != 0) {
-        town_scene_root->services->callback_078(0);
+    if (is_held_item(ITEM_KIND_TOWN_ITEM, ITEM_OCTOPUS_DUMPLINGS) != 0) {
+        town_scene_root->services->plt_carry_item_del_ext(0);
         return;
     }
-    lookup_result = find_entry_index_by_grid_bytes(0xD, 3);
+    lookup_result = find_carried_item_index(ITEM_KIND_TOWN_ITEM, ITEM_OCTOPUS_DUMPLINGS);
     if (lookup_result != (-1)) {
         release_lshop_entry_and_compact(lookup_result);
     }

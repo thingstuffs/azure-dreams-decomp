@@ -24,7 +24,7 @@
 #include "dungeon/actor/state_ids.h"
 
 /* Creates a Zu actor at the supplied tile and height, then initializes mode flags, status, and callbacks. */
-ActorRecord *create_actor_kind_object(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_zu_slot_a(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *obj;
@@ -76,7 +76,7 @@ ActorRecord *create_actor_kind_object(s16 flags, s16 tile_x, s16 tile_y, s16 spa
                     if (left & 1) {
                         work->flags1C |= ACTOR_ASLEEP;
                         set_or_clear_actor_status_slot(work, STATUS_SLEEP,
-                                      (generate_random_value() & 0x3F) | 0x20);
+                                      NEW_MONSTER_SLEEP_TIME());
                         part_b->frameTable = zu_slot_a_sleep_direction_frames;
                     }
                 }

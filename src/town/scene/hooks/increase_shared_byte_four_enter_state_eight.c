@@ -10,6 +10,6 @@ void scroll_catalog_text_down(CatalogDisplay *controller) {
 
     state[9] += 4;
     if (state[9] % 16 == 0) {
-        controller->phase = 8;
+        controller->phase = CATALOG_DETAIL;
     }
 }

@@ -56,7 +56,7 @@ typedef struct {
     ObjectNodeHeader *star;
     ObjectPosition *star_position;
 } ChasingStarSpellBody;
-/* Body of the chasing star follow_entity_effect_and_cleanup spawns: its phase and a counter (the spawn
+/* Body of the chasing star update_leblind_spell spawns: its phase and a counter (the spawn
  * distance, then the updates counted in each phase), the steps left while it flies without a target, the
  * spell variant and direction it was spawned with, its sprite command template, the caster and its target,
  * the spell state it reports its end to, the target's and the caster's tiles, and its velocity. */
@@ -105,7 +105,7 @@ void move_and_grow_timed_sprite(GrowingTimedSpriteBody *body, ObjectPosition *po
 void tick_route_effect_countdown(ChasingStarEffectBody *body);
 void advance_damped_ground_sliding_sprite(SlidingGroundSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition *pos, SpriteFrameState *gfx);
-void follow_entity_effect_and_cleanup(ChasingStarSpellBody *body, ObjectPosition *position, SpriteFrameState *sprite);
+void update_leblind_spell(ChasingStarSpellBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 ObjectNodeHeader *allocate_list_node(s32, ObjectNodeHeader **);
 #include "engine/node/registration.h"
 extern const SpriteDirectionSteps sprite_route_direction_offsets;

@@ -4,16 +4,32 @@
 #include "common.h"
 #include "engine/scene/command_words.h"
 
+/* TownSpawnEntry.flags. The lists are data of the scenes. A list may offer several entries for one place: they stand one after
+ * the other, the first one whose bit agrees is spawned, and the rest up to the one with TOWN_SPAWN_GROUP_END is skipped. */
+enum TownSpawnFlags {
+    TOWN_SPAWN_WHILE_CLEAR = 0x1,  /* spawned while resident bit bitmap_bit is clear; without it, while that is set */
+    TOWN_SPAWN_DOOR_REVERSED = 0x8, /* a door: the result of check_door_status_inverted is the opposite */
+    TOWN_SPAWN_OUT_OF_VIEW = 0x10, /* spawned and kept outside the view too */
+    TOWN_SPAWN_HIGH = 0x20,        /* the ground is looked for from 192 units up, not from 64 */
+    TOWN_SPAWN_GROUP_END = 0x40,
+    TOWN_SPAWN_LIST_END = 0x80,    /* follows the last entry */
+    TOWN_SPAWN_END_MASK = 0xC0
+};
+
 /* The entry walker passes these twenty-byte records to the town object spawner. */
 typedef struct TownSpawnEntry {
     u8 active; /* its address is saved so object cleanup can clear it */
-    u8 flags;
+    u8 flags; /* enum TownSpawnFlags */
     s16 bitmap_bit;
     u8 facing_index;
     u8 state_94;
     u8 state_95;
     u8 variant;
-    u32 creation_argument; /* packed resource key; door spawns use an address-valued key */
+    /* UNION: in the lists that populate_and_dispatch_entry_records copies, `active` of the source entry decides what the argument is.
+     * An entry with it set holds a routine, which is called with the address of the output slot; no such entry was found in the
+     * lists that the object sets name. Any other entry holds value: 0, a resource key (the copying routines write it), the script
+     * of the object, or for a door the address of its InputRecord or of a table of them. So value is as wide as an address. */
+    union { unsigned long value; void (*routine)(struct TownSpawnEntry *slot); } creation_argument;
     u32 callback_id; /* target address or tagged callback-table index; in the scripted key, the second resource */
     u16 x_offset;
     u16 y_offset;

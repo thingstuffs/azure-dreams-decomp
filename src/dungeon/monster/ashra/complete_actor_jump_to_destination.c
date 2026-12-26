@@ -35,7 +35,7 @@ void complete_actor_jump_to_destination(ActorRecord *body, ObjectPosition *motio
         }
         SELECT_VIEW_FRAMES(sprite, ashra_frame_set_1, actor->facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
-        motion->velocity_z.v = -0x120000;
+        motion->velocity_z.v = WORLD_UNITS(-18);
         actor->flags1C &= ~ACTOR_GROUNDED;
         body->tail.scratch.ashra.jump_height = 0;
         body->action_phase++;
@@ -60,7 +60,7 @@ void complete_actor_jump_to_destination(ActorRecord *body, ObjectPosition *motio
             motion->velocity_y.v = ((target_y - current_y) << 16) /
                 body->action_timer;
             body->tail.scratch.ashra.jump_height += motion->velocity_z.v;
-            motion->velocity_z.v += 0x40000;
+            motion->velocity_z.v += WORLD_UNITS(4);
         }
         body->height_offset.value += body->tail.scratch.ashra.jump_height;
         if (body->action_timer < 2) {

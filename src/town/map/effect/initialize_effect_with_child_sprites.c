@@ -90,7 +90,7 @@ void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPositi
             child_pos = node->position;
             child_pos->x.v = position->x.v;
             particle_y = position->y.v;
-            child_pos->z.v = -0xD40000;
+            child_pos->z.v = WORLD_UNITS(-212);
             particle_y += 0x200000;
             child_pos->y.v = particle_y;
         }
@@ -115,7 +115,7 @@ void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPositi
         child_pos = node->position;
         child_pos->x.v = position->x.v;
         overlay_y = position->y.v;
-        child_pos->z.v = -0xD40000;
+        child_pos->z.v = WORLD_UNITS(-212);
         overlay_y += 0x200000;
         child_pos->y.v = overlay_y;
     }

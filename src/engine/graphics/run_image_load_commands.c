@@ -26,31 +26,31 @@ void run_image_load_commands(u8 *data_base, void *scratch)
         switch (cmd_index) {
         default:
             return;
-        case 0:
+        case IMAGE_PACKED - 1:
             decompress_lz(data_base + command->header.source, scratch);
             LoadImage(&entry->args.upload.x, scratch);
             DrawSync(0);
             break;
-        case 4:
+        case IMAGE_PICTURE - 1:
             LoadImage(&entry->args.upload.x, (u32 *)(data_base + command->header.source));
             DrawSync(0);
             break;
-        case 1:
+        case IMAGE_PALETTES - 1:
             vram_offset = entry->args.upload.x;
             palette_count = entry->args.upload.y;
             src_offset = command->header.source;
             flags = (s16)entry->args.upload.flags;
             src = data_base + src_offset;
             goto call_tile;
-        case 5:
+        case IMAGE_PALETTES_NOT_KEPT - 1:
             cmd_index = entry->args.upload.flags;
             vram_offset = entry->args.upload.x;
             palette_count = entry->args.upload.y;
             src_offset = command->header.source;
-            cmd_index |= 2;
+            cmd_index |= PALETTES_NOT_KEPT;
             src = data_base + src_offset;
             goto sign_flags;
-        case 6:
+        case IMAGE_PALETTES_BLEND_ALL - 1:
             src = data_base + command->header.source;
             item_count = entry->args.upload.y << 4;
             color = (u16 *)src;
@@ -62,9 +62,10 @@ void run_image_load_commands(u8 *data_base, void *scratch)
             cmd_index = entry->args.upload.flags;
             vram_offset = entry->args.upload.x;
             palette_count = entry->args.upload.y;
+            /* BUG: 4 is no flag; the other routine sets PALETTES_NOT_KEPT here, so this one remembers the palettes. */
             cmd_index |= 4;
             goto sign_flags;
-        case 7:
+        case IMAGE_PALETTES_BLEND - 1:
             src = data_base + command->header.source;
             color = (u16 *)src;
             item_count = entry->args.upload.y;
@@ -78,7 +79,7 @@ void run_image_load_commands(u8 *data_base, void *scratch)
             cmd_index = entry->args.upload.flags;
             vram_offset = entry->args.upload.x;
             palette_count = entry->args.upload.y;
-            cmd_index |= 2;
+            cmd_index |= PALETTES_NOT_KEPT;
 sign_flags:
             item_index = cmd_index << 16;
             item_index >>= 16;
@@ -87,17 +88,17 @@ call_tile:
             upload_vram_row_and_cache(src, vram_offset, palette_count, flags);
             DrawSync(0);
             break;
-        case 2:
+        case IMAGE_UNPACK - 1:
             src_offset = command->header.source;
             decompress_lz(data_base + src_offset,
                           image_load_data_base + command->args.copy_at_offset.offset);
             break;
-        case 3:
+        case IMAGE_COPY - 1:
             memcpy(image_load_data_base,
                    data_base + command->header.source,
                    command->args.copy_at_offset.size + command->args.copy_at_offset.offset);
             break;
-        case 8:
+        case IMAGE_RELOCATE - 1:
             /* BUG: the pointer is not advanced, so the first entry is relocated once per count and the others never. */
             reloc = (CdImageRelocation *)(data_base + command->header.source);
             for (item_index = entry->args.upload.x; item_index > 0; item_index--) {

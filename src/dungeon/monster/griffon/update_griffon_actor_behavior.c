@@ -83,7 +83,7 @@ ActorRecord *spawn_griffon_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 sp
             if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                 if (generate_random_value() & 1) {
                     work->flags1C |= ACTOR_ASLEEP;
-                    set_or_clear_actor_status_slot(work, 1,
+                    set_or_clear_actor_status_slot(work, STATUS_SLEEP,
                                   (generate_random_value() & 0x3F) | 0x20);
                     part_b->frameTable = griffon_frame_set_3;
                 }
@@ -356,19 +356,19 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
         }
 
         action_state = actor_data->action_flags & ACTOR_ACTION_CODE_MASK;
-        switch (action_state - 1) {
+        switch (action_state) {
 
-        case TURN_ACTION_ATTACK - 1:
-        case TURN_ACTION_SPECIAL - 1:
+        case TURN_ACTION_ATTACK:
+        case TURN_ACTION_SPECIAL:
             if (try_griffon_attack(actor, position, object, actor_data) != 0) {
                 return;
             }
             begin_griffon_attack(actor, position, object, actor_data);
             return;
 
-        case TURN_ACTION_COMBINED_1 - 1:
-        case TURN_ACTION_COMBINED_2 - 1:
-        case TURN_ACTION_COMBINED_3 - 1:
+        case TURN_ACTION_COMBINED_1:
+        case TURN_ACTION_COMBINED_2:
+        case TURN_ACTION_COMBINED_3:
         {
             ActorRecord *player;
             s16 facing;
@@ -384,13 +384,13 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
         }
 
         /* fallthrough */
-        case TURN_ACTION_WAIT - 1:
+        case TURN_ACTION_WAIT:
             update_actor_status_and_mp(actor_data);
             return;
 
-        case TURN_ACTION_ABILITY_1 - 1:
-        case TURN_ACTION_ABILITY_2 - 1:
-        case TURN_ACTION_ABILITY_3 - 1:
+        case TURN_ACTION_ABILITY_1:
+        case TURN_ACTION_ABILITY_2:
+        case TURN_ACTION_ABILITY_3:
             begin_actor_spell_action(actor, position, object, griffon_frame_set_4, update_griffon_actor_behavior);
             return;
 
@@ -1019,7 +1019,7 @@ void hop_griffon_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
  */
 void finish_griffon_linked_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if ((update_linked_actor_motion(body, position, sprite, actor) != 0) && (check_actor_floor_trap(sprite, actor) > 0)) {
-        body->action_callback.address = &update_griffon_actor_behavior;
+        body->action_callback.handler = update_griffon_actor_behavior;
     }
 }
 
@@ -1149,17 +1149,16 @@ void update_item_activation_and_cleanup(ActorRecord *body, ObjectPosition *motio
     switch (body->action_phase) {
     case ACTOR_WIND_UP_SPELL_CAST:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            u32 kind = (actor->action_flags & ACTOR_ACTION_CODE_MASK) - 1;
-            switch (kind) {
-            case TURN_ACTION_COMBINED_3 - 1: is_special = 1;
+            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+            case TURN_ACTION_COMBINED_3: is_special = 1;
             /* fallthrough */
-            case TURN_ACTION_ABILITY_3 - 1: item_slot = &actor->abilities[2]; break;
-            case TURN_ACTION_COMBINED_2 - 1: is_special = 1;
+            case TURN_ACTION_ABILITY_3: item_slot = &actor->abilities[2]; break;
+            case TURN_ACTION_COMBINED_2: is_special = 1;
             /* fallthrough */
-            case TURN_ACTION_ABILITY_2 - 1: item_slot = &actor->abilities[1]; break;
-            case TURN_ACTION_COMBINED_1 - 1: is_special = 1;
+            case TURN_ACTION_ABILITY_2: item_slot = &actor->abilities[1]; break;
+            case TURN_ACTION_COMBINED_1: is_special = 1;
             /* fallthrough */
-            case TURN_ACTION_ABILITY_1 - 1: item_slot = &actor->abilities[0]; break;
+            case TURN_ACTION_ABILITY_1: item_slot = &actor->abilities[0]; break;
             default: item_slot = 0; break;
             }
         } else {
@@ -1189,7 +1188,7 @@ void update_item_activation_and_cleanup(ActorRecord *body, ObjectPosition *motio
                 actor->target_tile_y = target_sprite->tile_y;
             } else {
                 u8 item_id = item_slot->id;
-                item_def = item_action_definitions[item_id].kind;
+                item_def = spell_definitions[item_id].kind;
                 if (item_def == 2) {
                     node = actor->target;
                     if (node != 0) {
@@ -1679,7 +1678,7 @@ void update_griffon_parent_motion(ActorRecord *body, ObjectPosition *motion, Spr
  */
 void finish_griffon_thrown_travel(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if ((update_thrown_actor_travel(body, position, sprite, actor) != 0) && (check_actor_floor_trap(sprite, actor) > 0)) {
-        body->action_callback.address = &update_griffon_actor_behavior;
+        body->action_callback.handler = update_griffon_actor_behavior;
     }
 }
 

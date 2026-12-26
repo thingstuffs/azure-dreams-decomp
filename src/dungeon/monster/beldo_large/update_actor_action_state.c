@@ -151,5 +151,5 @@ void update_beldo_large_action_state(ActorRecord *body, ObjectPosition *position
         return;
     }
     callback = &update_multi_form_actor_control;
-    body->action_callback.address = callback;
+    body->action_callback.handler = callback;
 }

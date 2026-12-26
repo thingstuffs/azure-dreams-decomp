@@ -26,6 +26,8 @@ struct ReactionAccumulators;
 struct ReactionFlagState;
 
 typedef struct EffectScaleState {
+    /* PAD: Bytes 0x00-0x07 keep the body layout.
+     * Nothing uses them after the node is cleared. Observed from creation to removal. */
     u8 pad_00[0x8];
     s16 scale_enabled;
 } EffectScaleState;
@@ -110,8 +112,8 @@ void initialize_mother_event_defaults(TownObjectRecord *object);
 void set_person_velocity_from_angle(TownObjectRecord *object, TownObjectRecord *unused_object, ObjectPosition *motion);
 void apply_town_motion_step(TownObjectRecord *unused_object, TownObjectRecord *unused_same_object, ObjectPosition *motion);
 
-void anyone_now_pos_get(s32 actor_id);
-struct ObjectNodeHeader *psn_lookable_get(s16 target_id);
+void anyone_now_pos_get(s32 person_id);
+struct ObjectNodeHeader *psn_lookable_get(s16 person_id);
 
 s32 check_town_target_and_callback(const void *object);
 
@@ -151,7 +153,7 @@ extern TownStateHandler slot_81_first_registration_table[];
 
 extern TownIndexedHandler slot_81_second_registration_table[];
 
-void init_person_slot_81(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void init_bunny2_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 
 void restore_heading_when_timer_ends(TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
@@ -162,7 +164,7 @@ extern TownIndexedHandler reaction_action_handlers[];
 void randomize_person_color(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *position, SpriteFrameState *sprite);
 void forward_mother_event_update(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 void *create_bouncing_effect_object(ObjectPosition *source_pos);
-void count_down_and_select_next_setup(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite, s32 check_param);
+void count_down_and_select_next_setup(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Functions defined in this file. */
 void turn_object_after_timeout(TownObjectRecord *object, s32 unused, SpriteFrameState *sprite);

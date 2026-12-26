@@ -15,7 +15,7 @@ typedef struct CardDevDialogDisplay {
     s32 width;
     s32 height;
     s32 *result_slot;
-    ColorCommand command_buffer[24];
+    CommandSlot command_buffer[24]; /* the panel from slot 0, the marks of the selected row from slot 22 */
     u8 pad_144[0xF0];
     u8 text_buffers[4][0x108];
     MenuDisplayBlock primary;

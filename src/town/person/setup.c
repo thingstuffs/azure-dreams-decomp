@@ -1,3 +1,4 @@
+#include "shared/item_ids.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
@@ -26,7 +27,7 @@ void *create_owner_following_sprite(TownObjectRecord *linked_object) {
     object->update_callback = place_at_linked_object_offset;
     sprite->scale_x = sprite->scale_y = ONE;
     sprite->color.word = COLOR_NEUTRAL;
-    sprite->source = lookup_item_category_mapped_value(0xD, 3);
+    sprite->source = lookup_item_category_mapped_value(ITEM_KIND_TOWN_ITEM, ITEM_OCTOPUS_DUMPLINGS);
     register_node(object, project_sprite_chain);
     object->update_callback(follower, position, sprite);
     return object;

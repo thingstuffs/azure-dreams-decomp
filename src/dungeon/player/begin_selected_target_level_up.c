@@ -18,6 +18,7 @@ struct ObjectPosition;
 #include "dungeon/effect/camera_follow.h"
 #include "dungeon/level/floor_flags.h"
 #include "shared/action_log_codes.h"
+#include "shared/audio_commands.h"
 
 /* Starts the selected target's action when ready and reports whether a target is active. */
 s32 begin_selected_target_level_up(ActorRecord *actor_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *target) {
@@ -33,7 +34,7 @@ s32 begin_selected_target_level_up(ActorRecord *actor_state, ObjectPosition *pos
             sprite->frameTable = return_magic_frames;
             set_sprite_animation_frame(sprite, return_magic_frames[VIEW_DIRECTION(target->facing)], 1, 1);
         }
-        play_sound_if_enabled(0x201);
+        play_sound_if_enabled(AUDIO_LEVEL_UP);
         if (!(GAME_STATE->log.head.flags & LOG_RESTORE)) {
             dungeon_music_restart_pending = 1;
             scene_music_hold = 0;

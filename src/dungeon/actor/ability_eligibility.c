@@ -39,17 +39,17 @@ s32 find_slot_by_definition_kind(ActorRecord *actor, u8 kind) {
     s32 slot_index;
 
     for (slot_index = 0; slot_index < 3; slot_index++) {
-        if (actor->abilities[slot_index].id != 0 && item_action_definitions[actor->abilities[slot_index].id].status_effect_id == kind) {
+        if (actor->abilities[slot_index].id != 0 && spell_definitions[actor->abilities[slot_index].id].status_effect_id == kind) {
             return (s16)slot_index;
         }
     }
     return -1;
 }
 
-/* Returns the table field selected by the byte at offset 8 of a three-byte entry. */
-s32 get_action_slot_range(ActorRecord *actor, s32 entry_index) {
-    DefEntry *lookup_table = item_action_definitions;
-    return lookup_table[actor->abilities[entry_index].id].range;
+/* Returns how many tiles the spell in an ability slot of the actor reaches. */
+s32 get_ability_slot_range(ActorRecord *actor, s32 slot_index) {
+    SpellDefinition *lookup_table = spell_definitions;
+    return lookup_table[actor->abilities[slot_index].id].range;
 }
 
 /* Computes a signed cyclic comparison score for two three-bit masks. */
@@ -62,20 +62,20 @@ s32 get_element_advantage(u16 left_mask, u16 right_mask) {
     left_bits = left_mask;
     left_mask &= 1;
     if (left_mask) {
-        masked_bit = right_mask & 4;
+        masked_bit = right_mask & ACTOR_ELEMENT_WIND;
         left_mask = masked_bit != 0;
         score = left_mask;
-        masked_bit = right_mask & 2;
+        masked_bit = right_mask & ACTOR_ELEMENT_WATER;
         if (masked_bit) {
             score = left_mask - 1;
         }
     }
     if (left_bits & 2) {
-        masked_bit = right_mask & 1;
+        masked_bit = right_mask & ACTOR_ELEMENT_FIRE;
         if (masked_bit) {
             score++;
         }
-        masked_bit = right_mask & 4;
+        masked_bit = right_mask & ACTOR_ELEMENT_WIND;
         if (masked_bit) {
             score--;
         }
@@ -84,11 +84,11 @@ s32 get_element_advantage(u16 left_mask, u16 right_mask) {
     if (!masked_bit) {
         return (s16)score;
     }
-    masked_bit = right_mask & 2;
+    masked_bit = right_mask & ACTOR_ELEMENT_WATER;
     if (masked_bit) {
         score++;
     }
-    masked_bit = right_mask & 1;
+    masked_bit = right_mask & ACTOR_ELEMENT_FIRE;
     if (masked_bit) {
         score--;
     }
@@ -170,9 +170,9 @@ s32 check_tile_path_clear(ActorRecord *source, ActorRecord *target) {
     return 1;
 }
 
-/* Returns the last byte of the selected 20-byte table entry. */
-s32 get_spell_range(s16 entry_index) {
-    DefEntry *entry = &item_action_definitions[entry_index];
+/* Returns how many tiles a spell reaches. */
+s32 get_spell_range(s16 spell_id) {
+    SpellDefinition *entry = &spell_definitions[spell_id];
     return entry->range;
 }
 
@@ -187,7 +187,7 @@ s32 choose_usable_ability_or_attack(ActorRecord *actor, ActorRecord *target, u16
     SpriteFrameState *actor_entity;
     ActorRecord *self;
     SpriteFrameState *target_entity;
-    DefEntry *ability;
+    SpellDefinition *ability;
     s8 effect_id;
     s16 effect_blocked;
     s16 obstacles;
@@ -243,7 +243,7 @@ s32 choose_usable_ability_or_attack(ActorRecord *actor, ActorRecord *target, u16
             if (actor->abilities[slot].id == 0) {
                 continue;
             }
-            ability = &item_action_definitions[actor->abilities[slot].id];
+            ability = &spell_definitions[actor->abilities[slot].id];
             effect_id = ability->status_effect_id;
             if ((u32)effect_id >= 0x12) {
                 continue;
@@ -260,7 +260,7 @@ s32 choose_usable_ability_or_attack(ActorRecord *actor, ActorRecord *target, u16
                 continue;
             }
             temp = ability->kind;
-            if (temp != 1) {
+            if (temp != SPELL_AIM_LINE) {
                 if (temp == 0 || temp >= 4) {
                     continue;
                 }
@@ -488,7 +488,7 @@ s16 select_highest_value_item(ActorRecord *actor, u16 element_mask)
         }
         if (actor->abilities[index].id != 0) {
             value = actor->abilities[index].effective_level;
-            score = get_element_advantage(item_action_definitions[actor->abilities[index].id].element_flags, element_mask);
+            score = get_element_advantage(spell_definitions[actor->abilities[index].id].element_flags, element_mask);
             if (best_value < value) {
                 best_value = value;
                 result = index + 5;

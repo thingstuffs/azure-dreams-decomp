@@ -33,9 +33,9 @@
 #include "shared/audio_commands.h"
 
 void (*const dungeon_1912800_entry)(TravelingSpellBody *, ObjectPosition *, SpriteFrameState *) =
-    update_pulsing_bolt_spell;
+    update_lesleep_spell;
 
-void update_pulsing_bolt_spell(TravelingSpellBody *spell, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_lesleep_spell(TravelingSpellBody *spell, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *caster = spell->effect.caster;
     SVECTOR offset;
     GpuRectBuffer rect;
@@ -65,8 +65,8 @@ void update_pulsing_bolt_spell(TravelingSpellBody *spell, ObjectPosition *positi
         pulsing_bolt_ellipse_parameters.outer_color.c.r = 0;
         pulsing_bolt_ellipse_parameters.outer_color.c.g = 0;
         pulsing_bolt_ellipse_parameters.outer_color.c.b = 0;
-        rect.words[0] = 0x01400340;
-        rect.words[1] = 0x00400040;
+        rect.words[0] = RECT_WORD(0x340, 0x140);
+        rect.words[1] = RECT_WORD(0x40, 0x40);
         draw_textured_ellipse(&pulsing_bolt_ellipse_parameters, &rect, 1, 0);
         pulsing_bolt_effect_updated = 1;
         spell->effect.phase++;
@@ -86,7 +86,7 @@ void update_pulsing_bolt_spell(TravelingSpellBody *spell, ObjectPosition *positi
         } else {
             position->z.w.i -= 64;
         }
-        if (!(*spell->effect.context & 0x80)) {
+        if (!(*spell->effect.context & ACTION_SPELL_RELEASED)) {
             break;
         }
         if (!(spell->flags & 4)) {
@@ -213,7 +213,7 @@ void update_pulsing_bolt_spell(TravelingSpellBody *spell, ObjectPosition *positi
         break;
     case PULSING_SPELL_APPLY:
         if ((s16)++spell->timer == 100) {
-            if (!try_trigger_target_record_effect(caster->target, 2, caster)) {
+            if (!try_trigger_target_record_effect(caster->target, ACTOR_ELEMENT_WATER, caster)) {
                 int amount = (spell->effect.variant >> 2) + 2 + (generate_random_value() & 3);
                 int chance = 16;
 

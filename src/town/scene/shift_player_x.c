@@ -6,7 +6,7 @@
 s32 shift_player_x(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
 {
     TownPositionState *state;
-    town_scene_root->services->callback_248(0);
+    town_scene_root->services->player_now_pos_get(0);
     state = town_scene_root->position;
     state->x += 0x20;
     return state->x;

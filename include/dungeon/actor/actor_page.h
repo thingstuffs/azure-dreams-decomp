@@ -24,9 +24,7 @@ typedef struct DungeonActorPage {
 
 /* The carried slot starts at 0x80081484. The removal summary is object_flag_block.flags at 0x800814A0. */
 typedef struct DungeonObjectFlagPage {
-    u8 pad_00[0xAA0];
-    u8 pending_sound;
-    u8 pad_AA1[0x9CD];
+    u8 pad_00[0x146E];
     s16 room_count;
     u8 pad_1470[0x14];
     DungeonItemEntry held_item;

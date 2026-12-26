@@ -8,7 +8,7 @@ s32 update_flag_page_2_value(s32 carry_value)
     DevkitPageState *page_state;
     s32 result;
 
-    if (check_devkit_secondary_condition_8070021c(2) == 0) {
+    if (check_devkit_secondary_condition(2) == 0) {
         set_devkit_flag_for_index(2);
         result = carry_value;
     }

@@ -5,6 +5,7 @@
 #include "town/data.h"
 #include "town/devkit/old_minigame_imports.h"
 #include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
 /* Submit the linked value and retire the text node when the sequence finishes. */
 void old_snowball_update_round_text(TextGlyphBody *text)
 {
@@ -21,13 +22,13 @@ void old_snowball_update_round_text(TextGlyphBody *text)
         if (value > 0) {
             return;
         }
-        text->flags &= 0xFFFD; text->state++;
+        text->flags &= ~TEXT_HIDDEN; text->state++;
         return;
     case 1:
         if (sequence->flags & TOWN_COLLECTION_FINISHED) {
             u16 *flags = &NODE_HEADER(text)->flags;
             *flags |= NODE_REMOVE;
-            scene_object_flags |= 0x8000;
+            scene_object_flags |= OBJECT_REMOVE_PENDING;
         }
     }
 }

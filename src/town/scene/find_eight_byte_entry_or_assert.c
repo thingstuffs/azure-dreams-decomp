@@ -27,9 +27,9 @@ s32 find_eight_byte_entry_or_assert(ScenePositionEntry *entries, s32 entry_id) {
             return entry_index;
         }
     }
-    root = &D_80010000.scene_root;
+    root = &town_scene_root;
     callbacks = (*root)->services;
-    callbacks->callback_168(scene_entry_assert_format, scene_entry_assert_filename, 0x28);
-    (*root)->services->callback_174(1);
+    callbacks->assert_printf(scene_entry_assert_format, scene_entry_assert_filename, 0x28);
+    (*root)->services->assert_exit(1);
     return entry_index;
 }

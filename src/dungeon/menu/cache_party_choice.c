@@ -29,9 +29,9 @@ void shade_party_choices(CachedPartyChoice *choice)
         s32 delta = (end - start) * choice->transition_tick / choice->transition_frames;
         MenuDisplayNode *node = entry->display;
 
-        node->block->color.r = start + delta;
-        node->block->color.g = node->block->color.r;
-        node->block->color.b = node->block->color.r;
+        node->block->color.c.r = start + delta;
+        node->block->color.c.g = node->block->color.c.r;
+        node->block->color.c.b = node->block->color.c.r;
     }
 }
 
@@ -191,7 +191,7 @@ s32 initialize_party_choice_entries(CachedPartyChoice *choice)
             s32 slot = index + 1;
             s32 key = keys[choice->selected_index][index];
 
-            choice->entries[index] = (AnimatedSelectionEntry *)allocate_menu_entry_object(choice->actors[index], slot,
+            choice->entries[index] = allocate_menu_entry_object(choice->actors[index], slot,
                     choice->spacing * index - 92, key * 12 - 96, 512 + key * 30);
             if (choice->entries[index] == 0) {
                 return 0;
@@ -314,19 +314,18 @@ ActorRecord *get_party_choice_actor(ObjectNodeHeader *node)
 
 void reorder_party_choices(CachedPartyChoice *choice)
 {
-    AnimatedSelectionEntry *ordered[2];
+    ObjectNodeHeader *ordered[2];
     s32 index;
 
     for (index = 0; index < choice->actor_count; index++) {
-        ordered[index] = choice->entries[index];
+        ordered[index] = (ObjectNodeHeader *)choice->entries[index];
     }
     position_cached_party_choice_entries(choice);
     shade_party_choices(choice);
     sort_with_comparator(ordered, choice->actor_count, sizeof(ordered[0]),
                             compare_selection_menu_entry_order_for_party);
     for (index = 0; index < choice->actor_count - 1; index++) {
-        link_typed_list_node((ObjectNodeHeader *)ordered[index],
-                             (ObjectNodeHeader *)ordered[index + 1]);
+        link_typed_list_node(ordered[index], ordered[index + 1]);
     }
 }
 
@@ -343,7 +342,7 @@ void release_party_actor_choice(ObjectNodeHeader *node)
         object_flag_block.flags = global_flags | OBJECT_REMOVE_PENDING;
         do {
             if (choice->entries[index] != 0) {
-                release_menu_entry_object((ObjectNodeHeader *)choice->entries[index]);
+                release_menu_entry_object(choice->entries[index]);
             }
             index++;
         } while (index < 2);

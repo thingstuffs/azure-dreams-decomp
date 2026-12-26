@@ -33,8 +33,9 @@ struct SpriteSourceEntry;
 struct FallingSceneController;
 typedef void (*TownIndexedHandler)(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 
-/* A state routine. Movable objects (MovableHandlerIndex) pass the object, its collider, position and sprite;
- * persons pass the object, position and sprite, so the type has no parameter list. */
+/* A state routine. Movable objects (MovableHandlerIndex) pass the object, its collider, position and sprite, and
+ * so does update_person_object; the other callers pass a person, its position and sprite. So the type has no
+ * parameter list. */
 typedef void (*TownStateHandler)();
 
 /* The slots of a movable object's state_handlers. */
@@ -51,7 +52,11 @@ enum MovableHandlerIndex {
 typedef struct TownObjectRecord {
     /* 0x00 */ MovingCollider collider; /* its place in the collider ring, then the contact state of each face */
     /* 0x40 */ u8 pad_40[0x8];
-    /* 0x48 */ s32 creation_argument; /* creation argument word stored by spawn_town_entry_object */
+    /* UNION: the argument of the spawn entry; spawn_town_entry_object stores it whole. The player runs script of an object whose
+     * collider.head.mode is 1 or 3, unless its spawn entry holds a resource key (submit_object_resource_data). A door gets no mode;
+     * its own routines in door.c read number, which is then the address of its map change record or of a table of them, and
+     * find_door_keyed_node compares it. */
+    /* 0x48 */ union { s32 number; u8 *script; } creation_argument;
     /* 0x4C */ DungeonItemEntry item; /* the item a window, shop or carried object shows; event objects test its kind and subtype */
     /* 0x50 */ TownStateHandler state_callback; /* the routine run each tick */
     /* 0x54 */ TownStateHandler handler; /* the per-tick countdown routine of person objects, the landing routine of positioned sprite objects, the unlink routine of carried objects */

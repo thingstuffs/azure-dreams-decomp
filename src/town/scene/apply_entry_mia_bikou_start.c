@@ -7,7 +7,7 @@
 #include "town/data.h"
 
 
-s32 apply_entry_mia_bikou_start(TownObjectSet *set, s32 entry_index) {
+s32 apply_entry_mia_bikou_start(SceneObjectSet *set, s32 entry_index) {
     if (get_script_flag_mask(5217) != 0) {
         set_current_entry_script_flag();
     }
@@ -15,7 +15,7 @@ s32 apply_entry_mia_bikou_start(TownObjectSet *set, s32 entry_index) {
 }
 
 /* Complete choice array, including its terminal fallback record. */
-TownSceneChoice square_gate_choices[4] = {
+SceneChoice square_gate_choices[4] = {
     { apply_entry_mia_bikou_start, get_shared_entry_buffer, town_map_default_spawn_entries, 3463, 0 },
     { advance_mia_bikou_counter, get_shared_entry_buffer, town_map_default_spawn_entries, 3464, 0 },
     { return_zero_fn, select_record_by_mode, town_map_square_gate_spawn_entries, 3465, 0 },

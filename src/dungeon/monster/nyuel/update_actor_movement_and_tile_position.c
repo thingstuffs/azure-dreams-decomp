@@ -43,7 +43,7 @@ void update_actor_movement_and_tile_position(ActorRecord *body, ObjectPosition *
     state_flags = state->flags;
     limit_turn = 0;
     if ((state_flags & TURN_ACTORS_DONE) || (s8)actor->movement_queue_state >= 0) {
-        if (actor->ai_mode >= 2 || check_movement_and_initialize_action(body, position, sprite, actor) == 0) {
+        if (actor->ai_mode >= FAMILIAR_SUPPORTS || check_movement_and_initialize_action(body, position, sprite, actor) == 0) {
             update_actor_status_and_mp(actor);
 
             return;

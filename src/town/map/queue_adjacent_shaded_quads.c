@@ -54,7 +54,7 @@ void queue_adjacent_shaded_quads(SpriteLinkedScratch *strip)
         tpage_state = render_state_ptr->draw_buffer;
         tpage = tpage_state->packetCursor;
         tpage_state->packetCursor = tpage + 1;
-        SetDrawMode(tpage, 1, 0, GetTPage(0, 1, 0x140, 0), 0);
+        SetDrawMode(tpage, 1, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x140, 0), 0);
         AddPrim(strip->ordering_table + strip->ordering_depth, tpage);
     }
 
@@ -98,7 +98,7 @@ void queue_adjacent_shaded_quads(SpriteLinkedScratch *strip)
         tpage_state = render_state_ptr->draw_buffer;
         tpage = tpage_state->packetCursor;
         tpage_state->packetCursor = tpage + 1;
-        SetDrawMode(tpage, 1, 0, GetTPage(0, 1, 0x140, 0), 0);
+        SetDrawMode(tpage, 1, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x140, 0), 0);
         AddPrim(strip->ordering_table + strip->ordering_depth, tpage);
     }
 }

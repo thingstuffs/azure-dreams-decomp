@@ -4,6 +4,7 @@
 #include "shared/object_node.h"
 #include "town/data.h"
 #include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
 
 /* After linked flag 2 is set, subtracts 0x080808 per update and retires the node at <= 0x080808. */
 void old_mole_fade_tile_on_completion(MenuLineBody *panel)
@@ -15,7 +16,7 @@ void old_mole_fade_tile_on_completion(MenuLineBody *panel)
     owner = panel->owner;
     switch (state) {
     case 0:
-        if (owner->flags & 2) {
+        if (owner->flags & MOLE_GAME_OVER) {
             panel->state = state + 1;
         }
         break;
@@ -24,7 +25,7 @@ void old_mole_fade_tile_on_completion(MenuLineBody *panel)
         if (panel->panel.color <= 0x80808) {
             u16 *flags = &NODE_HEADER(panel)->flags;
             *flags |= NODE_REMOVE;
-            scene_object_flags |= 0x8000;
+            scene_object_flags |= OBJECT_REMOVE_PENDING;
         }
         break;
     }

@@ -1,3 +1,4 @@
+#include "script_symbols.h"
 #include "common.h"
 #include "shared/game_state.h"
 #include "shared/entity.h"
@@ -21,10 +22,11 @@
 #include "dungeon/system.h"
 #include "shared/actor_property_flags.h"
 #include "shared/monster_ids.h"
+#include "script_symbols.h"
 
 
 /* Handles an item's effect on an entity and updates the pending action count. */
-s32 use_return_magic(ActorRecord *entity, DungeonItemEntry *item, s16 action_type) {
+s32 use_oleem_to_return(ActorRecord *entity, DungeonItemEntry *item, s16 action_type) {
     if (entity == dungeon_actor_ring_anchor) {
         ((PlayerRecord *)entity)->pending_item_action = item;
         begin_deferred_item_action(entity, &view_reference_entity, &reference_tile_object, entity);
@@ -36,7 +38,7 @@ s32 use_return_magic(ActorRecord *entity, DungeonItemEntry *item, s16 action_typ
         void *adjusted_value;
 
         if (entity->species >= MONSTER_DRAGON && entity->species <= MONSTER_MAXIMUM) {
-            if (GAME_STATE->dungeon_mode_state == 0 && current_dungeon_floor == 0x28 && test_resident_bit(0xA2) == 0) {
+            if (GAME_STATE->dungeon_mode_state == DUNGEON_MODE_STORY && current_dungeon_floor == DUNGEON_TOP_FLOOR && test_resident_bit(F_end_ending) == 0) {
                 DungeonGlobalStatus *counter;
                 display_formatted_context_message(familiar_return_magic_floor_restriction_message);
                 counter = &g_dungeon_status;

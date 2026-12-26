@@ -18,22 +18,22 @@ static void *format_item_value_and_flag_marker(struct SpritePartTexture *output,
     u8 category;
     s32 category_kind;
 
-    memset(text, 0x20, 0x20);
+    memset(text, ' ', 0x20);
     text[0x1F] = 0;
     category = item->kind;
     category_kind = item_category_groups[category].name_format;
-    if (category_kind == 1) {
+    if (category_kind == ITEM_FORMAT_EQUIPMENT) {
         s8 value = item->amount;
 
         if (value != 0) {
-            text[0xA] = (value > 0) ? 0x6B : 0x6C;
+            text[0xA] = (value > 0) ? GLYPH_SMALL_PLUS : GLYPH_SMALL_MINUS;
             format_int_space_padded((item->amount >= 0) ? item->amount : -item->amount,
                           2, &text[0xB]);
             remap_flagged_string_bytes(&text[0xB]);
         }
         if (item->flags & ITEM_CURSED) {
-            text[0xD] = 0xA;
-            text[0xE] = 0x7A;
+            text[0xD] = '\n';
+            text[0xE] = GLYPH_BAD_MARK;
         }
     } else {
         if (category != ITEM_KIND_BALL) {

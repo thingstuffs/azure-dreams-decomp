@@ -36,7 +36,7 @@ void change_map(struct InputRecord *map_request)
     do {
     } while (0);
 
-    if (map_request->scene_selector == 11) {
+    if (map_request->scene_selector == SCENE_TOWN) {
         entry = &town_building_records[map_request->map_index].position_entry;
     } else {
         entry = &town_map_variants[map_request->map_index].position_entry;
@@ -59,7 +59,7 @@ void change_map(struct InputRecord *map_request)
     state->alternate = map_request->alternate;
     descriptor = map_request->descriptor;
     if (descriptor != 0) {
-        if (state->scene_selector != 12) {
+        if (state->scene_selector != SCENE_PLACE) {
             state->next_descriptor = &map_change_optional_resource_descriptor;
         } else {
             state->next_descriptor = descriptor;

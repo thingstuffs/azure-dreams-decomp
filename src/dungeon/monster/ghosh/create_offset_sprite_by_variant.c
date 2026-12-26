@@ -45,7 +45,7 @@ void create_offset_sprite_by_variant(ObjectPosition *origin, s16 x_offset, s16 y
         position->y.w.i = y + y_offset;
         position->z.w.i = z + z_offset;
         display_sub = node->sprite;
-        display_sub->scale_x = display_sub->scale_y = 0x1400;
+        display_sub->scale_x = display_sub->scale_y = ONE * 5 / 4;
         display_sub->color.c.r = display_sub->color.c.g = display_sub->color.c.b = COLOR_NEUTRAL_LEVEL;
         if (variant == 0) {
             select_record_entry_and_value(display_sub, effect_sprite_sources, 0);

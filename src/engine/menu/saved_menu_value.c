@@ -34,7 +34,7 @@ void fade_effect_parts(MenuSelectionBody *effect, struct ObjectPosition *positio
     part = gauge->block;
     part->fields.x -= 0x40;
     part = gauge->block;
-    part->color.r = part->color.g = part->color.b = (part->color.b - 0x20);
+    part->color.c.r = part->color.c.g = part->color.c.b = (part->color.c.b - 0x20);
 
     effect->fade_ticks--;
     if (effect->fade_ticks == -1) {
@@ -62,7 +62,7 @@ void begin_selection_menu_teardown_and_fade(ObjectNodeHeader *object)
         selection_menu_saved_value = saved_value;
         destroy_animated_selection_menu(attachment);
         child = state->owner;
-        D_800814A0_abs |= 0x8000;
+        D_800814A0_abs |= OBJECT_REMOVE_PENDING;
         child->flags |= NODE_REMOVE;
         state->attachment = 0;
     }

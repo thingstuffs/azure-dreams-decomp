@@ -40,7 +40,7 @@ void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *positi
 
     PushMatrix();
 
-    scratch->scale.vx = scratch->scale.vy = scratch->scale.vz = 0x2000;
+    scratch->scale.vx = scratch->scale.vy = scratch->scale.vz = ONE * 2;
     scratch->angles.vx = render_state->angle_x;
     scratch->angles.vz = render_state->angle_z;
     scratch->angles.vy = render_state->angle_y;
@@ -56,7 +56,7 @@ void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *positi
 
     mode = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = mode + 1;
-    SetDrawMode(mode, 0, 1, GetTPage(0, 0, 0, 0) & 0xFFFF, 0);
+    SetDrawMode(mode, 0, 1, GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0, 0) & 0xFFFF, 0);
     addPrim(&g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], mode);
 
     render_context = g_game_work.draw_buffer;
@@ -83,7 +83,7 @@ void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *positi
                              &scratch->depth_cue, &scratch->gte_flag) - depth_bias - 6;
     scratch->ot_index = ot_index;
 
-    if ((u32)ot_index < 0x1E0) {
+    if ((u32)ot_index < GPU_ORDER_DEPTH_COUNT) {
         if (SPRITE_ON_SCREEN(packet->x0, packet->y0) |
             SPRITE_ON_SCREEN(packet->x1, packet->y1) |
             SPRITE_ON_SCREEN(packet->x2, packet->y2) |
@@ -92,8 +92,8 @@ void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *positi
             texture_flags = texture[1];
             render_state->color.c.code = texture_flags;
             render_flags = scratch->render_flags;
-            if (render_flags & 8) {
-                render_state->color.c.code = (render_flags & 4) ?
+            if (render_flags & SPRITE_SET_SEMI_TRANS) {
+                render_state->color.c.code = (render_flags & SPRITE_SEMI_TRANS) ?
                     (texture_flags | 2) : (texture_flags & 0xFD);
             }
 
@@ -105,14 +105,14 @@ void project_and_queue_shaded_quad(RadialSparkBody *quad, ObjectPosition *positi
             *(u32 *)&packet->red2 = quad->colors[2].word;
             /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
             *(u32 *)&packet->red3 = quad->colors[3].word;
-            setlen(packet, 8);
-            packet->code = 0x3A;
+            setlen(packet, GPU_POLY_G4_LENGTH);
+            packet->code = GPU_POLY_G4 | GPU_CODE_SEMI_TRANS;
 
             addPrim(&scratch->ordering_table[scratch->ot_index], packet);
 
             mode = render_state_ptr->draw_buffer->packetCursor;
             render_state_ptr->draw_buffer->packetCursor = mode + 1;
-            SetDrawMode(mode, 0, 1, GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
+            SetDrawMode(mode, 0, 1, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, 0);
             addPrim(&scratch->ordering_table[scratch->ot_index], mode);
         }
     }
@@ -363,7 +363,7 @@ void create_random_offset_effect(ResolvedItemProjectile *projectile, ObjectPosit
         position->z.w.i = origin->z.w.i + ((random_value & 0x1F) - 0x10);
 
         render_style = effect->sprite;
-        render_style->scale_x = render_style->scale_y = 0xC00;
+        render_style->scale_x = render_style->scale_y = ONE * 3 / 4;
         render_style->color.c.r = render_style->color.c.g = render_style->color.c.b = COLOR_NEUTRAL_LEVEL;
         render_style->clut = CLUT_ID(240, 503);
         render_style->flags |= SPRITE_OWN_CLUT;
@@ -409,7 +409,7 @@ void update_effect_cycle_and_bursts(ResolvedItemProjectile *effect, ObjectPositi
 
     initial_state = effect->phase;
     shaded_effect_update_flag = 1;
-    if (initial_state < 3U) {
+    if (initial_state < ITEM_PROJECTILE_BURST) {
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x3C;
         color_cycle = effect->color_cycle;
         next_color = color_cycle + 1;
@@ -427,7 +427,7 @@ void update_effect_cycle_and_bursts(ResolvedItemProjectile *effect, ObjectPositi
             sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         }
     }
-    if (effect->phase == 0) {
+    if (effect->phase == ITEM_PROJECTILE_BEGIN) {
         start_frame = effect->phase_timer++;
         if (start_frame >= 6) {
             effect_id = shaded_quad_frame_set[0];
@@ -438,7 +438,7 @@ void update_effect_cycle_and_bursts(ResolvedItemProjectile *effect, ObjectPositi
             motion->z.w.i -= 0x5A;
         }
     }
-    if (effect->phase == 1) {
+    if (effect->phase == ITEM_PROJECTILE_FLY) {
         if (check_adjacent_tile_height_clearance(motion->x.w.i, motion->y.w.i,
             motion->z.w.i, effect->target) == 0) {
             if (effect->has_target != 0) {
@@ -517,7 +517,7 @@ void update_effect_cycle_and_bursts(ResolvedItemProjectile *effect, ObjectPositi
                 motion->z.v += velocity_z;
                 effect->phase_timer--;
                 if (effect->phase_timer == 0) {
-                    effect->phase = 2;
+                    effect->phase = ITEM_PROJECTILE_HIT;
                     effect->impact_delay = 6;
                     effect->phase_timer = 0;
                     motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
@@ -550,7 +550,7 @@ void update_effect_cycle_and_bursts(ResolvedItemProjectile *effect, ObjectPositi
         }
     }
 update_impact:
-    if (effect->phase == 2) {
+    if (effect->phase == ITEM_PROJECTILE_HIT) {
         effect->phase_timer++;
         if (effect->phase_timer == 2) {
             create_positioned_render_effect(effect, motion, sprite);
@@ -579,12 +579,12 @@ update_impact:
             }
         }
         if (effect->phase_timer >= 0x32) {
-            effect->phase = 3;
+            effect->phase = ITEM_PROJECTILE_BURST;
             effect->phase_timer = 0;
             sprite->flags |= SPRITE_HIDDEN;
         }
     }
-    if (effect->phase == 3) {
+    if (effect->phase == ITEM_PROJECTILE_BURST) {
         effect->phase_timer++;
         if (effect->phase_timer < 0x12) {
             burst_index = 0;

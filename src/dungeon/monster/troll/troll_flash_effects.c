@@ -555,7 +555,7 @@ void create_tracked_attachment_sprite(ActorRecord *body, ObjectPosition *base_po
 }
 
 /* Creates Troll, selecting item values and directional sprite tables from the global spawn variant. */
-ActorRecord *create_actor_entity(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_troll(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     u8 saved_tile_x = tile_x;
     u8 saved_tile_y = tile_y;
@@ -579,29 +579,29 @@ ActorRecord *create_actor_entity(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 sp
         sprite->tile_y = saved_tile_y;
         sprite->frameTable = troll_frame_set_1;
         actor = result;
-        result->carried_item.subtype = 14;
+        result->carried_item.subtype = ITEM_HAMMER;
         result->carried_item.kind = ITEM_KIND_SWORD;
         result->carried_item.flags = ITEM_IN_USE;
         if ((spawn_flags & 3) == 1) {
             result->flags14 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
             result->flags1C |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
             if (entity_spawn_variant_code < 10) {
-                result->carried_item.subtype = 14;
+                result->carried_item.subtype = ITEM_HAMMER;
             } else if (entity_spawn_variant_code < 13) {
-                result->carried_item.subtype = 15;
+                result->carried_item.subtype = ITEM_BOW_GUN;
             } else {
-                result->carried_item.subtype = 13;
+                result->carried_item.subtype = ITEM_TROLL_SWORD;
             }
         } else if ((spawn_flags & 3) >= 2) {
             result->flags14 |= ACTOR_CLASS_ENABLED;
             result->flags1C |= ACTOR_PLAYER_SIDE;
         } else {
             if (entity_spawn_variant_code < 10) {
-                result->carried_item.subtype = 14;
+                result->carried_item.subtype = ITEM_HAMMER;
             } else if (entity_spawn_variant_code < 13) {
-                result->carried_item.subtype = 15;
+                result->carried_item.subtype = ITEM_BOW_GUN;
             } else {
-                result->carried_item.subtype = 13;
+                result->carried_item.subtype = ITEM_TROLL_SWORD;
             }
 
             if ((spawn_flags & ~3) == 0 && !(result->flags14 & ACTOR_RESIST_SLEEP)

@@ -16,7 +16,7 @@
 #include "shared/slus_callbacks.h"
 #include "shared/tile_object.h"
 
-/* Tail of the sprite node created by spawn_source_sprite_effect and advanced by its bouncing callback. */
+/* Tail of the sprite node created by spring_slam_trap and advanced by its bouncing callback. */
 typedef struct BouncingTrapEffectBody {
     void *source;
     s16 phase;
@@ -25,7 +25,7 @@ typedef struct BouncingTrapEffectBody {
     s16 floor_height;
 } BouncingTrapEffectBody;
 
-void update_bouncing_trap_effect(BouncingTrapEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_slam_trap_object(BouncingTrapEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
 /* Delay, state, and entry index for the monster-den sequence callback. */
 typedef struct ClampEntryAndCreateEffectNodeBody {
@@ -49,7 +49,7 @@ typedef struct dungeon_long_lived_trap_effect {
     s16 flag;
 } LongLivedTrapBody;
 
-/* Fade callback body allocated by create_grid_effect_object (flags 2).
+/* Fade callback body allocated by create_bomb_trap_flash (flags 2).
  * The cleared phase starts brightening; the constructor seeds four steps. */
 typedef struct TrapFadeWork {
     s16 phase;
@@ -57,7 +57,7 @@ typedef struct TrapFadeWork {
     s16 value;
     s16 mode;
 } TrapFadeWork;
-void fade_trap_color_to_black(TrapFadeWork *fade, ObjectPosition *unused_position, SpriteFrameState *sprite);
+void update_bomb_trap_flash(TrapFadeWork *fade, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 typedef struct TrapOwnedTimedEffectBody {
     ActorRecord *owner;
@@ -65,8 +65,8 @@ typedef struct TrapOwnedTimedEffectBody {
     s16 ticks_remaining;
 } TrapOwnedTimedEffectBody;
 void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, struct ObjectPosition *motion_state, struct SpriteFrameState *sprite);
-void tick_trap_effect_countdown(TrapOwnedTimedEffectBody *body);
-void advance_timed_z_transition(s16 *transition);
+void tick_frog_trap_countdown(TrapOwnedTimedEffectBody *body);
+void advance_reversal_trap_view(s16 *transition);
 
 /* Position and direction carried by each segment of the five-part target effect. */
 typedef struct FivePartTargetEffectBody {
@@ -86,10 +86,10 @@ typedef struct FivePartTargetEffectRecord {
     FivePartTargetEffectBody body;
 } FivePartTargetEffectRecord;
 
-void advance_trap_effect_and_process_collisions(FivePartTargetEffectBody *effect);
-void tick_trap_effect_timer(FivePartTargetEffectBody *effect);
+void advance_bomb_trap_ray_damage(FivePartTargetEffectBody *effect);
+void tick_bomb_trap_duration(FivePartTargetEffectBody *effect);
 
-/* State used by the falling effects installed by create_four_owner_sprite_effects. */
+/* State used by the falling effects installed by spring_prison_trap. */
 typedef struct FourOwnerSpriteEffectsBody {
     void *target;
     s16 state;
@@ -99,11 +99,11 @@ typedef struct FourOwnerSpriteEffectsBody {
     u16 frame_count;
 } FourOwnerSpriteEffectsBody;
 
-void advance_falling_trap_effect(FourOwnerSpriteEffectsBody *effect, ObjectPosition *motion,
+void advance_prison_trap_side(FourOwnerSpriteEffectsBody *effect, ObjectPosition *motion,
                                  SpriteFrameState *sprite);
 
 /* Both retail callers pass 0x10 in the second register; the helper ignores it. */
-void apply_mode_selected_trap_mask(ActorRecord *target, s32 unused_mask);
+void paralyze_by_prison_trap(ActorRecord *target, s32 unused_mask);
 
 extern u8 bouncing_effect_common_source[];
 extern u8 bouncing_effect_rare_source[];
@@ -113,17 +113,17 @@ extern u8 frog_status_text[];
 extern u8 monster_den_spawn_text;
 extern u8 owned_tile_center_sprite_sources[];
 extern u8 poison_trap_text[17];
-extern u8 random_status_effect_text[];
-extern u8 random_trap_outcome_text[];
+extern u8 slow_trap_text[];
+extern u8 warp_trap_text[];
 extern u8 step_trap_burst_parameters[];
 extern u8 trap_first_item_reduced_text[18];
 extern u8 trap_first_item_unchanged_text[18];
-extern u8 trap_hit_text[];
-extern u8 trap_record_effect_text[17];
-extern u8 trap_resource_slot;
+extern u8 sleep_trap_text[];
+extern u8 blinder_trap_text[17];
+extern u8 bomb_trap_explosion_index;
 extern u8 trap_second_item_reduced_text[18];
 extern u8 trap_second_item_unchanged_text[18];
-extern u8 trap_trigger_text[];
+extern u8 go_up_trap_text[];
 extern u8 z_transition_already_active_text;
 extern u8 z_transition_end_text[];
 extern u8 z_transition_flip_text[];
@@ -135,6 +135,6 @@ typedef struct DirectionalTrapBody {
     s16 paired_segment;
 } DirectionalTrapBody;
 
-void update_directional_trap_effect(DirectionalTrapBody *effect, ObjectPosition *position);
+void update_bomb_trap_ray(DirectionalTrapBody *effect, ObjectPosition *position);
 
 #endif

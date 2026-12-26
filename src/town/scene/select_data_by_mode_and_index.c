@@ -1,3 +1,4 @@
+#include "shared/town_person_ids.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "town/scene/mode_data.h"
@@ -8,20 +9,20 @@
 #include "town/scene/restaurant_mode_responses.h"
 
 /* Selects mode-specific data for selectors 1 and 3, or runs the selector-8 check and event. */
-s32 select_data_by_mode_and_index(void *unused0, s32 unused1, s32 selector) {
-    s32 result = 0;
+void *select_data_by_mode_and_index(struct SceneObjectSet *unused_set, s32 unused_index, s32 person_id) {
+    void *result = 0;
 
-    if (selector == 8) {
+    if (person_id == TOWN_PERSON_PATTY) {
         result = select_fallback_when_below_threshold(restaurant_patty_love_mode_response_pointers[scene_dispatch_mode_index]);
         set_script_flag_bit(Ft_paty_love);
-    } else if (selector == 1) {
+    } else if (person_id == TOWN_PERSON_PLAYER) {
         if (scene_dispatch_mode_index != 3) {
-            result = (s32)scene_selector_one_default_data;
+            result = scene_selector_one_default_data;
         } else {
-            result = (s32)scene_selector_one_mode_three_data;
+            result = scene_selector_one_mode_three_data;
         }
-    } else if (selector == 3) {
-        result = (s32)restaurant_selector_three_response;
+    } else if (person_id == TOWN_PERSON_GUY) {
+        result = restaurant_selector_three_response;
     }
 
     return result;

@@ -26,7 +26,7 @@ enum ParticleChainSpellPhase {
 };
 
 /* Updates an effect through attachment, spawning, tracking, and cleanup. */
-void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_breath_spell(AttachedParticleChainSpellBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     SVECTOR offset;
     SpriteDirectionSteps points;
     OctantStep *point_base;
@@ -95,7 +95,7 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
                 effect->spawn_y = spawn_y;
                 spawn_z = position->z.v;
                 effect->spawn_z = spawn_z;
-                if (*effect->spell.context & 0x80) {
+                if (*effect->spell.context & ACTION_SPELL_RELEASED) {
                     effect->phase_timer = 0;
                     effect->spell.phase++;
                     play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
@@ -138,7 +138,6 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
 
                 if (parent->target != NULL) {
                     s32 tile_distance;
-                    s32 compare_one;
                     ObjectPosition *motion;
                     s32 z_step;
                     s32 other_z;
@@ -152,9 +151,8 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
                         work->timer = tile_distance * 2;
                     }
 
-                    compare_one = 1;
                     motion = NODE_HEADER(parent->target)->position;
-                    if (effect->phase_timer == compare_one) {
+                    if (effect->phase_timer == 1) {
                         s32 duration;
 
                         duration = work->timer;

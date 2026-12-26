@@ -3,8 +3,11 @@
 
 #include "common.h"
 
-extern const u8 vivian_scene_exit_map_change_input[];
-extern const u8 D_800160F8[];
-extern const u8 vivian_scene_dev_asset_path[];
+struct InputRecord;
+struct SceneObjectSet;
+
+extern struct InputRecord vivian_scene_exit_map_change_input;
+extern const char vivian_scene_dev_asset_path[];
+s32 D_800160F8(struct SceneObjectSet *set, s32 choice_index);
 
 #endif

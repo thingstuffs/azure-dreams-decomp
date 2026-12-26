@@ -77,7 +77,7 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, 
     player->actor.action_phase = 0;
     g_dungeon_status.flags &= ~TURN_FAST;
     value = entity->hp_delta;
-    if ((value < 0) || (player->damage_reaction_flags & 1)) {
+    if ((value < 0) || (player->damage_reaction_flags & PLAYER_DAMAGE_REACTION_DUE)) {
         begin_player_damage_reaction(player, motion, sprite, entity);
         return;
     }
@@ -118,7 +118,7 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, 
                     entity->action_param = 2;
                     dungeon_menu_action_state.argument = 2;
                     begin_player_menu_action(&player->actor, motion, sprite, &create_animated_selection_menu_owner);
-                    selected_item_record_alias.item = NULL;
+                    selected_item_record_alias.subject.item = NULL;
                     {
 
                         player->wait_object = 0;
@@ -195,8 +195,8 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, 
                         begin_player_wait_turn(&player->actor, motion, sprite, entity);
                         return;
                     case LOG_ACTION_USE_ITEM:
-                        if (dispatch_selected_item_use(player, record->payload & 0x1F,
-                            record[1].payload & 0x1F) >= 0) {
+                        if (dispatch_selected_item_use(player, record->payload & LOG_VALUE_MASK,
+                            record[1].payload & LOG_VALUE_MASK) >= 0) {
                             initialize_monster_script_counter();
                             return;
                         }
@@ -204,8 +204,8 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, 
                         return;
                     case LOG_ACTION_USE_ON_FAMILIAR:
                         data_50 = record->payload;
-                        value = (data_50 & 0x60) >> 5;
-                        looked_up = select_item_record_pointer(data_50 & 0x1F);
+                        value = (data_50 & LOG_FAMILIAR_MASK) >> LOG_FAMILIAR_SHIFT;
+                        looked_up = select_item_record_pointer(data_50 & LOG_VALUE_MASK);
                         if (dispatch_dungeon_category_action(player->actor.tail.player.familiars[value], looked_up, 0x15,
                             0) < 0) {
                             read_monster_script_entry();
@@ -213,37 +213,37 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, 
                         }
                         return;
                     case LOG_ACTION_FAMILIAR_CALL:
-                        looked_up = select_item_record_pointer(record->payload & 0x1F);
+                        looked_up = select_item_record_pointer(record->payload & LOG_VALUE_MASK);
                         slot = record->payload;
-                        slot &= 0x60;
-                        slot >>= 5;
+                        slot &= LOG_FAMILIAR_MASK;
+                        slot >>= LOG_FAMILIAR_SHIFT;
                         request_familiar_deployment_change(player, motion, sprite, looked_up, slot);
                         return;
                     case LOG_ACTION_FAMILIAR_RETURN:
                         slot = record->payload;
-                        slot &= 0x60;
-                        slot >>= 5;
+                        slot &= LOG_FAMILIAR_MASK;
+                        slot >>= LOG_FAMILIAR_SHIFT;
                         fourth = player->familiar_items[slot];
                         request_familiar_deployment_change(player, motion, sprite, fourth, slot);
                         return;
                     case LOG_ACTION_FAMILIAR_FACING:
                         data_70 = record->payload;
-                        set_linked_actor_octant_facing((data_70 & 0x60) >> 5, data_70 & 7);
+                        set_linked_actor_octant_facing((data_70 & LOG_FAMILIAR_MASK) >> LOG_FAMILIAR_SHIFT, data_70 & LOG_DIRECTION_MASK);
                         return;
                     case LOG_ACTION_FAMILIAR_BEHAVIOR:
                         data_78 = record->payload;
-                        set_linked_actor_code_and_mirror((data_78 & 0x60) >> 5, data_78 & 0x1F);
+                        set_linked_actor_code_and_mirror((data_78 & LOG_FAMILIAR_MASK) >> LOG_FAMILIAR_SHIFT, data_78 & LOG_VALUE_MASK);
                         return;
                     case LOG_ACTION_FAMILIAR_ACTION:
                         data_80 = record->payload;
-                        set_linked_actor_pending_value((data_80 & 0x60) >> 5, data_80 & 0x1F);
+                        set_linked_actor_pending_value((data_80 & LOG_FAMILIAR_MASK) >> LOG_FAMILIAR_SHIFT, data_80 & LOG_VALUE_MASK);
                         return;
                     case LOG_ACTION_FAMILIAR_FORMATION:
                         data_90 = record->payload;
-                        set_familiar_formation_offset((data_90 & 0x60) >> 5, data_90 & 7);
+                        set_familiar_formation_offset((data_90 & LOG_FAMILIAR_MASK) >> LOG_FAMILIAR_SHIFT, data_90 & LOG_DIRECTION_MASK);
                         return;
                     case LOG_ACTION_SUMMON:
-                        looked_up = select_item_record_pointer(record->payload & 0x1F);
+                        looked_up = select_item_record_pointer(record->payload & LOG_VALUE_MASK);
                         if (looked_up->flags & ITEM_IN_USE) {
                             resolve_familiar_deployment_request(&player->actor, motion, sprite, looked_up);
                             return;
@@ -254,7 +254,7 @@ void handle_carrying_player_input(PlayerRecord *player, ObjectPosition *motion, 
                         begin_targeted_player_action(&player->actor, motion, sprite, entity);
                         return;
                     case LOG_ACTION_CALL_HANDLER:
-                        actor_command_handlers[record->payload & 0x7F](target_facing, facing);
+                        actor_command_handlers[record->payload & LOG_SCRIPT_VALUE_MASK](target_facing, facing);
                         return;
                     case LOG_ACTION_MOVE:
                         move_state = player;

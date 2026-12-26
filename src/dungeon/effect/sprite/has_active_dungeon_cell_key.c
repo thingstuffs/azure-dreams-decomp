@@ -1,12 +1,12 @@
 #include "shared/dungeon_item_entries.h"
 #include "common.h"
 #include "dungeon/effect/sprite.h"
-/* Returns whether any of the 64 ground-item entries starts with the supplied packed 16-bit key. */
-s16 has_active_dungeon_cell_key(s32 key_high, s32 key_low) {
+/* Whether one of the 64 items on the floor has this kind and id. */
+s16 has_active_dungeon_cell_key(s32 item_kind, s32 item_id) {
     s32 index;
     s32 key;
 
-    key = (key_high << 8) | (key_low & 0xFF);
+    key = (item_kind << 8) | (item_id & 0xFF);
     index = 0;
     key &= 0xFFFF;
     for (; index < 0x40; index++) {

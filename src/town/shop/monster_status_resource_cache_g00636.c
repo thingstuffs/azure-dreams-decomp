@@ -1,4 +1,5 @@
 /* Initialize and refresh monster status resource cache. */
+#include "shared/actor_status_ids.h"
 #include "sdk/libgpu_types.h"
 #include "town/shop/monster_status_resource_cache_g00636.h"
 #include "town/shop.h"
@@ -24,7 +25,7 @@ s32 get_monster_status_species_code(ActorRecord *actor) {
     s32 code = actor->species;
 
     if (code != 0) {
-        if (get_entity_effect_value(actor, 10) != 0) {
+        if (get_entity_effect_value(actor, STATUS_FROG) != 0) {
             code = 47;
         } else {
             code = normalize_monster_status_species_code(code);

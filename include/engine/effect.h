@@ -72,7 +72,7 @@ struct SineMotionBody;
 struct ObjectNodeHeader;
 struct AnimatedSelectionMenuBody;
 struct MenuSelectionBody;
-struct CardDisplayNode;
+struct MenuDisplayNode;
 struct ObjectNodeHeader;
 struct CdCueSequenceBody;
 struct ShadedLineEffectBody;
@@ -99,10 +99,10 @@ void create_cd_cue_effect(void);
 void schedule_deferred_resource_transition(struct ResourceTransitionBody *body);
 
 /* decay_gauge_counters.c */
-void decay_gauge_counters(struct MenuSelectionBody *menu, struct ObjectPosition *position, struct CardDisplayNode *gauge);
+void decay_gauge_counters(struct MenuSelectionBody *menu, struct ObjectPosition *position, struct MenuDisplayNode *gauge);
 
 /* fade_effect_parts.c */
-void fade_effect_parts(struct MenuSelectionBody *effect, struct ObjectPosition *position, struct CardDisplayNode *gauge);
+void fade_effect_parts(struct MenuSelectionBody *effect, struct ObjectPosition *position, struct MenuDisplayNode *gauge);
 
 /* fade_manager_step_black.c */
 void fade_manager_step_black(FadeManagerBody *manager, struct ObjectPosition *unused_position, SpriteFrameState *sprite);
@@ -126,7 +126,7 @@ void init_fade_in_out_effect(ObjectNodeHeader *object, struct Controller *owner)
 void link_typed_list_node(struct ObjectNodeHeader *anchor, struct ObjectNodeHeader *node);
 
 /* dispatch_after_controller_release.c */
-void *dispatch_after_controller_release(void *data);
+void *dispatch_after_controller_release(struct ResourceTransitionBody *body);
 
 /* play_timed_animation_sequence.c */
 void play_timed_animation_sequence(struct CdCueSequenceBody *sequence);
@@ -193,7 +193,7 @@ void update_staged_motion_effect(CdCueEffectBody *obj, ObjectPosition *position,
 #include "shared/menu_display.h"
 void init_gauge_object(struct MenuSelectionBody *menu, s32 selection);
 void set_gauge_context(struct MenuSelectionBody *menu, s32 selection);
-void init_gauge_blocks(struct MenuSelectionBody *owner, struct CardDisplayNode *gauge, MenuDisplayBlock *primary_data, StorageVector *vector);
+void init_gauge_blocks(struct MenuSelectionBody *owner, struct MenuDisplayNode *gauge, MenuDisplayBlock *primary_data, StorageVector *vector);
 
 s32 calc_gauge_fill(ActorRecord *actor);
 

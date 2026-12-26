@@ -34,5 +34,5 @@ void spawn_rising_sprite_at_source(LinkedTargetEffectBody *owner, ObjectPosition
 void animate_and_spawn_rising_sprite(RadiusDirectionalEffectsBody *body, ObjectPosition *position,struct SpriteFrameState *sprite);
 void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosition *origin, s16 radius_arg, u8 *blocked_dirs);
 s32 project_and_queue_shaded_line(LinkedTargetEffectBody *line, SpriteFrameState *unused_sprite);
-void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_neapoison_spell(LinkedTargetEffectBody *ctrl, ObjectPosition *motion, SpriteFrameState *sprite);
 #endif

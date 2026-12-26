@@ -36,7 +36,7 @@ void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *posit
     work = &g_game_work;
     PushMatrix();
 
-    scratch->scale.vx = scratch->scale.vy = scratch->scale.vz = 0x2000;
+    scratch->scale.vx = scratch->scale.vy = scratch->scale.vz = ONE * 2;
     scratch->angles.vx = sprite->angle_x;
     scratch->angles.vz = sprite->angle_z;
     scratch->angles.vy = sprite->angle_y;
@@ -68,25 +68,25 @@ void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *posit
         scratch->ot_index = ot_index;
 
         render_flags = scratch->render_flags;
-        if (render_flags & 8) {
-            if (render_flags & 4) {
-                draw_flags = sprite->color.c.code | 2;
+        if (render_flags & SPRITE_SET_SEMI_TRANS) {
+            if (render_flags & SPRITE_SEMI_TRANS) {
+                draw_flags = sprite->color.c.code | GPU_CODE_SEMI_TRANS;
             } else {
-                draw_flags = sprite->color.c.code & 0xFD;
+                draw_flags = sprite->color.c.code & ~GPU_CODE_SEMI_TRANS;
             }
             sprite->color.c.code = draw_flags;
         }
 
         color = geometry->colors[0].word;
-        setlen(packet, 3);
+        setlen(packet, GPU_LINE_F2_LENGTH);
         packet->color.word = color;
-        packet->color.c.code = 0x42;
+        packet->color.c.code = GPU_LINE_F2 | GPU_CODE_SEMI_TRANS;
 
         addPrim(&scratch->ordering_table[scratch->ot_index], packet);
 
         mode = work->draw_buffer->packetCursor;
         work->draw_buffer->packetCursor = mode + 1;
-        SetDrawMode(mode, 0, 0, GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
+        SetDrawMode(mode, 0, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, 0);
 
         addPrim(&scratch->ordering_table[scratch->ot_index], mode);
 

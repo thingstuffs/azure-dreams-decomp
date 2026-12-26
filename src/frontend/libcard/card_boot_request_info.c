@@ -12,7 +12,7 @@ s32 card_boot_request_info(s32 card_channel) {
     do {
 
     } while (_card_info(card_channel) == 0);
-    card_event_backend_mode[0] = 0;
-    card_operation_state[0] = 1;
+    card_event_backend_mode[0] = CARD_EVENTS_SOFTWARE;
+    card_operation_state[0] = CARD_OPERATION_INFO;
     return 1;
 }

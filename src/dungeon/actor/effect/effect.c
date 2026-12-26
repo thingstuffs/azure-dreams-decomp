@@ -1,3 +1,4 @@
+#include "script_symbols.h"
 #include "dungeon/actor/attachment_frames.h"
 #include "engine/texture/sprite_part_list.h"
 #include "dungeon/actor/actor_page.h"
@@ -57,6 +58,7 @@ struct ObjectNodeHeader;
 #include "shared/entity.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/level/movement_limits.h"
+#include "script_symbols.h"
 #include "dungeon/system/random.h"
 #include "dungeon/level/tile.h"
 #include "dungeon/level/terrain_surface_height_api.h"
@@ -275,7 +277,7 @@ void update_effect_bounce_and_fade(BouncingItemBody *effect, ObjectPosition *mot
         }
         visual->scale_x = visual->scale_x - (rsin(effect->counter << 5) * 2);
         visual->scale_y = visual->scale_y + (rsin(effect->counter << 5) * 4);
-        motion->velocity_z.v -= 0x20000;
+        motion->velocity_z.v -= WORLD_UNITS(2);
         updated_value = visual->color.c.b - 4;
         visual->color.c.r = visual->color.c.g = visual->color.c.b = updated_value;
         if ((s16)visual->scale_x <= 0) {
@@ -520,7 +522,7 @@ s32 render_floor_items(s32 unused0, ObjectPosition *unused_position, SpriteFrame
             sprite_projection_matrix.t[2] = depth * 4;
             scratch->sort_depth -= 2;
             sort_depth = scratch->sort_depth;
-            if ((u32)sort_depth < 0x1E0) {
+            if ((u32)sort_depth < GPU_ORDER_DEPTH_COUNT) {
                 PushMatrix();
                 scratch->screen_origin.x -= 0xA0;
                 scratch->screen_origin.y -= 0x78;
@@ -534,7 +536,7 @@ s32 render_floor_items(s32 unused0, ObjectPosition *unused_position, SpriteFrame
                 SetTransMatrix(transform);
                 SetRotMatrix(transform);
                 for (;;) {
-                    if (!(sprite->flags & 0x20)) {
+                    if (!(sprite->flags & SPRITE_PART_CALLBACK)) {
                         tex_u = sprite->u0;
                         scratch->uv_u_start = tex_u;
                         tex_width = sprite->width;
@@ -656,7 +658,7 @@ s32 render_floor_items(s32 unused0, ObjectPosition *unused_position, SpriteFrame
                             /* BYTES: The sprite color and command are written together. Separate members generate four byte stores. */
                             *(u32 *)&prim->r0 = render_params->color.word;
                             SetPolyFT4(prim);
-                            prim->code = prim->code | 2;
+                            prim->code = prim->code | GPU_CODE_SEMI_TRANS;
                             AddPrim(scratch->ordering_table + scratch->sort_depth, prim);
                             prim++;
                             PopMatrix();
@@ -763,7 +765,7 @@ void update_dropped_object_motion(DroppedObjectMotionBody *body, register Object
             resource = source_sprite->animation_resource;
             selection = source_sprite->frameTable;
             if (resolve_record_orientation_or_fallback(
-                    (struct SpriteAttachmentEntry *)(*resource)->parts.list[selection->index]->source,
+                    (*resource)->parts.list.groups[selection->index].entries->source.commands,
                     source_sprite, &offset, 0) == 0) {
                 offset.vz = -0x30;
             }
@@ -961,16 +963,16 @@ ObjectNodeHeader *create_dropped_item_object(void *owner, ObjectPosition *source
         data->source_position = NODE_HEADER(actor)->position;
         data->source_sprite = NODE_HEADER(actor)->sprite;
         init_value = *(s32 *)init_data;
-        data->item = (DungeonItemEntry *)&data->item_copy;
+        data->item = &data->item_copy;
         data->species = 0xFF;
-        data->item_copy = init_value;
+        *(s32 *)&data->item_copy = init_value;
         insert_node_before_primary_actor(object);
         create_tracked_effect(object, 0, 0, 0);
     }
     return object;
 }
 
-/* Sets flag 0x400 and bitmap bits for items without flag 0x200 in selected item categories. */
+/* Sets ITEM_NAME_UNKNOWN and bitmap bits for items without ITEM_NAME_ALWAYS_KNOWN in selected item categories. */
 void mark_category_items(s32 group_bit) {
     s32 group;
     s32 item;
@@ -980,24 +982,24 @@ void mark_category_items(s32 group_bit) {
         category = &item_category_groups[group];
         if ((category->flags >> group_bit) & 1) {
             for (item = 0; item < category->count; item++) {
-                if (!(category->records.full[item].flags & 0x200)) {
-                    category->records.full[item].flags |= 0x400;
+                if (!(category->records.full[item].flags & ITEM_NAME_ALWAYS_KNOWN)) {
+                    category->records.full[item].flags |= ITEM_NAME_UNKNOWN;
                     GAME_STATE->item_mark_bits[0][group * 8 + item / 8] |= 1 << (item & 7);
                 }
             }
         }
     }
 }
-/* Updates the selected item through item_clear_recorded_category_pair and clears its flag 0x400 in the item category table. */
+/* Updates the selected item through item_clear_recorded_category_pair and clears its ITEM_NAME_UNKNOWN in the item category table. */
 void unmark_selected_item(void *selection)
 {
     u8 *key = selection;
 
     item_clear_recorded_category_pair(key[1], key[0]);
-    (item_category_groups[key[1]].records.full)[key[0]].flags &= 0xFBFF;
+    (item_category_groups[key[1]].records.full)[key[0]].flags &= ~ITEM_NAME_UNKNOWN;
 }
 
-/* Packs item flag 0x400 into a RAM bitset for each item category. */
+/* Packs ITEM_NAME_UNKNOWN into a RAM bitset for each item category. */
 void snapshot_item_flag_bitmap(u16 unused_saved_setting)
 {
     s32 group;
@@ -1008,7 +1010,7 @@ void snapshot_item_flag_bitmap(u16 unused_saved_setting)
             if (!(item & 7)) {
                 GAME_STATE->item_mark_bits[0][group * 8 + item / 8] = 0;
             }
-            if (item_category_groups[group].records.full[item].flags & 0x400) {
+            if (item_category_groups[group].records.full[item].flags & ITEM_NAME_UNKNOWN) {
                 GAME_STATE->item_mark_bits[0][group * 8 + item / 8] |= 1 << (item & 7);
             }
         }
@@ -1035,15 +1037,15 @@ s32 select_random_eligible_item_entry(ActorRecord *actor)
     if (actor->species == MONSTER_PICKET) {
         if (pickup_event_latch == 0) {
             pickup_event_latch = 1;
-            if (GAME_STATE->dungeon_mode_state == 0) {
+            if (GAME_STATE->dungeon_mode_state == DUNGEON_MODE_STORY) {
                 if (current_dungeon_floor == 0x19) {
-                    if (test_resident_bit(0x11F9) != 0) {
-                        if (test_resident_bit(0x11FC) == 0) {
-                            if (has_recorded_value_pair(0xD, 2) == 0) {
+                    if (test_resident_bit(F_wata_talk) != 0) {
+                        if (test_resident_bit(Fp_pool_open) == 0) {
+                            if (player_has_item(ITEM_KIND_TOWN_ITEM, ITEM_WATER_MEDAL) == 0) {
                                 /* BYTES: A scalar update changes the subtype store. */
-                                *(u8 *)&result = 2;
+                                *(u8 *)&result = ITEM_WATER_MEDAL;
                                 /* BYTES: A scalar update changes the kind store. */
-                                *((u8 *)&result + 1) = 0xD;
+                                *((u8 *)&result + 1) = ITEM_KIND_TOWN_ITEM;
                                 NODE_HEADER(actor)->sprite->clut = 0xC;
                             }
                         }
@@ -1070,13 +1072,13 @@ s32 select_random_eligible_item_entry(ActorRecord *actor)
     if (kind == 0) {
         return result;
     }
-    if (kind >= 0xB) {
+    if (kind >= ITEM_KIND_GIFT) {
         return result;
     }
-    if (kind != 1) {
+    if (kind != ITEM_KIND_HERB) {
         return result;
     }
-    if (entry->subtype != 8) {
+    if (entry->subtype != ITEM_HEALING_HERB) {
         return result;
     }
     result = *(s32 *)entry;

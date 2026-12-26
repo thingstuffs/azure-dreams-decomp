@@ -39,7 +39,7 @@ void create_jittered_landing_spark(ObjectNodeHeader *source)
                   0x100);
         effect_transform = effect->position;
         effect_transform->velocity_x.v = effect_transform->velocity_y.v = 0;
-        effect->position->velocity_z.v = 0x200000;
+        effect->position->velocity_z.v = WORLD_UNITS(32);
         register_node(effect, &draw_linked_sprites_clipped);
         sprite = effect->sprite;
         sprite->flags =

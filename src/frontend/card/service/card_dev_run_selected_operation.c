@@ -30,11 +30,11 @@ s32 card_dev_run_selected_operation(s32 card_index) {
         VSync_800702F0(0);
     }
     printf_8007C040(card_decimal_format, card_counter_label, count);
-    if (result != 1) {
-        if (result == 3) {
-            result = 4;
+    if (result != CARD_EVENT_DONE) {
+        if (result == CARD_EVENT_TIMEOUT) {
+            result = CARD_STATUS_NO_CARD;
         } else {
-            result = 5;
+            result = CARD_STATUS_FAILED;
         }
     }
     return result;

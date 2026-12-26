@@ -96,7 +96,7 @@ void update_seven_color_spark_effect(SevenColorSparkBody *obj, ObjectPosition *m
 struct ObjectNodeHeader *spawn_owner_random_variant_effect(ReachableTileTravelBody *owner, ObjectPosition *transform);
 void advance_spinning_effect_motion(TravelSpinBody *owner, ObjectPosition *motion, SpriteFrameState *sprite);
 s32 spawn_owned_random_spin_effect(ReachableTileTravelBody *owner, ObjectPosition *origin);
-void advance_movement_toward_reachable_tile(ReachableTileTravelBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_deaforth_spell(ReachableTileTravelBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
 #include "engine/graphics/sprite_animation.h"
 extern u8 seven_color_sprite_data[];
 #include "dungeon/effect/screen.h"

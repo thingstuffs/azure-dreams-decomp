@@ -1,4 +1,5 @@
 
+#include "shared/actor_status_ids.h"
 #include "dungeon/monster/tyrant/update_tyrant_actor.h"
 #include "dungeon/monster/tyrant/spawn.h"
 #include "dungeon/monster/tyrant_frames.h"
@@ -17,6 +18,7 @@
 #include "dungeon/actor/status.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
+#include "shared/actor_status_ids.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/monster/tyrant/actions.h"
 
@@ -27,7 +29,7 @@ typedef struct ActorSpriteView ActorSpriteView;
 /* Allocate a dungeon object and initialize its placement, flags, and behavior. */
 /* Creates Tyrant with default frames at tyrant_slot_c_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-ActorRecord *update_variant_part_brightness(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
+ActorRecord *spawn_tyrant_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     ActorRecord *object_state;
     ActorRecord *behavior;
     s32 mode_or_roll;
@@ -72,7 +74,7 @@ ActorRecord *update_variant_part_brightness(s16 spawn_flags, s16 tile_x, s16 til
                 mode_or_roll = generate_random_value();
                 if (mode_or_roll & 1) {
                     object_state->flags1C |= ACTOR_ASLEEP;
-                    set_or_clear_actor_status_slot(object_state, 1, (generate_random_value() & 0x3F) | 0x20);
+                    set_or_clear_actor_status_slot(object_state, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
                     placement->frameTable = tyrant_slot_c_sleep_direction_frames;
                 }
             }

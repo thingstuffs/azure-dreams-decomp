@@ -13,6 +13,6 @@
 void queue_transition_music_hold(void) {
     append_list_tail(&town_transition_callback_list, &town_transition_music_hold_node);
     scene_music_hold = 1;
-    SD_Call(0xBF);
+    SD_Call(AUDIO_FADE_ALL_FAST);
     drain_audio_commands_and_service_channels();
 }

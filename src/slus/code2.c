@@ -40,7 +40,7 @@ void set_scene_phase_callback(SceneUpdateCallback update) {
 /* Registers the state pointer and the default callback copy_camera_position_from_object. */
 void bind_view_triplet_source(void *source)
 {
-    game_view_state_alias.slot[0].work.position_source = source;
+    game_view_state_alias.slot[0].work.tracking.position_source = source;
     game_view_state_alias.slot[0].callback = copy_camera_position_from_object;
 }
 
@@ -61,7 +61,7 @@ void initialize_timed_motion_step(unsigned short countdown, unsigned int amount)
 /* Registers the state pointer and the default callback copy_view_source_position. */
 void bind_global_triplet_source(struct Vec3s *source)
 {
-    game_view_state_alias.slot[0].work.output = source;
+    game_view_state_alias.slot[0].work.tracking.output = source;
     game_view_state_alias.slot[0].callback = copy_view_source_position;
 }
 
@@ -171,7 +171,7 @@ void load_secondary_optional_resource_descriptor(void)
 void audio_disable_reverb(void)
 {
     sound_ram_reserve_mode[0] = 0;
-    SpuSetReverb(0);
+    SpuSetReverb(SPU_OFF);
     SpuReserveReverbWorkArea(0);
 }
 
@@ -183,7 +183,7 @@ int audio_get_channel_pan(int unused, short index)
 
 /* Returns the indexed audio_channel_controls pitch-bend word at offset 0x1C. */
 int audio_get_channel_pitch_bend(int unused, short index) {
-    return audio_channel_controls[index].f1C;
+    return audio_channel_controls[index].pitch_bend;
 }
 
 /*
@@ -191,7 +191,7 @@ int audio_get_channel_pitch_bend(int unused, short index) {
  * Each entry is 0x9C (156) bytes; the 32-bit field at 0x1C is read back by audio_get_channel_pitch_bend.
  */
 void audio_set_channel_pitch_bend_value(s32 unused, s16 index, s32 value) {
-    audio_channel_controls[index].f1C = value & 0x7F;
+    audio_channel_controls[index].pitch_bend = value & 0x7F;
 }
 
 /* Publishes the selected descriptor and submits it as the payload of CD task six. */

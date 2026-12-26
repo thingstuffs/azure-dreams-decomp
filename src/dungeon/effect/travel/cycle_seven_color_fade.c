@@ -21,14 +21,14 @@
 #include "shared/actor_status_flags.h"
 #include "shared/dir_step.h"
 
-void (*const dungeon_18d6800_entry)(ReachableTileTravelBody *, ObjectPosition *, SpriteFrameState *) = advance_movement_toward_reachable_tile;
+void (*const dungeon_18d6800_entry)(ReachableTileTravelBody *, ObjectPosition *, SpriteFrameState *) = update_deaforth_spell;
 
 /* Adds a random gain to the target actor's pending HP delta (doubled when its HP is odd), then caps and applies it. */
 void apply_random_hp_gain(ActorRecord *target, s32 gain_param, ActorRecord *owner) {
     s32 base_gain;
     s32 gain;
 
-    if (try_trigger_target_record_effect(target, 1, owner) == 0) {
+    if (try_trigger_target_record_effect(target, ACTOR_ELEMENT_FIRE, owner) == 0) {
         base_gain = get_random_scaled_value(gain_param & 0xFF) + 8;
         gain = base_gain;
         if (target->hp & 1) {
@@ -49,7 +49,7 @@ void lower_animated_sprite(ColoredOffsetSpriteBody *counter_state, ObjectPositio
     linked_counter = counter_state->owner_context;
     linked_counter->active_children++;
     counter_state->update_count++;
-    position->z.v += -0xA0000;
+    position->z.v += WORLD_UNITS(-10);
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
         NODE_MARK_REMOVE(counter_state);
@@ -81,7 +81,7 @@ ObjectNodeHeader *create_colored_offset_sprite(ReachableTileTravelBody *owner, O
         render_state->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(render_state, shared_sprite_entries, 0);
         render_state->angle_z = rand() % 0x1000;
-        render_state->scale_x = render_state->scale_y = 0xC00;
+        render_state->scale_x = render_state->scale_y = ONE * 3 / 4;
         register_node(object, project_sprite_chain);
         object_state = object->position;
         *object_state = *origin;
@@ -195,10 +195,10 @@ s32 draw_indexed_shaded_quad(s16 texture_index, SpriteFrameState *sprite)
     scratch->ordering_table = &render_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
     packet = render_buffer->packetCursor;
     render_buffer->packetCursor = packet + 1;
-    setlen(packet, 0x0C);
-    packet->code = 0x3E;
+    setlen(packet, GPU_POLY_GT4_LENGTH);
+    packet->code = GPU_POLY_GT4 | GPU_CODE_SEMI_TRANS;
 
-    texture_id = GetTPage(0, 3, 0x300, 0x100);
+    texture_id = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD_QUARTER, 0x300, 0x100);
     texture_u = (texture_index << 16) >> 13;
     texture_u += 0x80;
     screen_xy0 = &scratch->screen[0];
@@ -261,7 +261,7 @@ s32 draw_indexed_shaded_quad(s16 texture_index, SpriteFrameState *sprite)
     packet->x3 = scratch->screen[3].parts.x;
     packet->y3 = scratch->screen[3].parts.y;
 
-    if (scratch->ot_index < 0x1E0) {
+    if (scratch->ot_index < GPU_ORDER_DEPTH_COUNT) {
         addPrim(&scratch->ordering_table[scratch->ot_index], packet);
     }
 
@@ -570,7 +570,7 @@ ObjectNodeHeader *spawn_owner_random_variant_effect(ReachableTileTravelBody *own
         render->flags |= SPRITE_OWN_CLUT;
         select_record_entry_and_value(render, model, 0);
         render->angle_z = rand() % 4096;
-        render->scale_x = render->scale_y = 0x400;
+        render->scale_x = render->scale_y = ONE / 4;
         register_node(obj, draw_linked_sprites_clipped);
         dst = obj->position;
         *dst = *transform;
@@ -622,7 +622,7 @@ s32 spawn_owned_random_spin_effect(ReachableTileTravelBody *owner, ObjectPositio
         random = rand();
         adjusted = random;
         render->angle_z = (random % 4096);
-        render->scale_x = render->scale_y = 0x400;
+        render->scale_x = render->scale_y = ONE / 4;
         register_node(obj, draw_linked_sprites_clipped);
         dst = obj->position;
 
@@ -644,7 +644,7 @@ enum SevenColorSpellPhase {
 };
 
 /* Advance movement toward a target or a reachable tile, then finish the timed action. */
-void advance_movement_toward_reachable_tile(ReachableTileTravelBody *body, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_deaforth_spell(ReachableTileTravelBody *body, ObjectPosition *motion, SpriteFrameState *sprite) {
     ReachableTileWork frame;
     s16 floor_z;
     s32 target_dx;
@@ -702,13 +702,13 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *body, Objec
             motion->x.w.i += frame.offset.vx;
             motion->y.w.i += frame.offset.vy;
             motion->z.w.i += frame.offset.vz;
-            if (!(*body->spell.context & 0x80)) {
+            if (!(*body->spell.context & ACTION_SPELL_RELEASED)) {
                 break;
             }
             target = owner->target;
         } else {
             motion->z.w.i = source_z - 0x40;
-            if (!(*body->spell.context & 0x80)) {
+            if (!(*body->spell.context & ACTION_SPELL_RELEASED)) {
                 break;
             }
             target = owner->target;

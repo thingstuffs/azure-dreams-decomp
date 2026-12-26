@@ -37,7 +37,7 @@ void choose_tyrant_move_direction(ActorRecord *body, ObjectPosition *position, S
     limit_turn = 0;
 
     if ((state_flags & TURN_ACTORS_DONE) || (s8)actor->movement_queue_state >= 0) {
-        if (actor->ai_mode >= 2 ||
+        if (actor->ai_mode >= FAMILIAR_SUPPORTS ||
             try_begin_tyrant_attack(body, position, sprite, actor) == 0) {
             update_actor_status_and_mp(actor);
             return;

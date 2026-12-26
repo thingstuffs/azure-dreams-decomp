@@ -17,6 +17,7 @@
 #include "shared/game_state.h"
 #include "slus.h"
 #include "shared/pad_state.h"
+#include "shared/monster_ids.h"
 #include "shared/item_menu.h"
 
 
@@ -204,8 +205,8 @@ void *get_mapped_menu_table_entry(s32 row_id, s32 entry_index)
 {
     s32 row;
 
-    row = 2;
-    if (row_id != 0x39) {
+    row = MONSTER_KEWNE;
+    if (row_id != MONSTER_KEWNE_FIRST_VISIT) {
         row = row_id;
     }
     return name_entry_preset_names + (row * 0x41) + (entry_index * 0xD);
@@ -425,7 +426,7 @@ void handle_menu_button_input(MenuProgressState *menu) {
     }
 
     buttons = input->pressed_buttons;
-    if (buttons & 0x20) {
+    if (buttons & PAD_CIRCLE) {
         SD_Call(AUDIO_CANCEL);
         NODE_HEADER(menu)->update_callback = tick_menu_countdown;
         menu->current = menu->maximum;
@@ -434,14 +435,14 @@ void handle_menu_button_input(MenuProgressState *menu) {
         return;
     }
 
-    if (buttons & 0x10) {
+    if (buttons & PAD_TRIANGLE) {
         SD_Call(AUDIO_MENU_CONFIRM);
         reset_menu_countdown_object(menu);
         set_item_state_from_object(menu->parent);
         return;
     }
 
-    if (buttons & 0x40) {
+    if (buttons & PAD_CROSS) {
         SD_Call(AUDIO_MENU_CONFIRM);
         dispatch_menu_state_update(&menu->resource.kind, menu->mode,
                       (menu->cell_index / 72) * 72,
@@ -453,12 +454,12 @@ void handle_menu_button_input(MenuProgressState *menu) {
     }
 
     if (held_buttons & (PAD_UP | PAD_DOWN)) {
-        if (buttons & 0x5000) {
+        if (buttons & (PAD_UP | PAD_DOWN)) {
             menu->repeat_ticks = 0;
             buttons = input->pressed_buttons;
-            if (buttons & 0x1000) {
+            if (buttons & PAD_UP) {
                 cursor_step = -9;
-            } else if (buttons & 0x4000) {
+            } else if (buttons & PAD_DOWN) {
                 cursor_step = 9;
             }
         } else {
@@ -466,9 +467,9 @@ void handle_menu_button_input(MenuProgressState *menu) {
             if (repeat_count >= 9) {
                 menu->repeat_ticks = repeat_count - 1;
                 buttons = input->buttons;
-                if (buttons & 0x1000) {
+                if (buttons & PAD_UP) {
                     cursor_step = -9;
-                } else if (buttons & 0x4000) {
+                } else if (buttons & PAD_DOWN) {
                     cursor_step = 9;
                 }
             } else {
@@ -531,7 +532,7 @@ void draw_menu_progress_bar(MenuProgressState *progress, s32 current, s32 maximu
     RECT rect = { -56, 8, 120, 0 };
 
     rect.h = (current * 0x90 / maximum) + 4;
-    build_tinted_gradient_rect(&progress->commands->bar.top.command,
+    build_tinted_gradient_rect(progress->commands->bar.slots,
                                &rect, &shared_primitive_color);
 }
 
@@ -582,7 +583,7 @@ void refresh_menu_entry_resources(ItemMenuPart **parts, char *resource_names)
         ItemMenuPart *entry = *entry_slot;
         ItemMenuPartPosition *position = entry->position;
         s32 row_y = position->y;
-        memcpy(name, &menu_entry_name_prefix, sizeof(menu_entry_name_prefix));
+        memcpy(name, menu_entry_name_prefix, sizeof(menu_entry_name_prefix));
 
         if (row_y >= 0x79) {
             if (entry->handler == 0) {
@@ -802,7 +803,7 @@ s32 allocate_menu_object_buffers(MenuPanelBody *panel, s32 buffer_param)
 {
     s32 success = 0;
     MenuProgressState *progress = &panel->progress;
-    u16 **buffers = panel->buffers;
+    void **buffers = panel->buffers;
     ItemMenuPart **allocated_parts;
 
     allocated_parts = rebuild_pointer_pool(buffers, buffer_param, 8);
@@ -939,7 +940,7 @@ ColorCommand *build_menu_draw_packets(ColorCommand *packet, RECT *bounds) {
     u32 packet_type;
 
     packet->color = menu_line_dark_color;
-    packet->code = 0x48;
+    packet->code = GPU_LINE_F3;
     packet->x = bounds->x;
     packet->y = bounds->y;
     packet->width = bounds->w;
@@ -948,7 +949,7 @@ ColorCommand *build_menu_draw_packets(ColorCommand *packet, RECT *bounds) {
     packet++;
 
     packet->color = menu_line_dark_color;
-    packet->code = 0x48;
+    packet->code = GPU_LINE_F3;
     packet->x = bounds->x;
     packet->y = bounds->y;
     packet->width = bounds->w + 1;
@@ -957,18 +958,18 @@ ColorCommand *build_menu_draw_packets(ColorCommand *packet, RECT *bounds) {
     packet++;
 
     packet->color = menu_line_light_color;
-    packet->code = 0x48;
+    packet->code = GPU_LINE_F3;
     packet->x = bounds->x;
     packet->y = bounds->y;
     packet->width = bounds->w;
     packet->height = bounds->h;
-    packet_type = 3;
+    packet_type = DISPLAY_MIRROR_X | DISPLAY_MIRROR_Y;
     packet->flags = packet_type;
 
     packet++;
 
     packet->color = menu_line_light_color;
-    packet->code = 0x48;
+    packet->code = GPU_LINE_F3;
     packet->x = bounds->x;
     packet->y = bounds->y;
     packet->width = bounds->w + 1;

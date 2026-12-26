@@ -12,12 +12,10 @@
 s32 old_snowball_draw_gradient_lines(TownCollectionLine *first_record) {
     s32 ot_slot;
     GradientLinePacket *primitive;
-    s32 *draw_mode;
-    s32 primitive_cursor;
-    s32 mode_cursor;
+    DR_MODE *draw_mode;
+    GradientLinePacket *primitive_cursor;
+    DR_MODE *mode_cursor;
     u16 depth1_raw;
-    u32 primitive_end;
-    u32 mode_end;
     u32 depth0_shifted;
     u32 depth1_shifted;
     s32 depth0;
@@ -29,8 +27,6 @@ s32 old_snowball_draw_gradient_lines(TownCollectionLine *first_record) {
     s16 *depths;
     u16 *transform_scratch;
     void *primitive_base;
-    u32 buffer_limit;
-    u32 buffer_limit_2;
 
     record = first_record;
     render_root = &devkit_game_work.draw_buffer;
@@ -40,12 +36,10 @@ s32 old_snowball_draw_gradient_lines(TownCollectionLine *first_record) {
     for (;;) {
         func_8006BFA0(record->points, screen_coords, depths, transform_scratch, transform_scratch, 2);
         primitive_cursor = 0;
-        primitive = (GradientLinePacket *)(unsigned long)(*render_root)->packet_cursor;
+        primitive = (*render_root)->packet_cursor;
         primitive_base = *render_root;
         if (primitive != 0) {
-            primitive_end = (unsigned long)(primitive + 1);
-            buffer_limit_2 = 0x108D4;
-            primitive_cursor = primitive_end & (0 - ((u32)(primitive_base + buffer_limit_2) >= primitive_end));
+            primitive_cursor = (void *)(primitive + 1) <= primitive_base + sizeof(DevkitMinigameDrawBuffer) ? primitive + 1 : 0;
         }
         (*render_root)->packet_cursor = primitive_cursor;
         mode_cursor = 0;
@@ -53,9 +47,7 @@ s32 old_snowball_draw_gradient_lines(TownCollectionLine *first_record) {
         draw_mode = primitive_base;
         depth1_shifted = (u32)*render_root;
         if (draw_mode != 0) {
-            mode_end = (u8 *)draw_mode + 0xC;
-            buffer_limit = 0x108D4;
-            mode_cursor = mode_end & (0 - (depth1_shifted + buffer_limit >= mode_end));
+            mode_cursor = draw_mode + 1 <= (DR_MODE *)(depth1_shifted + sizeof(DevkitMinigameDrawBuffer)) ? draw_mode + 1 : 0;
         }
         (*render_root)->packet_cursor = mode_cursor;
         /* BUG: The cursor is null once the packet pool is full; see GpuContext. */

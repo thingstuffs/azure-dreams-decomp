@@ -9,7 +9,7 @@
 
 /* Advance two accumulators and invoke handlers when flag 0x8000 is set. */
 void advance_weedy_reaction(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
-    position->x.v += 0x40000;
+    position->x.v += WORLD_UNITS(4);
     position->y.v -= 0x15555;
     if (sprite->flags & SPRITE_OFFSCREEN) {
         set_resident_bitmap_bit(F_act_wedy);

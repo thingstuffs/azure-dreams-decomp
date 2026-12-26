@@ -228,6 +228,7 @@ def main(argv=None):
     ap.add_argument("--max-bytes", type=int, default=1 << 20)
     ap.add_argument("--deep", action="store_true")
     ap.add_argument("--read-large", action="append", metavar="PATH")
+    ap.add_argument("--files-from", metavar="LIST", help="scan only the files named in LIST, one a line; - reads standard input")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
     root = os.path.abspath(a.root)
@@ -238,6 +239,10 @@ def main(argv=None):
     ents = load_allowlist(al_path)
     findings, hidden, per_rule = [], [], {}
     files = tracked_files(root)
+    if a.files_from:
+        with (sys.stdin if a.files_from == "-" else open(a.files_from)) as stream:
+            wanted = {line.rstrip("\n") for line in stream if line.strip()}
+        files = [f for f in files if f in wanted]
     for rel in files:
         seen = set()
         for rule, line, text in scan_file(root, rel, a.max_bytes, a.deep, lambda t: (

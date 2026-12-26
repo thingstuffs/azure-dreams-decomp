@@ -79,7 +79,7 @@ ActorRecord *spawn_grineut_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 sp
                 if (generate_random_value() & 1) {
                     work->flags1C |= ACTOR_ASLEEP;
                     set_or_clear_actor_status_slot(work, STATUS_SLEEP,
-                                  (generate_random_value() & 0x3F) | 0x20);
+                                  NEW_MONSTER_SLEEP_TIME());
                     part_b->frameTable = grineut_alt_direction_frames;
                 }
             }
@@ -465,7 +465,7 @@ void dispatch_grineut_actions(ActorRecord *body, ObjectPosition *position, Sprit
     base = &secondary_sprite;
     child = NODE_BODY(effect_node);
     child->action_phase = 0;
-    sub->scale_x = sub->scale_y = 0xC00;
+    sub->scale_x = sub->scale_y = ONE * 3 / 4;
     sub->color.word = color;
     sub->frame_entry = base;
     sub->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -561,7 +561,7 @@ void choose_grineut_move(ActorRecord *body, ObjectPosition *position, SpriteFram
     ActorRecord *blocker;
 
     if ((dungeon_flags & TURN_ACTORS_DONE) || (s8)actor_data->movement_queue_state >= 0) {
-        if (actor_data->ai_mode >= 2 ||
+        if (actor_data->ai_mode >= FAMILIAR_SUPPORTS ||
             try_grineut_attack(body, position, sprite, actor_data) == 0) {
             update_actor_status_and_mp(actor_data);
             return;
@@ -1007,7 +1007,7 @@ void hop_grineut_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
  */
 void update_grineut_linked_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if ((update_linked_actor_motion(body, position, sprite, actor) != 0) && (check_actor_floor_trap(sprite, actor) > 0)) {
-        body->action_callback.address = &dispatch_grineut_actions;
+        body->action_callback.handler = dispatch_grineut_actions;
     }
 }
 
@@ -1145,24 +1145,23 @@ void cast_grineut_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
     switch ((u8)state) {
     case ACTOR_LATE_SPELL_CAST:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            u32 kind = (actor->action_flags & ACTOR_ACTION_CODE_MASK) - 1;
-            switch (kind) {
-            case TURN_ACTION_COMBINED_3 - 1:
+            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+            case TURN_ACTION_COMBINED_3:
                 is_special = 1;
                 /* fall through */
-            case TURN_ACTION_ABILITY_3 - 1:
+            case TURN_ACTION_ABILITY_3:
                 item = &actor->abilities[2].id;
                 break;
-            case TURN_ACTION_COMBINED_2 - 1:
+            case TURN_ACTION_COMBINED_2:
                 is_special = 1;
                 /* fall through */
-            case TURN_ACTION_ABILITY_2 - 1:
+            case TURN_ACTION_ABILITY_2:
                 item = &actor->abilities[1].id;
                 break;
-            case TURN_ACTION_COMBINED_1 - 1:
+            case TURN_ACTION_COMBINED_1:
                 is_special = 1;
                 /* fall through */
-            case TURN_ACTION_ABILITY_1 - 1:
+            case TURN_ACTION_ABILITY_1:
                 item = &actor->abilities[0].id;
                 break;
             default:
@@ -1201,7 +1200,7 @@ void cast_grineut_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
             }
 
             item_id = *item;
-            if (item_action_definitions[item_id].kind == SPELL_AIM_TARGET) {
+            if (spell_definitions[item_id].kind == SPELL_AIM_TARGET) {
                 node = actor->target;
                 if (node != 0) {
 copy_existing:
@@ -1700,7 +1699,7 @@ void update_grineut_parent_motion(ActorRecord *body, ObjectPosition *motion, Spr
  */
 void update_thrown_grineut(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if ((update_thrown_actor_travel(body, position, sprite, actor) != 0) && (check_actor_floor_trap(sprite, actor) > 0)) {
-        body->action_callback.address = &dispatch_grineut_actions;
+        body->action_callback.handler = dispatch_grineut_actions;
     }
 }
 

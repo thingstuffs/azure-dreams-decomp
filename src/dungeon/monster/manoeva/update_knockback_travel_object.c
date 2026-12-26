@@ -1,8 +1,10 @@
+#include "shared/monster_ids.h"
 #include "dungeon/actor/actor_page.h"
 #include "dungeon/monster/manoeva/direction_frames.h"
 #include "common.h"
 #include "dungeon/entity_spawn_variant_data.h"
 #include "slus/imports.h"
+#include "shared/actor_node.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
@@ -26,7 +28,7 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPos
     ActorRecord *created;
     ActorRecord *source;
     SpriteFrameState *owner;
-    ObjectNodeHeader *parent;
+    ActorNode *parent;
     ActorRecord *linked_object;
     s32 spawn_kind;
     u16 *node_flags;
@@ -88,8 +90,8 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPos
 
     case 1:
         if ((sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) != 0) {
-            if (find_or_retain_sprite_resource_slot(0x1E, 1) == 0) {
-                if (find_or_retain_sprite_resource_slot(0x1E, 3) == 0) {
+            if (find_or_retain_sprite_resource_slot(MONSTER_MANOEVA, MONSTER_SLOT_FLOOR) == 0) {
+                if (find_or_retain_sprite_resource_slot(MONSTER_MANOEVA, MONSTER_SLOT_FAMILIAR) == 0) {
                     return;
                 }
             }
@@ -133,7 +135,7 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPos
                 created->max_hp =
                     (motion->parent_actor->max_hp + 1) >> 1;
                 parent_hp = motion->parent_actor->hp;
-                created->town_monster_slot = 0xFD;
+                created->town_monster_slot = TOWN_MONSTER_SPLIT_BODY;
                 created->hp = (parent_hp + 1) >> 1;
 
                 source = motion->parent_actor;
@@ -148,7 +150,7 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPos
 
                 parent = linked_object->action_data.address;
                 if (parent != 0) {
-                    ((ActorRecord *)NODE_BODY(parent))->tail.scratch.manoeva.unk_AA++;
+                    parent->body.tail.scratch.manoeva.unk_AA++;
                 }
 
                 owner = NODE_HEADER(created)->sprite;
@@ -162,7 +164,7 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, ObjectPos
                             [VIEW_DIRECTION(created->facing)],
                         0);
                 }
-                retain_spawn_resource(0x1E, 1);
+                retain_spawn_resource(MONSTER_MANOEVA, MONSTER_SLOT_FLOOR);
             }
         }
         break;

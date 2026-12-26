@@ -30,8 +30,9 @@
 #include "dungeon/data.h"
 #include "dungeon/actor/effect.h"
 #include "shared/audio_commands.h"
+#include "shared/actor_property_flags.h"
 
-void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_lasleep_spell(PulsingOrbSpell *spell, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *caster = spell->effect.caster;
     SVECTOR offset;
     GpuRectBuffer rect;
@@ -62,8 +63,8 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
         pulsing_orb_ellipse_parameters.outer_color.c.r = 4;
         pulsing_orb_ellipse_parameters.outer_color.c.g = 4;
         pulsing_orb_ellipse_parameters.outer_color.c.b = 4;
-        rect.words[0] = 0x01400340;
-        rect.words[1] = 0x00400040;
+        rect.words[0] = RECT_WORD(0x340, 0x140);
+        rect.words[1] = RECT_WORD(0x40, 0x40);
         draw_textured_ellipse(&pulsing_orb_ellipse_parameters, &rect, 1, 0);
         rectangle_effect_updated = 1;
         spell->effect.phase++;
@@ -83,7 +84,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
         } else {
             position->z.w.i -= 64;
         }
-        if (!(*spell->effect.context & 0x80)) {
+        if (!(*spell->effect.context & ACTION_SPELL_RELEASED)) {
             break;
         }
         if (!(spell->flags & 4)) {
@@ -241,7 +242,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
                 child_position->y.v = target_position->y.v;
                 child_position->z.v = target_position->z.v - (entity_height_offsets[caster->target->species] >> 1);
                 child_sprite = node->sprite;
-                child_sprite->scale_x = child_sprite->scale_y = 0x1400;
+                child_sprite->scale_x = child_sprite->scale_y = ONE * 5 / 4;
                 child_sprite->color.c.r = child_sprite->color.c.g = child_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                 child->parts[0] = pulsing_orb_rectangle_part_texture;
                 child_sprite->source = child->parts;
@@ -308,7 +309,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
                 child_sprite->source = child->parts;
             }
         }
-        if (spell->timer == 80 && !try_trigger_target_record_effect(caster->target, 1, caster)) {
+        if (spell->timer == 80 && !try_trigger_target_record_effect(caster->target, ACTOR_ELEMENT_FIRE, caster)) {
             int amount = (spell->effect.variant >> 2) + 2 + (generate_random_value() & 3);
             int chance = 16;
 

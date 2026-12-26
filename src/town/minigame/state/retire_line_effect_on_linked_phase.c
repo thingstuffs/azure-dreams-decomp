@@ -5,9 +5,9 @@
 #include "shared/object_links.h"
 #include "town/minigame/state.h"
 
-/* Set record and global flags when the linked object has state 8. */
+/* Set record and global flags when the linked object has state SNOWBALL_ROLL. */
 void retire_line_effect_on_linked_phase(TownCollectionLine *line) {
-    if (line->sequence->state == 8) {
+    if (line->sequence->state == SNOWBALL_ROLL) {
         NODE_MARK_REMOVE(line);
     }
 }

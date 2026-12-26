@@ -591,6 +591,9 @@ class Preflight:
     def step_slot_names(self):
         return self.checked('slot-names', ['tools/lint/slot_names.py', '--root', str(self.root)])
 
+    def step_bare_ids(self):
+        return self.checked('bare-ids', ['tools/lint/bare_ids.py', '--root', str(self.root)])
+
     def step_ledger_public(self):
         return self.checked('ledger-public', ['tools/lint/ledger_public.py', 'check', self.base, '--root', str(self.root)])
 
@@ -672,7 +675,9 @@ class Preflight:
         # A large file is held against the other rules too, listed or not, when the change touches it; its BASE version in the same way.
         large = [p for p in sorted(changed) if (self.root/p).is_file() and (self.root/p).stat().st_size > 1 << 20]
         read = [x for p in large or [''] for x in ('--read-large', p)]
-        code, out, err = self.tool('tools/prepublish_scan.py', '--root', str(self.root), '--json', *read)
+        # The rules look at one file at a time and only the changed files count here, so the others are not read.
+        code, out, err = self.tool('tools/prepublish_scan.py', '--root', str(self.root), '--json', '--files-from', '-', *read,
+                                   stdin=''.join(p + '\n' for p in sorted(changed)))
         head = publish_counts(scan_findings(code, out, err, 'prepublish_scan'), changed)
         # BASE's versions go to a directory outside any checkout (the scan lists a git checkout's files through
         # git, which sees nothing in an ignored build/ directory).
@@ -803,7 +808,7 @@ class Preflight:
              ('scrub', 'gate'), ('new-ledgers', 'gate'), ('added-tokens', 'gate'), ('bridges', 'gate'),
              ('evidence-values', 'gate'), ('source-layout', 'gate'), ('debt-scan', 'gate'), ('unions', 'gate'),
              ('ledger-public', 'gate'), ('debt', 'gate'), ('publish-scan', 'gate'), ('retail-text', 'gate'),
-             ('slot-names', 'gate'),
+             ('slot-names', 'gate'), ('bare-ids', 'gate'),
              ('decl-agreement', 'gate'), ('decl-coverage', 'gate'), ('header-declarations', 'gate'), ('docs', 'gate'), ('prototypes', 'gate'), ('integrity', 'gate'), ('extra-gates', 'gate'),
              ('row-db', 'gate'), ('unit', 'tests'),
              ('census', 'build'), ('ownership', 'build'))

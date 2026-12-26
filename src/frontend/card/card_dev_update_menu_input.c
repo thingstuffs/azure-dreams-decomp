@@ -7,6 +7,7 @@
 #include "frontend/card/server_imports.h"
 #include "shared/object_node.h"
 #include "frontend/card/server_aliases.h"
+#include "shared/pad_buttons.h"
 
 extern volatile s32 boot_pad_state;
 extern volatile s32 boot_pressed_buttons;
@@ -29,24 +30,24 @@ void card_dev_update_menu_input(CardSaveOperationBody *root)
         s32 flags5000;
 
         flags20 = boot_pressed_buttons;
-        if (flags20 & 0x40) {
+        if (flags20 & PAD_CROSS) {
             SD_Call_80063FF8(0x515);
             NODE_HEADER(root)->update_callback = refresh_save_slot_selection_and_resume_menu_input;
         }
         pressed_buttons = boot_pressed_buttons;
-        if (pressed_buttons & 0x20) {
+        if (pressed_buttons & PAD_CIRCLE) {
             SD_Call_80063FF8(0x514);
             select_save_slot_callback(root);
         } else {
             flags5000 = boot_pad_state;
-            if (flags5000 & 0x5000) {
-                side = pressed_buttons & 0x5000;
+            if (flags5000 & (PAD_UP | PAD_DOWN)) {
+                side = pressed_buttons & (PAD_UP | PAD_DOWN);
                 if (side != 0) {
                     *repeat_ticks = 0;
                     pressed_buttons = boot_pressed_buttons;
-                    if (pressed_buttons & 0x1000) {
+                    if (pressed_buttons & PAD_UP) {
                         action = -1;
-                    } else if (pressed_buttons & 0x4000) {
+                    } else if (pressed_buttons & PAD_DOWN) {
                         action = 1;
                     }
                 } else {
@@ -55,9 +56,9 @@ void card_dev_update_menu_input(CardSaveOperationBody *root)
                         side = value - 2;
                         *repeat_ticks = side;
                         pad_state = boot_pad_state;
-                        if (pad_state & 0x1000) {
+                        if (pad_state & PAD_UP) {
                             action = -1;
-                        } else if (pad_state & 0x4000) {
+                        } else if (pad_state & PAD_DOWN) {
                             action = 1;
                         }
                     } else {
@@ -78,10 +79,10 @@ void card_dev_update_menu_input(CardSaveOperationBody *root)
 
     result = card_devkit_poll_stable_slot_state();
     card_dev_print_status();
-    if (result == 0) {
+    if (result == CARD_STATUS_PENDING) {
         return;
     }
-    if (result == 1) {
+    if (result == CARD_STATUS_READY) {
         return;
     }
     release_card_screen_parts(NODE_HEADER(root));

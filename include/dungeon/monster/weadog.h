@@ -39,7 +39,7 @@ void advance_timed_hop_and_recover(ActorRecord *body, ObjectPosition *motion, Sp
 
 void advance_timed_sprite_flashing_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
-struct ActorRecord *spawn_weadog_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_weadog(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void create_random_color_offset_effect(struct ObjectNodeHeader *parent, s16 initial_14, s32 unused, s16 initial_32, s16 offset_x, s16 offset_y, s16 offset_z);
 void update_actor_targeted_action(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 

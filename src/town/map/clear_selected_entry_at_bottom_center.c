@@ -7,7 +7,7 @@
 #include "slus.h"
 
 /*
- * Requests scene state 0xB at the selected building rectangle bottom center and clears the
+ * Requests SCENE_TOWN at the selected building rectangle bottom center and clears the
  * selection. Uses rectangle zero and clears town_map_variant when no match is found.
  */
 #include "town/map.h"
@@ -24,15 +24,15 @@ void clear_selected_entry_at_bottom_center(void)
     for (; entry_index > 0; entry_index--) {
         entry = entries + entry_index;
         if (GAME_STATE->building_slots[entry_index][0] == selection_state[6]) {
-            request_scene_state_with_parameters(0xB, ((entry->x + (entry->width >> 1)) << 6) | 0x20, ((entry->y + entry->height) << 6) | 0x20, 0,
-                shared_state->flags16 ^ 1);
+            request_scene_state_with_parameters(SCENE_TOWN, ((entry->x + (entry->width >> 1)) << 6) | 0x20, ((entry->y + entry->height) << 6) | 0x20,
+                0, shared_state->flags16 ^ 1);
             selection_state[6] = 0;
             return;
         }
     }
     fallback_entries = town_building_slot_rectangles;
     entry = fallback_entries + entry_index;
-    request_scene_state_with_parameters(0xB, ((entry->x + (entry->width >> 1)) << 6) | 0x20,
+    request_scene_state_with_parameters(SCENE_TOWN, ((entry->x + (entry->width >> 1)) << 6) | 0x20,
         ((entry->y + entry->height) << 6) | 0x20, 0, runtime_dispatch_state.flags16 ^ 1);
     town_map_variant = 0;
 }

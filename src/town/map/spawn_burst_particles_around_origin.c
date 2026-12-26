@@ -1,3 +1,4 @@
+#include "script_symbols.h"
 #include "common.h"
 #include "town/map/burst_particle_body.h"
 #include "shared/sprite_source.h"
@@ -10,6 +11,7 @@
 #include "sdk/libc.h"
 #include "town/map.h"
 #include "town/map/motion.h"
+#include "script_symbols.h"
 
 
 /* Spawns particles around the origin, emits a burst, then marks the effect finished. */
@@ -68,7 +70,7 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
             }
             spawn_count--;
         }
-        if (test_resident_bit(0x97) != 0) {
+        if (test_resident_bit(F_selfy_magic_trg) != 0) {
             self->state++;
             return;
         }
@@ -108,7 +110,7 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
                 velocity = object->position;
                 velocity->velocity_z.v = ((rand_value & 0x1FF) - 0x100) << 12;
 
-                sprite->scale_x = sprite->scale_y = 0x200;
+                sprite->scale_x = sprite->scale_y = ONE / 8;
                 sprite->tpage_abr = BLEND_ADD;
                 sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 motion->ticks_left = 0xF;

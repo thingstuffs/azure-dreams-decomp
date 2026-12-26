@@ -6,6 +6,7 @@
 #include "shared/object_flags.h"
 #include "shared/audio_commands.h"
 #include "dungeon/level/movement_limits.h"
+#include "shared/actor_property_flags.h"
 #include "dungeon/actor/ability_eligibility.h"
 /* Targeted effect movement, delayed sprite fading, and accelerating particle emission. */
 #include "shared/sprite_frame_state.h"
@@ -18,13 +19,24 @@
 #include "dungeon/effect/particle.h"
 #include "dungeon/item.h"
 #include "dungeon/system.h"
+#include "shared/spell_ids.h"
 
 /* The module's entry pointer, the first word of its read-only data. The state table of the switch below
  * follows it, and then the code. */
-void (*const dungeon_185e800_entry)(TimedSpellBody *, ObjectPosition *) = run_delayed_sprite_projectile;
+void (*const dungeon_185e800_entry)(TimedSpellBody *, ObjectPosition *) = update_neabrid_spell;
+
+/* SpellEffectHeader.phase of run_delayed_sprite_projectile. */
+enum DelayedSpritePhase {
+    DELAYED_SPRITE_WAIT_RELEASE = 0, /* wait until the caster lets the spell go, then aim at the first actor ahead */
+    DELAYED_SPRITE_FLY = 1, /* eight ticks to the target tile */
+    DELAYED_SPRITE_ARRIVE = 2, /* twelve ticks; without a target go to WAIT_PARTS */
+    DELAYED_SPRITE_DROP = 3, /* 20 ticks, every third a new sprite that falls and bursts */
+    DELAYED_SPRITE_HIT = 4, /* hit the target after 13 ticks */
+    DELAYED_SPRITE_WAIT_PARTS = 5, /* wait until no part is left, then remove */
+};
 
 /* Move the effect toward its target, emit particles, and apply the delayed target effect. */
-void run_delayed_sprite_projectile(TimedSpellBody *self, ObjectPosition *motion)
+void update_neabrid_spell(TimedSpellBody *self, ObjectPosition *motion)
 {
     ActorRecord *owner;
     SpriteFrameState *owner_record;
@@ -47,7 +59,7 @@ void run_delayed_sprite_projectile(TimedSpellBody *self, ObjectPosition *motion)
     owner_object = NODE_HEADER(owner);
     state = self->effect.phase;
     owner_record = NODE_HEADER(owner)->sprite;
-    if (state != 0 && state < 5) {
+    if (state != DELAYED_SPRITE_WAIT_RELEASE && state < DELAYED_SPRITE_WAIT_PARTS) {
         particles_left = 16;
         particle_texture = &secondary_sprite;
         while (particles_left >= 0) {
@@ -86,12 +98,12 @@ void run_delayed_sprite_projectile(TimedSpellBody *self, ObjectPosition *motion)
     state = self->effect.phase;
     state_index = state;
     switch (state_index) {
-    case 0:
+    case DELAYED_SPRITE_WAIT_RELEASE:
         context = self->effect.context;
-        if ((*context & 0x80) == 0)
+        if ((*context & ACTION_SPELL_RELEASED) == 0)
             return;
         if ((owner->target = scan_actor_along_heading( owner, owner_record->tile_x, owner_record->tile_y,
-            owner->facing, get_spell_range(8))) == 0) {
+            owner->facing, get_spell_range(SPELL_NEABRID))) == 0) {
             owner->target_tile_x = owner_record->tile_x;
             owner->target_tile_y = owner_record->tile_y;
         } else {
@@ -119,7 +131,7 @@ void run_delayed_sprite_projectile(TimedSpellBody *self, ObjectPosition *motion)
         self->effect.phase++;
         return;
 
-    case 1:
+    case DELAYED_SPRITE_FLY:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
@@ -130,19 +142,19 @@ void run_delayed_sprite_projectile(TimedSpellBody *self, ObjectPosition *motion)
         self->effect.phase++;
         return;
 
-    case 2:
+    case DELAYED_SPRITE_ARRIVE:
         self->ticks_left--;
         if (self->ticks_left > 0)
             return;
         if (owner->target == 0) {
             self->ticks_left = 8;
-            self->effect.phase = 5;
+            self->effect.phase = DELAYED_SPRITE_WAIT_PARTS;
             return;
         }
         self->ticks_left = 20; self->effect.phase++;
         return;
 
-    case 3:
+    case DELAYED_SPRITE_DROP:
         timer = self->ticks_left;
         if (timer % 3 == 0) {
             particle = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
@@ -172,9 +184,9 @@ void run_delayed_sprite_projectile(TimedSpellBody *self, ObjectPosition *motion)
                 particle->position->y.v = spawn_coord;
 
                 particle->position->z.v = motion->z.v + 0x100000;
-                particle->position->velocity_z.v = 0x40000;
+                particle->position->velocity_z.v = WORLD_UNITS(4);
 
-                child_data->scale_x = child_data->scale_y = 0xa00;
+                child_data->scale_x = child_data->scale_y = ONE * 5 / 8;
                 child_data->tpage_abr = BLEND_ADD;
                 child_data->frame_entry = landing_sprite_entries;
                 child_data->flags |= SPRITE_FLIP_Y | SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS;
@@ -194,22 +206,22 @@ void run_delayed_sprite_projectile(TimedSpellBody *self, ObjectPosition *motion)
         self->ticks_left = 13; self->effect.phase++;
         return;
 
-    case 4:
+    case DELAYED_SPRITE_HIT:
         self->ticks_left--;
         if (self->ticks_left > 0)
             return;
         if (owner->target != 0) {
-            apply_attack_power_and_element_effects(owner->target, 10, self->effect.variant, 2,
+            apply_attack_power_and_element_effects(owner->target, 10, self->effect.variant, ACTOR_ELEMENT_WATER,
                           owner->facing, owner, 2);
         }
         self->ticks_left = 16;
         self->effect.phase++;
         return;
 
-    case 5:
+    case DELAYED_SPRITE_WAIT_PARTS:
         timer = --self->ticks_left;
-        if ((self->particle_flags & 0x8000) != 0) {
-            self->particle_flags &= 0x7fff;
+        if ((self->particle_flags & SPELL_PART_ALIVE) != 0) {
+            self->particle_flags &= ~SPELL_PART_ALIVE;
             return;
         }
         if (timer > 0)
@@ -227,7 +239,7 @@ void advance_delayed_fading_sprite(DelayParticle *effect, ObjectPosition *motion
     u8 shade;
 
     owner = effect->owner;
-    owner->particle_flags |= 0x8000;
+    owner->particle_flags |= SPELL_PART_ALIVE;
     switch (effect->phase) {
     case 0:
         effect->timer--;
@@ -279,7 +291,7 @@ void brighten_accelerate_and_fade_effect(DelayParticle *effect, ObjectPosition *
     void *particle_data;
 
     owner = effect->owner;
-    owner->particle_flags |= 0x8000;
+    owner->particle_flags |= SPELL_PART_ALIVE;
     phase = effect->phase;
     effect->timer--;
     switch (phase) {

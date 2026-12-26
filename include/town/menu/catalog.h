@@ -9,6 +9,26 @@ enum CatalogCursorPhase {
     CATALOG_CURSOR_POSITION = 3,
 };
 
+/* CatalogDisplay.phase: the place in the two tables of routines that update_catalog calls. */
+enum CatalogPhase {
+    CATALOG_GRID_BEGIN = 0,
+    CATALOG_GRID = 1,                /* the player moves in the grid of entries */
+    CATALOG_GRID_MOVE = 2,           /* the cursor glides to the next row, */
+    CATALOG_GRID_MOVE_COLUMN = 3,    /* from the last row to the other column, */
+    CATALOG_GRID_MOVE_LAST_PAGE = 4, /* between the two entries of the last page */
+    CATALOG_LOAD_DETAIL = 5,
+    CATALOG_OPEN_DETAIL = 6,
+    CATALOG_DETAIL_BEGIN = 7,        /* the table holds enter_catalog_detail_input, but nothing sets this phase */
+    CATALOG_DETAIL = 8,              /* the player reads the page of one entry */
+    CATALOG_BACK_TO_GRID = 9,
+    CATALOG_PREVIOUS_DETAIL = 10,    /* the page of the neighbour slides in */
+    CATALOG_NEXT_DETAIL = 11,
+    CATALOG_LOAD_NEIGHBOUR = 12,     /* first, when its picture is not loaded yet */
+    CATALOG_SCROLL_UP = 13,
+    CATALOG_SCROLL_DOWN = 14,
+    CATALOG_CLOSE = 15               /* the table holds close_catalog_and_restore_textures; nothing sets it either */
+};
+
 #include "common.h"
 
 #include "shared/menu_display.h"
@@ -27,7 +47,7 @@ typedef struct CatalogDisplay {
     s16 transition_frame;
     s16 transition_duration;
     s16 scroll_blink_timer;
-    u8 phase; /* catalog dispatch phase, stored through both byte views */
+    u8 phase; /* enum CatalogPhase */
     u8 texture_load_phase;
     u8 scroll_indicator_visible;
     u8 texture_load_done;
@@ -49,7 +69,7 @@ typedef struct CatalogDisplay {
     /* 0x48 */ CatalogViewLinks links;
     struct ItemMenuPart *last_node;
     struct ItemMenuPart **parts; /* the 98-pointer part table (catalog_display_node_slots) */
-    /* 0x5C */ u16 *allocations[1]; /* first slot of the null-terminated release list */
+    /* 0x5C */ void *allocations[1]; /* first slot of the null-terminated release list */
 } CatalogDisplay;
 
 void initialize_catalog_view_records(CatalogViewLinks *header, MenuDisplayBlock *primary_record,

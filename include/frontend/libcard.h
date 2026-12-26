@@ -67,7 +67,7 @@ void advance_card_boot_stream_pair(struct CardChoiceOwner *choice);
 void card_boot_set_slot_details_owner(ObjectNodeHeader **dest, ObjectNodeHeader *parent);
 
 /* assign_object_descriptor_check.c */
-void start_settings_after_transition(void *object_data_addr);
+void start_title_menu_after_transition(void *object_data_addr);
 
 /* card_boot_configure_slot_details_pieces.c */
 void card_boot_configure_slot_details_pieces(struct CardBootSlotDetails *window_state);
@@ -100,8 +100,8 @@ void card_boot_prepare_save_buffer(struct CardSaveImage *save, s32 config, s32 m
 void card_boot_build_save_description(struct CardSaveImage *save, s32 index);
 
 /* card_boot_build_shaded_panel_packets.c */
-struct CardShadedPanelPackets;
-void *card_boot_build_shaded_panel_packets(struct CardShadedPanelPackets *packets, u32 x, u32 y);
+union CommandSlot;
+void *card_boot_build_shaded_panel_packets(union CommandSlot *start, u32 x, u32 y);
 
 /* card_boot_clear_ten_display_slots.c */
 struct CardSlotWindow;
@@ -334,7 +334,7 @@ ObjectNodeHeader *create_save_heading(ObjectNodeHeader *owner);
 ObjectNodeHeader *card_boot_create_choice_panel(ObjectNodeHeader *owner, s32 stored_value);
 
 /* dialog_packet_setup_g00380.c */
-void *card_boot_build_paired_dialog_packets(ColorCommand *buffer, struct CardMessageDialogBody *unused);
+void *card_boot_build_paired_dialog_packets(union CommandSlot *buffer, struct CardMessageDialogBody *unused);
 void card_boot_init_dialog_packets(struct CardMessageDialogBody *dialog);
 
 /* dialog_selection_highlight_g00379.c */

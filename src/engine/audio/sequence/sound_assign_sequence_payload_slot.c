@@ -8,7 +8,7 @@ void assign_sound_payload_and_release_channel(u16 event)
     s32 event_code = event & 0xFF;
     s32 event_index;
 
-    sound_assign_sequence_payload_slot(event_code);
+    sound_assign_bank_payload(event_code);
 
     switch (event_code) {
     case 0x11:

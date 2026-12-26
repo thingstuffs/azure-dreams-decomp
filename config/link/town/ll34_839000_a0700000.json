@@ -246,7 +246,7 @@
       "vma": "0xA07006AC",
       "size": 80,
       "bindings": {
-        "0x807030A4": "0xA0700B3C",
+        "0x807030A0": "0xA0700B38",
         "0x80702670": "0xA07006AC",
         "0x807026C0": "0x807026C0"
       },
@@ -260,7 +260,7 @@
       "vma": "0xA07006FC",
       "size": 84,
       "bindings": {
-        "0x807030A4": "0xA0700B3C",
+        "0x807030A0": "0xA0700B38",
         "0x807026C0": "0xA07006FC",
         "0x80702670": "0x80702670"
       },
@@ -275,7 +275,7 @@
       "size": 96,
       "evidence": "The complete 96-byte home links at TOWN +0x839750 in the Town devkit build at its KSEG1 alias 0xA0700000. The image operands at +0x839780 identify its local imports.",
       "bindings": {
-        "0x807030A4": "0xA0700B3C"
+        "0x807030A0": "0xA0700B38"
       }
     },
     {

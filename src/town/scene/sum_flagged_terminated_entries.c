@@ -18,7 +18,7 @@ s32 sum_flagged_terminated_entries(DungeonItemEntry *item, s32 callback_mode) {
             if (callback_mode == 0) {
                 callback = town_scene_root->services->get_item_buy_money;
             } else {
-                callback = town_scene_root->services->callback_06C;
+                callback = town_scene_root->services->get_item_sell_money;
             }
             total += callback(item);
         }

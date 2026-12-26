@@ -48,7 +48,7 @@ void initialize_person_projection(void) {
     SetLightMatrix(&view_state->light_matrix);
     view_state->fog_far = 0x1000;
     SetFogFar(0x1000, view_state->projection_distance);
-    if ((map_runtime_state.scene_selector == 0xC) && (map_runtime_state.map_index != 0x34)) {
+    if ((map_runtime_state.scene_selector == SCENE_PLACE) && (map_runtime_state.map_index != 0x34)) {
         ambient_red = 0xA0;
         ambient_green = ambient_red;
         ambient_blue = ambient_red;

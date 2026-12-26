@@ -30,7 +30,7 @@ void create_random_offset_sprite_effect(SpiralEffectController *owner, ObjectPos
         color = COLOR_NEUTRAL_LEVEL;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = color;
         select_record_entry_and_value(sprite, rising_sprite_entries, 0);
-        sprite->scale_x = sprite->scale_y = 0x1800;
+        sprite->scale_x = sprite->scale_y = ONE * 3 / 2;
         sprite->clut = CLUT_ID(176, 504);
         sprite->tpage_abr |= BLEND_ADD_QUARTER;
         sprite->flags =

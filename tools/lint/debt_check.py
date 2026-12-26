@@ -503,21 +503,23 @@ def include_macro_events(root, source, text, cache):
     """
     include_root = (root / 'include').resolve()
     seen, events = set(), []
+    # An include leads to the same file from every source and header of a folder, so it is looked up once.
+    found = cache.setdefault('resolved', {})
 
     def resolve_header(current, name):
-        for candidate in (current.parent / name, include_root / name):
-            path = candidate.resolve()
-            if path.is_relative_to(include_root) and path.is_file():
-                return path
-        return None
+        key = os.path.dirname(current), name
+        if key not in found:
+            paths = ((folder / name).resolve() for folder in (current.parent, include_root))
+            found[key] = next((p for p in paths if p.is_relative_to(include_root) and p.is_file()), None)
+        return found[key]
 
     def visit(path, source_pos):
         if path in seen:
             return
         seen.add(path)
-        if path.stat().st_size > 4 * 1024 * 1024:
-            raise ValueError('header over 4 MiB: ' + str(path))
         if path not in cache:
+            if path.stat().st_size > 4 * 1024 * 1024:
+                raise ValueError('header over 4 MiB: ' + str(path))
             cache[path] = list(directive_events(path.read_text()))
         for _, kind, name, params, body in cache[path]:
             if kind == 'include':

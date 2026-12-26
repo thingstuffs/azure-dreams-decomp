@@ -26,7 +26,7 @@ void complete_actor_arc_movement(ActorRecord *body, ObjectPosition *motion, Spri
     switch (body->action_phase) {
     case ACTOR_HOP_TAKE_OFF:
         body->action_state_flags |= ACTION_NO_GRAVITY;
-        motion->velocity_z.v = -0x120000;
+        motion->velocity_z.v = WORLD_UNITS(-18);
         entity->flags1C &= ~ACTOR_GROUNDED;
         body->action_work.height = 0;
         body->action_phase++;
@@ -50,7 +50,7 @@ void complete_actor_arc_movement(ActorRecord *body, ObjectPosition *motion, Spri
             motion->velocity_y.v =
                 ((target_y - current_y) << 16) / body->action_timer;
             body->action_work.height += motion->velocity_z.v;
-            motion->velocity_z.v += 0x40000;
+            motion->velocity_z.v += WORLD_UNITS(4);
         }
 
         body->height_offset.value += body->action_work.height;

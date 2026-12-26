@@ -126,6 +126,6 @@ void burst_orbit_projectile(OrbitProjectileBody *projectile, ObjectPosition *pos
 void update_orbit_projectile(OrbitProjectileBody *motion, ObjectPosition *position, struct SpriteFrameState *sprite);
 void *create_orbit_projectile(AttachedRandomAngleEffectBody *owner, ObjectPosition *start_pos);
 void update_growing_orbit_sprite(AttachedRandomAngleEffectBody *effect, ObjectPosition *transform, struct SpriteFrameState *visual);
-void * create_growing_orbit_sprite(void *object, ObjectPosition *src_transform, s16 effect_index);
-void launch_effect_to_target_and_apply_damage(TargetedDamageSpell *action, ObjectPosition *motion, SpriteFrameState *visual);
+void *create_growing_orbit_sprite(TargetedDamageSpell *owner, ObjectPosition *src_transform, s16 effect_index);
+void update_leograve_spell(TargetedDamageSpell *action, ObjectPosition *motion, SpriteFrameState *visual);
 #endif

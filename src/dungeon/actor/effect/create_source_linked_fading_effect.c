@@ -29,7 +29,7 @@ void *create_source_linked_fading_effect(ObjectNodeHeader *source_node, s16 copy
         register_node(object, project_sprite_chain);
         display = object->sprite;
         select_record_entry_and_value(display, &source_linked_fading_effect_sprite_sources, 0);
-        display->scale_x = display->scale_y = 0x1400;
+        display->scale_x = display->scale_y = ONE * 5 / 4;
         display->tpage_abr = BLEND_ADD;
         display->flags = display->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         if (copy_position == 0) {

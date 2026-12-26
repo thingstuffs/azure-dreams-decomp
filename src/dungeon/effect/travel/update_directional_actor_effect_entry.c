@@ -1,12 +1,8 @@
 #include "common.h"
-
-struct DirectionalEffectWork;
-struct ObjectPosition;
-struct SpriteFrameState;
-extern void update_aimed_paralysis_spell(struct DirectionalEffectWork *, struct ObjectPosition *, struct SpriteFrameState *);
+#include "dungeon/effect/particle.h"
 
 /* Callback entry for the directional travel effect. */
-void (*const directional_actor_effect_entry_pointer[1])(struct DirectionalEffectWork *, struct ObjectPosition *, struct SpriteFrameState *)
+void (*const directional_actor_effect_entry_pointer[1])(struct DirectionalEffectWork *, ObjectPosition *, SpriteFrameState *)
     __attribute__((aligned(4))) = {
-    update_aimed_paralysis_spell
+    update_lobind_spell
 };

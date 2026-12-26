@@ -12,14 +12,14 @@
  * Installs update_object_position_or_cleanup and initialize_person_object, stores the supplied
  * tables and descriptor, and registers the node in object_index_slots.
  */
-void register_object_slot_with_tables(TownObjectRecord *object, s32 slot_index, TownStateHandler *state_handlers, TownIndexedHandler *indexed_handlers, void ***animation_tables,
+void register_object_slot_with_tables(TownObjectRecord *object, s32 person_id, TownStateHandler *state_handlers, TownIndexedHandler *indexed_handlers, void ***animation_tables,
     PersonDescriptor *descriptor)
 {
     s32 registered_slot;
 
     NODE_HEADER(object)->update_callback = update_object_position_or_cleanup;
     object->state_callback = initialize_person_object;
-    object->slot = slot_index;
+    object->slot = person_id;
     object->state_handlers = state_handlers;
     object->indexed_handlers = indexed_handlers;
     object->animation_tables.lists = animation_tables;

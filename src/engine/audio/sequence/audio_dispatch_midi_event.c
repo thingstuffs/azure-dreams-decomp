@@ -15,11 +15,11 @@ void audio_dispatch_midi_event(SequenceTrack *track_arg, s32 status, s32 first_d
     channel = status & 0xF;
     event_data = first_data;
     switch (status & 0xF0) {
-    case 0x80:
+    case MIDI_NOTE_OFF:
         audio_sequence_note_off(channel, event_data, second_data & 0xFF);
         return;
 
-    case 0x90: {
+    case MIDI_NOTE_ON: {
         u8 velocity = second_data;
         if (velocity != 0) {
             start_channel_note(channel, event_data, velocity);
@@ -29,13 +29,13 @@ void audio_dispatch_midi_event(SequenceTrack *track_arg, s32 status, s32 first_d
         return;
     }
 
-    case 0xA0:
+    case MIDI_KEY_PRESSURE:
         noop_midi_aftertouch(channel, event_data, second_data & 0xFF);
         return;
 
-    case 0xB0:
-        if (event_data == 0x63) {
-            if ((second_data & 0xFF) == 0x14) {
+    case MIDI_CONTROL_CHANGE:
+        if (event_data == MIDI_CONTROL_NRPN_HIGH) {
+            if ((second_data & 0xFF) == SEQUENCE_LOOP_START) {
                 if (audio_sequence_multitrack_mode != 0) {
                     for (track_index = 0; track_index < audio_sequence_track_count; track_index++) {
                         audio_sequence_tracks[track_index].loop_position = audio_sequence_tracks[track_index].position;
@@ -47,13 +47,13 @@ void audio_dispatch_midi_event(SequenceTrack *track_arg, s32 status, s32 first_d
                     }
                 }
                 else {
-                    track_arg->loop_count = 0x7F;
+                    track_arg->loop_count = SEQUENCE_LOOP_FOREVER;
                     track_arg->loop_position = track_arg->position;
                 }
             }
-            else if ((second_data & 0xFF) == 0x1E) {
+            else if ((second_data & 0xFF) == SEQUENCE_LOOP_END) {
                 if (track_arg->loop_count != 0) {
-                    if (track_arg->loop_count < 0x7FU) {
+                    if (track_arg->loop_count < SEQUENCE_LOOP_FOREVER) {
                         track_arg->loop_count--;
                     }
                     if (audio_sequence_multitrack_mode != 0) {
@@ -71,8 +71,8 @@ void audio_dispatch_midi_event(SequenceTrack *track_arg, s32 status, s32 first_d
                 }
             }
         }
-        if (event_data == 6) {
-            if (audio_channel_controls[channel & 0xFF].tone_parameter == 0x14) {
+        if (event_data == MIDI_CONTROL_DATA) {
+            if (audio_channel_controls[channel & 0xFF].tone_parameter == SEQUENCE_LOOP_START) {
                 if (audio_sequence_multitrack_mode != 0) {
                     if (audio_sequence_track_count != 0) {
                         s32 repeat_count;
@@ -95,15 +95,15 @@ void audio_dispatch_midi_event(SequenceTrack *track_arg, s32 status, s32 first_d
         audio_apply_channel_control(channel, event_data, second_data & 0xFF);
         return;
 
-    case 0xE0:
+    case MIDI_PITCH_BEND:
         set_channel_control_and_notify(channel, event_data, second_data & 0xFF);
         return;
 
-    case 0xC0:
+    case MIDI_PROGRAM_CHANGE:
         set_audio_channel_program(channel, event_data);
         return;
 
-    case 0xD0:
+    case MIDI_CHANNEL_PRESSURE:
         noop_midi_channel_pressure(channel, event_data);
         return;
     }

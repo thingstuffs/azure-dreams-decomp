@@ -9,7 +9,7 @@
 
 struct RisingScoreChild;
 
-/* advance_effect_and_reduce_scale.c */
+/* old_tako_drift_and_shrink_effect.c */
 void old_tako_drift_and_shrink_effect(struct RisingScoreChild *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
 struct TownObjectRecord;

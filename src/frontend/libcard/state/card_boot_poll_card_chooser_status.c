@@ -28,12 +28,12 @@ void card_boot_poll_card_chooser_status(CardChooserBody *chooser) {
         chooser->wait_notice_state = 0;
         chooser->slot_status = callback_index;
         callback = card_chooser_status_callbacks[callback_index];
-        chooser->unk_34 = callback_index;
+        chooser->status_callback_index = callback_index;
         (NODE_HEADER(chooser))->update_callback = callback;
         return;
     }
 
-    if ((card_boot_get_operation_state() == 3) && (chooser->wait_notice_state == 0)) {
+    if ((card_boot_get_operation_state() == CARD_OPERATION_LOAD) && (chooser->wait_notice_state == 0)) {
         card_boot_show_please_wait_notice(NODE_HEADER(chooser), &chooser->wait_notice_state);
         chooser->wait_notice_state = 1;
     }

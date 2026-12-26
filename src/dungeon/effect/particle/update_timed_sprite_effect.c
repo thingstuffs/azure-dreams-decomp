@@ -16,13 +16,15 @@
 #include "shared/slus_callbacks.h"
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/actor/ability_eligibility.h"
+#include "shared/actor_property_flags.h"
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "shared/spell_ids.h"
 /* Projectile movement and impact sequencing with projected textured sprite animation. */
 
 /* The module's entry pointer, the first word of its read-only data. The state table of the switch below
  * follows it, and then the code. */
 void (*const dungeon_1858800_entry)(TimedSpriteSpellBody *, ObjectPosition *, SpriteFrameState *) =
-    run_timed_sprite_projectile;
+    update_brid_spell;
 
 /* spell.phase of the spell with the projectile. */
 enum TimedProjectileSpellPhase {
@@ -35,7 +37,7 @@ enum TimedProjectileSpellPhase {
 };
 
 /* Updates a projectile effect, spawning particles and moving toward its target before impact and cleanup. */
-void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *motion, SpriteFrameState *effect_sprite)
+void update_brid_spell(TimedSpriteSpellBody *effect, ObjectPosition *motion, SpriteFrameState *effect_sprite)
 {
     ActorRecord *caster;
     ObjectNodeHeader *child;
@@ -117,7 +119,7 @@ void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *m
     effect->travel_ticks--;
     switch (effect->spell.phase) {
     case TIMED_PROJECTILE_WAIT_RELEASE:
-        if ((*effect->spell.context & 0x80) == 0) {
+        if ((*effect->spell.context & ACTION_SPELL_RELEASED) == 0) {
             return;
         }
         if (resolve_record_orientation_or_fallback(caster_obj->sprite->source,
@@ -129,14 +131,14 @@ void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *m
         motion->y.v = caster_obj->position->y.v + (launch_offset.vy << 16);
         motion->z.v = caster_obj->position->z.v + (launch_offset.vz << 16);
         register_node(NODE_HEADER(effect), draw_animated_projectile_quads);
-        range = get_spell_range(7);
+        range = get_spell_range(SPELL_BRID);
         offset_y = caster_sprite->tile_x;
         target = scan_actor_along_heading(caster, offset_y,
                                        caster_sprite->tile_y,
                                        caster->facing, range);
         caster->target = target;
         if (target == 0) {
-            for (distance = 0; distance < get_spell_range(7); distance++) {
+            for (distance = 0; distance < get_spell_range(SPELL_BRID); distance++) {
                 index_or_x = (caster_sprite->tile_x + step_x * distance) * TILE_SIZE + TILE_SIZE / 2;
                 offset_y = (caster_sprite->tile_y + step_y * distance) * TILE_SIZE + TILE_SIZE / 2;
                 if (check_enabled_neighbor_height((u16)index_or_x, (u16)offset_y, sample_terrain_surface_height((u16)index_or_x, (u16)offset_y, caster_obj->position->z.w.i - 128),
@@ -217,7 +219,7 @@ void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *m
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
         if (caster->target != 0) {
-            apply_attack_power_and_element_effects(caster->target, 10, effect->spell.variant, 1,
+            apply_attack_power_and_element_effects(caster->target, 10, effect->spell.variant, ACTOR_ELEMENT_FIRE,
                           caster->facing, caster, 2);
         }
         effect->travel_ticks = 16;
@@ -231,8 +233,8 @@ void run_timed_sprite_projectile(TimedSpriteSpellBody *effect, ObjectPosition *m
         return;
 
     case TIMED_PROJECTILE_FINISH:
-        if (effect->child_flags & 0x8000) {
-            effect->child_flags &= ~0x8000;
+        if (effect->child_flags & SPELL_PART_ALIVE) {
+            effect->child_flags &= ~SPELL_PART_ALIVE;
             return;
         }
         if (effect->travel_ticks > 0) {
@@ -276,7 +278,7 @@ next_record:
         frame_record->frame = 8;
     }
 
-    if (depth < 480) {
+    if (depth < GPU_ORDER_DEPTH_COUNT) {
         u8 tex_u;
         s32 tex_v;
         poly = render_state->draw_buffer->packetCursor;
@@ -284,7 +286,7 @@ next_record:
         *(u32 *)&poly->r0 = COLOR_NEUTRAL;
         SetPolyFT4(poly);
         SetSemiTrans(poly, 1);
-        poly->tpage = GetTPage(0, 1, 0x2C0, 0x100);
+        poly->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x2C0, 0x100);
         poly->clut = GetClut(0, 0x1F8);
 
         half_width = height >> 1;
@@ -339,7 +341,7 @@ void update_timed_sprite_effect(ProjectileParticle *effect, ObjectPosition *moti
     motion->y.v += vel_y;
     motion->z.v += vel_z;
     owner = effect->parent;
-    owner->child_flags |= 0x8000;
+    owner->child_flags |= SPELL_PART_ALIVE;
     rounded_x = motion->x.w.i;
     if ((rounded_x / TILE_SIZE) == effect->target_tile_x) {
         rounded_y = motion->y.w.i;
@@ -369,7 +371,7 @@ void update_timed_sprite_effect(ProjectileParticle *effect, ObjectPosition *moti
             motion->velocity_x.v = motion->velocity_x.v * 5;
             motion->velocity_y.v = motion->velocity_y.v * 5;
             motion->velocity_z.v = motion->velocity_z.v * 8;
-            sprite->scale_x = sprite->scale_y = 0xC00;
+            sprite->scale_x = sprite->scale_y = ONE * 3 / 4;
             sprite->color.word = sprite->color.word * 4;
             if (effect->timer & 1) {
                 sprite->frame_entry = shared_sprite_entries;

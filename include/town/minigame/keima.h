@@ -19,6 +19,17 @@ void func_8002025C(void *callback, const struct MenuLineBody *tile);
 
 /* Body of the selection node allocated by baken_uriba. The ticket text,
  * grid tiles and row highlight keep this body as their owner. */
+/* KeimaSelectionMenu.state */
+enum KeimaMenuState {
+    KEIMA_MENU_OPEN = 0,
+    KEIMA_MENU_CHOOSE_BET = 1,
+    KEIMA_MENU_WAIT_SCRIPT = 2, /* until resident bit 0x592 is cleared from outside and the repeat time of the buttons is over */
+    KEIMA_MENU_CHOOSE_AMOUNT = 3,
+    KEIMA_MENU_CLOSE = 0x100,
+    KEIMA_MENU_REMOVE = 0x101,
+    KEIMA_MENU_BACK = 0x200, /* from the amount to the bet */
+};
+
 typedef struct KeimaSelectionMenu {
     s16 state;
     s16 timer;
@@ -43,6 +54,16 @@ extern KeimaOptionLabels race_track_pair_bet_option_labels;
 
 /* The table cursor advances eight bytes. The former +0E flag access is
  * the following waypoint's +6, not a sixteen-byte waypoint. */
+/* KeimaPathPoint.flags */
+enum KeimaPointFlag {
+    KEIMA_POINT_FASTER = 1, /* below a speed of 16 the runner gains 2 on each update */
+    KEIMA_POINT_SPURT = 2, /* up to a speed of 32 it gains 8 at each period of its path, with dust */
+    KEIMA_POINT_JUMP = 4, /* the runner jumps when it reaches the point */
+    KEIMA_POINT_ALONG_X = 8, /* the point is reached along X, the runner steers to its Y; otherwise the other way round */
+    KEIMA_POINT_FORWARD = 0x10, /* the coordinate grows on the way to the point */
+    KEIMA_POINT_CHANCE = 0x20, /* gives or takes the spurt of the next point by chance */
+};
+
 typedef struct KeimaPathPoint {
     s16 x;
     s16 y;
@@ -60,6 +81,16 @@ typedef struct KeimaPath {
 
 /* Body installed with D_80023260 at node+20 by the interface initializer.
  * +14/+16 are the cycle count/index passed to advance_path_waypoint. */
+/* KeimaPathActor.state of the three runners. */
+enum KeimaRunnerState {
+    KEIMA_RUNNER_BEGIN = 0,
+    KEIMA_RUNNER_SET_FRAMES = 1,
+    KEIMA_RUNNER_STAND = 2,
+    KEIMA_RUNNER_SET_VIEW = 3, /* new frames for the view, then STAND */
+    KEIMA_RUNNER_RUN = 0x100,
+    KEIMA_RUNNER_FINISHED = 0x101, /* does nothing, and no routine sets it: the runners keep KEIMA_RUNNER_RUN */
+};
+
 typedef struct KeimaPathActor {
     KeimaState *owner;
     s32 speed;
@@ -101,7 +132,7 @@ typedef RECT RaceTrackBox;
 extern RaceTrackZone race_track_collision_zones[16];
 extern RaceTrackBox race_track_linked_boxes[];
 
-s32 initialize_race_track_interface(void);
+s32 initialize_race_track_interface(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
 void update_race_track_minigame(KeimaState *game);
 s32 resolve_actor_zone_collisions(ObjectPosition *actor, s16 *zone_id, s32 *offset_x, s32 *offset_y);
 void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, SpriteFrameState *sprite);
@@ -147,7 +178,7 @@ void remove_completed_race_track_object(KeimaExitState *effect);
 
 extern u8 path_actor_direction_frames[];
 void keima_sprite_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-extern u8 race_track_step_format[];
+extern const char race_track_step_format[];
 extern u8 race_track_ticket_label[];
 extern u8 race_track_payout_grid_heading_message[];
 extern s16 race_betting_grid_row_factors[];

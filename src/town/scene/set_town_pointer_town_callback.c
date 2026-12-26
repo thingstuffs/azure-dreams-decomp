@@ -23,7 +23,7 @@ s32 set_town_pointer_town_callback(void) {
     townOwner = town->position;
     townOwner->default_script = bar_pad15_clear_default_script;
     callbackTable = town->services;
-    callback = callbackTable->callback_2F8;
+    callback = callbackTable->town_seq_reserve;
     callback(0xF, 0x200);
     return 0;
 }

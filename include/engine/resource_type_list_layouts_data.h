@@ -5,16 +5,16 @@
 
 #include "engine/scene/command_words.h"
 
-/* The loader uses the data pointer and count at +0 and +4. Adjusting the list's pointers after loading uses
- * the second count at +6 and four offsets, counted in words, at +8 through +E. */
+/* How the geometry of one map kind is loaded and laid out: the disc command, the number of packed chunks, the
+ * number of face lists, and where the parts begin, in words from the start of the unpacked block. */
 typedef struct ResourceTypeListLayout {
     CdReadCommand *data;
     u16 packed_chunk_count;
-    u16 relocation_count;
-    u16 off8;
-    u16 offA;
-    u16 offC;
-    u16 offE;
+    u16 face_list_count; /* their addresses are relative to the block until relocate_resource_type_lists adds it */
+    u16 cell_faces_word; /* the four offsets lead to the members of MapGrid with the same names */
+    u16 vertices_word;
+    u16 surface_planes_word;
+    u16 tile_kind_flags_word;
 } ResourceTypeListLayout;
 
 extern ResourceTypeListLayout *resource_type_list_layouts[];

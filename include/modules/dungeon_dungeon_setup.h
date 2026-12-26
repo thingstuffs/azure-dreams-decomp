@@ -65,7 +65,7 @@ extern s32 D_800E3D1C;
 #include "engine/texture.h"
 #include "shared/sprite_source.h"
 #include "dungeon/effect/tracked_sprite.h"
-extern s8 find_active_rect_containing_point(s32, s32, void *, u16); /* Unprototyped: retail call passes more arguments than the callee reads */
+#include "dungeon/item/find_active_rect_containing_point_api.h"
 struct PlayerRecord;
 struct SpriteFrameState;
 #include "dungeon/player/attack_frame_data.h"

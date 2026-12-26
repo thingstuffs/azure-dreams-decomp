@@ -46,7 +46,7 @@ void update_path_with_alternate_directions(ActorRecord *body, ObjectPosition *po
     ActorRecord *blocker;
 
     if ((dungeon_flags & TURN_ACTORS_DONE) || (s8)actor->movement_queue_state >= 0) {
-        if (actor->ai_mode >= 2 ||
+        if (actor->ai_mode >= FAMILIAR_SUPPORTS ||
             try_monster_attack(body, position, sprite, actor) == 0) {
             update_actor_status_and_mp(actor);
             return;

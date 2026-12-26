@@ -17,6 +17,14 @@ typedef struct LinkedSpriteSource {
     LinkedSpriteFrame *frames;
 } LinkedSpriteSource;
 
+/* LinkedObjectChainBody.phase of the first node */
+enum LinkedChainPhase {
+    LINKED_CHAIN_APPEAR = 0, /* rises and lights up */
+    LINKED_CHAIN_HOLD = 1, /* at the hands of the player */
+    LINKED_CHAIN_CROSS_TILES = 2, /* up to seven tiles, and hits the actors there */
+    LINKED_CHAIN_FADE = 0x10,
+};
+
 /* Body of a node allocated by create_linked_object_chain. */
 typedef struct LinkedObjectChainBody {
     MATRIX transform;

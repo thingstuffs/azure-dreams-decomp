@@ -24,8 +24,8 @@ void create_tako_projectile(TakoProjectileBody *init_data, s32 pos_y, s32 unused
 
         data = obj->position;
         entity = obj->sprite;
-        data->x.v = 0x05380000;
-        data->z.v = -0x200000;
+        data->x.v = WORLD_UNITS(0x538);
+        data->z.v = WORLD_UNITS(-32);
         data->y.v = pos_y;
         entity->scale_x = entity->scale_y = ONE;
         entity->source = tako_particle_sprite_data;

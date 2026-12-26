@@ -20,6 +20,7 @@ typedef struct GuardRecord {
     const short fixed;
     int wide;
 } GuardRecord;
+typedef struct EntityRec { short x, y; } EntityRec; /* a record that no header knows as the body of a node */
 extern void accept_const(const void *);
 extern void accept_variadic(int, ...);
 static int global_value;

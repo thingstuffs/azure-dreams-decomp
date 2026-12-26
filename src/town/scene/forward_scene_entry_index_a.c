@@ -4,6 +4,6 @@
 #include "town/scene.h"
 
 /* Forward an object and its entry index to process_checked_entry. */
-void forward_scene_entry_index_a(TownObjectSet *set, s32 entry_index) {
-    process_checked_entry(set, entry_index);
+s32 forward_scene_entry_index_a(SceneObjectSet *set, s32 entry_index) {
+    return process_checked_entry(set, entry_index);
 }

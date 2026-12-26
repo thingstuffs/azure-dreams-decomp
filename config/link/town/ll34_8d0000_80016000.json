@@ -8,6 +8,20 @@
   "evidence": "ledger/instance_load_regions.jsonl; internal link-evidence; two header entries and >=95% internal calls on known starts",
   "entries": [
     {
+      "row": "town/func_8095001C",
+      "tu": "src/town/scene/set_first_data_slot_pointer.c",
+      "home": "town/func_8094D004",
+      "foff": "0x8D001C",
+      "vma": "0x8001601C",
+      "size": 24,
+      "bindings": {
+        "0x8001601C": "0x8001601C",
+        "0x80016038": "0x80016034",
+        "0x80016D08": "0x80016D08"
+      },
+      "evidence": "placement: the routine has the same instructions; the table of object sets stands at another address of the scene image"
+    },
+    {
       "row": "town/func_80950200",
       "tu": "src/town/scene/find_entry_28_index_or_assert_rev_b.c",
       "home": "town/func_806D2AB0",

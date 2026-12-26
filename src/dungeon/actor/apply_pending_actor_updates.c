@@ -37,7 +37,7 @@ void apply_pending_actor_updates(PlayerRecord *player, ObjectPosition *position,
         actor->action_param = 2;
         dungeon_menu_action_state.argument = 2;
         begin_player_menu_action(&player->actor, position, sprite, create_animated_selection_menu_owner);
-        selected_item_record_alias.item = NULL;
+        selected_item_record_alias.subject.item = NULL;
         player->wait_object = 0;
         player->selected_familiar = 0;
         return;

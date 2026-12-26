@@ -102,7 +102,7 @@ void cast_blume_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
                 u8 item_id;
 
                 item_id = *item_slot;
-                if (item_action_definitions[item_id].kind == 2) {
+                if (spell_definitions[item_id].kind == SPELL_AIM_TARGET) {
                     target_actor = actor_body->target;
                     if (target_actor != 0) {
                         target_sprite = NODE_HEADER(target_actor)->sprite;

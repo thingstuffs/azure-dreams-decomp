@@ -1,3 +1,4 @@
+#include "shared/town_person_ids.h"
 #include "town/data.h"
 #include "common.h"
 #include "town/scene/mode_data.h"
@@ -7,14 +8,14 @@
 
 
 /* Returns data selected by kind and the current global index. */
-void *select_mode_response_by_kind(s32 unused_0, s32 unused_1, s32 data_kind) {
+void *select_mode_response_by_kind(s32 unused_0, s32 unused_1, s32 person_id) {
     void *data = 0;
 
-    if (data_kind == 8) {
+    if (person_id == TOWN_PERSON_PATTY) {
         data = select_fallback_when_below_threshold(restaurant_mode_response_pointers[scene_dispatch_mode_index]);
-    } else if (data_kind == 6) {
+    } else if (person_id == TOWN_PERSON_GHOSH) {
         data = restaurant_kind_six_response;
-    } else if (data_kind == 1) {
+    } else if (person_id == TOWN_PERSON_PLAYER) {
         if (scene_dispatch_mode_index != 3) {
             data = scene_selector_one_default_data;
         } else {

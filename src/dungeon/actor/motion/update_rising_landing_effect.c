@@ -17,6 +17,8 @@
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 #include "dungeon/effect/sprite/landing_entries.h"
+#include "shared/sound_volume.h"
+#include "shared/actor_property_flags.h"
 #include "shared/dungeon_sprite_data.h"
 #include "sdk/libc.h"
 #include "sdk/libgte.h"
@@ -27,8 +29,6 @@
 #include "dungeon/effect/sprite/directional_entries.h"
 #include "dungeon/data.h"
 #include "shared/direction.h"
-
-void update_rising_sparks_spell(TimedSpellBody *body, ObjectPosition *output);
 
 /* Converts the grid coordinate to units of 64 and adds random modulo 64. */
 static __inline__ s32 jitter_coordinate_64(s32 grid, s32 random)
@@ -50,7 +50,7 @@ static __inline__ s32 jitter_coordinate_32(s32 grid, s32 random)
 
 /* The module's entry pointer, the first word of its read-only data. The state table of the switch below
  * follows it, and then the code. */
-void (*const dungeon_199c800_entry)(TimedSpellBody *, ObjectPosition *) = update_rising_sparks_spell;
+void (*const dungeon_199c800_entry)(TimedSpellBody *, ObjectPosition *) = update_aqua_blade_spell;
 
 /* spell.phase of the spell. */
 enum RisingSparksSpellPhase {
@@ -62,7 +62,7 @@ enum RisingSparksSpellPhase {
 };
 
 /* Updates a timed effect, spawns particles, and completes its owner's action. */
-void update_rising_sparks_spell(TimedSpellBody *body, ObjectPosition *position)
+void update_aqua_blade_spell(TimedSpellBody *body, ObjectPosition *position)
 {
     SVECTOR offsets;
     ActorRecord *owner_data;
@@ -90,7 +90,7 @@ void update_rising_sparks_spell(TimedSpellBody *body, ObjectPosition *position)
 
     /* fallthrough */
     case RISING_SPARKS_WAIT_RELEASE:
-        if (!(*body->effect.context & 0x80)) {
+        if (!(*body->effect.context & ACTION_SPELL_RELEASED)) {
             return;
         }
 
@@ -131,7 +131,7 @@ void update_rising_sparks_spell(TimedSpellBody *body, ObjectPosition *position)
         if (body->ticks_left > 0) {
             return;
         }
-        if (read_sound_mode_blocking_status(4) != 2) {
+        if (read_sound_mode_blocking_status(SOUND_KIND_STREAM) != SOUND_STATUS_PAUSED) {
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         } else {
             play_sound_if_enabled(AUDIO_RESUME_CD);
@@ -166,7 +166,7 @@ void update_rising_sparks_spell(TimedSpellBody *body, ObjectPosition *position)
                     color = 0x00600000;
                     sprite_template = countdown_sprite_entries;
                     particle->position->z.w.i = height;
-                    sprite->scale_x = 0x1800;
+                    sprite->scale_x = ONE * 3 / 2;
                     sprite->scale_y = ONE * 2;
                     sprite->tpage_abr = BLEND_ADD_QUARTER;
                     sprite->frame_entry = countdown_sprite_entries;
@@ -231,12 +231,12 @@ void update_rising_sparks_spell(TimedSpellBody *body, ObjectPosition *position)
         if (!(reference_tile_object.flags & SPRITE_OFFSCREEN) && body->ticks_left >= 0) {
             return;
         }
-        if (body->particle_flags & 0x8000) {
-            body->particle_flags &= 0x7FFF;
+        if (body->particle_flags & SPELL_PART_ALIVE) {
+            body->particle_flags &= ~SPELL_PART_ALIVE;
             return;
         }
         apply_attack_power_and_element_effects(primary_actor_record->target, 8,
-                      body->effect.variant, 10,
+                      body->effect.variant, ACTOR_ELEMENT_WATER | HIT_NOT_REFLECTED,
                       owner_data->facing, owner_data, 2);
         g_dungeon_status.active_actor = 0;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
@@ -253,7 +253,7 @@ void update_homing_trail_particle(RisingLandingEffectBody *effect, ObjectPositio
     u16 start_pos[3];
 
     effect->timer++;
-    effect->owner->particle_flags |= 0x8000;
+    effect->owner->particle_flags |= SPELL_PART_ALIVE;
     advance_sprite_animation_and_textures(sprite);
     start_pos[0] = position->x.w.i;
     start_pos[1] = position->y.w.i;
@@ -353,7 +353,7 @@ void update_homing_trail_particle(RisingLandingEffectBody *effect, ObjectPositio
                 spawn->position->y.v += (((rand() & 0x3FF) - 0x1FF) << 10);
                 z_jitter = rand();
                 spawn->position->z.v = position->z.v + (((z_jitter & 0x3FF) - 0x1FF) << 10);
-                state->scale_x = state->scale_y = 0x1800;
+                state->scale_x = state->scale_y = ONE * 3 / 2;
                 state->tpage_abr = BLEND_ADD_QUARTER;
                 state->frame_entry = particle_data;
                 state->flags = state->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
@@ -385,7 +385,7 @@ void move_sprite_until_animation_ends(RisingLandingEffectBody *particle, ObjectP
     motion_data->z.v += delta_z;
 
     primitive = particle->owner;
-    primitive->particle_flags |= 0x8000;
+    primitive->particle_flags |= SPELL_PART_ALIVE;
 
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
@@ -417,7 +417,7 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
     ObjectNodeHeader *particle;
 
     owner = effect->owner;
-    owner->particle_flags |= 0x8000;
+    owner->particle_flags |= SPELL_PART_ALIVE;
     if (sprite->flags & SPRITE_ANIM_DONE) {
         sprite->frame_index = 0;
         sprite->frame_ticks = 0;
@@ -440,7 +440,7 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
             sprite_flags = sprite->flags;
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
-            sprite->scale_x = sprite->scale_y = 0x400;
+            sprite->scale_x = sprite->scale_y = ONE / 4;
             sprite->tpage_abr = 0;
             sprite->source = sprite_frames;
             sprite->flags = sprite_flags | SPRITE_FLIP_Y;
@@ -497,7 +497,7 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
                     particle_work = NODE_BODY(particle);
                     particle->position->velocity_z.v =
                         (0 - ((rand() & 0x3FF) << 8));
-                    particle_sprite->scale_x = particle_sprite->scale_y = 0xC00;
+                    particle_sprite->scale_x = particle_sprite->scale_y = ONE * 3 / 4;
                     particle_sprite->tpage_abr = BLEND_ADD;
                     particle_sprite->frame_entry = homing_particle_sprite_entries;
                     particle_sprite->flags = particle_sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);

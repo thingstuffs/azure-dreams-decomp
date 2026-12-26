@@ -11,7 +11,7 @@ struct PulsingEffectWork;
 #include "dungeon/item/message/text.h"
 #include "dungeon/system/random.h"
 
-void *get_unused_text_buffer(); /* Unprototyped: this retail caller sets three ignored arguments. */
+#include "dungeon/item/message/buffer.h"
 #include "shared/actor_status_ids.h"
 #include "sdk/libgte.h"
 #include "shared/actor_status_flags.h"
@@ -200,8 +200,8 @@ void *create_textured_ellipse_effect(ObjectPosition *position, ActorRecord *stat
         state_data = NODE_BODY(object);
         state_data->target = state_value;
         state_data->timer = 4;
-        resource_params.words[0] = 0x01800340;
-        resource_params.words[1] = 0x400040;
+        resource_params.words[0] = RECT_WORD(0x340, 0x180);
+        resource_params.words[1] = RECT_WORD(0x40, 0x40);
         draw_textured_ellipse(&pulsing_effect_ellipse_parameters, &resource_params, 1, 0);
         play_sound_if_enabled(0x60F);
     }
@@ -377,7 +377,7 @@ void place_actor_item(ActorRecord *actor, struct DungeonItemEntry *item) {
 /* Advance a rectangle's right edge toward 320 and queue it for rendering. */
 s32 draw_expanding_screen_rectangle(ExpandingScreenRectangleBody *body) {
     s16 frames_left;
-    POLY_F4 *quad;
+    DisplayFlatPacket *quad;
     DR_MODE *draw_mode;
     GpuContext *render_ctx;
     GpuContext **render_ctx_ref;
@@ -390,15 +390,14 @@ s32 draw_expanding_screen_rectangle(ExpandingScreenRectangleBody *body) {
     render_ctx_ref = &g_game_work.draw_buffer;
     SetDrawMode(draw_mode, 0, 0, body->tpage, 0);
     /* The color and command share a word. SetPolyF4 sets the command byte below. */
-    /* BYTES: Storing the color by member changes the compiled unit. */
-    *(s32 *)&quad->red = body->color;
-    SetPolyF4(quad);
+    quad->color.word = body->color;
+    SetPolyF4((POLY_F4 *)quad);
     SetSemiTrans(quad, 1);
-    /* BYTES: Storing the corners by member changes the compiled unit. */
-    *(u32 *)&quad->x2 = 0xE00000;
-    *(u32 *)&quad->x0 = 0;
-    quad->y1 = 0;
-    quad->y3 = 0xE0;
+    /* The two left corners are stored as whole words. */
+    quad->xy2.word = 0xE00000;
+    quad->xy0.word = 0;
+    quad->xy1.parts.y = 0;
+    quad->xy3.parts.y = 0xE0;
     frames_left = --body->frames_left;
     if (frames_left > 0) {
         s32 x_delta = 0x140 - body->right_x;
@@ -407,7 +406,7 @@ s32 draw_expanding_screen_rectangle(ExpandingScreenRectangleBody *body) {
         body->frames_left = 0;
         body->right_x = 0x140;
     }
-    quad->x1 = quad->x3 = body->right_x;
+    quad->xy1.parts.x = quad->xy3.parts.x = body->right_x;
     AddPrim(&(*render_ctx_ref)->orderTag[body->order_index], quad);
     AddPrim(&(*render_ctx_ref)->orderTag[body->order_index], draw_mode);
     return 0;
@@ -482,13 +481,13 @@ s32 draw_fullscreen_grayscale_quad(GrayscaleRampBody *ramp) {
 
     color = ramp->intensity;
     quad->color.word = color | (color << 8) | (color << 16);
-    SetPolyF4(quad);
+    SetPolyF4((POLY_F4 *)quad);
     SetSemiTrans(quad, 1);
 
-    quad->xy1 = 0x140;
-    quad->xy0 = 0;
-    quad->xy2 = 0xE00000;
-    quad->xy3 = 0xE00140;
+    quad->xy1.word = 0x140;
+    quad->xy0.word = 0;
+    quad->xy2.word = 0xE00000;
+    quad->xy3.word = 0xE00140;
 
     AddPrim(&g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + ramp->order_index], quad);
     AddPrim(&g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + ramp->order_index], draw_mode);
@@ -519,15 +518,16 @@ void *create_fullscreen_grayscale_ramp(s16 initialValue) {
 void display_item_status_message(struct ActorRecord *entity, struct DungeonItemEntry *item, s32 message_kind) {
     void *message;
 
-    void *text_end;
-
-    message = get_unused_text_buffer(entity, item, message_kind);
+    message = get_unused_text_buffer();
     if ((s16)message_kind == 0x15) {
-        text_end = expand_text_control_codes(dungeon_item_fed_first_infix_message, append_item_name_with_value(item, message));
+        clear_byte_and_advance(write_status_prefix_bytes(expand_text_control_codes(fullwidth_period,
+            append_entity_display_text(entity, expand_text_control_codes(dungeon_item_fed_first_infix_message,
+                append_item_name_with_value(item, message))))));
     } else {
-        text_end = expand_text_control_codes(dungeon_item_hits_infix_message, append_item_name_with_value(item, message));
+        clear_byte_and_advance(write_status_prefix_bytes(expand_text_control_codes(fullwidth_period,
+            append_entity_display_text(entity, expand_text_control_codes(dungeon_item_hits_infix_message,
+                append_item_name_with_value(item, message))))));
     }
-    clear_byte_and_advance(write_status_prefix_bytes(expand_text_control_codes(fullwidth_period, append_entity_display_text(entity, text_end))));
     display_text_with_fullwidth_adjustment(message);
 }
 
@@ -552,7 +552,7 @@ void display_actor_item_status_message(struct ActorRecord *actor, struct Dungeon
 
 
 /* Passes dungeon_trap_did_not_work_message to display_formatted_context_message by address. */
-void display_fixed_item_action_message(void) {
+void display_trap_did_not_work_message(void) {
     display_formatted_context_message(dungeon_trap_did_not_work_message);
 }
 
@@ -621,7 +621,7 @@ s32 release_entity_slot_and_update_flags(DungeonItemEntry *handle, s32 extra_cle
     index = object->town_monster_slot;
 
     if (index < 0x40) {
-        object->unk_44 = 0;
+        object->taken_from_hut = 0;
         build_entity_slot_snapshot(&GAME_STATE->town_monsters[index], object);
     }
 
@@ -710,13 +710,13 @@ void restore_actor_blind_flag(void) {
     }
 }
 
-/* Count the 20 table entries whose first halfword matches the packed input bytes. */
-s16 count_matching_packed_entity_keys(s32 high_byte, s32 low_byte) {
+/* Counts the carried items of this kind and id. */
+s16 count_carried_items(s32 item_kind, s32 item_id) {
     s32 match_count;
     s32 entry_index;
     s32 packed_value;
 
-    packed_value = (high_byte << 8) | (low_byte & 0xFF);
+    packed_value = (item_kind << 8) | (item_id & 0xFF);
     match_count = 0;
     entry_index = 0x13;
     packed_value &= 0xFFFF;
@@ -733,14 +733,14 @@ s16 count_matching_packed_entity_keys(s32 high_byte, s32 low_byte) {
 }
 
 
-/* Returns 1 if the packed byte pair is in the table, otherwise checks count_matching_packed_entity_keys. */
-s16 has_recorded_value_pair(s32 highByte, s32 lowByte) {
-    s32 packedBytes = highByte << 8;
+/* Whether the player has the item: 1 if it is among the 64 stored at home, else the number of carried ones. */
+s16 player_has_item(s32 item_kind, s32 item_id) {
+    s32 packedBytes = item_kind << 8;
     s32 remainingEntries;
     s32 searchKey;
     u16 *entry;
 
-    packedBytes |= lowByte & 0xFF;
+    packedBytes |= item_id & 0xFF;
     remainingEntries = 0x3F;
     searchKey = packedBytes & 0xFFFF;
     entry = (u16 *)&GAME_STATE->storage_items[63];
@@ -752,7 +752,7 @@ s16 has_recorded_value_pair(s32 highByte, s32 lowByte) {
             break;
         entry -= 2;
     }
-    return count_matching_packed_entity_keys(highByte & 0xFF, lowByte & 0xFF);
+    return count_carried_items(item_kind & 0xFF, item_id & 0xFF);
 }
 
 #include "dungeon/system/random_range.h"
@@ -862,7 +862,7 @@ void *create_pulsing_effect_object(void) {
         position->x.w.i = 0x3C;
         position->y.w.i = 0x40;
         render_state->draw_flags = 1;
-        transform->scale_x = transform->scale_y = 0x1800;
+        transform->scale_x = transform->scale_y = ONE * 3 / 2;
         object->update_callback = &update_sine_pulse_color;
         register_node(object, &transform_linked_quad_batches);
         sprite = render_state->glyphs;

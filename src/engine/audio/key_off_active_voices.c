@@ -11,5 +11,5 @@ void key_off_active_voices(s16 unused) {
     for (flag_index = 0; flag_index < audio_voice_count; flag_index++) {
         flags |= audio_voice_masks[flag_index];
     }
-    SpuSetKey(0, flags);
+    SpuSetKey(SPU_OFF, flags);
 }

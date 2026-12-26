@@ -19,7 +19,7 @@ void throw_carried_object(TownObjectRecord *owner, MovingCollider *collider, Obj
     collider->head.active = 1;
     *x_velocity = rsin(global_state->facing) << 6;
     motion->velocity_y.v = rcos(global_state->facing) << 6;
-    motion->velocity_z.v = -0xE0000;
+    motion->velocity_z.v = WORLD_UNITS(-14);
     source_z = NODE_HEADER(global_state)->position->velocity_z.v;
     if (source_z < 0) {
         motion->velocity_z.v = source_z + (-0xE0000);

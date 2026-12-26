@@ -5,7 +5,35 @@
 #include "common.h"
 #include "shared/spu_voice.h"
 
-/* Reverb request of SpuSetReverbModeParam: mask names the members to apply, zero applies them all. */
+/* SpuSetKey, SpuSetReverb and SpuSetReverbVoice take the first two, SpuGetKeyStatus returns all four. */
+#define SPU_OFF 0
+#define SPU_ON 1
+#define SPU_OFF_ENV_ON 2 /* key off, but the voice still sounds */
+#define SPU_ON_ENV_OFF 3 /* key on, but the voice has ended */
+
+/* SpuReverbAttr.mask names the members that SpuSetReverbModeParam applies, zero applies them all. */
+#define SPU_REV_MODE (1 << 0)
+#define SPU_REV_DEPTHL (1 << 1)
+#define SPU_REV_DEPTHR (1 << 2)
+#define SPU_REV_DELAYTIME (1 << 3)
+#define SPU_REV_FEEDBACK (1 << 4)
+
+/* SpuCommonAttr.mask */
+#define SPU_COMMON_MVOLL (1 << 0)
+#define SPU_COMMON_MVOLR (1 << 1)
+#define SPU_COMMON_MVOLMODEL (1 << 2)
+#define SPU_COMMON_MVOLMODER (1 << 3)
+#define SPU_COMMON_RVOLL (1 << 4)
+#define SPU_COMMON_RVOLR (1 << 5)
+#define SPU_COMMON_CDVOLL (1 << 6)
+#define SPU_COMMON_CDVOLR (1 << 7)
+#define SPU_COMMON_CDREV (1 << 8)
+#define SPU_COMMON_CDMIX (1 << 9)
+#define SPU_COMMON_EXTVOLL (1 << 10)
+#define SPU_COMMON_EXTVOLR (1 << 11)
+#define SPU_COMMON_EXTREV (1 << 12)
+#define SPU_COMMON_EXTMIX (1 << 13)
+
 typedef struct SpuReverbAttr {
     /* 0x00 */ u32 mask;
     /* 0x04 */ s32 mode;

@@ -6,16 +6,15 @@
 
 
 /* If both flags are set, wait for readiness and return the selected callback's result; otherwise return zero. */
-void *dispatch_after_controller_release(void *data) {
-    ResourceTransitionBody *dispatch = data;
+void *dispatch_after_controller_release(ResourceTransitionBody *body) {
     void *result = 0;
 
-    if (dispatch->image_ready != 0) {
-        if (dispatch->data_ready != 0) {
+    if (body->image_ready != 0) {
+        if (body->data_ready != 0) {
             while (is_sound_mode_unblocked() == 0) {
                 service_sound_on_vsync_elapsed_change(2);
             }
-            result = effect_state_callbacks[dispatch->callback_index](NODE_HEADER(dispatch));
+            result = effect_state_callbacks[body->callback_index](NODE_HEADER(body));
         }
     }
     return result;

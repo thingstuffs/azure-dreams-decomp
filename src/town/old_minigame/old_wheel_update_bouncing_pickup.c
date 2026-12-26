@@ -12,6 +12,7 @@
 
 #include "town/scene/value_total_data.h"
 #include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
 
 /* Bounces a pickup, applies its reward on a successful position test, and handles blinking and removal. */
 void old_wheel_update_bouncing_pickup(BouncingScoreBody *st, ObjectPosition *motion, SpriteFrameState *sprite)
@@ -28,15 +29,15 @@ void old_wheel_update_bouncing_pickup(BouncingScoreBody *st, ObjectPosition *mot
 
     dispatch_a1 = 1;
 
-    if (entity->flags & 8) {
+    if (entity->flags & WHEEL_BET_COUNTED) {
         state_slot = &st->state;
-        *state_slot = 6;
+        *state_slot = WHEEL_COIN_GONE;
     }
 
     value = st->state;
     switch (value) {
 
-    case 0:
+    case WHEEL_COIN_STACKED:
     {
         u16 flags;
         s32 quotient;
@@ -72,7 +73,7 @@ void old_wheel_update_bouncing_pickup(BouncingScoreBody *st, ObjectPosition *mot
         return;
     }
 
-    case 1:
+    case WHEEL_COIN_THROWN:
         sprite->frame_entry = score_sprite_handler_address;
         sprite->source = score_sprite_initial_value[0];
         sprite->frame_index = 0;
@@ -83,41 +84,41 @@ void old_wheel_update_bouncing_pickup(BouncingScoreBody *st, ObjectPosition *mot
         if (value == 0) {
             sprite->clut += 5;
             st->scene_active = 0;
-            st->state = 2;
+            st->state = WHEEL_COIN_FLIES;
         } else if (value == 1) {
             sprite->clut -= 5;
             st->scene_active = 0;
-            st->state = 2;
+            st->state = WHEEL_COIN_FLIES;
         } else {
             st->scene_active = 0;
-            st->state = 2;
+            st->state = WHEEL_COIN_FLIES;
         }
 
     /* fallthrough */
-    case 2:
+    case WHEEL_COIN_FLIES:
         advance_sprite_animation_and_textures_8003EA54(sprite);
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
-        motion->velocity_z.v += 0x30000;
+        motion->velocity_z.v += WORLD_UNITS(3);
         st->timer--;
         if (st->timer > 0) {
             return;
         }
 
-        motion->z.v = -0x400000;
+        motion->z.v = WORLD_UNITS(-64);
         motion->velocity_z.v = ((rand_80071494() & 0xff) << 11) - 0x180000;
         st->timer = (rand_80071494() & 0xf) + 30;
-        st->state = 3;
+        st->state = WHEEL_COIN_BOUNCES;
         return;
 
-    case 3:
+    case WHEEL_COIN_BOUNCES:
     {
         s32 floor;
         s32 z;
         advance_sprite_animation_and_textures_8003EA54(sprite);
         motion->z.v += motion->velocity_z.v;
-        motion->velocity_z.v += 0x30000;
+        motion->velocity_z.v += WORLD_UNITS(3);
         z = motion->z.v;
         floor = -0x400000;
         if (z > floor) {
@@ -132,14 +133,14 @@ void old_wheel_update_bouncing_pickup(BouncingScoreBody *st, ObjectPosition *mot
             product = choice * 125;
             scene_value_total = product * 8 + scene_value_total;
             state_slot = &st->state;
-            *state_slot = 6;
+            *state_slot = WHEEL_COIN_GONE;
         }
         st->timer--;
         if (st->timer > 0) {
             return;
         }
         st->timer = 180;
-        st->state = 4;
+        st->state = WHEEL_COIN_LIES;
         sprite->source = score_object_images[st->kind];
         sprite->clut = 0;
         sprite->frame_index = 0;
@@ -148,7 +149,7 @@ void old_wheel_update_bouncing_pickup(BouncingScoreBody *st, ObjectPosition *mot
         return;
     }
 
-    case 4:
+    case WHEEL_COIN_LIES:
         if (offset_boxes_overlap_80240810(score_sprite_bounds, motion, devkit_view_reference_bounds, &town_motion_state)) {
             s32 product;
             s32 choice;
@@ -157,17 +158,17 @@ void old_wheel_update_bouncing_pickup(BouncingScoreBody *st, ObjectPosition *mot
             product = choice * 125;
             scene_value_total = product * 8 + scene_value_total;
             state_slot = &st->state;
-            *state_slot = 6;
+            *state_slot = WHEEL_COIN_GONE;
         }
         st->timer--;
         if (st->timer > 0) {
             return;
         }
         st->timer = 31;
-        st->state = 5;
+        st->state = WHEEL_COIN_BLINKS;
         return;
 
-    case 5:
+    case WHEEL_COIN_BLINKS:
     {
         u32 step_result;
         if ((st->timer >> 2) & 1) {
@@ -184,22 +185,22 @@ void old_wheel_update_bouncing_pickup(BouncingScoreBody *st, ObjectPosition *mot
             product = choice * 125;
             scene_value_total = product * 8 + scene_value_total;
             state_slot = &st->state;
-            *state_slot = 6;
+            *state_slot = WHEEL_COIN_GONE;
         }
         st->timer--;
         if (st->timer > 0) {
             return;
         }
         state_slot = &st->state;
-        *state_slot = 6;
+        *state_slot = WHEEL_COIN_GONE;
         return;
     }
 
-    case 6:
+    case WHEEL_COIN_GONE:
         unlink_scene_list_node_8023FB18(&st->work[0]);
         node_flags = &NODE_HEADER(st)->flags;
         *node_flags |= NODE_REMOVE;
-        scene_object_flags |= 0x8000;
+        scene_object_flags |= OBJECT_REMOVE_PENDING;
         return;
 
     default:

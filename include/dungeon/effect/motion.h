@@ -5,9 +5,9 @@ struct OrbitBurstSpell;
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_moving_views.h"
-struct ColorEffectSource;
+struct ObjectNodeHeader;
 struct ObjectPosition;
-void create_brief_positioned_color_effect(struct ColorEffectSource *source, s32 color);
+void create_brief_positioned_color_effect(struct ObjectNodeHeader *source, u32 color);
 void * create_orbit_sprite_at_index(struct ObjectPosition *origin, s16 index);
 s32 draw_counter_rotating_cylinders(struct OrbitBurstSpell *spell, MovingPosition *center, s32 unused_value);
 void spawn_jittered_child_effect( struct ObjectNodeHeader *source, s16 field_34, s32 field_28, s16 field_52, s16 offset_x, s16 offset_y, s16 offset_z);

@@ -19,7 +19,7 @@ void retire_delayed_scene_text_on_completion(TextGlyphBody *text) {
             return;
         }
         flags = text->flags;
-        flags &= 0xFFFD;
+        flags &= ~TEXT_HIDDEN;
         text->flags = flags; text->state++;
         break;
     case 1:

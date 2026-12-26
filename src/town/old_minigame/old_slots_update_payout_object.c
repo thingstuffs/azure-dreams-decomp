@@ -1,4 +1,5 @@
 #include "common.h"
+#include "town/minigame.h"
 #include "town/scene/collection.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
@@ -13,6 +14,7 @@
 
 #include "town/scene/value_total_data.h"
 #include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
 
 /* Per-frame step for the falling town object: integrate its motion and bounce it when it reaches the ground. */
 void old_slots_update_payout_object(SlotPayoutBody *obj, ObjectPosition *motion, SpriteFrameState *part) {
@@ -23,12 +25,12 @@ void old_slots_update_payout_object(SlotPayoutBody *obj, ObjectPosition *motion,
     motion->y.v += motion->velocity_y.v;
     motion->z.v += motion->velocity_z.v;
 
-    obj->machine->win_flags |= 2;
+    obj->machine->win_flags |= SLOTS_COIN_ALIVE;
 
     switch (obj->state) {
-    case 0:
+    case SLOT_COIN_FALLS:
         advance_sprite_animation_and_textures_8003EA54(part);
-        motion->velocity_z.v += 0x40000;
+        motion->velocity_z.v += WORLD_UNITS(4);
         obj->mode_record[0x15] = 0;
         if (motion->z.v < 0) {
             return;
@@ -37,12 +39,12 @@ void old_slots_update_payout_object(SlotPayoutBody *obj, ObjectPosition *motion,
         obj->timer = 15;
         motion->velocity_x.v = ((rand_80071494() % 448) - 128) << 12;
         motion->velocity_y.v = ((rand_80071494() % 160) + 64) << 12;
-        motion->velocity_z.v = -0x100000;
+        motion->velocity_z.v = WORLD_UNITS(-16);
         obj->state++;
         return;
-    case 1:
+    case SLOT_COIN_ROLLS:
         advance_sprite_animation_and_textures_8003EA54(part);
-        motion->velocity_z.v += 0x40000;
+        motion->velocity_z.v += WORLD_UNITS(4);
         obj->timer--;
         if (motion->z.v < 0) {
             return;
@@ -59,9 +61,9 @@ void old_slots_update_payout_object(SlotPayoutBody *obj, ObjectPosition *motion,
         obj->timer = (rand_80071494() & 0xF) + 30;
         obj->state++;
         return;
-    case 2:
+    case SLOT_COIN_SETTLES:
         advance_sprite_animation_and_textures_8003EA54(part);
-        motion->velocity_z.v += 0x30000;
+        motion->velocity_z.v += WORLD_UNITS(3);
         obj->timer--;
         if (motion->z.v >= 0) {
             motion->z.v = 0;
@@ -87,7 +89,7 @@ void old_slots_update_payout_object(SlotPayoutBody *obj, ObjectPosition *motion,
             }
         }
         return;
-    case 3:
+    case SLOT_COIN_LIES:
         if (--obj->timer < 0) {
             obj->timer = 31;
             obj->state++;
@@ -101,7 +103,7 @@ void old_slots_update_payout_object(SlotPayoutBody *obj, ObjectPosition *motion,
             }
         }
         return;
-    case 4:
+    case SLOT_COIN_BLINKS:
         if (offset_boxes_overlap_80240810(falling_object_bounds, motion, devkit_view_reference_bounds, &town_motion_state) != 0) {
             scene_value_total += values[obj->place] * 1000;
             /* BYTES: stored through a plain pointer; through the member the compiler moves the store ahead of the scene total. */
@@ -118,15 +120,15 @@ void old_slots_update_payout_object(SlotPayoutBody *obj, ObjectPosition *motion,
         if (--obj->timer > 0) {
             return;
         }
-        obj->state = 255;
+        obj->state = SLOT_COIN_GONE;
         return;
-    case 255:
+    case SLOT_COIN_GONE:
         unlink_scene_list_node_8023FB18(obj->mode_record);
         {
             u16 *flags = &NODE_HEADER(obj)->flags;
             *flags |= NODE_REMOVE;
         }
-        scene_object_flags |= 0x8000;
+        scene_object_flags |= OBJECT_REMOVE_PENDING;
         return;
     }
 }

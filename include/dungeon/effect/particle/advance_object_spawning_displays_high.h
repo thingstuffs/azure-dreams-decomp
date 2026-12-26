@@ -52,7 +52,7 @@ void expand_rotating_countdown_sprite(RotatingCountdownSpriteBody *countdown_sta
 void advance_timed_effect_animation(TintAnimationBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void tick_packed_sprite_countdown(PackedSpriteEffectBody *body);
 void *create_packed_sprite_effect(SpellEffectHeader *source, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, const SpritePartTexture *packed_data, s32 render_param, s32 render_x, s32 render_y, s32 render_mode);
-/* Work at node +0x20 for advance_actor_tint_particle_sequence. Attachment
+/* Work at node +0x20 for update_flay_finger_spell. Attachment
  * coordinates are returned by get_sprite_attachment_vector; the previous and
  * midpoint copies seed the particles between successive attachment positions. */
 typedef struct TintParticleSequence {
@@ -80,6 +80,6 @@ typedef struct TintParticleSequence {
 typedef void (*TintParticleSequenceCallback)(TintParticleSequence *effect, ObjectPosition *position,
                                              SpriteFrameState *sprite);
 
-void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPosition *effect_pos, SpriteFrameState *effect_data);
+void update_flay_finger_spell(TintParticleSequence *effect, ObjectPosition *effect_pos, SpriteFrameState *effect_data);
 
 #endif

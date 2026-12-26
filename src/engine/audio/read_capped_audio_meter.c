@@ -3,10 +3,10 @@
 #include "shared/dungeon_floor.h"
 #include "slus/runtime_directory.h"
 
-/* Return the current value capped at 40 when the mode is 2, or zero otherwise. */
+/* Return the current value capped at 40 in SCENE_CATEGORY_DUNGEON, or zero otherwise. */
 s32 read_capped_audio_meter(void)
 {
-    if (runtime_dispatch_mode_alias[0] == 2) {
+    if (runtime_dispatch_mode_alias[0] == SCENE_CATEGORY_DUNGEON) {
         s32 capped_value = 0x28;
         s32 current_value = floor_generation_state.floor_number;
 

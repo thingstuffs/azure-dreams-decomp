@@ -57,6 +57,6 @@ void upload_three_color_gradient_palette(s32 palette_slot, u8 *rgb_start, u8 *rg
         colors[color_index] = packed_color;
         color_index++;
     }
-    upload_vram_row_and_cache(colors, (palette_slot & 0xF) | 0x7D00, 1, 2);
+    upload_vram_row_and_cache(colors, (palette_slot & 0xF) | CLUT_ID(0, 500), 1, PALETTES_NOT_KEPT);
     DrawSync(0);
 }

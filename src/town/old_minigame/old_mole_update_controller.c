@@ -1,3 +1,4 @@
+#include "script_symbols.h"
 #include "common.h"
 #include "shared/town_object.h"
 #include "town/scene/collection.h"
@@ -10,6 +11,8 @@
 #include "shared/game_state.h"
 #include "town/scene/object/menu_visual_data.h"
 #include "shared/object_node_flags.h"
+#include "script_symbols.h"
+#include "shared/object_flags.h"
 
 
 /* Runs the older mole game: lets the moles appear, shows the result and keeps the best score. */
@@ -35,14 +38,14 @@ void old_mole_update_controller(FallingSceneController *self) {
         *target_y = 0x03200000;
     }
     switch (self->state) {
-    case 0:
-    case 1:
+    case MOLE_GAME_ROUND:
+    case MOLE_GAME_SURVIVAL:
         if (self->timer % spawn_period == 0) {
             if (self->count > 0 ||
-                (self->state == 1 && (self->flags & 4))) {
+                (self->state == MOLE_GAME_SURVIVAL && (self->flags & MOLE_GAME_NONE_MISSED))) {
                 self->phase = (self->phase + 1) & 3;
                 self->timer = 0;
-                if (self->state == 0) {
+                if (self->state == MOLE_GAME_ROUND) {
                     self->count--;
                 }
                 obj = allocate_list_node_800374FC(0x136, &scene_object_factory_data);
@@ -51,9 +54,9 @@ void old_mole_update_controller(FallingSceneController *self) {
                     register_node_8003BC18(obj, project_sprite_chain_8003C558);
                     part = obj->sprite;
                     actor = NODE_BODY(obj);
-                    obj->position->x.v = 0x03200000;
-                    obj->position->y.v = 0x02E00000;
-                    obj->position->z.v = 0xFFFC0000;
+                    obj->position->x.v = WORLD_UNITS(0x320);
+                    obj->position->y.v = WORLD_UNITS(0x2E0);
+                    obj->position->z.v = WORLD_UNITS(-4);
                     actor->tail.falling.path = self->phase;
                     actor->tail.falling.owner = self;
                     part->scale_x = part->scale_y = ONE;
@@ -61,18 +64,18 @@ void old_mole_update_controller(FallingSceneController *self) {
                     select_record_entry_and_value_80034A1C(part, falling_timed_object_spawn_frames, 0);
                     part->color.word = COLOR_NEUTRAL;
                 }
-                self->flags |= 1;
+                self->flags |= MOLE_GAME_MOLE_ALIVE;
             }
         }
         self->timer++;
-        if (self->flags & 1) {
+        if (self->flags & MOLE_GAME_MOLE_ALIVE) {
             break;
         }
         if (self->count > 0) {
             break;
         }
-        if (self->flags & 4) {
-            self->state = 2;
+        if (self->flags & MOLE_GAME_NONE_MISSED) {
+            self->state = MOLE_GAME_BEGIN_SURVIVAL;
             break;
         }
                         /* fall through */
@@ -99,13 +102,13 @@ void old_mole_update_controller(FallingSceneController *self) {
             panel->panel.height = 0x10;
             panel->panel.color = 0x00101010;
             panel->timer = 0x96;
-            panel->panel.flags |= 1;
+            panel->panel.flags |= MENU_LINE_SEMI_TRANS;
         }
         self->timer = 0x96;
-        self->state = 3;
+        self->state = MOLE_GAME_END;
         break;
 
-    case 2:
+    case MOLE_GAME_BEGIN_SURVIVAL:
         obj = allocate_list_node_800374FC(1, &scene_object_factory_data);
         if (obj != 0) {
             label = NODE_BODY(obj);
@@ -129,43 +132,43 @@ void old_mole_update_controller(FallingSceneController *self) {
             panel->panel.height = 0x10;
             panel->panel.color = 0x00101010;
             panel->timer = 0x96;
-            panel->panel.flags |= 1;
+            panel->panel.flags |= MENU_LINE_SEMI_TRANS;
         }
-        self->state = 4;
+        self->state = MOLE_GAME_WAIT_SURVIVAL;
         self->timer = 0x64;
         break;
 
-    case 4:
+    case MOLE_GAME_WAIT_SURVIVAL:
         self->timer--;
         if (self->timer >= 0) {
             break;
         }
         self->timer = 0;
-        self->state = 1;
+        self->state = MOLE_GAME_SURVIVAL;
         break;
 
-    case 3:
+    case MOLE_GAME_END:
         self->timer--;
         if (self->timer >= 0) {
             break;
         }
         if (GAME_STATE->old_mole_best_score < self->value) {
             GAME_STATE->old_mole_best_score = self->value;
-            set_resident_bit_80050BFC(0x553);
+            set_resident_bit_80050BFC(F_sbs09_pad06); /* a new best score */
         } else {
-            clear_resident_bit_80050BD8(0x553);
+            clear_resident_bit_80050BD8(F_sbs09_pad06);
         }
         clear_alternate_texture_regions_8003F75C(1);
         {
             u16 *flags = &NODE_HEADER(self)->flags;
             *flags |= NODE_REMOVE;
         }
-        self->flags |= 2;
-        scene_object_flags |= 0x8000;
+        self->flags |= MOLE_GAME_OVER;
+        scene_object_flags |= OBJECT_REMOVE_PENDING;
         break;
 
     default:
         break;
     }
-    self->flags &= 0xFFFE;
+    self->flags &= 0xFFFF & ~MOLE_GAME_MOLE_ALIVE;
 }

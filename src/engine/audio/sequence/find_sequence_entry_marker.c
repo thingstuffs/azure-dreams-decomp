@@ -16,7 +16,7 @@ s32 find_sequence_entry_marker(s32 offset)
     s32 comparison;
 
     do {
-        comparison = compare_byte_span(audio_sequence_entry_marker, audio_sequence_data_base + offset, 3);
+        comparison = compare_byte_span(audio_sequence_entry_marker, audio_sequence_data_base->bytes + offset, 3);
         if (comparison == 0) {
             return offset + 3;
         }

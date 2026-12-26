@@ -13,5 +13,5 @@
 void start_person_jump(TownObjectRecord *object, ObjectPosition *motion, struct SpriteFrameState *sprite) {
     initialize_object_entries(object, sprite, person_jump_start_entries);
     object->handler = &rise_until_apex_then_advance_position;
-    motion->velocity_z.v = -0xA0000;
+    motion->velocity_z.v = WORLD_UNITS(-10);
 }

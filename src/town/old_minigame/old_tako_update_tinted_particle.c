@@ -6,6 +6,7 @@
 #include "town/data.h"
 #include "town/devkit/old_minigame_imports.h"
 #include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
 
 /* Updates motion and brightness, processes the visual, and marks flagged objects. */
 void old_tako_update_tinted_particle(void *object, ObjectPosition *motion, SpriteFrameState *visual) {
@@ -17,7 +18,7 @@ void old_tako_update_tinted_particle(void *object, ObjectPosition *motion, Sprit
     if (velocity != 0) {
         hoisted_1 = motion->z.v;
         motion->z.v = hoisted_1 + velocity;
-        motion->velocity_z.v += 0x18000;
+        motion->velocity_z.v += WORLD_UNITS(3) / 2;
         brightness = visual->color.c.b - 0x20;
         visual->color.c.r = visual->color.c.g = visual->color.c.b = brightness;
     }
@@ -26,6 +27,6 @@ void old_tako_update_tinted_particle(void *object, ObjectPosition *motion, Sprit
         u16 *flags = &NODE_HEADER(object)->flags;
 
         *flags |= NODE_REMOVE;
-        scene_object_flags |= 0x8000;
+        scene_object_flags |= OBJECT_REMOVE_PENDING;
     }
 }

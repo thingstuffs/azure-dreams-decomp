@@ -10,9 +10,9 @@
 #include "dungeon/effect/spell_effect.h"
 
 
-/* Target-tracking work passed at node +0x20 to update_accelerating_condition_projectile. The signed
+/* Target-tracking work passed at node +0x20 to update_deamirror_spell. The signed
  * packed tile pairs are compared together when the effect crosses a tile. */
-/* UNION: follow_brighten and update_accelerating_condition_projectile store the tile x and y bytes of the
+/* UNION: update_deomirror_spell and update_deamirror_spell store the tile x and y bytes of the
  * current tile and then compare the previous and current tiles as one packed halfword. */
 typedef union TrackingTilePair {
     s16 packed;
@@ -37,7 +37,7 @@ typedef struct TrackingEffect {
     s16 sound_played;
 } TrackingEffect;
 
-/* Work of the effect follow_brighten runs: the spell effect prefix, the target position, the packed tile pairs
+/* Work of the effect update_deomirror_spell runs: the spell effect prefix, the target position, the packed tile pairs
  * compared when the effect crosses a tile, the child effect it spawns on arrival and a 16.16 height. */
 typedef struct FollowBrightenEffect {
     SpellEffectHeader spell;
@@ -74,7 +74,7 @@ typedef struct SparkBurstEffectBody {
     u16 animation_ticks;
 } SparkBurstEffectBody;
 
-/* State for each ring particle emitted while update_accelerating_condition_projectile is active. */
+/* State for each ring particle emitted while update_deamirror_spell is active. */
 typedef struct RisingFadingEmitterBody {
     u8 pad_00[0xA];
     u16 state;
@@ -87,9 +87,9 @@ typedef struct RisingFadingEmitterBody {
     s16 effect_value;
 } RisingFadingEmitterBody;
 
-void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPosition *motion, SpriteFrameState *part);
+void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, SpriteFrameState *part);
 
-void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteFrameState *part);
+void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *motion, SpriteFrameState *part);
 
 void advance_rising_fading_emitter(RisingFadingEmitterBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
@@ -98,7 +98,7 @@ void advance_rising_fading_emitter(RisingFadingEmitterBody *effect, ObjectPositi
 void *create_tinted_travel_sprite(ObjectPosition *source_pos, s16 effect_param, s16 size);
 
 extern u8 dungeon_wind_reflect_gained_tail_message[9];
-extern u8 warp_effect_palette_row[];
+extern u16 warp_effect_palette_row[];
 extern u8 warp_effect_texture_image[];
 extern u8 warp_follower_ellipse_first_pass_parameters[12];
 extern u8 warp_follower_ellipse_second_pass_parameters[12];

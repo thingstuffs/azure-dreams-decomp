@@ -168,7 +168,7 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
             if (g_dungeon_status.pending_display_owner == NODE_HEADER(entity)) {
                 *(s32 *)&g_dungeon_status.pending_display_owner &= ~DISPLAY_OWNER_BUSY;
             }
-            actor->action_callback.address = update_actor_animation_and_dispatch;
+            actor->action_callback.handler = update_actor_animation_and_dispatch;
         }
     }
 }

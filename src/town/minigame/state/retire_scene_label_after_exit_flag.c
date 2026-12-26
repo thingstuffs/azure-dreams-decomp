@@ -4,12 +4,12 @@
 #include "town/minigame/state.h"
 
 
-/* Set object and global flags when the state is zero and subobject bit 3 is set. */
+/* Set object and global flags when the state is zero and the game is over. */
 void retire_scene_label_after_exit_flag(TextGlyphBody *label, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     s16 state = label->state;
     TakoMinigameState *sub = label->owner;
 
-    if (state == 0 && (sub->flags & 8)) {
+    if (state == 0 && (sub->flags & TAKO_GAME_OVER)) {
         NODE_MARK_REMOVE(label);
     }
 }

@@ -3,6 +3,15 @@
 #include "common.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "shared/sprite_frame_state.h"
+/* UNION: render_map_cell_mesh and render_shaded_map_tiles copy this word of a face whole into their scratch records and
+ * read its parts there; draw_lit_mesh reads the coordinate, the kind and the flags alone from the face. The tower's
+ * renderer tests kind and flags together once. */
+typedef union LitFaceControl {
+    s32 word;
+    struct { u16 uv3; u16 kind_flags; } halves;
+    struct { u16 uv3; u8 kind; s8 flags; } parts;
+} LitFaceControl;
+
 /* The face stream advances by 0x18, and each emitted quad by 0x28.
  * The scratch record names only the offsets observed by draw_lit_mesh.
  * UV words overlap the actual palette/page halfwords modified by the draw. */
@@ -10,11 +19,11 @@ typedef struct LitMeshFace {
     u16 vertex_indices[4];
     s32 uv_clut;
     s32 uv_page;
-    u16 normal_index;
-    u16 uv2;
-    u16 uv3;
-    u8 kind;
-    s8 flags;
+    /* UNION: render_map_cell_mesh and render_shaded_map_tiles copy this word of a face whole into their scratch
+     * record; draw_lit_mesh reads the index and the texture coordinate alone from faces of the same lists.
+     * build_visible_tile_quads and select_containing_cell_surface read the index alone too. */
+    union { s32 word; struct { u16 normal_index; u16 uv2; } halves; } normal_uv2;
+    LitFaceControl uv3_flags;
 } LitMeshFace;
 
 /* FT4-sized cursor slot. The map renderer also reuses slots for flat quads and draw mode. */

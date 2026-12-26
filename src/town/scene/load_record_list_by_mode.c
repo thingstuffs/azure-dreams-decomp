@@ -8,7 +8,7 @@
 
 /* Installs the scene list of the mode or index and replaces each row's key index by its key. */
 void load_record_list_by_mode(s32 table_index, s32 mode) {
-    TownSceneListRow *row;
+    TownSpawnEntry *row;
 
     if (mode_list_entered_flag != 0) {
         overlay_trace_methods->print(mode_list_assert_format, mode_list_assert_filename, 0xE1);
@@ -21,7 +21,7 @@ void load_record_list_by_mode(s32 table_index, s32 mode) {
     } else {
         overlay_work_state.list_owner->rows = mode_list_scene_row_tables[table_index];
     }
-    for (row = overlay_work_state.list_owner->rows; row->tag != 0x80; row++) {
-        row->key = overlay_work_state.row_key_lookup[row->key];
+    for (row = overlay_work_state.list_owner->rows; row->flags != 0x80; row++) {
+        row->callback_id = overlay_work_state.row_key_lookup[row->callback_id];
     }
 }

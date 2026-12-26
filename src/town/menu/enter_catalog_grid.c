@@ -5,5 +5,5 @@
 /* Update the controller and set its state to one. */
 void enter_catalog_grid(CatalogDisplay *controller) {
     refresh_catalog_entry_grid(controller);
-    controller->phase = 1;
+    controller->phase = CATALOG_GRID;
 }

@@ -18,7 +18,7 @@ void old_tako_create_projectile(const RisingEffectObject *init_data, s32 y_posit
     RisingEffectObject *body;
     SpriteFrameState *sprite;
 
-    object = allocate_flagged_object_node_800373DC(0x136);
+    object = allocate_flagged_object_node_800373DC(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     if (object != NULL) {
         body = NODE_BODY(object);
         *body = *init_data;
@@ -26,9 +26,9 @@ void old_tako_create_projectile(const RisingEffectObject *init_data, s32 y_posit
         register_node_8003BC18(object, project_sprite_chain_8003C558);
         position = object->position;
         sprite = object->sprite;
-        position->x.v = 0x05380000;
+        position->x.v = WORLD_UNITS(0x538);
         position->y.v = y_position;
-        position->z.v = -0x200000;
+        position->z.v = WORLD_UNITS(-32);
         sprite->scale_x = sprite->scale_y = ONE;
         sprite->source = (s32)rising_score_sprite_source;
         sprite->frame_index = 0;

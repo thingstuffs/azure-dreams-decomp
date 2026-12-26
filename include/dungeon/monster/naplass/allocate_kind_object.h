@@ -17,5 +17,8 @@ struct ObjectNodeHeader;
 
 extern void func_8015EA3C(void *entity, struct R03_80170A28_S_80170A28_2 *motion, void *part);
 
-struct ActorRecord *spawn_naplass(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_naplass_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_naplass_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_naplass_slot_c(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_naplass_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 #endif

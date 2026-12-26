@@ -39,7 +39,7 @@ typedef struct CachedLinkedActorPanel {
     ItemMenuDisplayLinks links;
     ItemMenuPart *draw_chain;
     ItemMenuPart **parts;
-    u16 *resources[12];
+    void *resources[12];
 } CachedLinkedActorPanel;
 
 typedef struct CachedActorActionText {

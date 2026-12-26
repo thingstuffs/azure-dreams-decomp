@@ -8,7 +8,7 @@
 
 void install_stored_value_handler(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void initialize_object_assigns_state_data(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
-void wait_then_choose_direction(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, s32 update_arg);
+void wait_then_choose_direction(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_person_view_and_record(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 

@@ -40,7 +40,7 @@ s32 consume_required_flag_once(s32 requiredFlag, s32 completionFlag) {
 }
 
 /* Selects the response by the deepest floor reached, with script flags that shift the limits, and sets their flags. */
-s32 *select_response_by_deepest_floor(struct TownObjectSet *set, s32 check_value, s32 unused_selector) {
+s32 *select_response_by_deepest_floor(struct SceneObjectSet *set, s32 check_value, s32 unused_selector) {
     s32 *result;
     s32 value;
 

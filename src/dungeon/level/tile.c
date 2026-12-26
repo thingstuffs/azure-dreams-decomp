@@ -90,7 +90,7 @@ void insert_node_before_primary_actor(ObjectNodeHeader *node)
     ActorRecord *owner;
 
     owner = primary_actor_record;
-    *(u32 *)&node->update_callback &= 0x7FFFFFFF;
+    *(u32 *)&node->update_callback &= ~NODE_CALLBACK_RUNS;
     neighbor_links = NODE_BODY(owner->previous_actor_header);
     entry_links = NODE_BODY(node);
     entry_links->next_actor_header = neighbor_links->next_actor_header;
@@ -166,7 +166,7 @@ void link_pending_actor_nodes(void) {
             node = node->next;
         } while (node != 0);
     }
-    if (GAME_STATE->dungeon_mode_state != 1) {
+    if (GAME_STATE->dungeon_mode_state != DUNGEON_MODE_FIRST_VISIT) {
         dungeon_floor_flags &= ~FLOOR_NO_SPAWNS;
     }
 }
@@ -239,7 +239,7 @@ s32 is_neighbor_tile_blocked(s16 origin_x, s16 origin_y, s32 direction) {
     tile_y = origin_y + dir_step_y[(s16)direction];
     tile_index += tile_y << dungeon->map.shiftX;
     tile = &((TerrainMapCell *)dungeon->map.cells)[tile_index];
-    result = tile->flags & 0xF320;
+    result = tile->flags & TILE_NO_STEP_MASK;
     if (result != 0) {
         result = 1;
         return result;
@@ -592,20 +592,20 @@ s16 classify_adjacent_tile_height(u32 direction_bits, ObjectPosition *position, 
     initial_height = source_height - height_offset;
     saved_height = source_height;
     if (check_diagonal_side_height(direction, x >> TILE_SHIFT, y >> TILE_SHIFT, initial_height) == 0) {
-        return -2;
+        return STEP_BLOCKED;
     }
     target_height = initial_height;
 
     x += dir_step_x[direction] << TILE_SHIFT;
     y += dir_step_y[direction] << TILE_SHIFT;
     if (get_offset_map_cell_value_and_flags(sprite->tile_x, sprite->tile_y, direction, &tile_flags) == 0) {
-        return 0;
+        return STEP_NONE;
     }
     if (tile_flags & TILE_BLOCKED) {
-        return -2;
+        return STEP_BLOCKED;
     }
     if (tile_flags & TILE_HOVER_ONLY) {
-        return 0;
+        return STEP_NONE;
     }
 
     if (tile_flags & TILE_OCCUPANT_COUNT_MASK) {
@@ -620,16 +620,16 @@ s16 classify_adjacent_tile_height(u32 direction_bits, ObjectPosition *position, 
                 if (!(object->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP | ACTOR_CONFUSED))) {
                     if (!(object->flags14 & ACTOR_CHARGED)) {
                         if (*(s16 *)&object->turn_fraction + ((object->turn_speed * g_dungeon_status.turn_scale) >> 8) < 0x100) {
-                            return -1;
+                            return STEP_OCCUPIED;
                         }
                     } else {
-                        return -1;
+                        return STEP_OCCUPIED;
                     }
                 } else {
-                    return -1;
+                    return STEP_OCCUPIED;
                 }
             } else {
-                return -1;
+                return STEP_OCCUPIED;
             }
         }
     } else {
@@ -637,19 +637,19 @@ s16 classify_adjacent_tile_height(u32 direction_bits, ObjectPosition *position, 
     }
 
     if (target_height < TERRAIN_NO_FLOOR) {
-        level_result = 1;
+        level_result = STEP_LEVEL;
         if (target_height == saved_height) {
             return level_result;
         }
         if (saved_height < target_height) {
-            if ((target_height - saved_height) >= 0x41) {
-                return 4;
+            if ((target_height - saved_height) > 2 * HEIGHT_STEP) {
+                return STEP_DROP;
             }
-            return 2;
+            return STEP_DOWN;
         }
-        return 3;
+        return STEP_UP;
     }
-    return -2;
+    return STEP_BLOCKED;
 }
 
 typedef unsigned long uptr;

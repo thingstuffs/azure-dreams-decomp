@@ -54,7 +54,7 @@ void audio_reset_sequence_tracks_and_channels(void) {
             audio_voice_records[entry_index].tremolo_target_depth = 0;
             audio_voice_records[entry_index].tremolo_offset = 0;
             audio_voice_records[entry_index].last_pitch_bend = 0x40;
-            audio_voice_records[entry_index].unk_74 = 0x40;
+            audio_voice_records[entry_index].pitch_bend = 0x40;
             entry_flags = audio_voice_masks[entry_index];
             sound_reset_indexed_voice_envelope(entry_index);
             combined_flags |= entry_flags;
@@ -65,8 +65,8 @@ void audio_reset_sequence_tracks_and_channels(void) {
     for (entry_index = 0; entry_index < 0x10; entry_index++) {
         audio_channel_controls[entry_index].volume = 0x7F;
         audio_channel_controls[entry_index].pan = 0x40;
-        audio_channel_controls[entry_index].f18 = 0;
-        audio_channel_controls[entry_index].f1C = 0x40;
+        audio_channel_controls[entry_index].sustain_hold = 0;
+        audio_channel_controls[entry_index].pitch_bend = 0x40;
         audio_channel_controls[entry_index].expression = 0x7F;
         audio_channel_controls[entry_index].f20 = 0x7F;
         audio_channel_controls[entry_index].f24 = 0x7F;
@@ -76,21 +76,21 @@ void audio_reset_sequence_tracks_and_channels(void) {
         audio_channel_controls[entry_index].vibrato_limit = 0;
         audio_channel_controls[entry_index].vibrato_mode = 0;
         audio_channel_controls[entry_index].f94 = 0;
-        audio_channel_controls[entry_index].f30 = 0;
-        audio_channel_controls[entry_index].f60 = 0;
-        audio_channel_controls[entry_index].f5F = 0;
-        audio_channel_controls[entry_index].f61 = 0;
-        audio_channel_controls[entry_index].f64 = 0;
-        audio_channel_controls[entry_index].f68 = 0;
-        audio_channel_controls[entry_index].f7B = 0;
-        audio_channel_controls[entry_index].f7A = 0;
-        audio_channel_controls[entry_index].f7C = 0;
-        audio_channel_controls[entry_index].f80 = 0;
-        audio_channel_controls[entry_index].f84 = 0;
-        audio_channel_controls[entry_index].f28 = 0;
+        audio_channel_controls[entry_index].reverb = 0;
+        audio_channel_controls[entry_index].note_vibrato_phase = 0;
+        audio_channel_controls[entry_index].note_vibrato_delay_ticks = 0;
+        audio_channel_controls[entry_index].note_vibrato_ramp_ticks = 0;
+        audio_channel_controls[entry_index].note_vibrato_depth = 0;
+        audio_channel_controls[entry_index].note_vibrato_target_depth = 0;
+        audio_channel_controls[entry_index].tremolo_phase = 0;
+        audio_channel_controls[entry_index].tremolo_delay_ticks = 0;
+        audio_channel_controls[entry_index].tremolo_ramp_ticks = 0;
+        audio_channel_controls[entry_index].tremolo_depth = 0;
+        audio_channel_controls[entry_index].tremolo_target_depth = 0;
+        audio_channel_controls[entry_index].start_at_plain_pitch = 0;
         audio_channel_controls[entry_index].volume_squaring = 0;
         audio_channel_controls[entry_index].portamento_time = 0;
-        audio_channel_controls[entry_index].f98 = 0;
+        audio_channel_controls[entry_index].mono = 0;
     }
 
     SpuSetKey(0, combined_flags);

@@ -4,22 +4,22 @@
 #include "frontend/card/server_imports.h"
 
 
-/* Returns 1 through 4 for the first signaled card software event, or 0 if none is signaled. */
+/* Returns which of the software events of a card has come, enum CardEvent. */
 s32 card_devkit_poll_first_software_event(void) {
     s32 result;
 
-    result = 0;
+    result = CARD_EVENT_NONE;
     if (TestEvent_8007C9C8(dev_card_sw_done_event) != 0) {
-        result = 1;
+        result = CARD_EVENT_DONE;
     } else {
         if (TestEvent_8007C9C8(dev_card_sw_error_event) != 0) {
-            result = 2;
+            result = CARD_EVENT_ERROR;
         } else {
             if (TestEvent_8007C9C8(dev_card_sw_timeout_event) != 0) {
-                result = 3;
+                result = CARD_EVENT_TIMEOUT;
             } else {
                 if (TestEvent_8007C9C8(dev_card_sw_new_event) != 0) {
-                    result = 4;
+                    result = CARD_EVENT_NEW;
                 }
             }
         }

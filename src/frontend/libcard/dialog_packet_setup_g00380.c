@@ -3,7 +3,7 @@
 #include "frontend/libcard.h"
 
 /* Initializes four pairs of records from the value table and returns the buffer end. */
-void *card_boot_build_paired_dialog_packets(ColorCommand *buffer, CardMessageDialogBody *unused)
+void *card_boot_build_paired_dialog_packets(CommandSlot *buffer, CardMessageDialogBody *unused)
 {
     u8 values[4];
     s32 value_index;
@@ -13,7 +13,7 @@ void *card_boot_build_paired_dialog_packets(ColorCommand *buffer, CardMessageDia
     s32 line_color;
     s32 second_width;
     s32 second_height;
-    ColorCommand *record;
+    CommandSlot *record;
     u8 *value;
 
     record = buffer;
@@ -21,27 +21,27 @@ void *card_boot_build_paired_dialog_packets(ColorCommand *buffer, CardMessageDia
     value_index = 0;
     first_width = 5;
     first_height = first_width;
-    kind = 0x48;
+    kind = GPU_LINE_F3;
     line_color = 0x104058;
     second_width = 6;
     second_height = second_width;
     for (; value_index < 4; value_index++) {
-        record->width = first_width;
-        record->height = first_height;
-        record->code = kind;
-        record->color = line_color;
+        record->color.width = first_width;
+        record->color.height = first_height;
+        record->color.code = kind;
+        record->color.color = line_color;
         value = &values[value_index];
-        record->flags = *value;
+        record->color.flags = *value;
         record++;
 
-        record->width = second_width;
-        record->height = second_height;
-        record->code = kind;
-        record->color = line_color;
-        record->flags = *value;
+        record->color.width = second_width;
+        record->color.height = second_height;
+        record->color.code = kind;
+        record->color.color = line_color;
+        record->color.flags = *value;
         record++;
     }
-    record[-2].flags |= 0x80;
+    record[-2].color.flags |= DISPLAY_LAST;
     return record;
 }
 

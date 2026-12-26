@@ -24,7 +24,7 @@ void finish_load_slot_check(CardDevLoadSlotScreen *screen)
     } else {
         card_info_set_value_and_refresh(screen->information, screen->selection);
         card_dev_refresh_slot_window_display(screen->windows[screen->selection]);
-        if (dungeon_save_marker_word != 0) {
+        if (CARD_DEV_SAVE_WORK->dungeon_save_marker != 0) {
             state_base->update_callback = card_dev_start_default_screen;
         } else {
             state_base->update_callback = handle_menu_selection_input;

@@ -21,7 +21,9 @@
 #include "slus.h"
 #include "dungeon/actor/ability_eligibility.h"
 #include "dungeon/effect/motion/target.h"
+#include "shared/actor_property_flags.h"
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "shared/spell_ids.h"
 
 
 /* SpellEffectHeader.phase of the paralysis spell that flies ahead of the caster. */
@@ -37,7 +39,7 @@ enum AimedParalysisPhase {
 
 /* Moves a particle effect to a directional target, animates its impact, and attempts the target status
    effect. */
-void update_aimed_paralysis_spell(DirectionalEffectWork *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_lobind_spell(DirectionalEffectWork *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 mode;
     ActorRecord *actor;
     SpriteFrameState *actor_data;
@@ -135,14 +137,14 @@ void update_aimed_paralysis_spell(DirectionalEffectWork *effect, ObjectPosition 
         void *target;
         s32 delta_x;
         s32 abs_y;
-        if ((*effect->spell.context & 0x80) != 0) {
+        if ((*effect->spell.context & ACTION_SPELL_RELEASED) != 0) {
 
             if (resolve_record_orientation_or_fallback(actor_header->sprite->source, actor_header->sprite, &offset, 0) == 0) {
                 offset.vx = offset.vy = 0;
                 offset.vz = (actor_data->flags & SPRITE_OFFSCREEN) ? -48 : 0;
             }
             target = scan_actor_along_heading(actor, actor_data->tile_x, actor_data->tile_y, actor->facing,
-                                   get_spell_range(36));
+                                   get_spell_range(SPELL_LOBIND));
             actor->target = target;
             if (target == 0) {
                 actor->target_tile_x = actor_data->tile_x;
@@ -269,7 +271,7 @@ void update_aimed_paralysis_spell(DirectionalEffectWork *effect, ObjectPosition 
 
     case AIMED_PARALYSIS_HIT:
         select_target_sprite_scale(actor->target, effect->ticks_left);
-        if (effect->ticks_left == 6 && try_trigger_target_record_effect(actor->target, 4, actor) == 0 &&
+        if (effect->ticks_left == 6 && try_trigger_target_record_effect(actor->target, ACTOR_ELEMENT_WIND, actor) == 0 &&
             actor->target != 0) {
             try_apply_paralysis_effect(actor->target, current_spell_effect_variant == 255 ? 255 : 16, 4);
         }
@@ -283,8 +285,8 @@ void update_aimed_paralysis_spell(DirectionalEffectWork *effect, ObjectPosition 
     {
         s32 effect_flags;
         effect_flags = effect->child_flags;
-        if ((effect_flags & 0x8000) != 0) {
-            effect->child_flags = effect_flags & ~0x8000;
+        if ((effect_flags & SPELL_PART_ALIVE) != 0) {
+            effect->child_flags = effect_flags & ~SPELL_PART_ALIVE;
             return;
         } else {
             effect->ticks_left = 10;

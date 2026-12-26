@@ -1,3 +1,4 @@
+#include "shared/actor_status_ids.h"
 #include "dungeon/actor/movement_path_g00371.h"
 #include "common.h"
 #include "dungeon/actor.h"
@@ -38,7 +39,7 @@ void *reset_actor_animation_state(ActorRecord *body)
         return body;
     } else {
         if (body->species == MONSTER_TYRANT) {
-            clear_slots_of_type(body, 0x1A);
+            clear_slots_of_type(body, STATUS_GO_WILD);
         }
 
         if ((body->species == MONSTER_PULUNPA) &&
@@ -52,7 +53,7 @@ void *reset_actor_animation_state(ActorRecord *body)
 
         object->tail.scratch.common.unk_AC.address = parent->update_callback;
         parent->update_callback = update_actor_movement_and_contact;
-        *(u32 *)&parent->update_callback &= 0x7FFFFFFF;
+        *(u32 *)&parent->update_callback &= ~NODE_CALLBACK_RUNS;
         object->tail.scratch.common.unk_A8 = body->species;
         body->species = MONSTER_FROG;
         object->action_id = ACTOR_STATE_NONE;

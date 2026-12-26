@@ -1,6 +1,7 @@
 #include "common.h"
 #include "dungeon/monster/direction_offset.h"
 #include "engine/graphics/sprite_packet.h"
+#include "shared/dungeon_effect_views.h"
 #include "shared/dungeon_floor.h"
 #include "shared/entity.h"
 #include "shared/gpu_packets.h"
@@ -43,7 +44,7 @@ struct ObjectPosition;
 #include "shared/slus_callbacks.h"
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
-void (*const dungeon_1894800_entry)(TargetParticleStatusSpellBody *, ObjectPosition *, SpriteFrameState *) = update_animated_effect_sprite;
+void (*const dungeon_1894800_entry)(TargetParticleStatusSpellBody *, ObjectPosition *, SpriteFrameState *) = update_dewall_spell;
 
 
 
@@ -53,7 +54,7 @@ void apply_water_protect_status(ActorRecord *entity, s32 direction, ActorRecord 
     void *message_start;
     void *message_end;
 
-    if (try_trigger_target_record_effect(entity, 2, caster) == 0) {
+    if (try_trigger_target_record_effect(entity, ACTOR_ELEMENT_WATER, caster) == 0) {
         /*
          * BUG: set_or_clear_actor_status_slot returns a slot index (0..3), or -1 on
          * failure. Testing it as nonzero misreports slot 0 as failure and -1 as success.
@@ -80,7 +81,6 @@ void apply_water_protect_status(ActorRecord *entity, s32 direction, ActorRecord 
 }
 
 
-typedef void (*Callback)(void *, void *, void *, void *);
 
 /* Projects a textured quad and queues it for drawing, or invokes its texture callback. */
 void project_textured_quad_or_callback(RotatingEffectQuadBody *quad, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
@@ -89,7 +89,7 @@ void project_textured_quad_or_callback(RotatingEffectQuadBody *quad, ObjectPosit
     SpriteQuadPacket *packet;
     u32 tex_attr;
     SpritePartCommand *texture;
-    Callback callback;
+    SpritePartCallback callback;
     s32 depth_index;
     s32 tex_adjust;
     u8 tex_flags;
@@ -106,7 +106,7 @@ void project_textured_quad_or_callback(RotatingEffectQuadBody *quad, ObjectPosit
     sprite->flags |= SPRITE_OFFSCREEN;
     PushMatrix();
 
-    scratch->scale.vx = scratch->scale.vy = scratch->scale.vz = 0x2000;
+    scratch->scale.vx = scratch->scale.vy = scratch->scale.vz = ONE * 2;
     scratch->angles.vx = sprite->angle_x;
     scratch->angles.vz = sprite->angle_z;
     scratch->angles.vy = sprite->angle_y;
@@ -120,7 +120,7 @@ void project_textured_quad_or_callback(RotatingEffectQuadBody *quad, ObjectPosit
     texture = sprite->source;
     scratch->render_flags = sprite->flags;
 
-    if (!(texture->flags & 0x20)) {
+    if (!(texture->flags & SPRITE_PART_CALLBACK)) {
         scratch->uv_u_start = texture->data.texture.u0;
         scratch->uv_v_start = texture->data.texture.v0;
         scratch->uv_u_extent = texture->data.texture.width;
@@ -146,15 +146,15 @@ void project_textured_quad_or_callback(RotatingEffectQuadBody *quad, ObjectPosit
                               &scratch->depth_cue, &scratch->gte_flag) - depth_bias - 6;
         scratch->ot_index = depth_index;
 
-        if ((u32)depth_index < 0x1E0) {
+        if ((u32)depth_index < GPU_ORDER_DEPTH_COUNT) {
             if (
                 SPRITE_ON_SCREEN(packet->x0, packet->y0) |
                 SPRITE_ON_SCREEN(packet->x1, packet->y1) |
                 SPRITE_ON_SCREEN(packet->x2, packet->y2) |
                 SPRITE_ON_SCREEN(packet->x3, packet->y3)
                 ) {
-                setlen(packet, 9);
-                packet->color.c.code = 0x2C;
+                setlen(packet, GPU_POLY_FT4_LENGTH);
+                packet->color.c.code = GPU_POLY_FT4;
                 sprite->flags &= ~SPRITE_OFFSCREEN;
 
                 scratch->uv_u_extent += scratch->uv_u_start;
@@ -170,7 +170,7 @@ void project_textured_quad_or_callback(RotatingEffectQuadBody *quad, ObjectPosit
 
                 tex_adjust = sprite->clut;
                 if (tex_adjust) {
-                    if (scratch->render_flags & 0x100) {
+                    if (scratch->render_flags & SPRITE_OWN_CLUT) {
                         packet->tex0.halves.attr = tex_adjust;
                     } else {
                         tex_attr = tex_adjust + texture->clut;
@@ -188,7 +188,7 @@ void project_textured_quad_or_callback(RotatingEffectQuadBody *quad, ObjectPosit
                 tex_adjust = sprite->tpage_abr;
                 if (tex_adjust) {
                     packet->tex1.halves.attr = tex_adjust +
-                                   (texture->tpage & 0xFF9F);
+                                   (texture->tpage & ~BLEND_MASK);
                 } else {
                     packet->tex1.halves.attr = texture->tpage;
                 }
@@ -209,9 +209,9 @@ void project_textured_quad_or_callback(RotatingEffectQuadBody *quad, ObjectPosit
 
                 tex_flags = texture->code;
                 sprite->color.c.code = tex_flags;
-                if (scratch->render_flags & 8) {
-                    sprite->color.c.code = (scratch->render_flags & 4) ?
-                        (tex_flags | 2) : (tex_flags & 0xFD);
+                if (scratch->render_flags & SPRITE_SET_SEMI_TRANS) {
+                    sprite->color.c.code = (scratch->render_flags & SPRITE_SEMI_TRANS) ?
+                        (tex_flags | GPU_CODE_SEMI_TRANS) : (tex_flags & ~GPU_CODE_SEMI_TRANS);
                 }
 
                 packet->color.word = sprite->color.word;
@@ -219,7 +219,7 @@ void project_textured_quad_or_callback(RotatingEffectQuadBody *quad, ObjectPosit
             }
         }
     } else {
-        callback = (Callback)texture->data.callback;
+        callback = texture->data.callback;
         if (callback != 0) {
             callback(quad, position, sprite, texture);
         }
@@ -292,7 +292,7 @@ void draw_textured_sphere_mesh(TexturedSparkSphereBody *mesh, ObjectPosition *po
     scratch->local_matrix.t[2] = position->z.w.i;
     sprite->flags |= SPRITE_OFFSCREEN;
     PushMatrix();
-    scratch->scale.vx = scratch->scale.vy = scratch->scale.vz = 0x2000;
+    scratch->scale.vx = scratch->scale.vy = scratch->scale.vz = ONE * 2;
     scratch->angles.vx = sprite->angle_x;
     scratch->angles.vz = sprite->angle_z;
     scratch->angles.vy = sprite->angle_y;
@@ -357,7 +357,7 @@ void draw_textured_sphere_mesh(TexturedSparkSphereBody *mesh, ObjectPosition *po
                     &scratch->vertices[3], (s32 *)&quad->x0, (s32 *)&quad->x1, (s32 *)&quad->x2, (s32 *)&quad->x3,
                     &scratch->depth_cue, (scratch->vertices[3].vz = last_vertex_z, &scratch->gte_flag)) - (s16)depth_bias) - 6;
                 scratch->ot_index = depth_index;
-                if ((u32)depth_index < 0x1E0U) {
+                if ((u32)depth_index < GPU_ORDER_DEPTH_LIMIT) {
                     corner_0_visible = 0;
                     if ((u32)(((u16)quad->x0 + 0x20) & 0xFFFF) < 0x181U) {
                         screen_y = (u16)quad->y0 + 0x20;
@@ -404,7 +404,7 @@ void draw_textured_sphere_mesh(TexturedSparkSphereBody *mesh, ObjectPosition *po
                         scratch->uv_v_extent = scratch->uv_v_extent << 8;
                         clut_override = sprite->clut;
                         if (clut_override != 0) {
-                            if (scratch->render_flags & 0x100) {
+                            if (scratch->render_flags & SPRITE_OWN_CLUT) {
                                 quad->clut = clut_override;
                             } else {
                                 clut = clut_override + texture->clut;
@@ -420,7 +420,7 @@ void draw_textured_sphere_mesh(TexturedSparkSphereBody *mesh, ObjectPosition *po
                         *(u16 *)&quad->u1 = scratch->uv_v_start + scratch->uv_u_extent;
                         tpage_override = sprite->tpage_abr;
                         if (tpage_override != 0) {
-                            tpage = tpage_override + (texture->tpage & 0xFF9F);
+                            tpage = tpage_override + (texture->tpage & ~BLEND_MASK);
                         } else {
                             tpage = texture->tpage;
                         }
@@ -440,12 +440,12 @@ void draw_textured_sphere_mesh(TexturedSparkSphereBody *mesh, ObjectPosition *po
                         texture_flags = texture->code;
                         sprite->color.c.code = texture_flags;
                         material_flags = scratch->render_flags;
-                        if (material_flags & 8) {
-                            if (material_flags & 4) {
-                                draw_flags = texture_flags | 2;
+                        if (material_flags & SPRITE_SET_SEMI_TRANS) {
+                            if (material_flags & SPRITE_SEMI_TRANS) {
+                                draw_flags = texture_flags | GPU_CODE_SEMI_TRANS;
                                 sprite->color.c.code = draw_flags;
                             } else {
-                                draw_flags = texture_flags & 0xFD;
+                                draw_flags = texture_flags & ~GPU_CODE_SEMI_TRANS;
                                 sprite->color.c.code = draw_flags;
                             }
                         }
@@ -491,7 +491,7 @@ s32 project_colored_point(TerrainSeekingPointBody *render_data, ObjectPosition *
     GpuContext **context_slot;
     SpriteQuadScratch *scratch;
     GpuContext *context;
-    ProjectedPointPacket *point_packet;
+    PointPacket *point_packet;
     DR_MODE *mode_packet;
     ObjectNodeHeader *next_node;
     u8 blue;
@@ -512,7 +512,7 @@ s32 project_colored_point(TerrainSeekingPointBody *render_data, ObjectPosition *
         depth_index = RotTransPers(&scratch->position, &point_packet->xy, &scratch->depth_cue,
                                    &scratch->gte_flag);
         scratch->sort_depth = depth_index;
-        if (depth_index < 0x1E0U) {
+        if (depth_index < GPU_ORDER_DEPTH_LIMIT) {
 
             point_packet->color.word = render_data->color;
             point_packet->color.c.r = ((point_packet->color.c.r * render_data->intensity) /
@@ -521,15 +521,15 @@ s32 project_colored_point(TerrainSeekingPointBody *render_data, ObjectPosition *
                                       render_data->divisor);
             blue = (point_packet->color.c.b * render_data->intensity) /
                         render_data->divisor;
-            setlen(point_packet, 2);
-            point_packet->color.c.code = 0x6A;
+            setlen(point_packet, GPU_TILE_1_LENGTH);
+            point_packet->color.c.code = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
             point_packet->color.c.b = blue;
 
             addPrim(&scratch->ordering_table[scratch->sort_depth], point_packet);
 
             mode_packet = scratch->packet_cursor;
             scratch->packet_cursor = mode_packet + 1;
-            SetDrawMode(mode_packet, 0, 0, GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
+            SetDrawMode(mode_packet, 0, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, 0);
 
             addPrim(&scratch->ordering_table[scratch->sort_depth], mode_packet);
         }
@@ -800,7 +800,7 @@ void update_effect_quad_and_completion(RotatingEffectQuadBody *effect, ObjectPos
 const EffectDirectionOffsets textured_quad_octant_offsets = {{ {8, 0}, {8, 8}, {0, 8}, {-8, 8}, {-8, 0}, {-8, -8}, {0, -8}, {8, -8} }};
 
 /* Moves an effect toward its target, emits particles, changes target colors, and applies a timed status. */
-void update_animated_effect_sprite(TargetParticleStatusSpellBody *effect, ObjectPosition *motion, SpriteFrameState *sprite)
+void update_dewall_spell(TargetParticleStatusSpellBody *effect, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     SVECTOR delta;
     EffectDirectionOffsets copy;
@@ -864,7 +864,7 @@ L0_adjust_z:
                                        /* This separate branch for z is written this way to match the original. */
             motion->z.w.i = z_value - 0x40;
         }
-        if (!(*effect->spell.context & 0x80U)) {
+        if (!(*effect->spell.context & ACTION_SPELL_RELEASED)) {
             return;
         }
         if (!(effect->render_flags & 4U)) {

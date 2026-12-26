@@ -93,8 +93,8 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, ObjectPosition *p
                 glow = &glow_texture_ellipse_parameters;
                 glow_color = glow->x2;
                 color_step = (0x14 - glow_color) / effect->stage_ticks;
-                draw_params.words[0] = 0x01000340;
-                draw_params.words[1] = 0x00200020;
+                draw_params.words[0] = RECT_WORD(0x340, 0x100);
+                draw_params.words[1] = RECT_WORD(0x20, 0x20);
                 glow_color += color_step;
                 glow->x2 = glow_color;
                 glow->y2 = glow_color;
@@ -134,8 +134,8 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, ObjectPosition *p
                 glow_color = glow->x2;
                 color_step = (0x10 - glow_color) /
                     effect->stage_ticks;
-                draw_params.words[0] = 0x01000340;
-                draw_params.words[1] = 0x00200020;
+                draw_params.words[0] = RECT_WORD(0x340, 0x100);
+                draw_params.words[1] = RECT_WORD(0x20, 0x20);
                 glow_color += color_step;
                 glow->x2 = glow_color;
                 glow->y2 = glow_color;

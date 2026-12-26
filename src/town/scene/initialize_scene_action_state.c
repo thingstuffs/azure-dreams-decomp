@@ -9,7 +9,7 @@
 #include "town/data.h"
 
 /* Initializes the object and selects follow-up actions from status checks. */
-s32 initialize_scene_action_state(TownObjectSet *set, s32 value) {
+s32 initialize_scene_action_state(SceneObjectSet *set, s32 value) {
     s32 status;
 
     store_scene_value_pair(set, value);

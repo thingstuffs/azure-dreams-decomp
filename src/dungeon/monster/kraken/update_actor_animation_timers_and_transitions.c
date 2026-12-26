@@ -164,5 +164,5 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
         return;
     }
     actor->flags1C &= ~ACTOR_ASLEEP;
-    entity->action_callback.address = update_actor_animation_and_dispatch;
+    entity->action_callback.handler = update_actor_animation_and_dispatch;
 }

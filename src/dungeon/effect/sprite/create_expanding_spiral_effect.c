@@ -39,7 +39,7 @@ ObjectNodeHeader *create_expanding_spiral_effect(SpiralEffectController *owner, 
         sprite = effect->sprite;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         select_record_entry_and_value(sprite, ribbon_sprite_entries, 0);
-        sprite->scale_x = sprite->scale_y = 0x1800;
+        sprite->scale_x = sprite->scale_y = ONE * 3 / 2;
         sprite->clut = CLUT_ID(176, 504);
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->tpage_abr |= BLEND_ADD;

@@ -45,7 +45,7 @@ void card_boot_update_card_chooser_input(CardChooserBody *menu)
             SD_Call(AUDIO_CANCEL);
             card_boot_destroy_card_chooser(NODE_HEADER(menu));
             card_boot_close_events_and_resume_timer();
-            if (scene_mode_code == 3) {
+            if (scene_mode_code == SCENE_TITLE) {
                 request_scene_dispatch_state(3);
             } else {
                 create_deferred_resource_transition_task(0, 0, 0, 0);
@@ -58,7 +58,7 @@ void card_boot_update_card_chooser_input(CardChooserBody *menu)
         } else if (button_flags & PAD_CROSS) {
             SD_Call(AUDIO_MENU_CONFIRM);
             card_boot_select_channel_mode(menu->selected_channel);
-            menu->unk_34 = 0;
+            menu->status_callback_index = 0;
             NODE_HEADER(menu)->update_callback = card_boot_poll_card_chooser_status;
             return;
         } else if (buttons & (PAD_RIGHT | PAD_LEFT)) {

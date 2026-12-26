@@ -1,13 +1,14 @@
+#include "shared/town_person_ids.h"
 #include "common.h"
 #include "town/person.h"
 #include "town/scene.h"
 
 
-/* Registers the object in scene slot 13 using the four local setup tables. */
+/* Registers the object as TOWN_PERSON_CHERRL using the four local setup tables. */
 #include "town/scene/object_slots.h"
 #include "town/person/object.h"
 
-void initialize_scene_slot_13(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite)
+void init_cherrl_pool_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite)
 {
-    register_object_slot_with_tables(object, 13, town_slot_13_state_handlers, town_slot_13_indexed_handlers, town_slot_13_animation_tables, town_slot_13_descriptor);
+    register_object_slot_with_tables(object, TOWN_PERSON_CHERRL, town_slot_13_state_handlers, town_slot_13_indexed_handlers, town_slot_13_animation_tables, town_slot_13_descriptor);
 }

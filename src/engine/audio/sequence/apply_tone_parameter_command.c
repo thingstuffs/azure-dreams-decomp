@@ -15,73 +15,73 @@ void apply_tone_parameter_command(AudioChannelControl *command) {
 
     cell = audio_get_current_bank_tone_record(command, command->tone_parameter & 0xF);
     switch (command->tone_operation) {
-    case 1:
+    case TONE_SET_MODE:
         cell->mode = command->tone_value;
         break;
-    case 2:
+    case TONE_SET_LOWEST_NOTE:
         cell->min = command->tone_value;
         break;
-    case 3:
+    case TONE_SET_HIGHEST_NOTE:
         cell->max = command->tone_value;
         break;
-    case 4:
+    case TONE_SET_ATTACK_LINEAR:
         cell->adsr1 = (cell->adsr1 & 0xFF) | ((0x7F - command->tone_value) << 8);
         break;
-    case 5:
+    case TONE_SET_ATTACK_EXPONENTIAL:
         cell->adsr1 = (cell->adsr1 & 0xFF) | ((0x7F - command->tone_value) << 8) | 0x8000;
         break;
-    case 6:
+    case TONE_SET_DECAY:
         cell->adsr1 = (cell->adsr1 & 0xFF0F) | ((command->tone_value << 1) & 0xF0);
         break;
-    case 7:
+    case TONE_SET_SUSTAIN_LEVEL:
         cell->adsr1 = (cell->adsr1 & 0xFFF0) | (command->tone_value >> 3);
         break;
-    case 8:
+    case TONE_SET_SUSTAIN_LINEAR:
         cell->adsr2 = (cell->adsr2 & 0x603F) | ((0x7F - command->tone_value) << 6);
         break;
-    case 9:
+    case TONE_SET_SUSTAIN_EXPONENTIAL:
         cell->adsr2 = (cell->adsr2 & 0x603F) | ((0x7F - command->tone_value) << 6) | 0x8000;
         break;
-    case 10:
+    case TONE_SET_RELEASE_LINEAR:
         cell->adsr2 = (cell->adsr2 & 0xFFC0) | ((0x7F - command->tone_value) >> 3);
         break;
-    case 11:
+    case TONE_SET_RELEASE_EXPONENTIAL:
         cell->adsr2 = ((cell->adsr2 & 0xFFC0) | ((0x7F - command->tone_value) >> 3)) | 0x20;
         break;
-    case 12:
+    case TONE_SET_SUSTAIN_DIRECTION:
         if (command->tone_value < 0x41) {
             cell->adsr2 |= 0x4000;
         } else {
             cell->adsr2 &= 0xBFFF;
         }
         break;
-    case 15:
-        if (SpuGetReverb() == 1) {
-            SpuSetReverb(0);
+    case TONE_SET_REVERB_TYPE:
+        if (SpuGetReverb() == SPU_ON) {
+            SpuSetReverb(SPU_OFF);
         }
         if (command->tone_value != 0) {
-            attributes.mask = 1;
+            attributes.mask = SPU_REV_MODE;
             attributes.mode = command->tone_value;
             sound_ram_reserve_mode[0] = command->tone_value;
             SpuSetReverbModeParam(&attributes);
-            SpuSetReverb(1);
+            SpuSetReverb(SPU_ON);
         }
         break;
-    case 16:
-        attributes.mask = 6;
+    case TONE_SET_REVERB_DEPTH:
+        attributes.mask = SPU_REV_DEPTHL | SPU_REV_DEPTHR;
         attributes.depth.left = command->tone_value << 8;
         attributes.depth.right = command->tone_value << 8;
         SpuSetReverbModeParam(&attributes);
-        SpuSetReverb(1);
+        SpuSetReverb(SPU_ON);
         break;
-    case 17:
-        attributes.mask = 0x10;
+    case TONE_SET_ECHO_FEEDBACK:
+        attributes.mask = SPU_REV_FEEDBACK;
         attributes.feedback = command->tone_value;
         SpuSetReverbModeParam(&attributes);
         break;
-    case 18:
-    case 19:
-        attributes.mask = 8;
+    case TONE_SET_ECHO_DELAY:
+    case TONE_SET_DELAY_DELAY:
+        attributes.mask = SPU_REV_DELAYTIME;
         attributes.delay = command->tone_value;
         SpuSetReverbModeParam(&attributes);
         break;

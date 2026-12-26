@@ -75,7 +75,7 @@ s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *item, s16 action, stru
                             message_end = append_entity_display_text(object, message_start);
                             message_end = expand_text_control_codes(magic_ball_effect_lead_text, message_end);
                             message_end = expand_text_control_codes(
-                                item_action_definitions[object->abilities[scan_slot].id].normal_name, message_end);
+                                spell_definitions[object->abilities[scan_slot].id].normal_name, message_end);
                             message_end = expand_text_control_codes(magic_ball_effect_suffix_text, message_end);
                             clear_byte_and_advance(message_end);
                             display_text_with_fullwidth_adjustment(message_start);
@@ -86,7 +86,7 @@ s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *item, s16 action, stru
                 clear_item_slot(item);
             }
         } else {
-            if (feed_actor_restore_mp(object, entity_action_selectors[object->species] & 3, 0) == 0) {
+            if (feed_actor_restore_mp(object, entity_action_selectors[object->species] & FEED_GAIN_MASK, 0) == 0) {
                 place_actor_item(object, item);
                 return 1;
             }

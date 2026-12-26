@@ -57,9 +57,9 @@ s32 draw_four_shaded_quads(OffsetColorEffectBody *effect, ObjectPosition *positi
         packet = render_ctx->packetCursor;
         render_ctx->packetCursor = packet + 1;
 
-        setlen(packet, 0x0C);
-        packet->code = 0x3E;
-        packet->tpage = GetTPage(0, 1, 0x280, 0x100);
+        setlen(packet, GPU_POLY_GT4_LENGTH);
+        packet->code = GPU_POLY_GT4 | GPU_CODE_SEMI_TRANS;
+        packet->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x280, 0x100);
         packet->clut = effect->clut;
         packet->u0 = 0;
         packet->v0 = texture_v;
@@ -166,17 +166,17 @@ s32 draw_four_shaded_quads(OffsetColorEffectBody *effect, ObjectPosition *positi
         packet->x3 = scratch->screen[3].parts.x;
         packet->y3 = scratch->screen[3].parts.y;
 
-        if (scratch->ot_index < 0x1E0U) {
+        if (scratch->ot_index < GPU_ORDER_DEPTH_LIMIT) {
             full_window.x = full_window.y = 0;
             full_ctx = render_state->draw_buffer;
             full_window.h = 0xFF;
             full_window.w = 0xFF;
             draw_mode = full_ctx->packetCursor;
             full_ctx->packetCursor = draw_mode + 1;
-            SetDrawMode(draw_mode, 0, 0, GetTPage(0, 1, 0x280, 0x100), &full_window);
-            page_depth = 0;
+            SetDrawMode(draw_mode, 0, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x280, 0x100), &full_window);
+            page_depth = TEXTURE_4BIT;
 
-            page_blend = 1;
+            page_blend = BLEND_RATE_ADD;
 
             addPrim(&scratch->ordering_table[scratch->ot_index], draw_mode);
             addPrim(&scratch->ordering_table[scratch->ot_index], packet);

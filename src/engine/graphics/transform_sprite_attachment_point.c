@@ -7,7 +7,7 @@
 #include "shared/sprite_part_command.h"
 
 /* Transforms a flipped point using local scale, rotation, and offsets, then adjusts for view angles. */
-void transform_sprite_attachment_point(SpriteFrameState *sprite, SpriteAttachmentEntry *point, SVECTOR *result)
+void transform_sprite_attachment_point(SpriteFrameState *sprite, SpritePartCommand *point, SVECTOR *result)
 {
     GameWork *render_state;
     SpriteQuadScratch *scratch;

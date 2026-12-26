@@ -9,27 +9,27 @@
 /* Handles active-object state transitions and dispatches the object's handler. */
 void update_window_state(WindowOverlayBody *overlay, ObjectPosition *position, SpriteFrameState *sprite, s32 child_state)
 {
-    WindowObjectBody *parent;
+    WindowNodeHead *parent;
     ObjectNodeHeader *node;
-    s32 unset = 0xFF;
+    s32 remove = WINDOW_PART_REMOVE;
 
-    if (overlay->active != 0) {
-        parent = overlay->parent;
-        child_state = parent->child_state[overlay->index];
+    if (overlay->head.active != 0) {
+        parent = overlay->head.parent;
+        child_state = parent->child_state[overlay->head.index];
 
-        if (child_state == unset) {
-            parent->finished[overlay->index] = 1;
-            clear_word(&overlay->draw.render.model->in_use);
-            unlink_owner_list_node(&overlay->owner_link);
+        if (child_state == remove) {
+            parent->finished[overlay->head.index] = 1;
+            clear_word(&overlay->head.draw.render.model->in_use);
+            unlink_owner_list_node(&overlay->head.owner_link);
             node = NODE_HEADER(overlay);
             unlink_node(node);
             unlink_active_node(node);
             return;
         }
 
-        if (child_state == 0xFE) {
-            overlay->cursor_state[WINDOW_ADVANCE_CURSOR] = unset;
-            overlay->cursor_state[WINDOW_CHOICE_CURSOR] = unset;
+        if (child_state == WINDOW_PART_CLOSE) {
+            overlay->head.child_state[WINDOW_ADVANCE_CURSOR] = remove;
+            overlay->head.child_state[WINDOW_CHOICE_CURSOR] = remove;
             overlay->handler = advance_cursor_extent;
         }
     }

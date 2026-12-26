@@ -107,6 +107,28 @@ typedef struct ItemMenuDisplayLinks {
     ItemMenuDisplayPosition *position;
 } ItemMenuDisplayLinks;
 
+/* Head of a list of menu rows that swings open: the town's item menu list and the dungeon's paged item menu begin with
+ * it, and init_item_menu_list_position sets where both start and how far they move. The list moves a quarter of the
+ * distance with each opening tick; the cursor goes from the previous to the selected row while the progress reaches the
+ * duration (the town's list sets both rows to the new one, so its cursor jumps). */
+typedef struct ItemMenuListMotion {
+    void (*callback)(); /* town: called with the list; dungeon: with the menu, its position and its display links */
+    s32 row_transition_duration;
+    s32 row_transition_progress;
+    s16 initial_x;
+    s16 initial_y;
+    s16 initial_depth;
+    u8 pad_12[2];
+    s16 distance_x;
+    s16 distance_y;
+    s16 distance_depth;
+    u8 pad_1A[2];
+    s32 selected_row;
+    s32 previous_row;
+    s32 opening_ticks;
+    s32 entry_count;
+} ItemMenuListMotion;
+
 /* Item-menu object: the payload of the node create_item_menu_child_object allocates. */
 typedef struct ItemMenuObject {
     /* 0x00 */ ItemMenuState *menu; /* owning menu's state (owner node + 0x20) */
@@ -124,7 +146,7 @@ typedef struct ItemMenuObject {
     /* 0x98 */ ItemMenuDisplayLinks links; /* node->sprite */
     /* 0xA4 */ ItemMenuPart *chain; /* head of the part draw chain */
     /* 0xA8 */ ItemMenuPart **parts; /* 40 part pointers */
-    /* 0xAC */ unsigned short *allocations[8]; /* null-terminated buffer list (release_null_terminated_entries): part table, part banks, position banks */
+    /* 0xAC */ void *allocations[8]; /* null-terminated buffer list (release_null_terminated_entries): part table, part banks, position banks */
 } ItemMenuObject;
 
 /* Node whose payload is an ItemMenuObject (create_item_menu_child_object). */

@@ -32,7 +32,7 @@ void update_actor_landing(ActorRecord *body, ObjectPosition *transform, SpriteFr
     switch (body->action_phase) {
     case ACTOR_HOP_TAKE_OFF:
         body->action_state_flags |= ACTION_NO_GRAVITY;
-        transform->velocity_z.v = -0x100000;
+        transform->velocity_z.v = WORLD_UNITS(-16);
         actor->flags1C &= ~ACTOR_GROUNDED;
         body->action_data.height = 0;
         body->action_phase++;
@@ -50,7 +50,7 @@ void update_actor_landing(ActorRecord *body, ObjectPosition *transform, SpriteFr
             transform->velocity_y.v = ((target_y - current_y)
                 << 0x10) / body->action_timer;
             body->action_data.height += transform->velocity_z.v;
-            transform->velocity_z.v += 0x48000;
+            transform->velocity_z.v += WORLD_UNITS(9) / 2;
         }
         body->height_offset.value += body->action_data.height;
         if (body->action_timer < 2) {

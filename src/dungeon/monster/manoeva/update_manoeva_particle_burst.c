@@ -27,5 +27,5 @@ void update_manoeva_particle_burst(ManoevaParticleBurstBody *effect, ObjectPosit
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
     motion->z.v += motion->velocity_z.v;
-    motion->velocity_z.v += 0x60000;
+    motion->velocity_z.v += WORLD_UNITS(6);
 }

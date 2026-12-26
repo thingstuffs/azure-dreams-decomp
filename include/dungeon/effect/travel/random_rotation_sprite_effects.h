@@ -70,5 +70,5 @@ void update_counted_sprite_effect(CountedSpriteEffectBody *body, ObjectPosition 
 void *create_counted_sprite_effect(LaunchedEffectBody *owner, ObjectPosition *source_motion);
 void animate_sprite_once_counting_owner_ticks(SpriteEffectWithDataBody *object_ref, ObjectPosition *unused_position, SpriteFrameState *sprite);
 ObjectNodeHeader *create_sprite_effect_with_data(LaunchedEffectBody *owner, ObjectPosition *source_motion);
-void advance_launched_effect(LaunchedEffectBody *body, ObjectPosition *motion, SpriteFrameState *part);
+void update_derock_spell(LaunchedEffectBody *body, ObjectPosition *motion, SpriteFrameState *part);
 #endif

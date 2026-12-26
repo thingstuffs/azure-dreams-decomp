@@ -32,7 +32,7 @@ void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, Spr
 void update_pulunpa_parent_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_pulunpa_behavior(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *creature);
 
-struct ActorRecord *spawn_pulunpa_in_slot_g(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_pulunpa(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 extern u8 pulunpa_move_direction_frames[];
 

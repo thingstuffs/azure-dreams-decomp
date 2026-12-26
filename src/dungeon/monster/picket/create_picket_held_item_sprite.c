@@ -41,7 +41,7 @@ void create_picket_held_item_sprite(ObjectPosition *origin, SpriteFrameState *ho
         transform->y.v = origin->y.v;
         coord_z = origin->z.v;
         transform->velocity_x.v = transform->velocity_y.v = 0;
-        transform->velocity_z.v = -0x120000;
+        transform->velocity_z.v = WORLD_UNITS(-18);
         transform->z.v = coord_z;
         register_node(init_object, project_sprite_chain);
         sprite->color.word = COLOR_NEUTRAL;

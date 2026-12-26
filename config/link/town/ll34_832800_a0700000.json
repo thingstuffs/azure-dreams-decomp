@@ -1,0 +1,325 @@
+{
+  "schema": "azure-clean.linklist.v0",
+  "image": "town/ll34_832800_a0700000",
+  "container": "town",
+  "foff": "0x832800",
+  "size": "0x5000",
+  "vma": "0xA0700000",
+  "evidence": "docs/evidence/town_prototypes_run7/diagnostic_views.json; linked base only; retail load/execution not established",
+  "load_evidence": {
+    "path": "ledger/instance_load_regions.jsonl",
+    "record_sha256": "4b88521d3cfc10225bb88fffc129bc827088f84694d9d3c47c5a54fff4ba9a47"
+  },
+  "entries": [
+    {
+      "row": "town/func_808B2988",
+      "tu": "src/town/devkit/propagate_devkit_page_flag_pair.c",
+      "home": "town/func_80874C08",
+      "foff": "0x832988",
+      "vma": "0xA0700188",
+      "size": 148,
+      "bindings": {
+        "0x80700BA4": "0xA0700F1C",
+        "0x80700BAC": "0xA0700F24"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
+    },
+    {
+      "row": "town/func_808B2A1C",
+      "home": "town/func_80874C9C",
+      "tu": "src/town/devkit/check_devkit_secondary_condition.c",
+      "foff": "0x832A1C",
+      "vma": "0xA070021C",
+      "size": 136,
+      "bindings": {
+        "0x80700bac": "0xa0700f24",
+        "0x807018ac": "0xa0700dc0",
+        "0x80700bb4": "0xa0700f2c"
+      },
+      "evidence": "Recorded in the production link map."
+    },
+    {
+      "row": "town/func_808B2AA4",
+      "tu": "src/town/devkit/clear_devkit_flag_for_index.c",
+      "home": "town/func_80874D24",
+      "foff": "0x832AA4",
+      "vma": "0xA07002A4",
+      "size": 48,
+      "bindings": {
+        "0x80700BB4": "0xA0700F2C"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
+    },
+    {
+      "row": "town/func_808B2AD4",
+      "tu": "src/town/devkit/set_devkit_flag_for_index.c",
+      "home": "town/func_80874D54",
+      "foff": "0x832AD4",
+      "vma": "0xA07002D4",
+      "size": 48,
+      "bindings": {
+        "0x80700BB4": "0xA0700F2C",
+        "0x80701808": "0xA0700D1C",
+        "0x80700D54": "0xA07002D4",
+        "0x80701510": "0xA0701510"
+      },
+      "evidence": "fresh current-home native object, all relocation fields evaluated and exact retail bytes; TU view gather: moved from town/ll34_832ad4_807002d4 (same load delta) so the merged file's members share one view"
+    },
+    {
+      "row": "town/func_808B2B04",
+      "tu": "src/town/devkit/find_devkit_callback_value_index.c",
+      "home": "town/func_80874D84",
+      "foff": "0x832B04",
+      "vma": "0xA0700304",
+      "size": 148,
+      "bindings": {
+        "0x80700BC4": "0xA0700100",
+        "0x80701984": "0xA0700F58"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields and the constant loads of the newer assembler."
+    },
+    {
+      "row": "town/func_808B2B98",
+      "home": "town/func_808B2B98",
+      "tu": "src/town/devkit/update_indexed_flag_and_selection.c",
+      "foff": "0x832B98",
+      "vma": "0xA0700398",
+      "size": 280,
+      "evidence": "Recorded in the production link map."
+    },
+    {
+      "row": "town/func_808B2CB0",
+      "home": "town/func_808B2CB0",
+      "tu": "src/town/devkit/set_slot_bit_when_allowed.c",
+      "foff": "0x832CB0",
+      "vma": "0xA07004B0",
+      "size": 192,
+      "evidence": "Recorded in the production link map."
+    },
+    {
+      "row": "town/func_808B2D70",
+      "home": "town/func_808B2D70",
+      "tu": "src/town/devkit/store_state_byte_and_return.c",
+      "foff": "0x832D70",
+      "vma": "0xA0700570",
+      "size": 32,
+      "evidence": "Recorded in the production link map."
+    },
+    {
+      "row": "town/func_808B2D90",
+      "home": "town/func_808B2D90",
+      "tu": "src/town/devkit/dispatch_by_leading_id_flags.c",
+      "foff": "0x832D90",
+      "vma": "0xA0700590",
+      "size": 188,
+      "evidence": "Recorded in the production link map."
+    },
+    {
+      "row": "town/func_808B2E4C",
+      "tu": "src/town/devkit/run_devkit_page_3_flag_scan.c",
+      "home": "town/func_80875124",
+      "foff": "0x832E4C",
+      "vma": "0xA070064C",
+      "size": 40,
+      "bindings": {
+        "0x80701060": "0xA0700590"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields and the constant loads of the newer assembler."
+    },
+    {
+      "row": "town/func_808B2E74",
+      "home": "town/func_808B2E74",
+      "tu": "src/town/devkit/clear_stored_id_bits.c",
+      "foff": "0x832E74",
+      "vma": "0xA0700674",
+      "size": 176,
+      "evidence": "Recorded in the production link map."
+    },
+    {
+      "row": "town/func_808B2F24",
+      "tu": "src/town/devkit/run_devkit_page_0_flag_scan.c",
+      "home": "town/func_80875204",
+      "foff": "0x832F24",
+      "vma": "0xA0700724",
+      "size": 52,
+      "bindings": {
+        "0x80701060": "0xA0700590",
+        "0x8070114C": "0xA0700674"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
+    },
+    {
+      "row": "town/func_808B2F58",
+      "home": "town/func_808B2F58",
+      "tu": "src/town/devkit/refresh_status_when_gate_and_counter_pass.c",
+      "foff": "0x832F58",
+      "vma": "0xA0700758",
+      "size": 140,
+      "evidence": "Recorded in the production link map."
+    },
+    {
+      "row": "town/func_808B2FE4",
+      "home": "town/func_808B2FE4",
+      "tu": "src/town/devkit/dispatch_scene_stage_at_count_two.c",
+      "foff": "0x832FE4",
+      "vma": "0xA07007E4",
+      "size": 144,
+      "evidence": "Recorded in the production link map."
+    },
+    {
+      "row": "town/func_808B3074",
+      "home": "town/func_808B3074",
+      "tu": "src/town/devkit/dispatch_scene_stage_at_count_three.c",
+      "foff": "0x833074",
+      "vma": "0xA0700874",
+      "size": 144,
+      "evidence": "Recorded in the production link map."
+    },
+    {
+      "row": "town/func_808B310C",
+      "tu": "src/town/devkit/call_page_1_callback_at_first_clear_flag.c",
+      "home": "town/func_80875404",
+      "foff": "0x83310C",
+      "vma": "0xA070090C",
+      "size": 236,
+      "bindings": {
+        "0x80700BD4": "0xA0700110"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
+    },
+    {
+      "row": "town/func_808B31F8",
+      "tu": "src/town/devkit/run_devkit_page_1_failure_callback.c",
+      "home": "town/func_808754F0",
+      "foff": "0x8331F8",
+      "vma": "0xA07009F8",
+      "size": 40,
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields and the constant loads of the newer assembler."
+    },
+    {
+      "row": "town/func_808B3220",
+      "home": "town/func_808B3220",
+      "tu": "src/town/scene/refresh_status_when_gate_passes.c",
+      "foff": "0x833220",
+      "vma": "0xA0700A20",
+      "size": 140,
+      "evidence": "Recorded in the production link map."
+    },
+    {
+      "row": "town/func_808B32AC",
+      "home": "town/func_808B32AC",
+      "tu": "src/town/devkit/update_flag_page_2_value.c",
+      "foff": "0x8332AC",
+      "vma": "0xA0700AAC",
+      "size": 100,
+      "evidence": "Recorded in the production link map."
+    },
+    {
+      "row": "town/func_808B3310",
+      "home": "town/func_808B32AC",
+      "tu": "src/town/devkit/update_flag_page_2_value.c",
+      "foff": "0x833310",
+      "vma": "0xa0700b10",
+      "size": 100,
+      "bindings": {
+        "0x80700D24": "0xA07002A4",
+        "0x80700D54": "0xA07002D4",
+        "0x8070168C": "0xA0700B7C"
+      },
+      "evidence": "In the Town devkit build linked at 0x80700000, this body follows its home at +0x8332ac and precedes the routine at +0x833374. Its jump lands at the same offset within the body."
+    },
+    {
+      "row": "town/func_808B337C",
+      "tu": "src/town/devkit/call_page_2_callback_at_first_clear_flag.c",
+      "home": "town/func_8087568C",
+      "foff": "0x83337C",
+      "vma": "0xA0700B7C",
+      "size": 236,
+      "bindings": {
+        "0x80700BEC": "0xA0700128"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
+    },
+    {
+      "row": "town/func_808B3468",
+      "tu": "src/town/devkit/run_devkit_page_2_failed_test_callback.c",
+      "home": "town/func_80875778",
+      "foff": "0x833468",
+      "vma": "0xA0700C68",
+      "size": 40,
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields and the constant loads of the newer assembler."
+    },
+    {
+      "row": "town/func_808B3490",
+      "home": "town/func_808B3490",
+      "tu": "src/town/devkit/set_global_object_field_f.c",
+      "foff": "0x833490",
+      "vma": "0xA0700C90",
+      "size": 32,
+      "evidence": "Recorded in the production link map."
+    },
+    {
+      "row": "town/func_808B34B0",
+      "home": "town/func_808B34B0",
+      "tu": "src/town/devkit/set_overlay_kind_from_callback.c",
+      "foff": "0x8334B0",
+      "vma": "0xA0700CB0",
+      "size": 108,
+      "evidence": "Recorded in the production link map."
+    },
+    {
+      "row": "town/func_808B351C",
+      "home": "town/func_80878670",
+      "tu": "src/town/devkit/set_indexed_flag.c",
+      "foff": "0x83351C",
+      "vma": "0xA0700D1C",
+      "size": 80,
+      "bindings": {
+        "0x807030a0": "0xa0700f40"
+      },
+      "evidence": "Recorded in the production link map."
+    },
+    {
+      "row": "town/func_808B356C",
+      "tu": "src/town/devkit/clear_indexed_flag.c",
+      "home": "town/func_808786C0",
+      "foff": "0x83356C",
+      "vma": "0xA0700D6C",
+      "size": 84,
+      "bindings": {
+        "0x807030A0": "0xA0700F40"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
+    },
+    {
+      "row": "town/func_808B35C0",
+      "home": "town/func_80878714",
+      "tu": "src/town/devkit/test_indexed_flag.c",
+      "foff": "0x8335C0",
+      "vma": "0xA0700DC0",
+      "size": 96,
+      "bindings": {
+        "0x807030a0": "0xa0700f40"
+      },
+      "evidence": "Recorded in the production link map."
+    },
+    {
+      "row": "town/func_808B3620",
+      "tu": "src/town/devkit/trace_work_record_kinds.c",
+      "home": "town/func_808B97B0",
+      "foff": "0x833620",
+      "vma": "0xA0700E20",
+      "size": 252,
+      "bindings": {
+        "0xA0700140": "0xA0700144",
+        "0xA070014C": "0xA0700150",
+        "0xA0700154": "0xA0700158",
+        "0xA0700164": "0xA0700168",
+        "0xA0700178": "0xA070017C",
+        "0xA0700B38": "0xA0700F40",
+        "0xA0700B50": "0xA0700F58"
+      },
+      "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields."
+    }
+  ]
+}

@@ -5,6 +5,7 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/actor.h"
 #include "dungeon/system.h"
+#include "shared/actor_property_flags.h"
 
 /* Applies a flag-adjusted value increase and updates the target. */
 void apply_random_value_gain(ActorRecord *target, s32 amount_param, ActorRecord *source)
@@ -12,7 +13,7 @@ void apply_random_value_gain(ActorRecord *target, s32 amount_param, ActorRecord 
     s32 base_amount;
     s32 adjusted_amount;
 
-    if (try_trigger_target_record_effect(target, 4, source) == 0) {
+    if (try_trigger_target_record_effect(target, ACTOR_ELEMENT_WIND, source) == 0) {
         base_amount = get_random_scaled_value(amount_param & 0xFF) + 0x10;
         adjusted_amount = base_amount;
         if (target->hp & 1) {

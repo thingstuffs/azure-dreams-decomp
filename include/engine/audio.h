@@ -134,7 +134,7 @@ void set_sound_task_priority(s32 pad_event, SoundTask *task);
 void set_volume_scale_by_selector(s16 scale, s32 stat_index);
 
 /* sound_assign_sequence_payload_slot.c */
-void sound_assign_sequence_payload_slot(s32 selector);
+void sound_assign_bank_payload(s32 selector);
 
 /* sound_begin_cd_playback_setup.c */
 void sound_begin_cd_playback_setup(void);

@@ -23,38 +23,35 @@
 
 
 /* Advances an actor's action state, updating linked-object flags and directional animation. */
-void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *entity) {
+void update_throw_carried_object(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *entity) {
     s32 direction;
     s16 action_result;
     SpriteFrameState *init_anim;
     s32 init_entry;
-    PlayerRecord *player;
     u8 *frames;
 
-    switch (actor->action_phase) {
+    switch (player->actor.action_phase) {
     case PLAYER_THROW_JUMP:
         init_anim = animation;
-        motion->velocity_z.v = -0x160000;
+        motion->velocity_z.v = WORLD_UNITS(-22);
         init_anim->frameTable = player_throw_frame_set;
 
         init_entry = VIEW_DIRECTION(entity->facing);
         set_sprite_animation_frame(init_anim, player_throw_frame_set[init_entry], 0, 1);
-        actor->action_phase++;
+        player->actor.action_phase++;
         return;
 
     case PLAYER_THROW_RELEASE:
-        actor->action_timer--;
-        if (actor->action_timer > 0) {
+        player->actor.action_timer--;
+        if (player->actor.action_timer > 0) {
             return;
         }
 
         action_result = measure_directional_stopping_distance(entity->facing, motion, animation, 8);
         if (action_result == 0) {
-            actor->action_phase++;
+            player->actor.action_phase++;
             return;
         }
-        player = (PlayerRecord *)actor;
-
         player->carried_or_pushed_object->flags1C |= ACTOR_THROW_ACTIVE;
         player->carried_or_pushed_object->action_param = action_result;
         player->carried_or_pushed_object->accuracy = 0x78;
@@ -65,7 +62,7 @@ void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, Spr
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         animation->frameTable = player_jump_frame_set;
         set_sprite_animation_frame(animation, player_jump_frame_set[VIEW_DIRECTION(entity->facing)], 5, 1);
-        actor->action_phase++;
+        player->actor.action_phase++;
         return;
 
     case PLAYER_THROW_LAND:
@@ -73,20 +70,20 @@ void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, Spr
             s32 next_entry;
             SpriteFrameState *next_anim;
 
-            if (!(actor->action_work.player.input_flags & PLAYER_ON_GROUND)) {
+            if (!(player->actor.action_work.player.input_flags & PLAYER_ON_GROUND)) {
                 return;
             }
             motion->velocity_z.v = 0;
             next_anim = animation;
             if (entity->flags1C & ACTOR_CARRYING) {
-                actor->action_phase++;
+                player->actor.action_phase++;
                 return;
             }
             next_anim->frameTable = player_throw_followup_frames;
 
             next_entry = VIEW_DIRECTION(entity->facing);
             set_sprite_animation_frame(next_anim, player_throw_followup_frames[next_entry], 0, 1);
-            actor->action_phase++;
+            player->actor.action_phase++;
             return;
         }
 
@@ -98,15 +95,15 @@ void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, Spr
         process_unflagged_linked_entries_alt(entity->next_actor_header);
         process_unflagged_linked_entries(entity->next_actor_header);
         if (entity->flags1C & ACTOR_CARRYING) {
-            actor->action_callback.player_handler = handle_carrying_player_input;
+            player->actor.action_callback.player_handler = handle_carrying_player_input;
             animation->frameTable = player_carry_frames;
         } else {
-            actor->action_callback.player_handler = handle_player_input;
+            player->actor.action_callback.player_handler = handle_player_input;
             animation->frameTable = player_wait_frames;
         }
         direction = VIEW_DIRECTION(entity->facing);
         frames = animation->frameTable;
         set_sprite_animation_frame(animation, frames[direction], 0, 1);
-        actor->action_phase++;
+        player->actor.action_phase++;
     }
 }

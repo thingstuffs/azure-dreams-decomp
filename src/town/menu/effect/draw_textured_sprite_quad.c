@@ -58,7 +58,7 @@ void draw_textured_sprite_quad(DoorTransitionEffect *effect, struct ObjectPositi
     *(s32 *)&textured_quad->r0 = COLOR_NEUTRAL;
     SetPolyFT4(quad_packet);
 
-    texture_page = GetTPage(1, 0,
+    texture_page = GetTPage(TEXTURE_8BIT, BLEND_RATE_HALF,
         effect->texture_x & 0xFF80, effect->texture_y);
     textured_quad->tpage = texture_page;
     textured_quad->clut = GetClut(0, 0x1EF);
@@ -155,7 +155,7 @@ void draw_textured_sprite_quad(DoorTransitionEffect *effect, struct ObjectPositi
     draw_mode = render_state->packetCursor;
     render_state->packetCursor = draw_mode + 1;
     SetDrawMode(draw_mode, 1, 0,
-        GetTPage(0, 1, 0x140, 0), 0);
+        GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x140, 0), 0);
     AddPrim(&scratch->ordering_table[scratch->ordering_depth], draw_mode);
     AddPrim(&scratch->ordering_table[scratch->ordering_depth], textured_quad);
 

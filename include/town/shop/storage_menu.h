@@ -51,7 +51,7 @@ typedef struct StorageMenuObject {
     ItemMenuDisplayLinks links;
     ItemMenuPart *chain;
     ItemMenuPart **parts;
-    u16 *allocations[8];
+    void *allocations[8];
 } StorageMenuObject;
 
 void arrange_storage_item_columns(StorageEntry **objects);

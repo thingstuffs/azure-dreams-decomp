@@ -4,9 +4,9 @@
 #include "town/map.h"
 
 /*
- * Requests scene state 0x17 with the low bit of runtime_dispatch_state.flags16 toggled in its
+ * Requests SCENE_PLACE_RUN with the low bit of runtime_dispatch_state.flags16 toggled in its
  * final parameter.
  */
 void request_event_with_toggled_map_bit(void) {
-    request_scene_state_with_parameters(0x17, 0, 0, 0, runtime_dispatch_state.flags16 ^ 1);
+    request_scene_state_with_parameters(SCENE_PLACE_RUN, 0, 0, 0, runtime_dispatch_state.flags16 ^ 1);
 }

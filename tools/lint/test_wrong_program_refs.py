@@ -158,6 +158,26 @@ class WrongProgram(unittest.TestCase):
 
         self.assertEqual(self.run_tool('src/town/absent.c').returncode, 2)
 
+    def test_the_table_of_the_tree_and_its_old_rows(self):
+        table, head = self.root / W.KNOWN, 'source\tsymbol\treason\n'
+        table.parent.mkdir(parents=True, exist_ok=True)
+        self.addCleanup(table.unlink)
+
+        def said(rows, *arguments):
+            table.write_text(head + rows)
+            out = self.run_tool(*arguments)
+            return out.returncode, [l.split(', but ')[1] for l in out.stdout.splitlines() if l.startswith('WRONG PROGRAM list: ')]
+        good = 'src/town/forward.c\tclear_grid\tread\n'
+        self.assertEqual(said(good, 'src/town/forward.c'), (0, []))
+        self.assertEqual(said(good, 'src/town/walk.c'), (0, []))                                # not looked at, still there
+        self.assertEqual(said(good + 'src/town/absent.c\tclear_grid\tread\n', 'src/town/walk.c'), (1, ['there is no such source: take the row out']))
+        self.assertEqual(said(good + 'src/town/walk.c\tclear_grid\tread\n', 'src/town/forward.c'), (1, ['the source does not use the name: take the row out']))
+        self.assertEqual(said('src/town/walk.c\ttown_step\tread\n', 'src/town/walk.c'), (1, ['the place is no finding any more: take the row out']))
+
+    def test_a_name_in_a_comment_is_no_use(self):
+        self.assertEqual(W.gone([('a.c', 'work')], lambda path: '/* work */ int x;'), {('a.c', 'work'): 'the source does not use the name'})
+        self.assertEqual(W.gone([('a.c', 'work')], lambda path: 'work();'), {})
+
     def test_base_takes_changed_sources_and_users_of_a_changed_name(self):
         git = lambda *a: subprocess.run(['git', '-C', str(self.root), '-c', 'user.name=t', '-c', 'user.email=t@t', *a], check=True, capture_output=True)
         git('init', '-q')
@@ -184,6 +204,12 @@ class WrongProgram(unittest.TestCase):
         self.assertEqual(len(links), 1)
         out = changed('config/link/copy_links.json', next(iter(links)), 'town/func_0')
         self.assertEqual((out.returncode, 'src/town/linked.c' in out.stdout), (1, True), out.stderr)
+        table = self.root / W.KNOWN
+        table.parent.mkdir(parents=True, exist_ok=True)
+        table.write_text('source\tsymbol\treason\nsrc/town/forward.c\tclear_grid\tread\nsrc/town/absent.c\tclear_grid\tgone at the base too\n')
+        self.addCleanup(table.unlink)
+        out = changed('src/town/forward.c', 'clear_grid', 'get_state_count')
+        self.assertEqual((out.returncode, out.stdout.count('WRONG PROGRAM list'), 'forward.c' in out.stdout), (1, 1, True), out.stderr)
 
 
 if __name__ == '__main__':

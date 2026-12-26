@@ -14,7 +14,7 @@ s32 create_animated_selection_menu_entries(AnimatedSelectionMenuBody *menu) {
 
     for (item_index = 0; item_index < menu->count; item_index++) {
         position = selection_menu_animation_keys[menu->selected_index][item_index];
-        entry = (AnimatedSelectionEntry *)allocate_menu_entry_object(menu->actors[item_index], item_index, 0x18,
+        entry = allocate_menu_entry_object(menu->actors[item_index], item_index, 0x18,
                                position * 0xC - 0x40,
                                position * 0x1E + 0x200);
         menu->entries[item_index] = entry;

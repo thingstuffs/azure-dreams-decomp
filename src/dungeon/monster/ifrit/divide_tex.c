@@ -84,7 +84,7 @@ s32 render_linked_textured_strips(IfritStripEffectBody *item_data)
             strip_heights[11 - i] = strip_heights[11 + i] = strip_heights[12 - i] >> 1;
         }
 
-        if (depth >= 0 && depth < 480) {
+        if (depth >= 0 && depth < GPU_ORDER_DEPTH_COUNT) {
             for (i = 0; i < 23; i++) {
                 prim = game->draw_buffer->packetCursor;
                 game->draw_buffer->packetCursor = prim + 1;
@@ -98,7 +98,7 @@ s32 render_linked_textured_strips(IfritStripEffectBody *item_data)
                 prim->r0 = prim->g0 = prim->b0 = n;
                 SetPolyFT4(prim);
                 SetSemiTrans(prim, 1);
-                prim->tpage = GetTPage(2, 1, 0x340, 0x100);
+                prim->tpage = GetTPage(TEXTURE_16BIT, BLEND_RATE_ADD, 0x340, 0x100);
                 u = i * texture.w / 23;
                 prim->u0 = prim->u1 = u;
                 u += divide_tex(texture.w);

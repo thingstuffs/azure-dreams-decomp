@@ -45,7 +45,7 @@ void update_u_boat_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position
     state = effect->phase;
     state_bits = effect->phase;
     switch (state) {
-    case 0:
+    case U_BOAT_SPOT_APPEAR:
     {
         u16 fade_step;
         s32 intensity;
@@ -61,7 +61,7 @@ void update_u_boat_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position
         }
     }
         break;
-    case 1:
+    case U_BOAT_SPOT_STAY:
         if ((entity_saved->action_id == U_BOAT_STATE_SURFACE) ||
             (entity_saved->tail.scratch.u_boat.submerged == 0)) {
             effect->phase = state_bits + 1;
@@ -69,24 +69,24 @@ void update_u_boat_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position
             effect->ticks = 0x14;
         }
         if (entity->action_id == ACTOR_STATE_RECALL) {
-            effect->phase = 3;
+            effect->phase = U_BOAT_SPOT_FADE_TO_SIZE;
             effect->duration = 0x14;
             effect->ticks = 0x14;
         }
         if ((entity_saved->flags14 & ACTOR_MOTION_HELD) &&
             (dungeon_actor_ring_anchor->action_id != PLAYER_STATE_FUSE_FAMILIARS)) {
-            effect->phase = 3;
+            effect->phase = U_BOAT_SPOT_FADE_TO_SIZE;
             effect->duration = 0x14;
             effect->ticks = 0x14;
         }
         if (owner_header->flags & NODE_REMOVE) {
-            effect->phase = 3;
+            effect->phase = U_BOAT_SPOT_FADE_TO_SIZE;
             effect->duration = 0x14;
             effect->ticks = 0x14;
         }
         kind = record->frameTable;
         if ((kind == uboat_ready_frames) || (kind == uboat_effect_end_frames)) {
-            effect->phase = 3;
+            effect->phase = U_BOAT_SPOT_FADE_TO_SIZE;
             effect->duration = 0x14;
             effect->ticks = 0x14;
         }
@@ -94,14 +94,14 @@ void update_u_boat_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition *position
         position->y.v = source_position->y.v;
         position->z.v = source_position->z.v;
         break;
-    case 3:
+    case U_BOAT_SPOT_FADE_TO_SIZE:
         position->x.v = source_position->x.v;
         position->y.v = source_position->y.v;
         position->z.v = source_position->z.v;
         visual->scale_x = record->scale_x;
         visual->scale_y = record->scale_y;
     /* fallthrough */
-    case 2:
+    case U_BOAT_SPOT_FADE:
     {
         u16 fade_step;
         s32 intensity;

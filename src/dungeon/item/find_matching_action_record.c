@@ -16,7 +16,7 @@ ActionLogEntry *find_matching_action_record(s32 wanted_kind, s32 wanted_flag) {
     ActionLogEntry *entry;
 
     entry_index = GAME_STATE->log.head.length - 1;
-    entries = GAME_STATE->log_data;
+    entries = GAME_STATE->log.entries;
     if (entry_index >= 0) {
         group_70 = LOG_ACTION_FAMILIAR_FACING;
         group_78 = LOG_ACTION_FAMILIAR_BEHAVIOR;
@@ -29,7 +29,7 @@ ActionLogEntry *find_matching_action_record(s32 wanted_kind, s32 wanted_flag) {
             kind_group = entry->action & LOG_ACTION_CODE_MASK;
             if (kind_group == group_70 || kind_group == group_78 || kind_group == group_80 || kind_group == group_90) {
                 if (entry->action == wanted_kind
-                    && (entry->payload & 0x20) == wanted_flag) {
+                    && (entry->payload & (1 << LOG_FAMILIAR_SHIFT)) == wanted_flag) {
                     return entry;
                 }
             } else {

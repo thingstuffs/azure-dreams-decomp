@@ -16,7 +16,7 @@ void try_begin_put_down_carried_object(ActorRecord *state, ObjectPosition *posit
 
 
 
-void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *entity);
+void update_throw_carried_object(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *entity);
 
 /* dungeon/player/object/can_entity_gain_level.c */
 s16 check_entity_interaction_compatibility(ActorRecord *entity, ActorRecord *other_entity);

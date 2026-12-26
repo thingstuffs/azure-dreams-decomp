@@ -7,39 +7,9 @@
 #include "engine/message.h"
 #include "shared/game_state.h"
 #include "shared/town_scene_image.h"
-
-
-
-struct SceneFlagTestCall;
-
-/* A draft scene program: its first word is the address of its routine that takes the packet. Five of the 25 disc
- * records in draft_scene_records begin like this; the other 20 hold script only. The programs are linked at
- * 0x80700000, above the memory of the console, but the CD queue reads each record to LOADED_IMAGE_BASE and nowhere
- * else. initialize_town_resource_context then stores the town state over the first word. So the call cannot work in
- * the released game, and no shipped script makes it. This is read from the code and the disc, not seen in a run. */
-typedef struct FlagTestProgram {
-    void (*run)(struct SceneFlagTestCall *call);
-} FlagTestProgram;
+#include "town/scene/flags/indexed_flag_data.h"
 
 #define FLAG_TEST_PROGRAM ((FlagTestProgram *)LOADED_IMAGE_BASE)
-
-typedef struct SceneFlagTestCall {
-    FlagTestProgram *program;
-    u32 *event_flags;
-    s32 pad8;
-    s32 padC;
-    s32 mode;
-    s32 pad14;
-    CdReadCommand *draft_records; /* 25, one for each draft scene */
-    TownObjectCallback *object_callbacks;
-    ScriptNative *service_handlers;
-    void **variable_addresses;
-    s32 *variables;
-    s32 handler_arg0;
-    s32 handler_arg1;
-    s32 handler_arg2;
-    s32 handler_arg3;
-} SceneFlagTestCall;
 
 /* flgtst: dispatches a packet containing the handler arguments and current global state. */
 void flgtst(s32 handler_arg0, s32 handler_arg1, s32 handler_arg2, s32 handler_arg3) {

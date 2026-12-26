@@ -87,6 +87,7 @@ void create_terrain_particle_emitter(s16 tile_x, s16 tile_y, s16 initial_value);
 
 
 #include "dungeon/item/position.h"
+#include "dungeon/item/monster_slot_types.h"
 
 void adjust_source_value_and_finalize(ActorRecord *actor, const void *message);
 
@@ -242,21 +243,17 @@ extern u8 weapon_upgrade_period[];
 extern u8 weapon_upgrade_space_text[];
 extern u8 weapon_upgrade_wrong_item_message[];
 extern u8 resolved_item_effect_message[];
-extern u8 monster_slot_e_module_base[];
-extern u8 monster_slot_f_module_base[];
 
 void *find_compatible_adjacent_actor(ActorRecord *entity, u16 x, u16 y);
 void update_all_actor_proximity_flags(s16 near_limit, s16 far_limit);
 
 extern u8 resolved_item_effect_message[];
-extern u8 monster_slot_e_module_base[];
-extern u8 monster_slot_f_module_base[];
 
 
 extern u8 egg_reversion_message[0x1E];
 extern SpriteSourceEntry scattered_particle_sprite_source;
 
-void set_continuation_value(u8 *glyph_pairs);
+void set_text_glyph_pair_table(u8 *glyph_pairs);
 struct OwnerAttachedColorBody;
 struct ObjectPosition;
 struct SpriteFrameState;

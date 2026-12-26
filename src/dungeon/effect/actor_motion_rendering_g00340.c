@@ -26,12 +26,12 @@ void update_pending_entity_action(ActorRecord *actor, ObjectPosition *position, 
                         if (!((g_dungeon_status.pending_display_owner == 0) && (active_entity == 0) &&
                               (g_dungeon_status.activity_counts.parts.pending_movement_count == 0) &&
                               !(g_dungeon_status.flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) &&
-                              (entity->town_monster_slot == 0xFD))) {
+                              (entity->town_monster_slot == TOWN_MONSTER_SPLIT_BODY))) {
                             return;
                         }
                         g_dungeon_status.active_actor = entity;
                     }
-                    if (entity->town_monster_slot != 0xFD) {
+                    if (entity->town_monster_slot != TOWN_MONSTER_SPLIT_BODY) {
                         return;
                     }
                 }

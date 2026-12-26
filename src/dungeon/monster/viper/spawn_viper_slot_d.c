@@ -72,7 +72,7 @@ ActorRecord *spawn_viper_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spa
                     if (random_bits & 1) {
                         work->flags1C |= ACTOR_ASLEEP;
                         set_or_clear_actor_status_slot(work, STATUS_SLEEP,
-                                      (generate_random_value() & 0x3F) | 0x20);
+                                      NEW_MONSTER_SLEEP_TIME());
                         part_b->frameTable = viper_frame_set_8;
                     }
                 }

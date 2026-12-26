@@ -2,7 +2,7 @@
 #include "town/scene.h"
 #include "modules/town_ovl_3fe0d0_p00.h"
 
-struct TownObjectSet;
+struct SceneObjectSet;
 
-/* Calls func_80017D48 with object, entry_index and returns its result. */
-s32 initialize_context_entry_tables_variant_1(TownObjectSet *set, s32 entry_index) { return func_80017D48(set, entry_index); }
+/* Predicate of the first choice in the choice tables of the pool and the museum: func_80017D48 is process_checked_entry there. */
+s32 process_first_choice(SceneObjectSet *set, s32 entry_index) { return func_80017D48(set, entry_index); }

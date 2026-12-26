@@ -5,7 +5,7 @@
 #include "modules/town_ovl_3fe0d0_p00.h"
 
 /* Calls the setup handler with 0x98F, then forwards the arguments. */
-void clear_sbs34_pad15_and_process_entry(TownObjectSet *set, s32 entry_index) {
+s32 clear_sbs34_pad15_and_process_entry(SceneObjectSet *set, s32 entry_index) {
     clear_script_flag_bit(F_sbs34_pad15);
-    process_checked_entry(set, entry_index);
+    return process_checked_entry(set, entry_index);
 }

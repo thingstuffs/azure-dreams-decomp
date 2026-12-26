@@ -43,24 +43,23 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
     switch (body->action_phase) {
     case ACTOR_LATE_SPELL_CAST:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            item_selector = (actor->action_flags & ACTOR_ACTION_CODE_MASK) - 1;
-            switch (item_selector) {
-            case TURN_ACTION_COMBINED_3 - 1:
+            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+            case TURN_ACTION_COMBINED_3:
                 special_mode = 1;
                 /* fall through */
-            case TURN_ACTION_ABILITY_3 - 1:
+            case TURN_ACTION_ABILITY_3:
                 item = &actor->abilities[2].id;
                 break;
-            case TURN_ACTION_COMBINED_2 - 1:
+            case TURN_ACTION_COMBINED_2:
                 special_mode = 1;
                 /* fall through */
-            case TURN_ACTION_ABILITY_2 - 1:
+            case TURN_ACTION_ABILITY_2:
                 item = &actor->abilities[1].id;
                 break;
-            case TURN_ACTION_COMBINED_1 - 1:
+            case TURN_ACTION_COMBINED_1:
                 special_mode = 1;
                 /* fall through */
-            case TURN_ACTION_ABILITY_1 - 1:
+            case TURN_ACTION_ABILITY_1:
                 item = &actor->abilities[0].id;
                 break;
             default:
@@ -95,7 +94,7 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
                 target_sprite = NODE_HEADER(copy_object)->sprite;
                 actor->target_tile_x = target_sprite->tile_x;
                 actor->target_tile_y = target_sprite->tile_y;
-            } else if (item_action_definitions[*item].kind == SPELL_AIM_TARGET) {
+            } else if (spell_definitions[*item].kind == SPELL_AIM_TARGET) {
                 copy_object = actor->target;
                 if (copy_object != 0) {
                     target_sprite = NODE_HEADER(copy_object)->sprite;

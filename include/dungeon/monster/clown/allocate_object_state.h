@@ -22,5 +22,5 @@ extern u8 clown_slot_a_sleep_direction_frames[];
 /* Allocates an object and initializes its state, placement, and callbacks. */
 
 struct ActorRecord;
-struct ActorRecord *allocate_object_state_and_callbacks(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_clown_slot_a(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 #endif

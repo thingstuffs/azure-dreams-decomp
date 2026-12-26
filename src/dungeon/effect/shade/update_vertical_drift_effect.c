@@ -8,7 +8,7 @@
 void update_vertical_drift_effect(VerticalDriftBody *body, ObjectPosition *motion, SpriteFrameState *sprite) {
     body->owner->active_child_count++;
     body->age++;
-    motion->z.v += -0xA0000;
+    motion->z.v += WORLD_UNITS(-10);
     advance_sprite_animation_and_textures(sprite);
     if (sprite->flags & SPRITE_ANIM_DONE) {
         NODE_MARK_REMOVE(body);

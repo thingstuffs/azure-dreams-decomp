@@ -25,7 +25,7 @@ void update_actor_status_and_mp(ActorRecord *entity) {
             do {
                 if (!(GAME_STATE->log.head.flags & LOG_SCRIPTED_SCENE)) {
                     if (!(entity->flags1C & ACTOR_MP_EMPTY) && ((entity_type = entity->species, ((entity_type
-                        < MONSTER_SALAMAN) != 0)) || (entity_type == 0x39))) {
+                        < MONSTER_SALAMAN) != 0)) || (entity_type == MONSTER_KEWNE_FIRST_VISIT))) {
                         spend_actor_mp(entity, MP_PER_STEP_OR_WAIT);
                     }
                     advance_status_timers(entity);

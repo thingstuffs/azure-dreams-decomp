@@ -2,6 +2,7 @@
 #include "frontend/libcard.h"
 #include "dungeon/system.h"
 #include "dungeon/item.h"
+#include "shared/actor_property_flags.h"
 #include "dungeon/item/message/text.h"
 
 
@@ -14,7 +15,7 @@ void apply_random_actor_value_adjustment(ActorRecord *target, s32 level, ActorRe
     s32 counter;
     s32 level_low;
 
-    if (try_trigger_target_record_effect(target, 1, source) != 0) {
+    if (try_trigger_target_record_effect(target, ACTOR_ELEMENT_FIRE, source) != 0) {
         return;
     }
     random = generate_random_value() & 0xFFFF;
@@ -30,7 +31,7 @@ void apply_random_actor_value_adjustment(ActorRecord *target, s32 level, ActorRe
             target->current_attack -= half;
             value = get_unused_text_buffer();
             aux = value;
-            value = write_text_byte_and_advance(8, aux);
+            value = write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, aux);
             value = append_entity_display_text(target, value);
             value = expand_text_control_codes(attack_halved_message, value);
             clear_byte_and_advance(value);

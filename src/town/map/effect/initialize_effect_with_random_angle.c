@@ -91,7 +91,7 @@ void initialize_effect_with_random_angle(TownObjectRecord *effect, ObjectPositio
             child_pos = child_obj->position;
             child_pos->x.v = origin->x.v;
             sprite_y = origin->y.v;
-            child_pos->z.v = -0xD40000;
+            child_pos->z.v = WORLD_UNITS(-212);
             sprite_y += 0x200000;
             child_pos->y.v = sprite_y;
         }
@@ -116,7 +116,7 @@ void initialize_effect_with_random_angle(TownObjectRecord *effect, ObjectPositio
         child_pos = child_obj->position;
         child_pos->x.v = origin->x.v;
         overlay_y = origin->y.v;
-        child_pos->z.v = -0xD40000;
+        child_pos->z.v = WORLD_UNITS(-212);
         overlay_y += 0x200000;
         child_pos->y.v = overlay_y;
     }

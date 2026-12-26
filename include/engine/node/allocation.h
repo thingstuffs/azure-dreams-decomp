@@ -12,7 +12,7 @@ ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 ObjectNodeHeader *evict_node_and_allocate(s32 flags, ObjectNodeHeader **list_head);
 
 /* initialize_runtime_node_storage.c */
-/* Caller-owned node storage and the slot holding its list head. */
-void *initialize_runtime_node_storage(s32 flags, void *storage, s16 word_count, void *list_storage);
+/* The caller owns the node's storage. */
+ObjectNodeHeader *initialize_runtime_node_storage(s32 flags, ObjectNodeHeader *storage, s16 word_count, ObjectNodeHeader **list_head);
 
 #endif

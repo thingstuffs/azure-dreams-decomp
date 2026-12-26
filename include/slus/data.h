@@ -42,7 +42,7 @@ extern char *item_name_text_table[ 4 ];
 extern unsigned char menu_backdrop_link_indices[ 16 ];
 extern unsigned char selection_menu_link_indices[ 16 ];
 extern s32 audio_sequence_reset_state;
-extern u8 message_window_sync_trace_format[ ];
+extern const char message_window_sync_trace_format[];
 extern int global_cd_command_six_payload;
 extern CdReadCommand secondary_optional_resource_descriptor[2];
 extern CdReadCommand primary_optional_resource_descriptor[2];
@@ -53,13 +53,8 @@ extern u32 object_flag_block_scalar_alias;
 extern s32 object_flag_block_store_alias;
 extern s32 object_flag_block_tail_alias;
 extern u16 frame_counter_halfword_alias[ ];
-/* Copied as one nine-byte lookup set by is_message_byte_in_lookup_set. */
-typedef struct MessageAdvanceBytes {
-    s8 bytes[9];
-} MessageAdvanceBytes;
-extern MessageAdvanceBytes message_advance_lookup_bytes;
 
-extern u8 audio_init_hook_data[ ];
+extern char audio_init_hook_data[]; /* 0x210 bytes set aside at start-up; nothing else uses it */
 extern s32 sound_mode_four_pending_state;
 extern int sequence_tempo_step[ 4 ];
 extern char *creature_default_name_pointers[ 3 ];
@@ -89,7 +84,7 @@ extern int audio_slot_service_word[ 3 ];
 extern u8 audio_staging_storage[ ];
 extern s32 audio_timer_event_handle;
 extern short audio_voice_drain_suppressed[ 5 ];
-extern s32 bitmap_fallback[ ];
+extern u8 *bitmap_fallback[];
 extern u8 callback_node_storage[ ];
 extern u8 cd_command_status_flags[ 1 ];
 extern u8 cd_location_second_byte_alias[ 2 ];
@@ -157,10 +152,10 @@ extern u8 menu_state_callback_flags[ ];
 extern char message_appended_suffix[ ];
 extern u8 message_mode_default_bytes[ ];
 extern u8 message_mode_row_scale[ ];
-extern char message_mode_work_buffer[ 2 ];
+extern u8 message_mode_work_buffer[ 2 ];
 extern s32 message_primary_output_control_word;
 extern s32 message_row_heights[ ];
-extern u8 message_window_audio_sync_data[ ];
+extern const char message_window_audio_sync_format[];
 extern s32 movie_frame_control;
 extern s32 movie_start_sector;
 extern s32 (*node_registration_ids[ ])();
@@ -192,8 +187,8 @@ extern u16 primary_voice_volume_scale_alias[ 8 ];
 #include "slus/command_slots_81554.h"
 extern u8 record_sort_key_weights[ 256 ];
 extern ResidentBitmapEntry resident_bitmap_key_map[ ];
-extern s32 resident_bitmap_special_value[ ];
-extern s32 speaker_name_table[ ];
+extern u8 *resident_bitmap_special_value[];
+extern u8 *speaker_name_table[];
 extern u16 resident_byte_lookup_keys[ ];
 extern u8 resident_byte_lookup_values[ ];
 extern RECT resource_directory_upload_rectangles[];
@@ -232,9 +227,6 @@ extern u8 secondary_packet_limit_indices[ 256 ];
 extern u8 selection_menu_animation_keys[][3];
 extern u8 selection_menu_shade_keys[ ];
 extern s32 sequence_header_word;
-extern void *sequence_payload_slot_18[];
-extern void *sequence_payload_slot_20[];
-extern void *sequence_payload_slot_24[];
 extern u8 session_reset_default_block[ 10 ];
 extern u8 session_reset_default_pair[ 10 ];
 /* Table of CD read descriptors; the first entry is the movie overlay. */

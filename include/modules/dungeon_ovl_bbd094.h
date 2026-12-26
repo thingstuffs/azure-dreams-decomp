@@ -15,8 +15,8 @@ extern ObjectNodeHeader *allocate_list_node(s32 flags, ObjectNodeHeader **list_h
 
 void func_8016AE9C(ActorRecord *body, ObjectPosition *position,
                    struct SpriteFrameState *sprite, ActorRecord *actor);
-extern void func_8016EED8(void);
-extern void func_8016EF00(void);
+extern u8 nyuel_slot_f_direction_frames[];
+extern u8 nyuel_slot_f_sleep_direction_frames[];
 extern void func_8016AA98(void);
 
 

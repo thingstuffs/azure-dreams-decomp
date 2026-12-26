@@ -61,7 +61,7 @@ void old_slots_update_pay_line(PairedIndicators *hud, struct ObjectPosition *unu
         }
 
         for (i = 1; i >= 0; i--) {
-            obj = allocate_flagged_object_node_800373DC(0x136);
+            obj = allocate_flagged_object_node_800373DC(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
             if (obj != NULL) {
                 obj->update_callback = old_slots_update_pay_line_end;
                 register_node_8003BC18(obj, project_sprite_chain_8003C558);

@@ -5,7 +5,7 @@
 #include "shared/town_root.h"
 
 /* Initializes the town event once, invokes its callback, and reports whether it ran. */
-s32 start_dispatch_event(struct TownObjectSet *unused_set) {
+s32 start_dispatch_event(struct SceneObjectSet *unused_set) {
     s16 *event;
     int (*callback)();
     s32 started;
@@ -15,7 +15,7 @@ s32 start_dispatch_event(struct TownObjectSet *unused_set) {
         town_event_state->dispatchState++;
         started = 1;
         event = select_event_data_table(town_event_state->dispatchState, town_event_state->selection_mode);
-        callback = town_scene_root->services->callback_2F8;
+        callback = town_scene_root->services->town_seq_reserve;
         callback(event[0], event[1]);
     } else {
         started = 0;
@@ -32,7 +32,7 @@ s32 continue_town_event_dispatch(void) {
                               town_event_state->selection_mode);
         if (event->sequence_id == 0x27) {
             if (event->sequence_flags == 0x200) {
-                town_scene_root->services->callback_2F8(0x27, 0x200);
+                town_scene_root->services->town_seq_reserve(0x27, 0x200);
             }
         }
         return 1;

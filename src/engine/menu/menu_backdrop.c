@@ -8,9 +8,9 @@
 /* Initialize four embedded records and then the containing object. */
 void build_menu_backdrop_display_buffers(SevenEntryMenuBackdropBody *backdrop)
 {
-    build_ellipse_glow_commands(&backdrop->ellipse_glow.commands);
-    build_menu_backdrop_corner_glow(&backdrop->upper_glow.commands);
-    build_menu_backdrop_corner_glow_mirrored(&backdrop->lower_glow.commands);
+    build_ellipse_glow_commands(backdrop->ellipse_glow);
+    build_menu_backdrop_corner_glow(backdrop->upper_glow);
+    build_menu_backdrop_corner_glow_mirrored(backdrop->lower_glow);
     init_tpage_prims(backdrop->tile_page_commands);
     layout_menu_backdrop_display_entries(backdrop);
 }

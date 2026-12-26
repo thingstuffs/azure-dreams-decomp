@@ -24,6 +24,6 @@ s32 set_shop_target_to_entry(s32 entryIndex) {
     entryX += rootX;
     output->x.w.i = entryX;
     output->y.w.i = entries[entryIndex].y_offset + rootY;
-    output->z.v = -0x200000;
+    output->z.v = WORLD_UNITS(-32);
     return entryIndex;
 }

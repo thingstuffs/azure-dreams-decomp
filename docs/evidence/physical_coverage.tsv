@@ -9,12 +9,12 @@ linked_diagnostic_code	0	0	0	0	0	0
 older_dungeon_head_bank	12156	0	0	0	0	12156
 prior_town_image	0	0	0	0	0	0
 stale_town_copy	20108	0	0	0	0	20108
-c_text	6866304	72512	5516	170172	835340	7949844
-c_data	13700	0	501	2020	3998	20219
+c_text	6866140	72512	5516	170172	835340	7949680
+c_data	13860	0	501	2045	3998	20404
 proven_c_copy	0	0	0	0	0	0
 sdk_asm	0	628	880	58424	132	60064
 hand_asm	0	0	0	112	0	112
-linked_asset	0	0	0	114728	0	114728
+linked_asset	0	0	0	114703	0	114703
 compressed_code_stream	28662	0	0	0	0	28662
 older_menu_stream	29380	0	0	0	0	29380
 verified_asset	1111607	153083	15523	2078	1970332	3252623
@@ -90,7 +90,7 @@ moved_script_section	0	0	0	0	49	49
 matched_palette_pack	0	0	0	0	4690	4690
 copy_of_checked_sector	1026	0	0	0	796	1822
 paired_page_palette	0	0	0	0	128	128
-monster_factory_slot_read	786	0	0	0	0	786
+monster_factory_slot_read	790	0	0	0	0	790
 relinked_factory_data	2044	0	0	0	0	2044
 same_offset_copy	794	0	0	0	989	1783
 linked_spell_sprites	689	0	0	0	0	689
@@ -118,5 +118,5 @@ scene_reporter_copy	0	0	0	0	36	36
 early_scene_pages	0	0	0	0	0	0
 directory_remainders	0	0	0	0	21	21
 unclassed	64997	142	0	0	121716	186855
-c_placement_bytes	5167532	4112	0	0	345944	5517588
-opaque_read_subtotal	71109	289	0	0	23169	94567
+c_placement_bytes	5168592	4112	0	0	352320	5525024
+opaque_read_subtotal	71113	289	0	0	23169	94571

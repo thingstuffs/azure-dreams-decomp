@@ -25,6 +25,7 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/level/map_cell_flags.h"
+#include "shared/audio_commands.h"
 
 
 /* ActorRecord.action_phase of ACTOR_STATE_DEFEAT. */
@@ -100,7 +101,7 @@ void update_ifrit_defeat(ActorRecord *body, ObjectPosition *position, SpriteFram
         sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         sprite->clut -= CLUT_ROWS(2);
         body->action_phase++;
-        play_sound_if_enabled(0x806);
+        play_sound_if_enabled(AUDIO_DEFEAT_2);
         node = allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
         if (node == NULL) {
             break;

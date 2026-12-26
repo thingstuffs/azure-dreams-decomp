@@ -27,6 +27,7 @@
 #include "engine/text.h"
 #include "slus.h"
 #include "engine/audio.h"
+#include "engine/audio/sequence.h"
 #include "engine/audio/data.h"
 #include "engine/menu.h"
 #include "dungeon/menu_cache.h"
@@ -229,19 +230,19 @@ int read_stream_cue_start_offset(void)
 }
 
 /* Draw each linked mesh from its node position and signed depth bias. */
-int draw_linked_lit_meshes(void *object, ObjectPosition *position, SpriteFrameState *sprite)
+int draw_linked_lit_meshes(void *object, ObjectPosition *position, LitMeshSprite *mesh)
 {
     void *current = object;
     ObjectNodeHeader *next_node;
 
     do {
-        draw_lit_mesh(current, position, sprite, sprite->depth_bias);
+        draw_lit_mesh(current, position, mesh, mesh->depth_bias);
         next_node = NODE_HEADER(current)->chain_next;
         current = NODE_BODY(next_node);
         if (next_node == 0)
             break;
         position = next_node->position;
-        sprite = next_node->sprite;
+        mesh = (LitMeshSprite *)next_node->sprite;
     } while (1);
 
     return 0;
@@ -256,11 +257,11 @@ short draw_linked_sprites_and_narrow_result(void *payload, struct ObjectPosition
     return draw_linked_sprites(payload, coords, sprite);
 }
 
-/* Run both update steps on an entity. */
-void advance_sprite_animation_and_textures(void *entity)
+/* Runs both update steps on a sprite. */
+void advance_sprite_animation_and_textures(SpriteFrameState *sprite)
 {
-    advance_actor_step_sequence((SpriteFrameState *)entity);
-    upload_entry_textures(entity);
+    advance_actor_step_sequence(sprite);
+    upload_entry_textures(sprite);
 }
 
 /* Clear all six resident sprite resource slots. */
@@ -341,7 +342,7 @@ s32 read_display_spacing_byte(s32 index) {
 }
 
 /* Count nonzero entries up to the supplied limit. */
-s32 count_nonzero_word_prefix(u16 **entries, s32 limit)
+s32 count_nonzero_word_prefix(void **entries, s32 limit)
 {
     s32 count = 0;
 
@@ -386,7 +387,7 @@ struct DungeonItemEntry;
 
 /* Return flag bit 0x400 from the status query. */
 int read_item_category_flag_ten(struct DungeonItemEntry *item) {
-    return get_item_category_flags(item) & 0x400;
+    return get_item_category_flags(item) & ITEM_NAME_UNKNOWN;
 }
 
 /* Map the first set low flag bit to priority 0, 1, or 2, defaulting to 3. */
@@ -525,7 +526,7 @@ int count_tagged_records(SpritePartTexture *commands) {
     do {
         count++;
         flags = commands++->flags;
-    } while (!(flags & 0x80));
+    } while (!(flags & SPRITE_PART_LAST));
 
     return count;
 }
@@ -592,11 +593,11 @@ void set_descriptor_grid_byte_coordinates(SpritePartTexture *glyph, int width, i
     glyph->offset_y = height * (row + 0x10) - 0x80;
 }
 
-/* Sets a glyph entry's palette (its part command's clut) from the low five style bits: 0x7C80 plus the low
- * four, plus 0x80 for style bit 0x10. */
+/* Sets a glyph entry's palette (its part command's clut) from the low five style bits: one of sixteen in
+ * row 498, or in row 500 for style bit 0x10. */
 void set_glyph_style_index(SpritePartTexture *glyph, int index)
 {
-    short packed = (index & 0xF) + 0x7C80;
+    short packed = (index & 0xF) + CLUT_ID(0, 498);
     packed = packed + ((index & 0x10) << 3);
     glyph->clut = packed;
 }
@@ -614,14 +615,14 @@ void format_reversed_decimal_space_padded(int value, unsigned short width, char 
 }
 
 /* Return without performing any work. */
-void noop_release_notification(void *text) {
+void noop_release_notification(SpritePartTexture *glyphs) {
 }
 
-/* Update the object when its pointer is non-NULL. */
-void flag_optional_object_for_removal(void *object)
+/* Release a glyph list that a menu part draws, when there is one. */
+void flag_optional_object_for_removal(SpritePartTexture *glyphs)
 {
-    if (object != 0) {
-        flag_object_for_removal(object);
+    if (glyphs != NULL) {
+        flag_object_for_removal(glyphs);
     }
 }
 
@@ -822,8 +823,8 @@ void clear_audio_command_queue(void) {
 /* Initialize the state record's values and two counters. */
 void initialize_audio_ramp_defaults(SoundTask *task) {
     task->ramp_level = 0x80;
-    task->ramp_mode = 3;
-    task->fade_mode = 0;
+    task->ramp_mode = SOUND_FADE_DONE;
+    task->fade_mode = SOUND_FADE_NONE;
     task->fade_in_step = 0xA;
     task->fade_out_step = 0xA;
 }
@@ -923,8 +924,9 @@ void audio_disable_mono_mix(void) {
     audio_force_center_pan[0] = 0;
 }
 
-/* Return without performing any work. */
-void noop_audio_init_hook(u8 *unused_data, s32 unused_arg1, s32 unused_arg2) {
+/* Return without performing any work. The call has the form of SsSetTableSize(char *, short, short) of the sound library:
+ * a table and two counts, and its 0x210 bytes are three sequence entries of 0xB0 (SS_SEQ_TABSIZ). */
+void noop_audio_init_hook(char *unused_table, s16 unused_1, s16 unused_2) {
 }
 
 /* Run the three initialization routines in order. */
@@ -949,7 +951,7 @@ void flush_pending_sound_voice_flags(void)
 /* Run both setup routines with mode one. */
 void enable_spu_reverb(void) {
     SpuReserveReverbWorkArea(1);
-    SpuSetReverb(1);
+    SpuSetReverb(SPU_ON);
 }
 
 /* Set the reverb depth of both channels, each given in steps of 256. */
@@ -958,7 +960,7 @@ int set_reverb_depth(short x, short y) {
     int scaled_x = x;
     int scaled_y = y;
 
-    attributes.mask = 6;
+    attributes.mask = SPU_REV_DEPTHL | SPU_REV_DEPTHR;
     scaled_x = scaled_x << 8;
     scaled_y = scaled_y << 8;
     attributes.depth.left = scaled_x;
@@ -971,15 +973,11 @@ int read_sequence_tempo_step(void) {
     return sequence_tempo_step[0];
 }
 
-extern void audio_apply_channel_control(short a0, int a1, int a2);
-
 /* Send command seven for the indexed entity with a seven-bit value. */
 void set_audio_channel_volume_control(int unused, short index, int value)
 {
     audio_apply_channel_control(index, 7, value & 0x7F);
 }
-
-extern void audio_apply_channel_control(short a0, int a1, int a2);
 
 /* Send command ten for the indexed entity with a seven-bit value. */
 void set_audio_channel_pan_control(int unused, short index, int value)

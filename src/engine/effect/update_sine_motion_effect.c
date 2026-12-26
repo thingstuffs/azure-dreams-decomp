@@ -10,6 +10,18 @@
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
 
+/* SineMotionBody.state. */
+enum SineMotionPhase {
+    SINE_MOTION_WAIT_TRIGGER = 0,
+    SINE_MOTION_DELAY = 1, /* 96 ticks */
+    SINE_MOTION_FLY_IN = 2, /* a quarter of a sine wave */
+    SINE_MOTION_TURN = 3,
+    SINE_MOTION_REST = 4, /* for SineMotionBody.wait ticks */
+    SINE_MOTION_SWING_OUT = 5, /* in a straight line to the other end */
+    SINE_MOTION_SWING_BACK = 6, /* then REST again */
+    SINE_MOTION_LEAVE = 7,
+};
+
 /* Advances a triggered sprite through curved and oscillating motion, then detaches it from its parent. */
 void update_sine_motion_effect(
     SineMotionBody *effect,
@@ -40,20 +52,20 @@ void update_sine_motion_effect(
     advance_sprite_animation_and_textures(sprite);
 
     switch (effect->state) {
-    case 0:
+    case SINE_MOTION_WAIT_TRIGGER:
         if (effect->trigger != 0) {
             effect->trigger = 0;
             effect->timer = 0;
             effect->state++;
         }
         return;
-    case 1:
+    case SINE_MOTION_DELAY:
         if (effect->timer >= 0x60) {
             effect->timer = 0;
             effect->state++;
         }
         return;
-    case 2:
+    case SINE_MOTION_FLY_IN:
         motion->x.v = 0x01A00000 - ((rsin(effect->timer << 4) >> 4) << 16);
         motion->y.v = ((rcos(effect->timer << 4) >> 4) << 14) + 0x00200000;
         if (effect->timer >= 0x40) {
@@ -61,17 +73,17 @@ void update_sine_motion_effect(
             effect->state++;
         }
         return;
-    case 3:
+    case SINE_MOTION_TURN:
         motion->x.v = 0x00C00000 - ((rcos(effect->timer << 5) >> 4) << 13);
         motion->y.v = ((rsin(effect->timer << 5) >> 4) << 12) + 0x00200000;
         if (effect->timer >= 0x20) {
-            motion->z.v = 0x00800000;
+            motion->z.v = WORLD_UNITS(128);
             effect->wait = (rand() % 64) + 0x20;
             effect->timer = 0;
             effect->state++;
         }
         return;
-    case 4:
+    case SINE_MOTION_REST:
         if (effect->timer >= effect->wait) {
             s32 next_state = (u16)effect->state + 1;
             effect->timer = 0;
@@ -80,10 +92,10 @@ void update_sine_motion_effect(
         if (effect->trigger != 0) {
             effect->trigger = 0;
             effect->timer = 0;
-            effect->state = 7;
+            effect->state = SINE_MOTION_LEAVE;
         }
         return;
-    case 5:
+    case SINE_MOTION_SWING_OUT:
         cos_value = rcos((effect->timer + 0x100) << 3) >> 4;
         accel = (cos_value * 3) << 11;
         displacement = motion->x.v;
@@ -118,10 +130,10 @@ void update_sine_motion_effect(
         if (effect->trigger != 0) {
             effect->trigger = 0;
             effect->timer = 0;
-            effect->state = 7;
+            effect->state = SINE_MOTION_LEAVE;
         }
         return;
-    case 6:
+    case SINE_MOTION_SWING_BACK:
         cos_value_2 = rcos(effect->timer << 4) >> 4;
         accel_3 = (cos_value_2 * 3) << 11;
         displacement_3 = motion->x.v;
@@ -151,18 +163,18 @@ void update_sine_motion_effect(
         if (effect->timer >= 0x80) {
             effect->wait = (rand() % 64) + 0x20;
             effect->timer = 0;
-            effect->state = 4;
+            effect->state = SINE_MOTION_REST;
         }
 
         if (effect->trigger != 0) {
             effect->trigger = 0;
             effect->timer = 0;
-            effect->state = 7;
+            effect->state = SINE_MOTION_LEAVE;
         }
         return;
-    case 7:
-        motion->x.v += 0xFFF40000;
-        motion->y.v += 0x00020000;
+    case SINE_MOTION_LEAVE:
+        motion->x.v += WORLD_UNITS(-12);
+        motion->y.v += WORLD_UNITS(2);
         if (effect->timer < 0x40) {
             return;
         }

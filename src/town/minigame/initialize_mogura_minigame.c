@@ -1,3 +1,4 @@
+#include "script_symbols.h"
 #include "common.h"
 #include "engine/graphics.h"
 #include "engine/menu.h"
@@ -12,6 +13,7 @@
 #include "town/minigame.h"
 #include "main/data.h"
 #include "town/data.h"
+#include "script_symbols.h"
 
 
 
@@ -34,9 +36,9 @@ s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
     secondary_values = mogura_counter_value_texts;
 
     tw_sd_sq_ld_call(0x24, 0x200);
-    set_resident_bit(0x552);
-    set_resident_bit(0xA4);
-    set_resident_bit(0xA5);
+    set_resident_bit(F_sbs09_pad05);
+    set_resident_bit(F_t_attack_enable);
+    set_resident_bit(F_minigame_tyu);
     load_default_object_palette(7);
     set_packed_2bit_flag(0x3F, parent_state);
 
@@ -47,7 +49,7 @@ s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
         parent_state->countdown = 0x1E;
         random_value = rand();
         parent_state->phase = random_value & 3;
-        parent_state->flags |= 4;
+        parent_state->flags |= MOLE_GAME_NONE_MISSED;
     }
 
     column = 2;
@@ -59,7 +61,7 @@ s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
             object->update_callback = update_callback;
             register_node(object, build_text_glyph_sprites);
             element->y = 0xB4;
-            element->blend_mode = 3;
+            element->blend_mode = BLEND_RATE_ADD_QUARTER;
             element->clut = CLUT_ID(0, 498);
             element->x = 0x20 + column * 0x58;
             element->color = COLOR_NEUTRAL;
@@ -78,7 +80,7 @@ s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
             object->update_callback = update_callback;
             register_node(object, build_text_glyph_sprites);
             element->y = 0xC4;
-            element->blend_mode = 3;
+            element->blend_mode = BLEND_RATE_ADD_QUARTER;
             element->clut = CLUT_ID(0, 498);
             element->x = 0x28 + column * 0x58;
             element->color = COLOR_NEUTRAL;
@@ -114,10 +116,10 @@ s32 initialize_mole_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
             third_element->panel.width = 0x50;
             third_element->panel.height = 0x20;
             third_element->panel.x = 0x1C + column * 0x58;
-            third_element->panel.blend_mode = 2;
+            third_element->panel.blend_mode = BLEND_RATE_SUBTRACT;
             third_element->panel.color = 0x404040;
             third_element->owner = parent_state;
-            element_flags |= 1;
+            element_flags |= MENU_LINE_SEMI_TRANS;
             third_element->panel.flags = element_flags;
         }
         column--;

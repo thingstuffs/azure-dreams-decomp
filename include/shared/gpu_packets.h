@@ -34,7 +34,10 @@ typedef struct PolyFT4 {
     /* 0x26 */ unsigned char pad_26[2];
 } PolyFT4;
 
-enum { GPU_ORDER_DEPTH_BASE = 16 };
+/* The ordering table of a frame has GPU_ORDER_COUNT entries. The things of the scene use GPU_ORDER_DEPTH_COUNT of them,
+ * from GPU_ORDER_DEPTH_BASE on, by the depth that the projection returns; what lies farther away is not drawn. */
+enum { GPU_ORDER_COUNT = 0x218, GPU_ORDER_DEPTH_BASE = 16, GPU_ORDER_DEPTH_COUNT = 480 };
+#define GPU_ORDER_DEPTH_LIMIT 480U /* GPU_ORDER_DEPTH_COUNT for an unsigned comparison, in which a negative depth fails as well */
 
 /* One of the two frame draw contexts (0x108D4 bytes each, back to back in upper_draw_context), reached through
  * GameWork.draw_buffer. init_double_buffered_gpu_environments fills both environments; each frame
@@ -48,7 +51,7 @@ enum { GPU_ORDER_DEPTH_BASE = 16 };
 typedef struct GpuContext {
     /* 0x000 */ DRAWENV draw; /* drawing environment, applied by PutDrawEnv */
     /* 0x05C */ DISPENV disp; /* display environment, applied by PutDispEnv */
-    /* 0x070 */ unsigned int orderTag[0x218]; /* ordering buckets cleared together by frame setup (ClearOTagR) */
+    /* 0x070 */ unsigned int orderTag[GPU_ORDER_COUNT]; /* ordering buckets cleared together by frame setup (ClearOTagR) */
     /* 0x8D0 */ void *packetCursor; /* next free packet byte; reset to packets when reused, then advanced by each packet builder */
     /* 0x8D4 */ unsigned char packets[0x10000]; /* packet storage for one frame */
 } GpuContext;
@@ -64,14 +67,17 @@ typedef struct PacketColorWords {
     int vertex3_color;
 } PacketColorWords;
 
-/* Three-word display template rooted at display_vector_defaults and its copied instances. */
-/* Three-word auxiliary display template and its caller-owned copies.
- * initialize_text_entity_templates and initialize_menu_backdrop_display_nodes copy display_vector_defaults into it. */
+/* Turn and offset of a menu part as three words, each a pair of halfwords, the first one low; display_vector_defaults
+ * holds the start values, which initialize_text_entity_templates and initialize_menu_backdrop_display_nodes copy;
+ * draw_tinted_node_sprites adds the offsets to the place of the part's block and copies the angles into its rotation. */
 typedef struct DisplayPositionWords {
     int rotation_xy;
     int rotation_z_offset_x;
     int offset_yz;
 } DisplayPositionWords;
+
+/* One word of a GpuRectBuffer: words[0] holds x and y, words[1] width and height. */
+#define RECT_WORD(low, high) ((high) << 16 | (low))
 
 /* UNION: begin_map_marker_draw fills the rectangle as two words and passes it to draw_textured_ellipse, which reads
  * its members, copies width and height as one word into the fill packet and gives the same RECT to SetDrawArea. */

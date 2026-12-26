@@ -10,7 +10,9 @@ struct ItemViewBody;
 #include "shared/game_work.h"
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
-typedef void (*DispatchFunc)(void *context, void *self);
+struct ItemWindowBody;
+/* An action of the item window; the result is not read. */
+typedef s32 (*ItemWindowAction)(struct ItemWindowBody *window);
 /* Inventory editor body allocated by create_item_window. */
 typedef struct ItemWindowBody {
     s32 opening_step;
@@ -25,12 +27,12 @@ typedef struct ItemWindowBody {
     ItemMenuDisplayPosition part_vector;
     MenuPartsDrawRoot draw_root;
     struct ItemMenuPart **parts;
-    u16 *buffers[7];
+    void *buffers[7];
     ColorCommand *commands;
     char text_backup[16];
     char *item_text;
 } ItemWindowBody;
-extern DispatchFunc inventory_menu_handlers[];
+extern ItemWindowAction inventory_menu_handlers[];
 extern u8 inventory_default_entry_data[];
 #include "shared/audio_commands.h"
 extern void install_mode_gated_callback(struct ObjectNodeHeader *object);

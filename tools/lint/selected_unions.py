@@ -4,7 +4,8 @@
     split(root, messages) -> (the messages that still refuse, [(site, selector, two functions)])
 
 debt_check refuses every new union that holds two pointer types (`pointer_pun`).  One passes when that is its only reason and
-  (a) its live row in ledger/unions.jsonl names a `selector`, a plain integer member of the record that holds the union;
+  (a) its live row in ledger/unions.jsonl names a `selector`, a plain integer member of the record that holds the union,
+      or a pointer in it to a record type with a name, which selects by being null or not;
   (b) every arm is a pointer to a record type with a name, each to a different one;
   (c) in at least two functions the source tests that selector (`if ... else` or `?:`) and reads one arm on one side and
       another arm on the other, all of the same object.  This is read from the text; the row's word does not count.
@@ -107,13 +108,14 @@ def objects(t, i):
     return tuple(values) or None
 
 
-def tested(t, start, end, selector):
-    """The object whose selector the condition tests, when the condition is that test and nothing else."""
+def tested(t, start, end, selector, pointer=False):
+    """The object whose selector the condition tests, when the condition is that test and nothing else.  A pointer only against null."""
     while end - start > 1 and t.values[start] == '(' and t.pairs.get(start) == end - 1:
         start, end = start + 1, end - 1
     if t.values[start] == '!':
         start += 1
-    elif end - start > 2 and t.values[end - 2] in {'==', '!='} and t.tokens[end - 1].kind in {'id', 'number'}:
+    elif end - start > 2 and t.values[end - 2] in {'==', '!='} and (
+            t.values[end - 1] in {'0', 'NULL'} if pointer else t.tokens[end - 1].kind in {'id', 'number'}):
         end -= 2
     while end - start > 1 and t.values[start] == '(' and t.pairs.get(start) == end - 1:
         start, end = start + 1, end - 1
@@ -177,7 +179,7 @@ def choices(t, start, end):
             yield (j + 1, i), (i + 1, colon), (colon + 1, last)
 
 
-def readers(root, member, arms, selector):
+def readers(root, member, arms, selector, pointer=False):
     """Names of the functions that test the selector and read two different arms by the outcome."""
     found = set()
     for path in sorted((root / 'src').rglob('*.c')):
@@ -189,11 +191,18 @@ def readers(root, member, arms, selector):
             if CONDITIONAL.search(text, t.tokens[start].pos, t.tokens[end].pos):
                 continue
             for condition, one, other in choices(t, start, end):
-                of = tested(t, *condition, selector)
+                of = tested(t, *condition, selector, pointer)
                 sides = [arms_read(t, *side, member, arms, of) for side in (one, other)] if of else [None]
                 if all(s and len(s) == 1 for s in sides) and sides[0] != sides[1]:
                     found.add(t.values[name])
     return sorted(found)
+
+
+def record_pointed_to(root, kind):
+    """The one definition of the record a pointer type names, () when it is no pointer to a record with a name."""
+    m = re.fullmatch(r'(?:const )?(?:struct )?(\w+) (?:const )?\*', kind)
+    found = records(root, m[1]) if m else ()
+    return found if len(found) == 1 else ()
 
 
 def judge(root, rows, file, owner, path, ordinal):
@@ -205,13 +214,14 @@ def judge(root, rows, file, owner, path, ordinal):
     if not isinstance(selector, str):
         raise Refused('its row in ledger/unions.jsonl names no selector')
     members, arms = union_of(root, file, owner, path)
-    if not any(m['name'] == selector and m['type'] in D.INTEGER_TYPES for m in members):
-        raise Refused('the selector %s is no plain integer member of %s' % (selector, owner))
+    types = [m['type'] for m in members if m['name'] == selector]
+    pointer = len(types) == 1 and bool(record_pointed_to(root, types[0]))
+    if not pointer and not any(kind in D.INTEGER_TYPES for kind in types):
+        raise Refused('the selector %s is no plain integer member of %s, and no pointer in it to a named record' % (selector, owner))
     kinds = []
     for arm in arms:
-        m = re.fullmatch(r'(?:const )?(?:struct )?(\w+) (?:const )?\*', arm['type'])
-        kind = records(root, m[1]) if m else ()
-        if len(kind) != 1 or kind in kinds:
+        kind = record_pointed_to(root, arm['type'])
+        if not kind or kind in kinds:
             raise Refused('the arm %s is no pointer to a named record type of its own' % arm['name'])
         kinds.append(kind)
     names = {a['name'] for a in arms}
@@ -219,7 +229,7 @@ def judge(root, rows, file, owner, path, ordinal):
         if r is not found[0] and r.get('status') != 'retired' and r['path'].split('.')[-1] == path \
                 and len(names & {m['name'] for m in r['members']}) > 1:
             raise Refused('%s has a member and arms of the same names, so the text does not tell them apart' % r['id'])
-    functions = readers(root, path, names, selector)
+    functions = readers(root, path, names, selector, pointer)
     if len(functions) < 2:
         raise Refused('%s test(s) %s and read(s) two arms by the outcome; two functions must'
                       % (functions[0] if functions else 'no function', selector))

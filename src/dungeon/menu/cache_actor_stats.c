@@ -20,7 +20,7 @@ char *format_cached_gauge_text(char *output, ActorRecord *actor)
     s16 pair_count;
     s32 pair_index;
 
-    memcpy(output, cached_gauge_prefix, sizeof(Text5));
+    memcpy(output, cached_gauge_prefix, 5);
     strcat(output, uint_to_dec_str(1, format_buf));
     value = calc_gauge_fill(actor);
     count = value;

@@ -1,3 +1,4 @@
+#include "shared/actor_status_ids.h"
 #include "dungeon/effect/spell_effect.h"
 #include "dungeon/effect.h"
 #include "dungeon/data.h"
@@ -41,40 +42,15 @@
 #include "shared/object_links.h"
 #include "dungeon/level/terrain_surface_height_api.h"
 
-/* Body of the ball that flies from the caster to its target and bursts into a ring there. */
-struct RadialSequenceBody {
-    /* PAD: Bytes 0x13, 0x1A-0x1D, 0x22-0x27, 0x30-0x57 keep the body layout. Nothing uses them after the node is cleared. */
-    SpellEffectHeader spell;
-    u16 target_x;
-    u16 target_y;
-    s16 target_z;       /* height the ball rises or sinks to */
-    u8 draw_flags;      /* bit 2: the sprite node is registered for drawing */
-    u8 pad_13[0x1];
-    u16 tiles_left;     /* new tiles the ball may still enter */
-    s16 direction;
-    s16 age;            /* turns the bobbing of the flight */
-    u8 pad_1A[0x4];
-    s8 tile_x;
-    s8 tile_y;
-    s8 last_tile_x;
-    s8 last_tile_y;
-    u8 pad_22[0x6];
-    ObjectNodeHeader *ring;
-    Fixed1616 height;
-    u8 pad_30[0x28];
-    s16 near_cue_played; /* the sound of the last four tiles has started */
-};
-
-
 extern void ratan2(s32, s32);
 
 /* The module entry occupies the
  * first read-only word. The aligned switch
  * table follows, before the code. */
-void (*const dungeon_18a6800_entry)(RadialSequenceBody *, ObjectPosition *, SpriteFrameState *) = run_radial_sprite_sequence;
+void (*const dungeon_18a6800_entry)(RadialSequenceBody *, ObjectPosition *, SpriteFrameState *) = update_demirror_spell;
 
 /* Initialize and update a moving effect through targeting, collision, and fading states. */
-void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *motion, SpriteFrameState *sprite)
+void update_demirror_spell(RadialSequenceBody *effect, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     ActorRecord *owner;
     ObjectNodeHeader *owner_base;
@@ -103,8 +79,8 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
     owner_motion = owner_base->position;
     switch (state) {
     case BLOCKABLE_SPELL_BEGIN:
-        texture_rect.words[0] = 0x01000340;
-        texture_rect.words[1] = 0x00200020;
+        texture_rect.words[0] = RECT_WORD(0x340, 0x100);
+        texture_rect.words[1] = RECT_WORD(0x20, 0x20);
         draw_textured_ellipse(radial_sequence_ellipse_parameters, &texture_rect, 1, 0);
 
         sprite->color.word = COLOR_NEUTRAL;
@@ -139,7 +115,7 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
             effect->height.w.i = motion->z.w.i;
         }
 
-        if ((*effect->spell.context & 0x80) == 0) {
+        if ((*effect->spell.context & ACTION_SPELL_RELEASED) == 0) {
             break;
         }
         if ((effect->draw_flags & 4) == 0) {
@@ -626,7 +602,7 @@ s32 queue_glow_grid_quads(void)
                      late_stores));
                 scratch->ot_index -= 8;
 
-                if (scratch->ot_index < 0x1E0U) {
+                if (scratch->ot_index < GPU_ORDER_DEPTH_LIMIT) {
                     DR_MODE *draw_mode;
 
                     if ((quad_index % 32) < 16) {
@@ -642,13 +618,13 @@ s32 queue_glow_grid_quads(void)
                     }
 
                     SetPolyG4(quad);
-                    quad->code |= 2;
+                    quad->code |= GPU_CODE_SEMI_TRANS;
                     AddPrim(scratch->ordering_table + scratch->ot_index, quad);
 
                     draw_mode = scratch->packet_cursor;
                     scratch->packet_cursor = draw_mode + 1;
                     SetDrawMode(draw_mode, 0, 0,
-                                  GetTPage(0, 1, 0, 0), 0);
+                                  GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
                     AddPrim(scratch->ordering_table + scratch->ot_index,
                                   draw_mode);
                 }
@@ -808,12 +784,12 @@ s32 queue_shaded_line_chain(GradientLineParticleBody *first_owner, ObjectPositio
             &scratch->gte_flag);
         avg_depth >>= 1;
         scratch->sort_depth = avg_depth;
-        if ((u32) avg_depth < 0x1E0U) {
+        if ((u32) avg_depth < GPU_ORDER_DEPTH_LIMIT) {
             packet = line_packet;
             packet->tag.len = (color_word = line->color.word, 4);
             packet->color0.word = color_word;
             red_blue = packet->color0.c.r;
-            packet->color0.c.code = 0x52;
+            packet->color0.c.code = GPU_LINE_G2 | GPU_CODE_SEMI_TRANS;
             green = packet->color0.c.g;
             red_blue >>= 1;
             packet->color1.c.r = red_blue;
@@ -825,7 +801,7 @@ s32 queue_shaded_line_chain(GradientLineParticleBody *first_owner, ObjectPositio
             AddPrim(scratch->ordering_table + scratch->sort_depth, packet);
             draw_mode = scratch->packet_cursor;
             scratch->packet_cursor = draw_mode + 1;
-            SetDrawMode(draw_mode, 0, 0, GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
+            SetDrawMode(draw_mode, 0, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, 0);
             AddPrim(scratch->ordering_table + scratch->sort_depth, draw_mode);
         }
         next_node = NODE_HEADER(owner)->chain_next;
@@ -851,6 +827,7 @@ void *create_offset_particle_emitter(ObjectPosition *origin, s16 angle, s16 radi
     ObjectPosition *line;
     ObjectNodeHeader *object;
     GradientLineParticleBody *body;
+    u32 *color;
 
     object = allocate_list_node(NODE_SPRITE | NODE_EVICTABLE, &parent->next);
     if (object != NULL) {
@@ -867,9 +844,10 @@ void *create_offset_particle_emitter(ObjectPosition *origin, s16 angle, s16 radi
         RADIAL_LINE_END_X(line) = origin->x.w.i;
         RADIAL_LINE_END_Y(line) = origin->y.w.i;
         RADIAL_LINE_END_Z(line) = origin->z.w.i;
+        color = &object->sprite->color.word;
         /* BYTES: the packed color and the body share one local; separate locals change the registers. */
         body = (void *)0xE04020;
-        *(s32 *)&object->sprite->color = (s32)body;
+        *color = (u32)body;
         slot = radial_glow_quad_count;
         body = NODE_BODY(object);
         body->angle = angle;
@@ -904,7 +882,7 @@ void update_falling_fading_sprite(FallingFadingSpriteBody *body, ObjectPosition 
     motion->z.v += motion->velocity_z.v;
     motion->velocity_x.v -= motion->velocity_x.v >> 3;
     motion->velocity_y.v -= motion->velocity_y.v >> 3;
-    motion->velocity_z.v += 0x4000;
+    motion->velocity_z.v += WORLD_UNITS(1) / 4;
 
     red = sprite->color.c.r;
     green = sprite->color.c.g;
@@ -1002,29 +980,29 @@ void update_rotating_quad_effect(RadialQuadBody *effect, ObjectPosition *motion_
     SetTransMatrix(matrix);
     SetRotMatrix(matrix);
 
-    RotTransSV(&scratch->vertices[0], &scratch->rotated[0], &scratch->gte_flag);
-    RotTransSV(&scratch->vertices[1], &scratch->rotated[1], &scratch->gte_flag);
-    RotTransSV(&scratch->vertices[2], &scratch->rotated[2], &scratch->gte_flag);
-    RotTransSV(&scratch->vertices[3], &scratch->rotated[3], &scratch->gte_flag);
+    RotTransSV(&scratch->vertices[0], &scratch->rotated[0].vector, &scratch->gte_flag);
+    RotTransSV(&scratch->vertices[1], &scratch->rotated[1].vector, &scratch->gte_flag);
+    RotTransSV(&scratch->vertices[2], &scratch->rotated[2].vector, &scratch->gte_flag);
+    RotTransSV(&scratch->vertices[3], &scratch->rotated[3].vector, &scratch->gte_flag);
     PopMatrix();
 
     motion_data->x.v = motion_data->x.v + motion_data->velocity_x.v;
     motion_data->y.v = motion_data->y.v + motion_data->velocity_y.v;
     motion_data->z.v = motion_data->z.v + motion_data->velocity_z.v;
 
-    effect->vertices[0].xy.parts.x = scratch->rotated[0].vx + motion_data->x.w.i;
-    effect->vertices[1].xy.parts.x = scratch->rotated[1].vx + motion_data->x.w.i;
-    effect->vertices[2].xy.parts.x = scratch->rotated[2].vx + motion_data->x.w.i;
-    effect->vertices[3].xy.parts.x = scratch->rotated[3].vx + motion_data->x.w.i;
-    effect->vertices[0].xy.parts.y = scratch->rotated[0].vy + motion_data->y.w.i;
-    effect->vertices[1].xy.parts.y = scratch->rotated[1].vy + motion_data->y.w.i;
-    effect->vertices[2].xy.parts.y = scratch->rotated[2].vy + motion_data->y.w.i;
-    effect->vertices[3].xy.parts.y = scratch->rotated[3].vy + motion_data->y.w.i;
-    effect->vertices[0].z = scratch->rotated[0].vz + motion_data->z.w.i;
+    effect->vertices[0].xy.parts.x = scratch->rotated[0].vector.vx + motion_data->x.w.i;
+    effect->vertices[1].xy.parts.x = scratch->rotated[1].vector.vx + motion_data->x.w.i;
+    effect->vertices[2].xy.parts.x = scratch->rotated[2].vector.vx + motion_data->x.w.i;
+    effect->vertices[3].xy.parts.x = scratch->rotated[3].vector.vx + motion_data->x.w.i;
+    effect->vertices[0].xy.parts.y = scratch->rotated[0].vector.vy + motion_data->y.w.i;
+    effect->vertices[1].xy.parts.y = scratch->rotated[1].vector.vy + motion_data->y.w.i;
+    effect->vertices[2].xy.parts.y = scratch->rotated[2].vector.vy + motion_data->y.w.i;
+    effect->vertices[3].xy.parts.y = scratch->rotated[3].vector.vy + motion_data->y.w.i;
+    effect->vertices[0].z = scratch->rotated[0].vector.vz + motion_data->z.w.i;
 
-    effect->vertices[1].z = scratch->rotated[1].vz + motion_data->z.w.i;
-    effect->vertices[2].z = scratch->rotated[2].vz + motion_data->z.w.i;
-    effect->vertices[3].z = scratch->rotated[3].vz + motion_data->z.w.i;
+    effect->vertices[1].z = scratch->rotated[1].vector.vz + motion_data->z.w.i;
+    effect->vertices[2].z = scratch->rotated[2].vector.vz + motion_data->z.w.i;
+    effect->vertices[3].z = scratch->rotated[3].vector.vz + motion_data->z.w.i;
     effect->colors[0].c.r -= effect->colors[0].c.r / effect->frames_left;
     effect->colors[0].c.g -= effect->colors[0].c.g / effect->frames_left;
     effect->colors[0].c.b -= effect->colors[0].c.b / effect->frames_left;
@@ -1079,7 +1057,7 @@ s32 queue_linked_shaded_quads(RadialQuadBody *quad) {
                               &packet->x2, &packet->x3,
                               &scratch->depth_cue, &scratch->gte_flag) - 8;
         scratch->ot_index = depth_bucket;
-        if (depth_bucket < 0x1E0U) {
+        if (depth_bucket < GPU_ORDER_DEPTH_LIMIT) {
             first_color = quad->colors[0].word;
             /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
             *(s32 *)&packet->red1 = first_color;
@@ -1091,13 +1069,13 @@ s32 queue_linked_shaded_quads(RadialQuadBody *quad) {
             /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
             *(s32 *)&packet->red2 = second_color;
             SetPolyG4(packet);
-            packet->code = packet->code | 2;
+            packet->code = packet->code | GPU_CODE_SEMI_TRANS;
             AddPrim(scratch->ordering_table +
                           scratch->ot_index, packet);
             mode_packet = scratch->packet_cursor;
             scratch->packet_cursor = mode_packet + 1;
             SetDrawMode(mode_packet, 0, 0,
-                          GetTPage(0, 1, 0, 0), 0);
+                          GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
             AddPrim(scratch->ordering_table +
                           scratch->ot_index, mode_packet);
         }
@@ -1190,7 +1168,7 @@ void create_quad_fragment_effects(void) {
  */
 void apply_timed_status_to_target(ActorRecord *target, s32 value, ActorRecord *source) {
     u8 pinnedValue = value;
-    if (try_trigger_target_record_effect(target, 2, source) == 0) {
+    if (try_trigger_target_record_effect(target, ACTOR_ELEMENT_WATER, source) == 0) {
         u32 scaledLowByte = pinnedValue;
         scaledLowByte >>= 2;
         /*
@@ -1199,7 +1177,7 @@ void apply_timed_status_to_target(ActorRecord *target, s32 value, ActorRecord *s
          * Slot-0 success loses its message; rejected insertion prints success.
          * try_apply_confusion_status uses the nonnegative success test.
          */
-        if ((set_or_clear_actor_status_slot(target, 0x16, scaledLowByte + 4) << 16) != 0) {
+        if ((set_or_clear_actor_status_slot(target, STATUS_WATER_MIRROR, scaledLowByte + 4) << 16) != 0) {
             adjust_source_value_and_finalize(target, dungeon_magic_reflect_gained_tail_message);
         }
     }

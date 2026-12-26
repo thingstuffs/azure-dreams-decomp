@@ -20,7 +20,7 @@ standalone_build:
   window:
     file_start: 0x832800
     file_end: 0x837800
-    vram_start: 0x80700000
+    vram_start: 0xA0700000
     base_confidence: proven-link-evidence
   split_results: overlays/town/overlay_first_pass_results.json
   matched_sources:

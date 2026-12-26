@@ -1,3 +1,4 @@
+#include "shared/town_person_ids.h"
 #include "common.h"
 #include "town/scene/script_hooks.h"
 #include "shared/record_ptrs.h"
@@ -13,8 +14,8 @@ void run_scene_callbacks_with_x_offset(s32 unused_0, s32 unused_1, s32 unused_2,
     TownPositionState *position;
     s32 position_x;
 
-    town_scene_root->services->callback_258(0xB);
-    town_scene_root->services->callback_244(1);
+    town_scene_root->services->anyone_now_pos_get(TOWN_PERSON_NICO);
+    town_scene_root->services->player_now_ang_get(1);
 
     position = town_scene_root->position;
     position_x = position->script_var_0;

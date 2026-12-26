@@ -8,27 +8,26 @@
 #include "engine/window/cursor_body.h"
 #include "engine/window/choice_info.h"
 
-/* Cleans up and unlinks the node when its enabled cursor has status 0xFF. */
-s32 unlink_cursor_when_finished(WindowRenderPrefix *render) {
-    WindowCursorBody *state = (WindowCursorBody *)render;
-    WindowOverlayBody *overlay;
+/* Cleans up and unlinks the node when its parent asks for its removal. */
+s32 unlink_cursor_when_finished(WindowNodeHead *window) {
+    WindowNodeHead *parent;
     s16 index;
     ObjectNodeHeader *node;
 
-    if (state->enabled == 0) {
+    if (window->active == 0) {
         return 0;
     }
 
-    overlay = state->overlay;
-    index = state->cursor_offset;
-    if (overlay->cursor_state[index] != 0xFF) {
+    parent = window->parent;
+    index = window->index;
+    if (parent->child_state[index] != WINDOW_PART_REMOVE) {
         return 0;
     }
 
-    overlay->finished[index] = 1;
-    clear_word(&render->model->in_use);
-    unlink_owner_list_node(&state->owner_link);
-    node = NODE_HEADER(render);
+    parent->finished[index] = 1;
+    clear_word(&window->draw.render.model->in_use);
+    unlink_owner_list_node(&window->owner_link);
+    node = NODE_HEADER(window);
     unlink_node(node);
     unlink_active_node(node);
     return 1;

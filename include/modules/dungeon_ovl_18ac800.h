@@ -1,6 +1,6 @@
 #ifndef DUNGEON_OVL_18AC800_H
 #define DUNGEON_OVL_18AC800_H
-struct SpriteAttachmentEntry;
+struct SpritePartCommand;
 struct SpriteFrameState;
 struct ActorRecord;
 #include "shared/dungeon_moving_views.h"

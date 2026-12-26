@@ -55,8 +55,8 @@ void create_timed_collision_effect(ActorRecord *unused_actor, ObjectPosition *or
         position->y.w.i += origin->y.w.i;
         position->z.w.i += origin->z.w.i;
         sprite = effect->sprite;
-        sprite->scale_x = 0xC00;
-        sprite->scale_y = 0xC00;
+        sprite->scale_x = ONE * 3 / 4;
+        sprite->scale_y = ONE * 3 / 4;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         sprite->clut = CLUT_ID(240, 503);
         sprite->flags |= SPRITE_OWN_CLUT;

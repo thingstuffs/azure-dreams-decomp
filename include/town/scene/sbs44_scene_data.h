@@ -4,7 +4,7 @@
 #include "common.h"
 #include "town/scene/object.h"
 
-extern TownObjectSet scene_initial_object_set_data[];
-extern TownObjectSet *sbs44_active_object_sets;
+extern SceneObjectSet scene_initial_object_set_data[];
+extern SceneObjectSet *sbs44_active_object_sets;
 
 #endif

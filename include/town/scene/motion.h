@@ -6,7 +6,7 @@
 #include "shared/entity.h"
 #include "shared/town_object.h"
 
-struct TownObjectSet;
+struct SceneObjectSet;
 
 /* Body of a scattered seed node: old_tako_create_brief_particle sets its tick count and installs
  * old_tako_advance_particle_until_timeout, which moves the node until the count runs out. */
@@ -31,17 +31,17 @@ void advance_player_position_by_step(void);
 s32 nudge_scene_y_in_state_two(void);
 s32 shift_scene_position_in_state_three(void);
 
-/* advance_three_component_motion.c */
+/* old_tako_advance_particle_until_timeout.c */
 void old_tako_advance_particle_until_timeout(ScatteredSeedEffectBody *effect, ObjectPosition *motion);
 
 /* apply_entry_position.c */
-void *apply_entry_position(struct ScenePositionEntry *entries, void *object, struct TownObjectSet *set, s32 selection);
+void *apply_entry_position(struct ScenePositionEntry *entries, s16 *required_flags, struct SceneObjectSet *set, s32 selection);
 
 /* blend_position_and_trace.c */
 void blend_position_and_trace(s32 first_input, s32 second_input, s32 blend_weight, s32 remaining_weight);
 
 /* build_visible_tile_quads.c */
-void initialize_scene_slot_45(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void init_aunt_pool_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
 /* check_scene_callback_and_position.c */
 s32 check_scene_callback_and_position(void);
@@ -56,7 +56,7 @@ void copy_callback_value_to_destination(struct TownSpawnEntry *destination, cons
 /* copy_selected_row_to_player_position.c */
 void copy_selected_row_to_player_position(void);
 
-/* draw_wrapped_tile_column.c */
+/* old_slots_draw_reel.c */
 void old_slots_draw_reel(s16 column, s16 row, s16 scroll_y);
 
 /* enable_position_offset.c */
@@ -71,7 +71,7 @@ s16 min_sampled_position_minus_x_offset(ObjectPosition *position);
 /* resolve_collider_overlaps.c */
 void resolve_collider_overlaps(struct MovingCollider *collider, ObjectPosition *position);
 
-/* motion.c */
+/* old_tako_tick_timed_sound.c */
 struct TimedSoundObject;
 void old_tako_tick_timed_sound(struct TimedSoundObject *object);
 
@@ -99,7 +99,7 @@ void submit_player_position_record(void);
 /* submit_position_record_copy.c */
 void submit_position_record_copy(void);
 
-/* update_motion_and_brightness.c */
+/* old_tako_update_tinted_particle.c */
 struct SpriteFrameState;
 void old_tako_update_tinted_particle(void *object, ObjectPosition *motion, struct SpriteFrameState *visual);
 

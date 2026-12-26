@@ -14,6 +14,7 @@
 #include "shared/dungeon_item_entries.h"
 #include "shared/resident_resources.h"
 #include "shared/town_pointees.h"
+#include "shared/vector.h"
 
 #define GAME_STATE ((GameState *)0x80010000)
 
@@ -52,7 +53,7 @@ typedef struct TownSlotSnapshot {
     unsigned char  name[13];
     unsigned char  pad41[2];
     unsigned char  town_monster_slot;
-    unsigned char  unk_44;
+    unsigned char  taken_from_hut;
     unsigned char  pad45[7];
     unsigned char  f4C;
     unsigned char  f4D;
@@ -78,8 +79,9 @@ typedef struct ActionLogEntry {
 
 typedef struct ActionLog {
     ActionLogHeader head;
-    ActionLogEntry *data;      /* log_data, or a boss script's own table */
-} ActionLog;                          /* 0x10 */
+    ActionLogEntry *data;      /* entries, or a boss script's own table */
+    ActionLogEntry entries[0x1000];
+} ActionLog;                          /* 0x2010 */
 
 typedef struct GameOptions {
     u32 option_color;  /* options rows 4..6, three 0..255 channels in the low 24 bits */
@@ -90,11 +92,12 @@ typedef struct GameOptions {
 } GameOptions;                        /* 0x08 */
 
 typedef struct MapViewSettings {
-    s16 rect[4];       /* 0xD5, 0x38, 0x6B, 0x70 after a reset: the viewport rectangle */
+    PackedScreenPoint corner; /* 0xD5, 0x38 after a reset: the top left of the viewport */
+    PackedScreenPoint size;   /* 0x6B, 0x70: its width and height */
     s16 center_x;        /* 0x100 */
     s16 center_y;        /* 0x78 */
     s32 scale;         /* 0x4000 */
-} MapViewSettings;                    /* 0x10; +0x3630/+0x3634 are also read as words by the viewport transition */
+} MapViewSettings;                    /* 0x10 */
 
 typedef struct TextRecord {
     char text[0x11];
@@ -136,7 +139,7 @@ typedef struct GameState {
     TownSlotSnapshot item_monsters[20]; /* 0x02F0 */
     DungeonItemEntry town_monster_entries[64]; /* 0x0980 */
     TownSlotSnapshot town_monsters[64]; /* 0x0A80 monster hut records */
-    DungeonItemEntry storage_items[64];      /* 0x1F80 stored item entries: find_item_by_key_pair scans them, collect_enabled_entry_pointers lists them */
+    DungeonItemEntry storage_items[64];      /* 0x1F80 stored item entries: find_stored_item scans them, collect_enabled_entry_pointers lists them */
     ActionLogHeader saved_log_header;   /* 0x2080 */
     s32 ending_requested;         /* 0x208C set on floor 40 while resident bit 0xA2 (F_end_ending) is clear */
     s32 dungeon_mode_state;       /* 0x2090 */
@@ -162,7 +165,7 @@ typedef struct GameState {
     u8 unk_3398[4];
     s16 old_mole_best_score;      /* 0x339C: only the older town games use this and the next, the released game does not */
     s16 old_tako_best_score;      /* 0x339E */
-    u8 unk_33A0[4];               /* 0x33A0 a word: the display style of the tower screen, 0 to 2 (Triangle + R2). The older town games keep the snowball record here as an s16 */
+    s32 tower_display_style;      /* 0x33A0 what the tower screen shows, 0 to 2 (Triangle + R2; advance_wrapped_cycle_index). The older town games keep the snowball record here as an s16 */
     u8 building_slots[34][2];     /* 0x33A4 */
     ItemDataSlotRecord item_data[20]; /* 0x33E8 */
     ResourceCategoryPair item_data_keys[20]; /* 0x3564 */
@@ -173,7 +176,7 @@ typedef struct GameState {
     s16 snowball_best_score;      /* 0x35C0 */
     s16 gym_high_score;           /* 0x35C2 */
     SpeakerSoundEntry speaker_sounds[17]; /* 0x35C4 query count and per-speaker sound selection */
-    u8 building_palette[2][2];    /* 0x3608 */
+    u8 recent_building_ids[2][2];    /* 0x3608: [0] the two finished last, [1] the two ordered last; homes and huts are not entered */
     u8 unk_360C[4];               /* 0x360C */
     u8 ghosh_counter_high;        /* 0x3610 */
     u8 ghosh_counter_low;         /* 0x3611 */
@@ -187,8 +190,7 @@ typedef struct GameState {
     MapViewSettings map_view;     /* 0x3630 */
     u8 goods_history[16][12];     /* 0x3640 last twelve goods of each group, newest first */
     u8 goods_history_heads[16];   /* 0x3700 per-group counter, wrapped at the group's limit */
-    ActionLog log;                /* 0x3710 */
-    ActionLogEntry log_data[0x1000]; /* 0x3720 */
+    ActionLog log;                /* 0x3710, its entries from 0x3720 */
     u8 item_mark_bits[0x13][8];   /* 0x5720 one bit per item of each item category group (item flag 0x400) */
     u8 unk_57B8[8];
     TextRecord text_records[64];  /* 0x57C0 */

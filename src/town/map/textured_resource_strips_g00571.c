@@ -183,7 +183,6 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
     s16 shade;
     s32 uv_top;
     s32 uv_value;
-    u32 *bucket;
     s32 uv_left;
     s32 third_visible;
     s32 first_three_visible;
@@ -194,19 +193,14 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
     u32 bucket_index;
     void *draw_mode;
     void *packet_cursor;
-    u32 **entry_cursor;
     s32 half_index;
     SpritePartCommand *texture_entry;
     s32 strip_index;
-    u32 **bucket_list;
     s32 visible_count;
-    s32 bucket_offset;
-    u32 **bucket_slot;
     u32 *bucket_addr;
 
     visible_count = 0;
     strip_index = 0;
-    bucket_list = buckets;
     origin_x = origin->offset;
     base_shade = origin->value;
     draw_state->vertices[0].vz = draw_state->vertices[1].vz = origin_x - 0x6200;
@@ -291,7 +285,7 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
                     SpriteQuadPacket *quad = prim_buffer;
 
                     SetPolyFT4(prim_buffer);
-                    quad->color.c.code |= sprite->color.c.code & 2;
+                    quad->color.c.code |= sprite->color.c.code & GPU_CODE_SEMI_TRANS;
                     draw_state->uv_u_start = texture_entry->data.texture.u0;
                     draw_state->uv_v_start = texture_entry->data.texture.v0;
                     uv_left = draw_state->uv_u_start;
@@ -323,25 +317,20 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
                         prim_buffer);
                     bucket_index = (texture_entry - draw_state->texture_entries) / 12U;
                     prim_buffer += sizeof(SpriteQuadPacket);
-                    bucket_offset = half_index * 4;
-                    half_index++;
-                    bucket_slot = (u32 **)(bucket_offset + (unsigned long)bucket_list);
                     texture_entry++;
                     bucket_addr = draw_state->ordering_table;
                     bucket_addr += bucket_index;
-                    *bucket_slot = bucket_addr;
+                    buckets[half_index] = bucket_addr;
+                    half_index++;
                 } while (half_index < 2);
                 packet_cursor = prim_buffer;
                 half_index = 0;
-                entry_cursor = bucket_list;
                 while (half_index < 2) {
-                    SetDrawMode(packet_cursor, 1, 0, GetTPage(0, 0, 0x140, 0) & 0xFFFF, 0);
+                    SetDrawMode(packet_cursor, 1, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0x140, 0) & 0xFFFF, 0);
                     draw_mode = packet_cursor;
                     packet_cursor += 0xC;
-                    bucket = *entry_cursor;
-                    entry_cursor++;
+                    AddPrim(buckets[half_index], draw_mode);
                     half_index++;
-                    AddPrim(bucket, draw_mode);
                 }
                 prim_buffer = packet_cursor;
                 visible_count++;

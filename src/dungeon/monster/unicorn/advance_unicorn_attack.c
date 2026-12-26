@@ -23,7 +23,7 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
 {
     s32 direction_x;
     s32 direction_y;
-    s32 direction_offset;
+    s32 direction;
     s32 shifted_x;
     s32 shifted_y;
     s32 velocity_x;
@@ -34,9 +34,9 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
     s32 tile_y_2;
     s32 position_y;
 
-    direction_offset = (actor->facing >> 8) & 0xE;
-    direction_x = dir_step_x[direction_offset >> 1];
-    direction_y = dir_step_y[direction_offset >> 1];
+    direction = FACING_DIRECTION(actor->facing);
+    direction_x = dir_step_x[direction];
+    direction_y = dir_step_y[direction];
     body->action_timer--;
 
     switch (body->action_phase) {
@@ -61,7 +61,7 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_GROUNDED;
         body->action_timer = 4;
-        motion->velocity_z.v = -0x40000;
+        motion->velocity_z.v = WORLD_UNITS(-4);
         body->action_phase++;
         return;
 

@@ -36,7 +36,7 @@ enum ResolvedEffectPhase {
 
 /* Creates and follows a directional sprite copy, sets target status slot 29, and displays its
    completion message. */
-void process_resolved_item_value(ResolvedItemEffect *effect_state, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_dark_wave_spell(ResolvedItemEffect *effect_state, ObjectPosition *motion, SpriteFrameState *sprite) {
     ActorRecord *owner = effect_state->spell.caster;
     EffectDirectionOffsets directions = resolved_item_direction_table;
     ObjectNodeHeader *owner_header = NODE_HEADER(owner);
@@ -63,7 +63,7 @@ void process_resolved_item_value(ResolvedItemEffect *effect_state, ObjectPositio
         motion->x.w.i = owner_position->x.w.i;
         motion->y.w.i = owner_position->y.w.i;
         motion->z.w.i = owner_position->z.w.i;
-        if (*effect_state->spell.context & 0x80) {
+        if (*effect_state->spell.context & ACTION_SPELL_RELEASED) {
             effect_state->frame = 0;
             effect_state->spell.phase++;
         }
@@ -74,7 +74,7 @@ void process_resolved_item_value(ResolvedItemEffect *effect_state, ObjectPositio
             projectile = NODE_BODY(node);
             projectile->velocity_x = directions.entries[effect_state->direction].x << 16;
             projectile->velocity_y = directions.entries[effect_state->direction].y << 16;
-            projectile->phase = 0;
+            projectile->phase = ITEM_PROJECTILE_BEGIN;
             projectile->owner = owner;
             projectile->target = owner->target;
             projectile->controller = effect_state;

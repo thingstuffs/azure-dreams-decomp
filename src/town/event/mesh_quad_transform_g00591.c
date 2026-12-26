@@ -109,7 +109,7 @@ void transform_and_queue_mesh_quads(MeshQuadRecord *mesh, Fixed1616 origin[3])
             quad->vertices[3].x = scratch->screen[3].point.x;
             quad->vertices[3].y = scratch->screen[3].point.y;
 
-            if (scratch->ordering_depth >= 0x1E0)
+            if (scratch->ordering_depth >= GPU_ORDER_DEPTH_COUNT)
                 scratch->ordering_depth = 0x1DF;
             if (scratch->ordering_depth < 0)
                 scratch->ordering_depth = 0;
@@ -118,7 +118,7 @@ void transform_and_queue_mesh_quads(MeshQuadRecord *mesh, Fixed1616 origin[3])
             draw_mode = render_state->packetCursor;
             render_state->packetCursor = draw_mode + 1;
             SetDrawMode(draw_mode, 1, 0,
-                          GetTPage(0, 0, 0x140, 0), 0);
+                          GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0x140, 0), 0);
 
             addPrim(&scratch->ordering_table[scratch->ordering_depth], draw_mode);
             addPrim(&scratch->ordering_table[scratch->ordering_depth], quad);
@@ -127,7 +127,7 @@ void transform_and_queue_mesh_quads(MeshQuadRecord *mesh, Fixed1616 origin[3])
             draw_mode = render_state->packetCursor;
             render_state->packetCursor = draw_mode + 1;
             SetDrawMode(draw_mode, 1, 0,
-                          GetTPage(0, 1, 0x140, 0), 0);
+                          GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x140, 0), 0);
 
             quad_indices += 4;
             addPrim(&scratch->ordering_table[scratch->ordering_depth], draw_mode);

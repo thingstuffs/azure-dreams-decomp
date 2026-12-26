@@ -19,13 +19,14 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/map_cell_flags.h"
 #include "shared/audio_commands.h"
+#include "shared/direction.h"
 
 /* Advance an entity through directional motion, fading, and removal. */
 void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     s32 sound_flags;
     s32 direction_x;
     s32 direction_y;
-    s32 direction_offset;
+    s32 direction;
     s32 status_flags;
     u32 phase;
     u32 sound_x;
@@ -33,9 +34,9 @@ void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, Spri
     u8 brightness;
 
     phase = body->action_phase;
-    direction_offset = (entity->movement_facing >> 8) & 0xE;
-    direction_x = dir_step_x[direction_offset >> 1];
-    direction_y = dir_step_y[direction_offset >> 1];
+    direction = FACING_DIRECTION(entity->movement_facing);
+    direction_x = dir_step_x[direction];
+    direction_y = dir_step_y[direction];
     switch (phase) {
     case ACTOR_HOP_DEFEAT_JUMP:
     {
@@ -49,13 +50,13 @@ void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, Spri
         entity_view->flags1C = entity_flags;
         motion->velocity_x.v = direction_x << 0x10;
         motion->velocity_y.v = direction_y << 0x10;
-        motion->velocity_z.v = -0xC0000;
+        motion->velocity_z.v = WORLD_UNITS(-12);
         play_sound_if_enabled(AUDIO_DEFEAT);
         body->action_phase++;
     }
     /* fallthrough */
     case ACTOR_HOP_DEFEAT_FALL:
-        motion->velocity_z.v += 0x1C000;
+        motion->velocity_z.v += WORLD_UNITS(7) / 4;
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
         }
@@ -73,7 +74,7 @@ void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, Spri
         body->action_phase++;
     /* fallthrough */
     case ACTOR_HOP_DEFEAT_PLAY_OUT:
-        motion->velocity_z.v += 0x1C000;
+        motion->velocity_z.v += WORLD_UNITS(7) / 4;
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             return;
         }
@@ -84,7 +85,7 @@ void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, Spri
     {
         ActorRecord *entity_view = entity;
         entity_view->flags1C |= ACTOR_NO_STATUS_TINT;
-        motion->velocity_z.v += 0x20000;
+        motion->velocity_z.v += WORLD_UNITS(2);
         brightness = body->action_timer;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = brightness;
         body->action_timer -= 0x18;

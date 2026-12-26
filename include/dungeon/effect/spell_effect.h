@@ -16,6 +16,10 @@ typedef struct SpellEffectHeader {
     s16 phase;
 } SpellEffectHeader;
 
+/* A spell that outlives its parts: every part sets this bit in the spell's flags at each update and the spell clears it,
+ * so the spell is removed only after an update in which no part has set it. */
+#define SPELL_PART_ALIVE 0x8000
+
 /* Body of the spells that count a tick halfword down and share a flag halfword with the particles they spawn
  * (bit 0x8000: set by every particle update, cleared by the spell). */
 typedef struct TimedSpellBody {
@@ -120,7 +124,7 @@ typedef struct DelayedSpellSprite {
     s16 interval;
 } DelayedSpellSprite;
 
-void update_directional_spell_sprites(struct DirectionalSpell *spell, ObjectPosition *position, SpriteFrameState *sprite);
+void update_sled_spell(struct DirectionalSpell *spell, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Body of the spell node: a pulsing sprite that flies from the caster to the caster's target. */
 typedef struct PulsingOrbSpell {
@@ -149,7 +153,7 @@ typedef struct PulsingOrbSpell {
     s8 next_tile_x;
     s8 next_tile_y;
 } PulsingOrbSpell;
-/* Body of the three child effects update_pulsing_orb_spell creates on the target: each is allocated with
+/* Body of the three child effects update_lasleep_spell creates on the target: each is allocated with
  * flags 0x212 (body 0xC8 bytes) and filled through one local of this type, and each updater reads part of it:
  * the value ramp (update_timed_value_ramp_effect), the rectangle (update_timed_rectangle_effect) and the
  * grayscale fade sparks (update_grayscale_fade_effect). */

@@ -1,5 +1,6 @@
 #ifndef TOWN_MINIGAME_OBJECT_H
 #define TOWN_MINIGAME_OBJECT_H
+#include "town/minigame/phases.h"
 #include "shared/sprite_part_command.h"
 #include "engine/text/glyph_body.h"
 /* Prototypes of the functions defined in src/town/minigame/object/. */
@@ -27,13 +28,13 @@ struct IndicatorChild;
  * update_spawn_controller, which spawns the moles; each mole (MoleActorBody.controller) counts its
  * hits and emergences here, and the counter and fade elements read its flags. */
 typedef struct MoleGameController {
-    /* 0x00 */ s16 state;
+    /* 0x00 */ s16 state; /* enum MoleGameState */
     /* 0x02 */ s16 timer;
     /* 0x04 */ u16 phase; /* hole of the next mole (0-3) */
     /* 0x06 */ s16 score; /* moles hit; compared with and stored as the best score */
     /* 0x08 */ s16 rate; /* moles that emerged; shortens the spawn interval */
     /* 0x0A */ s16 countdown; /* moles left to spawn */
-    /* 0x0C */ u16 flags;
+    /* 0x0C */ u16 flags; /* enum MoleGameFlag */
 } MoleGameController;
 
 /* Body of a mole node: update_spawn_controller allocates it, stores its hole and the controller and
@@ -44,7 +45,7 @@ typedef struct MoleActorBody {
     u8 pad_18[0x30];
     const u8 *interaction_script; /* set when the mole reaches the surface and becomes hittable */
     u8 pad4C[0x68 - 0x4C];
-    s16 phase; /* the switch in update_actor_movement_animation_collision: 0 starts the rise, 8 retires the node */
+    s16 phase; /* enum MolePhase */
     u8 pad6A[0x98 - 0x6A];
     TownSpawnEntry *spawn_entry; /* its active byte is cleared on retirement when set (the same slot as TownObjectRecord.spawn_entry) */
     u8 pad9C[0xA0 - 0x9C];
@@ -128,7 +129,6 @@ extern SpritePartCommand proximity_reaction_negative_y_sprite_source[];
 extern SpritePartCommand proximity_reaction_positive_y_sprite_source[];
 extern u8 spawn_controller_actor_frames[];
 
-void minigame_display_callback_a(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern u8 spawn_survival_label[];
 void update_actor_movement_animation_collision(MoleActorBody *, ObjectPosition *, SpriteFrameState *);
 struct TakoHitSparkBody;

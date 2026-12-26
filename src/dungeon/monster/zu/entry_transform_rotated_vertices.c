@@ -71,7 +71,7 @@ s32 draw_linked_gradient_quads(CylindricalEffectWork *body, ObjectPosition *posi
                 low.parts.y = screen.xy.vy;
             }
         }
-        if (depth >= 0 && depth < 480) {
+        if (depth >= 0 && depth < GPU_ORDER_DEPTH_COUNT) {
             screen.z = (high.parts.x + low.parts.x) >> 1;
             for (i = 1; i >= 0; i--) {
                 quad = game->draw_buffer->packetCursor;
@@ -96,7 +96,7 @@ s32 draw_linked_gradient_quads(CylindricalEffectWork *body, ObjectPosition *posi
             }
             mode = game->draw_buffer->packetCursor;
             game->draw_buffer->packetCursor = mode + 1;
-            SetDrawMode(mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
+            SetDrawMode(mode, 0, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
             addPrim(&game->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + depth, mode);
         }
         next_node = NODE_HEADER(body)->chain_next;

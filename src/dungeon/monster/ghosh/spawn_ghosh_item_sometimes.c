@@ -1,3 +1,4 @@
+#include "shared/item_ids.h"
 #include "shared/object_node.h"
 #include "dungeon/monster/ghosh/entries.h"
 #include "shared/game_state.h"
@@ -38,7 +39,7 @@ void spawn_ghosh_item_sometimes(void) {
         effect = allocate_flagged_object_node(NODE_WITH_SPRITE);
         if (effect != NULL) {
             effect_state = NODE_BODY(effect);
-            effect_state->phase = 3;
+            effect_state->phase = GHOSH_ITEM_WAIT;
             effect->update_callback = update_object_motion_and_landing;
             register_node(effect, project_sprite_chain);
             sprite = effect->sprite;
@@ -64,8 +65,8 @@ void spawn_ghosh_item_sometimes(void) {
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             sprite->source = ghosh_conditional_item_sprite_source;
             sprite->flags |= SPRITE_HIDDEN;
-            effect_state->item_subtype = 3;
-            effect_state->item_kind = 6;
+            effect_state->item_subtype = ITEM_WIND_CRYSTAL;
+            effect_state->item_kind = ITEM_KIND_CRYSTAL;
             effect_state->item_amount = 0;
             effect_state->item_flags = 0;
         }

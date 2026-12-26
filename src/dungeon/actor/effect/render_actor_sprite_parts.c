@@ -108,7 +108,7 @@ void render_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *positi
         part = sprite->source;
         scratch->sprite_flags = sprite->flags;
         for (;;) {
-            if (!(part->flags & 0x20)) {
+            if (!(part->flags & SPRITE_PART_CALLBACK)) {
                 part_u = part->data.texture.u0;
                 scratch->uv_u_start = part_u;
                 part_width = part->data.texture.width;
@@ -123,7 +123,7 @@ void render_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *positi
                 if (((part_v + part_height) >= 0x100) || (sprite->angle_z != 0)) {
                     scratch->uv_v_extent = part_height - 1;
                 }
-                if ((part->flags ^ scratch->sprite_flags) & 1) {
+                if ((part->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_X) {
                     flipped_left_x = (0 - part->offset_x) - scratch->extent_x;
                     flipped_width = scratch->uv_u_extent;
                     flipped_left_x += flipped_left_x / 2;
@@ -145,7 +145,7 @@ void render_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *positi
                     scratch->vertices[2].vx = bottom_left_x;
                     scratch->vertices[3].vx = bottom_left_x + scratch->uv_u_extent;
                 }
-                if ((part->flags ^ scratch->sprite_flags) & 2) {
+                if ((part->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_Y) {
                     edge_y = (0 - part->offset_y)
                         - scratch->extent_y;
                     scratch->vertices[1].vy = edge_y;
@@ -183,7 +183,7 @@ void render_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *positi
                     scratch->uv_v_extent += scratch->uv_v_start;
                     scratch->uv_v_extent <<= 8;
                     scratch->uv_v_start <<= 8;
-                    if (scratch->sprite_flags & 0x100) {
+                    if (scratch->sprite_flags & SPRITE_OWN_CLUT) {
                         packet->clut = sprite->clut;
                     } else {
                         packet->clut =
@@ -197,7 +197,7 @@ void render_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *positi
                         scratch->uv_v_start + scratch->uv_u_extent;
                     if (sprite->tpage_abr != 0) {
                         packet->tpage =
-                            (sprite->tpage_abr + (part->tpage & 0xFF9F));
+                            (sprite->tpage_abr + (part->tpage & ~BLEND_MASK));
                     } else {
                         packet->tpage =
                             part->tpage;
@@ -234,12 +234,12 @@ void render_actor_sprite_parts(ActorRecord *unused_actor, ObjectPosition *positi
                     /* BYTES: A word copy changes the color store. */
                     *(u32 *)&packet->r2 = color2;
                     color3 = sprite->color.word;
-                    setlen(packet, 0xC);
-                    packet->code = 0x3C;
+                    setlen(packet, GPU_POLY_GT4_LENGTH);
+                    packet->code = GPU_POLY_GT4;
                     /* BYTES: A word copy changes the color store. */
                     *(u32 *)&packet->r3 = color3;
-                    if ((scratch->sprite_flags & 4) && (scratch->sprite_flags & 8)) {
-                        packet->code = 0x3E;
+                    if ((scratch->sprite_flags & SPRITE_SEMI_TRANS) && (scratch->sprite_flags & SPRITE_SET_SEMI_TRANS)) {
+                        packet->code = GPU_POLY_GT4 | GPU_CODE_SEMI_TRANS;
                     }
                     addPrim(&scratch->ordering_table[scratch->sort_depth], packet);
                     packet++;

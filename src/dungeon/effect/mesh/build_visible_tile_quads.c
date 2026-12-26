@@ -71,8 +71,8 @@ void build_visible_tile_quads(MeshEffectObjectBody *tiles)
                     NormalColorCol(&scratch->rotation, &globals->view.tint.parts, (CVECTOR *)&prim->color);
                     prim->uv_clut.word = style->uv_clut;
                     prim->uv_page.word = style->uv_page;
-                    prim->uv2 = style->uv2;
-                    prim->uv3 = style->uv3;
+                    prim->uv2 = style->normal_uv2.halves.uv2;
+                    prim->uv3 = style->uv3_flags.parts.uv3;
                     setlen(prim, 9);
                     AddPrim(scratch->ordering_table + scratch->sort_depth, prim);
                     prim++;

@@ -79,7 +79,7 @@ typedef struct AngledSourceEffectBody {
 
 
 
-s32 Control_CD(s32 event_code, void *event_data, void *payload);
+#include "modules/control_cd.h"
 struct ActorRecord;
 #include "dungeon/actor/lifecycle.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
@@ -112,7 +112,7 @@ extern u32 clown_image_commands[];
 extern s32 clown_cd_effect_resource_offsets[];
 extern u8 clown_image_load_done;
 extern u8 clown_effect_load_done;
-struct ActorRecord *spawn_clown_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_clown_slot_g(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void update_clown_actor(ActorRecord *entity, struct ObjectPosition *motion, SpriteFrameState *sprite);
 void dispatch_clown_actions(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *creature);
 void advance_clown_path_step(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor);

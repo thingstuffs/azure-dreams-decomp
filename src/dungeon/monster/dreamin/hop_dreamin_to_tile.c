@@ -41,7 +41,7 @@ void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         SELECT_VIEW_FRAMES(sprite, dreamin_hop_direction_frames, actor->facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_GROUNDED;
-        motion->velocity_z.v = -0x100000;
+        motion->velocity_z.v = WORLD_UNITS(-16);
         body->action_work.height = 0;
         body->action_phase++;
     /* fallthrough */

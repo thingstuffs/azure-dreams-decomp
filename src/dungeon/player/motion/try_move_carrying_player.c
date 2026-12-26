@@ -38,9 +38,9 @@ void try_move_carrying_player(PlayerRecord *player, ObjectPosition *motion, Spri
 
     dungeon_state = &g_game_work;
     move_result = classify_adjacent_tile_height(actor_data->facing, motion, sprite,
-                           actor_data->ground_height, 0x20);
+                           actor_data->ground_height, HEIGHT_STEP);
 
-    if (move_result > 0) {
+    if (move_result > STEP_NONE) {
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
 
         direction_index = FACING_DIRECTION(actor_data->facing);
@@ -54,7 +54,7 @@ void try_move_carrying_player(PlayerRecord *player, ObjectPosition *motion, Spri
         g_dungeon_status.flags |= TURN_PLAYER_STEP;
         player->actor.action_callback.handler = 0;
 
-        if (move_result != 4) {
+        if (move_result != STEP_DROP) {
             if (GAME_STATE->log.head.flags & LOG_RESTORE) {
                 g_dungeon_status.flags |= TURN_FAST;
             } else if ((dungeon_state->buttons & PAD_CIRCLE) && check_action_available_without_nearby_actor()) {
@@ -62,7 +62,7 @@ void try_move_carrying_player(PlayerRecord *player, ObjectPosition *motion, Spri
             }
         }
 
-        if ((g_dungeon_status.flags & TURN_FAST) || (move_result == 1)) {
+        if ((g_dungeon_status.flags & TURN_FAST) || (move_result == STEP_LEVEL)) {
             if (sprite->frameTable != player_carry_move_frames) {
                 sprite->frameTable = player_carry_move_frames;
                 direction_index = VIEW_DIRECTION(actor_data->facing);
@@ -76,7 +76,7 @@ void try_move_carrying_player(PlayerRecord *player, ObjectPosition *motion, Spri
             player->actor.action_state_flags |= ACTION_NO_GRAVITY | ACTION_NO_LANDING;
             sprite->flags |= SPRITE_ANIM_ENDED;
             check_tile_entry_at_adjusted_height(player, motion, sprite, actor_data);
-            if (move_result == 2) {
+            if (move_result == STEP_DOWN) {
                 player->actor.action_phase = PLAYER_HOP_LOW_BEGIN;
             }
             g_dungeon_status.movement_frames_left = 8;

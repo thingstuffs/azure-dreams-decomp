@@ -29,7 +29,7 @@ void advance_effect_fade_and_remove(VariantEffectWithRandomMotionBody *effect, O
     motion->velocity_x.v = (velocity_x - (velocity_x >> 4));
     motion->velocity_y.v = (motion->velocity_y.v - (motion->velocity_y.v
         >> 4));
-    motion->velocity_z.v += 0x40000;
+    motion->velocity_z.v += WORLD_UNITS(4);
     if (effect->fade_color != 0) {
         brightness = sprite->color.c.r;
         if (brightness != 0) {

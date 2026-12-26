@@ -22,7 +22,7 @@ void advance_direction_gated_actor_action(PlayerRecord *controller, ObjectPositi
 
     switch (controller->actor.action_phase) {
     case DIRECTED_POSE_TURN:
-        if (VIEW_DIRECTION(actor->facing) == 2) {
+        if (VIEW_DIRECTION(actor->facing) == VIEW_DIRECTION_FRONT) {
             u8 *animation_table;
 
             animation_table = controller->action_frames;

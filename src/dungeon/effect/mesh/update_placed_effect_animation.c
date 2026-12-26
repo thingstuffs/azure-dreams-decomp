@@ -32,7 +32,7 @@ enum LineSpellPhase {
 };
 
 /* Advances the object effect through placement, animation, and cleanup states. */
-void update_placed_effect_animation(PlacedEffectSpellBody *spell, ObjectPosition *position_out)
+void update_snow_wave_spell(PlacedEffectSpellBody *spell, ObjectPosition *position_out, SpriteFrameState *unused_sprite)
 {
     ObjectPosition *target_pos;
     s32 step_count;
@@ -67,7 +67,7 @@ void update_placed_effect_animation(PlacedEffectSpellBody *spell, ObjectPosition
             ActorRecord *player_state;
             ActorRecord *facing_player;
 
-            if ((*spell->spell.context & 0x80) == 0) {
+            if ((*spell->spell.context & ACTION_SPELL_RELEASED) == 0) {
                 break;
             }
             player_state = primary_actor_record;
@@ -78,7 +78,7 @@ void update_placed_effect_animation(PlacedEffectSpellBody *spell, ObjectPosition
             facing_player = primary_actor_record;
             spell->angle = facing_player->facing;
             spell->spell.phase++;
-            if (read_sound_mode_blocking_status(4) != 2) {
+            if (read_sound_mode_blocking_status(SOUND_KIND_STREAM) != SOUND_STATUS_PAUSED) {
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 break;
             }
@@ -201,7 +201,7 @@ void update_placed_effect_animation(PlacedEffectSpellBody *spell, ObjectPosition
             u32 clear_tint_mask;
             u32 neutral_color;
             ActorRecord *reset_object;
-            apply_attack_power_and_element_effects(spell->object, 10, spell->spell.variant, 10,
+            apply_attack_power_and_element_effects(spell->object, 10, spell->spell.variant, ACTOR_ELEMENT_WATER | HIT_NOT_REFLECTED,
                           (spell->angle << 9) + ANGLE_HALF_TURN, spell->spell.caster, 1);
             clear_tint_mask = ~ACTOR_NO_STATUS_TINT;
             neutral_color = COLOR_NEUTRAL;

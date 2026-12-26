@@ -32,7 +32,7 @@ void reset_and_release_beldo_effect_slots(void) {
 
             unlink_entity_node(familiar);
             node = NODE_HEADER(dungeon_actor_ring_anchor->tail.player.familiars[slot]);
-            *(u32 *)&node->update_callback |= 0x80000000;
+            *(u32 *)&node->update_callback |= NODE_CALLBACK_RUNS;
         }
     }
 }

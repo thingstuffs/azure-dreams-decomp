@@ -38,7 +38,7 @@ void project_vertex_shaded_effect_quad(EntityEffectSequencePrefix *quad, ObjectP
 
     PushMatrix();
 
-    scratch->scale.vx = scratch->scale.vy = scratch->scale.vz = 0x2000;
+    scratch->scale.vx = scratch->scale.vy = scratch->scale.vz = ONE * 2;
     scratch->angles.vx = render_state->angle_x;
     scratch->angles.vz = render_state->angle_z;
     scratch->angles.vy = render_state->angle_y;
@@ -54,7 +54,7 @@ void project_vertex_shaded_effect_quad(EntityEffectSequencePrefix *quad, ObjectP
 
     mode = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = mode + 1;
-    SetDrawMode(mode, 0, 1, GetTPage(0, 0, 0, 0) & 0xFFFF, 0);
+    SetDrawMode(mode, 0, 1, GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0, 0) & 0xFFFF, 0);
     addPrim(&g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], mode);
 
     render_context = g_game_work.draw_buffer;
@@ -81,7 +81,7 @@ void project_vertex_shaded_effect_quad(EntityEffectSequencePrefix *quad, ObjectP
                              &scratch->depth_cue, &scratch->gte_flag) - depth_bias - 6;
     scratch->ot_index = ot_index;
 
-    if ((u32)ot_index < 0x1E0) {
+    if ((u32)ot_index < GPU_ORDER_DEPTH_COUNT) {
         if ((((u16)(packet->xy0.parts.x + 0x20) < 0x181) &&
              ((u16)(packet->xy0.parts.y + 0x20) < 0x121)) |
             (((u16)(packet->xy1.parts.x + 0x20) < 0x181) &&
@@ -94,23 +94,23 @@ void project_vertex_shaded_effect_quad(EntityEffectSequencePrefix *quad, ObjectP
             texture_flags = texture->code;
             render_state->color.c.code = texture_flags;
             render_flags = scratch->render_flags;
-            if (render_flags & 8) {
-                render_state->color.c.code = (render_flags & 4) ?
-                    (texture_flags | 2) : (texture_flags & 0xFD);
+            if (render_flags & SPRITE_SET_SEMI_TRANS) {
+                render_state->color.c.code = (render_flags & SPRITE_SEMI_TRANS) ?
+                    (texture_flags | GPU_CODE_SEMI_TRANS) : (texture_flags & ~GPU_CODE_SEMI_TRANS);
             }
 
             packet->color0.word = quad->colors[0].word;
             packet->color1.word = quad->colors[1].word;
             packet->color2.word = quad->colors[2].word;
             packet->color3.word = quad->colors[3].word;
-            setlen(packet, 8);
-            packet->color0.c.code = 0x3A;
+            setlen(packet, GPU_POLY_G4_LENGTH);
+            packet->color0.c.code = GPU_POLY_G4 | GPU_CODE_SEMI_TRANS;
 
             addPrim(&scratch->ordering_table[scratch->ot_index], packet);
 
             mode = render_state_ptr->draw_buffer->packetCursor;
             render_state_ptr->draw_buffer->packetCursor = mode + 1;
-            SetDrawMode(mode, 0, 1, GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
+            SetDrawMode(mode, 0, 1, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, 0);
             addPrim(&scratch->ordering_table[scratch->ot_index], mode);
         }
     }
@@ -136,28 +136,28 @@ s32 draw_linked_effect_chain(EntityEffectSequencePrefix *quad, ObjectPosition *p
    counter ends. */
 void update_effect_countdown_fields(EntityEffectSequenceBody *body)
 {
-    s32 phase_index;
+    s16 timer;
 
-    phase_index = (s16)(body->prefix.timer3A - 3);
+    timer = body->prefix.timer3A;
     linked_effect_update_flag[0] = 1;
-    switch (phase_index) {
-    case 3:
-    case 7:
+    switch (timer) {
+    case 6:
+    case 10:
         body->sprite_source[0].u0 -= 0x60;
         body->sprite_source[1].u0 -= 0x60;
         body->sprite_source[0].v0 += 0x20;
         body->sprite_source[1].v0 += 0x20;
         break;
-    case 4:
-    case 6:
-    case 8:
+    case 7:
     case 9:
+    case 11:
+    case 12:
         body->sprite_source[0].u0 += 0x20;
         body->sprite_source[1].u0 += 0x20;
         body->sprite_source[0].offset_x -= 1;
         body->sprite_source[1].offset_x += 1;
         break;
-    case 2:
+    case 5:
         body->sprite_source[0].height = 24;
         body->sprite_source[1].height = 24;
         body->sprite_source[0].offset_y = -12;
@@ -165,15 +165,15 @@ void update_effect_countdown_fields(EntityEffectSequenceBody *body)
         body->sprite_source[0].u0 += 0x20;
         body->sprite_source[1].u0 += 0x20;
         break;
-    case 0:
+    case 3:
         body->sprite_source[0].height = 16;
         body->sprite_source[1].height = 16;
         body->sprite_source[0].offset_y = -8;
         body->sprite_source[1].offset_y = -8;
     /* fallthrough */
-    case 1:
-    case 5:
-    case 10:
+    case 4:
+    case 8:
+    case 13:
         body->sprite_source[0].u0 += 0x20;
         body->sprite_source[1].u0 += 0x20;
         break;
@@ -399,7 +399,7 @@ enum LinkedTrailSpellPhase {
 };
 
 /* Runs a timed attack visual sequence with particle bursts, linked trails, sound, and completion cleanup. */
-void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition *position, SpriteFrameState *saved_data) {
+void update_wind_cutter_spell(LinkedTrailSpellBody *entity, ObjectPosition *position, SpriteFrameState *saved_data) {
     SpriteDirectionSteps points;
     ObjectNodeHeader *task;
     EntityEffectSequenceBody *task_body;
@@ -432,7 +432,7 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
         entity->base[2] = view_reference_entity.z.w.i;
     /* fallthrough */
     case LINKED_TRAIL_WAIT_RELEASE:
-        if ((*entity->spell.context & 0x80) != 0) {
+        if ((*entity->spell.context & ACTION_SPELL_RELEASED) != 0) {
             u16 angle;
             entity->timer = 33;
             primary_actor_record->action_data.halves.high--;
@@ -454,9 +454,9 @@ void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition
         }
 
         if (entity->timer == 18) {
-            spawn_index = read_sound_mode_blocking_status(4);
+            spawn_index = read_sound_mode_blocking_status(SOUND_KIND_STREAM);
             sound_id = AUDIO_RESUME_CD;
-            if (spawn_index != 2) {
+            if (spawn_index != SOUND_STATUS_PAUSED) {
                 sound_id = AUDIO_PLAY_CD_CUE;
             }
             play_sound_if_enabled(sound_id);

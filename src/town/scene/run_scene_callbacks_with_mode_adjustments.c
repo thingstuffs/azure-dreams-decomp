@@ -1,3 +1,4 @@
+#include "shared/town_person_ids.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
@@ -10,9 +11,9 @@ void run_scene_callbacks_with_mode_adjustments(void) {
     TownPositionState *state;
 
     root_ptr = &town_scene_root;
-    (*root_ptr)->services->callback_258(10);
-    (*root_ptr)->services->callback_248(1);
-    (*root_ptr)->services->callback_244(1);
+    (*root_ptr)->services->anyone_now_pos_get(TOWN_PERSON_MIA);
+    (*root_ptr)->services->player_now_pos_get(1);
+    (*root_ptr)->services->player_now_ang_get(1);
 
     root = *root_ptr;
     root->position->x = 11;

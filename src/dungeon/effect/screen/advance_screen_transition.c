@@ -31,7 +31,7 @@ enum ScreenTransitionPhase {
 };
 
 /* Advances the screen transition, updates fade timers, and releases completed state. */
-void advance_screen_transition(ScreenTransitionSpellBody *body)
+void update_fire_shoot_spell(ScreenTransitionSpellBody *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite)
 {
     GameWork *screen = &g_game_work;
     GpuRectBuffer upload_rect;
@@ -45,10 +45,10 @@ void advance_screen_transition(ScreenTransitionSpellBody *body)
     case SCREEN_TRANSITION_BEGIN:
 
         /* Packed VRAM rectangle at (928, 256), 32 by 64. */
-        upload_rect.words[0] = 0x010003A0;
-        upload_rect.words[1] = 0x00400020;
+        upload_rect.words[0] = RECT_WORD(0x3A0, 0x100);
+        upload_rect.words[1] = RECT_WORD(0x20, 0x40);
         decode_and_upload_image(screen_transition_compressed_image, &upload_rect.rect);
-        upload_vram_row_and_cache(screen_transition_pixels, 0x7AC0, 1, 2);
+        upload_vram_row_and_cache(screen_transition_pixels, CLUT_ID(0, 491), 1, PALETTES_NOT_KEPT);
         linked_effect_chain_updated[0] = 1;
         linked_effect_chain_attack_option = body->spell.variant;
         linked_effect_chain_attack_event[0] = body->spell.caster;
@@ -62,7 +62,7 @@ void advance_screen_transition(ScreenTransitionSpellBody *body)
         body->spell.phase++;
     /* fallthrough */
     case SCREEN_TRANSITION_WAIT_RELEASE:
-        if ((*body->spell.context & 0x80) == 0) {
+        if ((*body->spell.context & ACTION_SPELL_RELEASED) == 0) {
             break;
         }
 
@@ -97,7 +97,7 @@ void advance_screen_transition(ScreenTransitionSpellBody *body)
             break;
         }
         primary_actor_record->action_data.halves.high--;
-        play_sound_if_enabled(read_sound_mode_blocking_status(4) != 2 ? AUDIO_PLAY_CD_CUE : AUDIO_RESUME_CD);
+        play_sound_if_enabled(read_sound_mode_blocking_status(SOUND_KIND_STREAM) != SOUND_STATUS_PAUSED ? AUDIO_PLAY_CD_CUE : AUDIO_RESUME_CD);
         body->spell.phase++;
         break;
 

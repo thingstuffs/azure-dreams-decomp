@@ -99,7 +99,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
                 target_sprite = NODE_HEADER(actor->target)->sprite;
                 actor->target_tile_x = target_sprite->tile_x;
                 actor->target_tile_y = target_sprite->tile_y;
-            } else if (item_action_definitions[*spell].kind == SPELL_AIM_TARGET) {
+            } else if (spell_definitions[*spell].kind == SPELL_AIM_TARGET) {
                 if (actor->target != NULL) {
                     target_sprite = NODE_HEADER(actor->target)->sprite;
                     actor->target_tile_x = target_sprite->tile_x;

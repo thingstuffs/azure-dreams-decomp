@@ -1,3 +1,4 @@
+#include "shared/town_person_ids.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "town/scene/motion.h"
@@ -11,7 +12,7 @@ void apply_position_offset_pair(SignedPair16 *offsets)
     TownResourceContext *root;
     s16 second_offset;
 
-    town_scene_root->services->callback_258(1);
+    town_scene_root->services->anyone_now_pos_get(TOWN_PERSON_PLAYER);
     root = town_scene_root;
     root->position->x += offsets->x;
     second_offset = offsets->y;

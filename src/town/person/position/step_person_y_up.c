@@ -10,6 +10,6 @@ void step_person_y_up(TownObjectRecord *object, ObjectPosition *position, Sprite
     if (object->timer < 0) {
         apply_object_setup_and_update(object, position, sprite);
     } else {
-        position->y.v += 0x20000;
+        position->y.v += WORLD_UNITS(2);
     }
 }

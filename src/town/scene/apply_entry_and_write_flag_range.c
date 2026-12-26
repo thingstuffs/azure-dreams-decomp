@@ -2,7 +2,7 @@
 #include "town/player/state.h"
 #include "town/scene.h"
 
-s32 apply_entry_and_write_flag_range(TownObjectSet *set, s32 entry_index) {
+s32 apply_entry_and_write_flag_range(SceneObjectSet *set, s32 entry_index) {
     s32 result = apply_selected_entry_values(set, entry_index);
 
     if (result != 0) {

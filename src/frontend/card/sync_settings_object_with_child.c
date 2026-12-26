@@ -3,13 +3,13 @@
 #include "frontend/settings.h"
 #include "frontend/card.h"
 
-/* Updates object flags and display offset from its linked sub-object. */
-void sync_settings_object_with_child(MenuLineBody *body)
+/* Keeps the bar of the title menu behind the chosen item and removes it with the menu. */
+void update_title_menu_highlight(MenuLineBody *body)
 {
-    SettingsMenuBody *sub_object = body->owner;
+    TitleMenuBody *sub_object = body->owner;
 
-    if (sub_object->state == 4) {
-        body->panel.flags &= 0xFFFD;
+    if (sub_object->state == TITLE_CHOOSE) {
+        body->panel.flags &= ~MENU_LINE_HIDDEN;
     }
     if (body->state == 0) {
         body->panel.y = (sub_object->selected_item * 0x10) + 0xA0;

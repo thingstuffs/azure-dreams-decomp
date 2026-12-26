@@ -4,6 +4,7 @@
 #include "dungeon/effect/sprite/create_coordinate_sprite_effect.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
+#include "shared/actor_property_flags.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor.h"
 
@@ -13,7 +14,7 @@ void apply_small_random_value_gain(ActorRecord *target, s32 effect_param, ActorR
     s32 base_gain;
     s32 stat_gain;
 
-    if (try_trigger_target_record_effect(target, 1, source) == 0) {
+    if (try_trigger_target_record_effect(target, ACTOR_ELEMENT_FIRE, source) == 0) {
         base_gain = get_random_scaled_value(effect_param & 0xFF) + 4;
         stat_gain = base_gain;
         if (target->hp & 1) {

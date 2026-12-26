@@ -15,6 +15,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/item.h"
 #include "dungeon/actor/effect.h"
+#include "shared/audio_commands.h"
 
 
 
@@ -28,14 +29,14 @@ s32 apply_sleep_item(ActorRecord *entity, DungeonItemEntry *item, s16 use_type) 
     if ((u32)entity < KSEG1_BASE) {
         display_item_status_message(entity, item, use_type);
         if (feed_actor_restore_mp(entity,
-                          (entity_action_selectors[entity->species] >> 6) & 3,
+                          (entity_action_selectors[entity->species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK,
                           0) == 0) {
             place_actor_item(entity, item);
             return 1;
         }
     }
     if (try_apply_sleep_effect(entity, 0x400, 8) != 0) {
-        play_sound_if_enabled(0x520);
+        play_sound_if_enabled(AUDIO_FALL_ASLEEP);
     }
     clear_item_slot(item);
     g_dungeon_status.activity_counts.parts.pending_action_count--;

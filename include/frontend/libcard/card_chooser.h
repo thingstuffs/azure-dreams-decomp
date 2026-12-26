@@ -19,8 +19,8 @@ typedef struct CardChooserBody {
     struct ObjectNodeHeader *choices;
     u8 pad_28[4];
     void (*resume_input)(struct CardChooserBody *menu);
-    s32 slot_status;
-    s32 unk_34;
+    s32 slot_status; /* enum CardStatus */
+    s32 status_callback_index; /* the same as slot_status; copied, not read */
     s32 wait_notice_state;
     s32 format_answer;
     s32 format_countdown;

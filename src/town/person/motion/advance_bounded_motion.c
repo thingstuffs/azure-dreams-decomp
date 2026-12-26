@@ -8,15 +8,13 @@
 #include "town/data.h"
 #include "town/person/object.h"
 #include "shared/direction.h"
-extern s16 get_clamped_transform_coordinate(void *position, s32 step_x, s32 step_y);
+#include "town/person.h"
 
 
 
 /* Advance motion, clamp at the facing boundary, and update directional speed. */
-void advance_bounded_motion(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, s32 check_param)
+void advance_bounded_motion(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite)
 {
-    s32 pos_x;
-    s32 step_y;
     s32 angle;
     s32 quadrant;
     s32 speed;
@@ -26,15 +24,9 @@ void advance_bounded_motion(TownObjectRecord *entity, ObjectPosition *motion, Sp
         return;
     }
 
-    pos_x = motion->x.v;
-    max_speed = motion->velocity_x.v;
-    pos_x += max_speed;
-    speed = motion->y.v;
-    step_y = motion->velocity_y.v;
-    speed += step_y;
-    motion->x.v = pos_x;
-    motion->y.v = speed;
-    motion->z.w.i = get_clamped_transform_coordinate(motion, max_speed, step_y);
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.w.i = get_clamped_transform_coordinate(motion);
 
     angle = ANGLE_QUARTER_TURN - entity->heading;
     quadrant = (angle / 0x400) & 3;

@@ -122,11 +122,11 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     case BALOON_TELEPORT_VANISH:
         switch (body->action_timer) {
         case 0:
-            position->velocity_z.v = -0x140000;
+            position->velocity_z.v = WORLD_UNITS(-20);
             body->tail.scratch.baloon.motion.value = 0x30000;
             break;
         case 6:
-            position->velocity_z.v = -0x180000;
+            position->velocity_z.v = WORLD_UNITS(-24);
             body->tail.scratch.baloon.motion.value = -0x10000;
             break;
         case 12:
@@ -151,7 +151,7 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         }
         if (body->action_timer == 6) {
             create_anchored_directional_object(body, position, sprite, actor, 0x1A);
-            play_sound_if_enabled(0x705);
+            play_sound_if_enabled(AUDIO_TELEPORT);
         }
         if ((body->action_timer++) < 0x2E) {
             return;

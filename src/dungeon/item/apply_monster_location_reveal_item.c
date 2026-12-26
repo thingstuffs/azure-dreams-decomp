@@ -40,7 +40,7 @@ s32 apply_monster_location_reveal_item(ActorRecord *target, DungeonItemEntry *it
     if ((u32)target < KSEG1_BASE) {
         display_actor_item_status_message(target, item);
         if (feed_actor_restore_mp(target,
-                          entity_action_selectors[target->species] & 3,
+                          entity_action_selectors[target->species] & FEED_GAIN_MASK,
                           item) == 0) {
             place_actor_item(target, item);
             return 1;

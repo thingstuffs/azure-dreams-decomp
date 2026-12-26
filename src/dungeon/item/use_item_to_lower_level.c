@@ -30,7 +30,7 @@ s32 use_item_to_lower_level(ActorRecord *entity, DungeonItemEntry *item, s16 act
         display_item_status_message(entity, item, action);
         if (feed_actor_restore_mp(
                 entity,
-                (entity_action_selectors[entity->species] >> 6) & 3,
+                (entity_action_selectors[entity->species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK,
                 0) == 0) {
             place_actor_item(entity, item);
             return 1;

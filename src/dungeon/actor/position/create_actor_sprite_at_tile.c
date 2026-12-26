@@ -49,7 +49,7 @@ void *create_actor_sprite_at_tile(s16 object_kind, s16 tile_x, s16 tile_y, s16 h
         sprite = object->sprite;
         sprite->source = &actor_tile_sprite_source;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-        sprite->scale_x = sprite->scale_y = 0x1400;
+        sprite->scale_x = sprite->scale_y = ONE * 5 / 4;
         sprite->tile_x = saved_tile_x;
         sprite->tile_y = saved_tile_y;
         object->update_callback = &update_actor_gravity;
@@ -57,7 +57,7 @@ void *create_actor_sprite_at_tile(s16 object_kind, s16 tile_x, s16 tile_y, s16 h
         sprite->room_index = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         state->ground_height = sample_terrain_surface_height(position->x.w.i, position->y.w.i, position->z.w.i);
-        sprite->color.word = 0x2C808080;
+        sprite->color.word = GPU_COLOR_WORD(GPU_POLY_FT4, 0x808080);
         sprite->flags |= SPRITE_OFFSCREEN;
         insert_node_before_primary_actor(object);
         flag_tile_x = sprite->tile_x;

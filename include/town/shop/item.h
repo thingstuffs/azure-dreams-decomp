@@ -33,8 +33,8 @@ void init_item_menu_sub_record_pair(struct OutlinedGradientCommands *commands);
 /* dispatch_item_menu_entry_callback.c */
 s32 dispatch_item_menu_entry_callback(ItemMenuTransition *transition, struct DungeonItemEntry *callback_arg);
 
-/* find_item_by_key_pair.c */
-struct DungeonItemEntry *find_item_by_key_pair(s32 first_key, s32 second_key);
+/* find_stored_item.c */
+struct DungeonItemEntry *find_stored_item(s32 item_id, s32 item_kind);
 
 /* get_item_chk.c */
 s32 get_item_chk(void);
@@ -46,7 +46,7 @@ char *get_item_menu_table_entry(s32 index);
 void initialize_item_menu_linked_blocks(ItemMenuDisplayLinks *links, StorageDisplayBlock *primary, ItemMenuDisplayPosition *secondary);
 
 /* init_item_menu_list_position.c */
-void init_item_menu_list_position(ItemMenuTransition *vectors, struct ItemMenuDisplayLinks *config, StorageDisplayBlock *display, ItemMenuDisplayPosition *position, s32 x, s32 y);
+void init_item_menu_list_position(ItemMenuListMotion *motion, struct ItemMenuDisplayLinks *config, StorageDisplayBlock *display, ItemMenuDisplayPosition *position, s32 x, s32 y);
 
 /* initialize_item_menu_list_display.c */
 void initialize_item_menu_list_display(ItemMenuTransition *objectData, ObjectNodeHeader *owner, s32 listConfig, s32 entryCount, s32 x, s32 y, u8 *entryIds);
@@ -107,7 +107,7 @@ void release_item_menu_record_child(ItemMenuState *menu_state);
 void schedule_item_menu_child_release(ObjectNodeHeader *object);
 
 /* serch_item_plown.c */
-s32 serch_item_plown(s32 item_kind, s32 item_type);
+s32 serch_item_plown(s32 item_id, s32 item_kind);
 
 /* set_item_menu_release_callback.c */
 void set_item_menu_release_callback(ItemMenuStateNode *owner);

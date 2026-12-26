@@ -11,7 +11,7 @@
  * Calls apply_entry_position with the two local tables, request, and selector only when the selector has
  * no special data.
  */
-void *lookup_special_data_or_dispatch_request(TownObjectSet *request, s32 unused, s32 selector)
+void *lookup_special_data_or_dispatch_request(SceneObjectSet *request, s32 unused, s32 selector)
 {
     u8 *special_data = get_special_data_for_low_value_id(selector);
 

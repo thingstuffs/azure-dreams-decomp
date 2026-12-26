@@ -8,7 +8,7 @@ void set_playback_note(s32 note) {
     s32 clamped_note;
 
     sound_sequence_task.fade_target = note;
-    if (sound_playback_state.flags00 & 0x20) {
+    if (sound_playback_state.flags00 & SOUND_MONO) {
         sound_sequence_task.fade_target = note - 0x18;
     }
     clamped_note = clamp_sound_value_to_seven_bits(sound_sequence_task.fade_target);

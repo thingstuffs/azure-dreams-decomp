@@ -47,7 +47,7 @@ s32 identify_selected_item(ActorRecord *entity, DungeonItemEntry *action_id, s16
 
     if ((u32)entity < KSEG1_BASE) {
         display_actor_item_status_message(entity, action_id);
-        if (feed_actor_restore_mp(entity, entity_action_selectors[entity->species] & 3, action_id) == 0) {
+        if (feed_actor_restore_mp(entity, entity_action_selectors[entity->species] & FEED_GAIN_MASK, action_id) == 0) {
             place_actor_item(entity, action_id);
             return 1;
         }

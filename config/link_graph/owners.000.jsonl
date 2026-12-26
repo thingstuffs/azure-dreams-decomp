@@ -5296,6 +5296,8 @@
 {"address":"0x8015e804","id":"dungeon/word_a4f004@0::D_8015E804","kind":"linker_word","scope":"dungeon/word_a4f004@0","symbol":"D_8015E804"}
 {"address":"0x80158804","id":"dungeon/word_a55004@0::D_80158804","kind":"linker_word","scope":"dungeon/word_a55004@0","symbol":"D_80158804"}
 {"address":"0x8014c804","id":"dungeon/word_a61004@0::D_8014C804","kind":"linker_word","scope":"dungeon/word_a61004@0","symbol":"D_8014C804"}
+{"address":"0x8017084c","id":"dungeon/word_ae504c@0::D_8017084C","kind":"linker_word","scope":"dungeon/word_ae504c@0","symbol":"D_8017084C"}
+{"address":"0x80170864","id":"dungeon/word_ae5064@0::D_80170864","kind":"linker_word","scope":"dungeon/word_ae5064@0","symbol":"D_80170864"}
 {"address":"0x8016a800","id":"dungeon/word_aeb000@0::D_8016A800","kind":"linker_word","scope":"dungeon/word_aeb000@0","symbol":"D_8016A800"}
 {"address":"0x8016a804","id":"dungeon/word_aeb004@0::D_8016A804","kind":"linker_word","scope":"dungeon/word_aeb004@0","symbol":"D_8016A804"}
 {"address":"0x8016a84c","id":"dungeon/word_aeb04c@0::D_8016A84C","kind":"linker_word","scope":"dungeon/word_aeb04c@0","symbol":"D_8016A84C"}

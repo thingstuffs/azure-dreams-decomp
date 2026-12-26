@@ -1,3 +1,4 @@
+#include "shared/town_person_ids.h"
 #include "slus/data.h"
 #include "slus/event_string_fallback_data.h"
 #include "script_symbols.h"
@@ -9,19 +10,19 @@
 
 
 /* Selects a response string and triggers the event for selector 18. */
-char *select_message_text_marking_pad09(struct TownObjectSet *unused_set, s32 entry_index, s32 selector_id)
+char *select_message_text_marking_pad09(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id)
 {
-    switch (selector_id) {
-    case 19:
+    switch (person_id) {
+    case TOWN_PERSON_BARTEN:
         return dialogue_close_default_script;
-    case 18:
+    case TOWN_PERSON_OKAMI:
         set_script_flag_bit(F_sbs32_pad09);
         return bar_pad09_message;
-    case 52:
-    case 53:
-    case 54:
-        return award_next_unearned_milestone(selector_id);
-    case 12:
+    case TOWN_PERSON_HUNTER_52:
+    case TOWN_PERSON_HUNTER_53:
+    case TOWN_PERSON_HUNTER_54:
+        return award_next_unearned_milestone(person_id);
+    case TOWN_PERSON_VIVIAN:
         return event_string_fallback;
     default:
         return scene_string_fallback;

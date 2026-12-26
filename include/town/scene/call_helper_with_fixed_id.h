@@ -3,8 +3,8 @@
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
-struct TownObjectSet;
-extern struct TownObjectSet scene_callback_28c_set_data;
-extern struct TownObjectSet *scene_callback_28c_active_sets;
+struct SceneObjectSet;
+extern struct SceneObjectSet scene_callback_28c_set_data;
+extern struct SceneObjectSet *scene_callback_28c_active_sets;
 void set_d_80017b3c_and_invoke_callback_28c(void);
 #endif

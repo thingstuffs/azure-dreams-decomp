@@ -1,3 +1,4 @@
+#include "shared/town_person_ids.h"
 #include "script_symbols.h"
 #include "shared/town_event_state.h"
 #include "common.h"
@@ -16,18 +17,18 @@
 
 
 /* Dispatches requests by mode, refreshing the state code before selecting a response. */
-void *dispatch_event_request(struct TownObjectSet *set, s32 entry_index, s32 mode) {
+void *dispatch_event_request(struct SceneObjectSet *set, s32 entry_index, s32 person_id) {
     u8 new_code;
     s32 status;
     TownEventState *event;
     TownEventState *state;
 
-    if (mode == 0) {
+    if (person_id == 0) {
         clear_script_flag_bit(F_sbs01_pad13);
         event = town_event_state;
         status = check_event_value_in_list(event->selected_entry);
         if (status == 0) {
-            status = town_scene_root->services->callback_2D4(0);
+            status = town_scene_root->services->get_player_homerank(0);
             if (status != 2) {
                 return home_default_event_response;
             }
@@ -40,15 +41,15 @@ void *dispatch_event_request(struct TownObjectSet *set, s32 entry_index, s32 mod
         }
         return home_default_event_response;
     }
-    if (mode == 1) {
+    if (person_id == TOWN_PERSON_PLAYER) {
         advance_event_dispatch_state();
-        return resolve_event_response_key(set, entry_index, 1);
+        return resolve_event_response_key(set, entry_index, TOWN_PERSON_PLAYER);
     }
-    if (mode == 5) {
+    if (person_id == TOWN_PERSON_WEEDY) {
         return scene_mode_event_data;
     }
-    if (mode == 4) {
+    if (person_id == TOWN_PERSON_WREATH) {
         return scene_event_data;
     }
-    return resolve_event_response_key(set, entry_index, mode);
+    return resolve_event_response_key(set, entry_index, person_id);
 }

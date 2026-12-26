@@ -61,7 +61,7 @@ interpolate:
             position->z.w.i += (position->velocity_z.w.i - position->z.w.i) / motion->travel_frames;
         }
         if (motion->travel_frames <= 0) {
-            command.subtype = 6;
+            command.subtype = ITEM_MEAT;
             command.kind = ITEM_KIND_GOODS;
             command.amount = 0;
             command.flags = 0;

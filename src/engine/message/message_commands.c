@@ -55,7 +55,7 @@ void submit_script_with_registered_context(const char *text)
 
     write_index = message_command_write_index & 0xF;
     entry_value = write_index;
-    buffer_value = 0x15080707;
+    buffer_value = SCRIPT_BYTES(SCRIPT_OP_NOP_07, SCRIPT_OP_NOP_07, SCRIPT_OP_CLEAR_TEXT_WINDOW, SCRIPT_OP_CALL);
     message_command_write_index = write_index;
     message_command_start_index = entry_value;
     header_index = write_index;
@@ -67,7 +67,7 @@ void submit_script_with_registered_context(const char *text)
     buffer_value = message_command_write_index;
     write_index = buffer_value;
     entry_value = write_index;
-    script_message_command_words[entry_value] = 0x23;
+    script_message_command_words[entry_value] = SCRIPT_OP_PARK;
     buffer_value = write_index + 1;
     message_command_write_index = buffer_value;
     submit_index = message_command_start_index;
@@ -91,29 +91,30 @@ void build_object_registration_script(const char *text)
 {
     message_command_write_index &= 0xF;
     message_command_start_index = message_command_write_index;
-    script_message_command_words[message_command_write_index++] = 0x15080707;
+    script_message_command_words[message_command_write_index++] = SCRIPT_BYTES(SCRIPT_OP_NOP_07, SCRIPT_OP_NOP_07, SCRIPT_OP_CLEAR_TEXT_WINDOW, SCRIPT_OP_CALL);
     register_message_command_object(text);
-    script_message_command_words[message_command_write_index++] = 0x20C11;
-    script_message_command_words[message_command_write_index++] = 1;
+    script_message_command_words[message_command_write_index++] =
+        SCRIPT_BYTES(SCRIPT_OP_WAIT_BUTTON, SCRIPT_OP_SET_FLAG, sn_win_sw0, 0);
+    script_message_command_words[message_command_write_index++] = SCRIPT_OP_END_MESSAGE;
     set_script_record_buffer(&script_message_command_words[message_command_start_index]);
 }
 
-/* Builds and dispatches a message with control codes and two embedded addresses. */
+/* Shows a message with a choice of two answers; an answer sets sn_win_sw1 or sn_win_sw2. */
 void dispatch_control_coded_message(char *message)
 {
     char *cursor;
     u32 address;
-    char *buffer;
+    u8 *buffer;
 
     cursor = message_conversion_buffer;
-    *cursor++ = 8;
+    *cursor++ = SCRIPT_OP_CLEAR_TEXT_WINDOW;
     strcpy(cursor, message);
 
     buffer = message_conversion_buffer;
     cursor = strrchr(buffer, 0);
-    *cursor++ = 0x19;
+    *cursor++ = SCRIPT_OP_CHOICE_MENU;
     *cursor++ = 2;
-    *cursor++ = 0x1A;
+    *cursor++ = SCRIPT_OP_JUMP_BY_CHOICE;
 
     address = (u32)message_embedded_control_words;
     cursor[1] = address >> 8;
@@ -129,31 +130,31 @@ void dispatch_control_coded_message(char *message)
     cursor[3] = address >> 24;
 
     message_mode_handlers[message_handler_mode](buffer);
-    message_embedded_control_words[0] = 0x2300030C;
-    message_embedded_control_words[1] = 0x2300040C;
+    message_embedded_control_words[0] = SCRIPT_BYTES(SCRIPT_OP_SET_FLAG, sn_win_sw1, 0, SCRIPT_OP_PARK);
+    message_embedded_control_words[1] = SCRIPT_BYTES(SCRIPT_OP_SET_FLAG, sn_win_sw2, 0, SCRIPT_OP_PARK);
 }
 
 /* Builds and dispatches a control-coded string, then resets its referenced words. */
 void dispatch_control_string_with_suffix(const char *text)
 {
-    char *buffer;
+    u8 *buffer;
     char *cursor;
     char *text_start;
     u32 word_addr;
     s32 *word_ptr;
 
     cursor = message_conversion_buffer;
-    *cursor++ = 8;
+    *cursor++ = SCRIPT_OP_CLEAR_TEXT_WINDOW;
     strcpy(cursor, text);
     text_start = cursor;
     strcat(text_start, message_appended_suffix);
     buffer = message_conversion_buffer;
     cursor = strrchr(buffer, 0);
-    *cursor = 0x19;
+    *cursor = SCRIPT_OP_CHOICE_MENU;
     cursor++;
     *cursor = 2;
     cursor = cursor - (-1);
-    *cursor = 0x1A;
+    *cursor = SCRIPT_OP_JUMP_BY_CHOICE;
     cursor++;
     word_ptr = &message_primary_output_control_word;
     word_addr = (u32)word_ptr;
@@ -169,8 +170,8 @@ void dispatch_control_string_with_suffix(const char *text)
     cursor[0] = word_addr;
     cursor[3] = word_addr >> 24;
     message_mode_handlers[message_handler_mode](buffer);
-    word_ptr[-1] = 0x2300030C;
-    message_output_control_word = 0x2300040C;
+    word_ptr[-1] = SCRIPT_BYTES(SCRIPT_OP_SET_FLAG, sn_win_sw1, 0, SCRIPT_OP_PARK);
+    message_output_control_word = SCRIPT_BYTES(SCRIPT_OP_SET_FLAG, sn_win_sw2, 0, SCRIPT_OP_PARK);
 }
 
 /* Processes the first passing slot check among 3, 4, and 5, returning 1, 2, or 3, or 0 if none pass. */

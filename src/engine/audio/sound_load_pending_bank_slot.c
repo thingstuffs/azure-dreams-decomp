@@ -6,9 +6,8 @@
 #include "engine/audio/slots.h"
 #include "slus.h"
 
-/* Canonical status block shared across the D_800847D0 family (see w_8005405C.c etc). */
-
-/* Initializes an entry, marking it available on success or reporting an error on failure. */
+/* Loads a staged sound bank into its slot, first the header, then the sample body, and marks the slot as loaded.
+ * On failure an error code with the slot number goes to identity_int, which only returns it. */
 void sound_load_pending_bank_slot(s16 entry_id) {
     s32 entry_index = entry_id;
     s32 index_or_error;
@@ -22,6 +21,6 @@ void sound_load_pending_bank_slot(s16 entry_id) {
         identity_int(((entry_index << 8) & 0xFF00) | index_or_error);
     } else {
         sound_check_or_wait_for_spu_transfer(1);
-        sound_playback_state.flags00 |= (0x10000 << entry_index);
+        sound_playback_state.flags00 |= (SOUND_BANK_LOADED << entry_index);
     }
 }

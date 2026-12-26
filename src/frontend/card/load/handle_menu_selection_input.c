@@ -26,24 +26,24 @@ void handle_menu_selection_input(CardDevLoadSlotScreen *screen)
     if (held_buttons != 0) {
         buttons = &boot_pressed_buttons;
         pressed_buttons = buttons[0];
-        if (pressed_buttons & 0x40) {
+        if (pressed_buttons & PAD_CROSS) {
             SD_Call_80063FF8(0x515);
             card_dev_release_load_screen_parts(NODE_HEADER(screen));
             create_card_dev_slot_screen_effect(screen->request, screen->mode);
             return;
         }
-        if (pressed_buttons & 0x20) {
+        if (pressed_buttons & PAD_CIRCLE) {
             SD_Call_80063FF8(0x514);
             select_load_slot_callback(screen);
         } else if (held_buttons & 0x5000) {
-            if (pressed_buttons & 0x5000) {
+            if (pressed_buttons & (PAD_UP | PAD_DOWN)) {
                 buttons = &screen->repeat_ticks;
                 *buttons = 0;
                 buttons = &boot_pressed_buttons;
                 pressed_buttons = buttons[0];
-                if (pressed_buttons & 0x1000) {
+                if (pressed_buttons & PAD_UP) {
                     direction = -1;
-                } else if (pressed_buttons & 0x4000) {
+                } else if (pressed_buttons & PAD_DOWN) {
                     direction = 1;
                 }
             } else {
@@ -73,10 +73,10 @@ void handle_menu_selection_input(CardDevLoadSlotScreen *screen)
 
     direction = card_devkit_poll_stable_slot_state();
     card_dev_print_status();
-    if (direction == 0) {
+    if (direction == CARD_STATUS_PENDING) {
         return;
     }
-    if (direction == 1) {
+    if (direction == CARD_STATUS_READY) {
         return;
     }
     card_dev_release_load_screen_parts(NODE_HEADER(screen));

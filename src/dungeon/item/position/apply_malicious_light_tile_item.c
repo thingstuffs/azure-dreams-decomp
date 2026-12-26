@@ -1,3 +1,4 @@
+#include "shared/item_ids.h"
 #include "dungeon/item.h"
 #include "shared/tile_object.h"
 #include "shared/entity.h"
@@ -42,10 +43,10 @@ s32 apply_malicious_light_tile_item(struct ActorRecord *actor, DungeonItemEntry 
         play_sound_if_enabled(0x60D);
         placed_effect = NODE_BODY(object_addr);
         entry_index = place_floor_trap_at_tile(sprite->tile_x, sprite->tile_y,
-                                    actor->ground_height, 5, object_addr);
+                                    actor->ground_height, TRAP_ID_CHAOS, object_addr);
         entries = dungeon_floor_object_positions;
         placed_effect->slot_index = entry_index;
-        entries[entry_index].sprite_source_word = 0;
+        entries[entry_index].sprite_source = 0;
         message_handle = get_unused_text_buffer();
         saved_handle = message_handle;
 

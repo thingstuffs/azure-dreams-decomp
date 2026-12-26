@@ -105,7 +105,7 @@ typedef struct RandomRadialVectorEffectBody {
     u16 spin_rate;
 } RandomRadialVectorEffectBody;
 
-void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_deowall_spell(ProjectileEffect *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
 void create_random_radial_vector_effect(s32 radius, s32 initial_value, s16 extent, s16 x, s16 y, s16 z);
 void clear_listed_tile_flags(void);
@@ -160,7 +160,7 @@ typedef struct TargetTintWork {
     s16 timer;
 } TargetTintWork;
 
-void update_target_tint_spell(TargetTintWork *body);
+void update_thunder_blade_spell(TargetTintWork *body);
 
 s16 mark_tiles_beside_direction(s16 direction, s16 origin_x, s16 origin_y);
 void mark_tiles_in_view_direction(void);
@@ -257,29 +257,20 @@ typedef struct ScreenOverlayFadeBody {
     struct ApproachingImpactSpellBody *owner;
 } ScreenOverlayFadeBody;
 
-/* Upper strip displayed while its countdown is active. */
-typedef struct StripCountdownBody {
-    /* PAD: Bytes 0x00-0x01, 0x04-0x09 keep the body layout.
-     * Nothing uses them after the node is cleared. Observed from creation to removal. */
-    u16 pad_00;
-    u16 counter;
-    u8 pad_04[0x6];
-    u16 unk_0A;
-    u16 unk_0C;
-} StripCountdownBody;
-
+/* Body of the four objects of the traveling strip spell: the control object, which knows the owner and the target,
+ * and the mask, strip and pulse it drives. The mask uses only its timer, which tick_strip_effect_countdown runs down. */
 typedef struct TravelingSpriteEffectBody {
     s16 state;
     s16 timer;
     u8 pad_04[0x6];
-    u16 unk_0A;
-    u16 unk_0C;
+    u16 reserved_0A; /* these two are cleared at creation and never read */
+    u16 reserved_0C;
     u8 pad_0E[0x12];
     SpritePartTexture parts[2]; /* the sprite's part commands (the sprite source points at the first); the strip child fills both */
     ActorRecord *owner;
     ActorRecord *target;
     TravelingSpellBody *parent;
-    StripCountdownBody *mask_child;
+    struct TravelingSpriteEffectBody *mask_child;
     struct TravelingSpriteEffectBody *strip_child;
     struct TravelingSpriteEffectBody *pulse_child;
     u8 pad_50[0x2];

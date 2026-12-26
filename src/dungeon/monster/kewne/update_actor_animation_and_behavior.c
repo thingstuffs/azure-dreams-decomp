@@ -163,18 +163,18 @@ void update_actor_animation_and_behavior(ActorRecord *actor, ObjectPosition *pos
             }
         }
 
-        switch ((entity->action_flags & ACTOR_ACTION_CODE_MASK) - 1) {
-        case TURN_ACTION_ATTACK - 1:
-        case TURN_ACTION_SPECIAL - 1:
+        switch (entity->action_flags & ACTOR_ACTION_CODE_MASK) {
+        case TURN_ACTION_ATTACK:
+        case TURN_ACTION_SPECIAL:
             if (try_kewne_attack(actor, position, sprite, entity) != 0) {
                 return;
             }
             start_kewne_attack_action(actor, position, sprite, entity);
             return;
 
-        case TURN_ACTION_COMBINED_1 - 1:
-        case TURN_ACTION_COMBINED_2 - 1:
-        case TURN_ACTION_COMBINED_3 - 1:
+        case TURN_ACTION_COMBINED_1:
+        case TURN_ACTION_COMBINED_2:
+        case TURN_ACTION_COMBINED_3:
         {
             ActorRecord *player;
             s16 facing_angle;
@@ -192,19 +192,19 @@ void update_actor_animation_and_behavior(ActorRecord *actor, ObjectPosition *pos
         }
                                         /* fallthrough */
 
-        case TURN_ACTION_WAIT - 1:
+        case TURN_ACTION_WAIT:
             update_actor_status_and_mp(entity);
             return;
 
-        case TURN_ACTION_ABILITY_1 - 1:
-        case TURN_ACTION_ABILITY_2 - 1:
-        case TURN_ACTION_ABILITY_3 - 1:
+        case TURN_ACTION_ABILITY_1:
+        case TURN_ACTION_ABILITY_2:
+        case TURN_ACTION_ABILITY_3:
             begin_actor_spell_action(actor, position, sprite, kewne_spell_direction_frames, update_actor_animation_and_behavior);
             return;
 
-        case TURN_ACTION_UNUSED - 1:
-        case TURN_ACTION_SPECIAL_2 - 1:
-        case TURN_ACTION_MOVE - 1:
+        case TURN_ACTION_UNUSED:
+        case TURN_ACTION_SPECIAL_2:
+        case TURN_ACTION_MOVE:
         default:
             choose_hovering_monster_move(actor, position, sprite, entity);
             return;

@@ -30,9 +30,14 @@ struct Entity;
 #include "dungeon/level/map_cell_flags.h"
 #include "dungeon/actor.h"
 
+/* Which of one creature's three ability slots the merge has already taken. */
+typedef struct AbilitySeenRow {
+    u8 seen[3];
+} AbilitySeenRow;
+
 /* Merges two creatures' abilities and state, optionally copying the result and removing the donor. */
 ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord *second, ActorRecord *destination) {
-    u8 used[2][3]; /* ability slots already merged: the result's, then the donor's */
+    AbilitySeenRow used[2]; /* ability slots already merged: the result's, then the donor's */
     ActorAbility merged[3];
     u16 merged_element;
     u16 ability_limit;
@@ -41,7 +46,7 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
     u8 *clear_result_seen;
     ActorAbility *clear_abilities;
     ActorAbility *abilities;
-    u8 (*seen_rows)[3];
+    AbilitySeenRow *seen_rows;
     u8 *seen;
     s16 result_primary;
     s16 donor_primary;
@@ -90,8 +95,8 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
     }
     ability_count = 2;
     clear_abilities = merged;
-    clear_result_seen = used[0];
-    clear_donor_seen = used[1];
+    clear_result_seen = used[0].seen;
+    clear_donor_seen = used[1].seen;
     clear_shifted = result->flags14 & ~ACTOR_ELEMENT_MASK;
     result->flags14 = clear_shifted;
     element_mask = merged_element;
@@ -111,10 +116,10 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
     ability_count = 0;
     result_primary = find_matching_initial_stat_slot(result);
     if (result_primary >= 0) {
-        used[0][result_primary] = 1;
+        used[0].seen[result_primary] = 1;
         element_mask = find_slot_by_item_group(donor, result->abilities[result_primary].id);
         if (element_mask >= 0) {
-            used[1][element_mask] = 1;
+            used[1].seen[element_mask] = 1;
         }
         if (element_mask >= 0 &&
             result->abilities[result_primary].stored_level < donor->abilities[element_mask].stored_level) {
@@ -128,12 +133,12 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
     }
     donor_primary = find_matching_initial_stat_slot(donor);
     if (donor_primary >= 0) {
-        if (used[1][donor_primary] == 0) {
+        if (used[1].seen[donor_primary] == 0) {
             result_match = find_slot_by_item_group(result, donor->abilities[donor_primary].id);
             if (result_match >= 0) {
-                used[0][result_match] = 1;
+                used[0].seen[result_match] = 1;
             }
-            used[1][donor_primary] = 1;
+            used[1].seen[donor_primary] = 1;
             if (result_match >= 0 &&
                 donor->abilities[donor_primary].stored_level
                     < result->abilities[result_match].stored_level) {
@@ -160,15 +165,12 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
         source = source_side == 0 ? result : donor;
         ability_index = scan_index >> 1;
         if (source->abilities[ability_index].id != 0
-            && seen_rows[source_side][ability_index] == 0) {
-            u8 *visited_row;
-            s32 visited_index;
-
+            && seen_rows[source_side].seen[ability_index] == 0) {
             other = source_side != 0 ? result : donor;
             other_match = find_slot_by_item_group(other,
                 (source_side == 0 ? result : donor)->abilities[ability_index].id);
             if (other_match >= 0) {
-                seen = source_side == 0 ? used[1] : seen_rows[0];
+                seen = source_side == 0 ? used[1].seen : seen_rows[0].seen;
                 seen[other_match] = 1;
             }
             if (other_match >= 0 && (source_side == 0 ? result : donor)->abilities[scan_index >> 1].stored_level
@@ -187,10 +189,7 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
                 merged_entry->stored_level = 0;
             }
             ability_count += 1;
-            /* BYTES: Indexing the seen rows as an array swaps the operands of the row address. */
-            visited_row = (u8 *)(source_side * 3 + (unsigned long)seen_rows);
-            visited_index = scan_index >> 1;
-            visited_row[visited_index] = 1;
+            seen_rows[source_side].seen[scan_index >> 1] = 1;
         }
         source_side ^= 1;
     }
@@ -201,7 +200,7 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
     abilities = merged;
     for (scan_index = 2; scan_index >= 0; scan_index--) {
         if (abilities[scan_index].id != 0) {
-            if (!(item_action_definitions[abilities[scan_index].id].element_flags & 7 & result->flags14)) {
+            if (!(spell_definitions[abilities[scan_index].id].element_flags & 7 & result->flags14)) {
                 if (result->flags14 & ACTOR_ELEMENT_FIRE) {
                     abilities[scan_index].id = (abilities[scan_index].id - 1) / 3 * 3 + 1;
                 } else if (result->flags14 & ACTOR_ELEMENT_WATER) {
@@ -246,7 +245,7 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
     } else {
         if (donor->town_monster_slot < 0x40U) {
             result->town_monster_slot = donor->town_monster_slot;
-            result->unk_44 = 1;
+            result->taken_from_hut = 1;
             owner_action = 1;
         }
     }
@@ -276,7 +275,7 @@ ActorRecord *merge_creature_abilities_and_state(ActorRecord *first, ActorRecord 
         zero_words(&familiar_record_storage[donor_runtime->flags & FAMILIAR_RECORD_MASK], 0x23);
         familiar_record_slots[donor_runtime->flags & FAMILIAR_RECORD_MASK] = 0;
         clear_item_slot(donor_runtime);
-        if ((result->status_flags & TALENT_KEEPS_APPEARANCE) && result->species != MONSTER_KEWNE && result->species != 0x39) {
+        if ((result->status_flags & TALENT_KEEPS_APPEARANCE) && result->species != MONSTER_KEWNE && result->species != MONSTER_KEWNE_FIRST_VISIT) {
             result->status_flags &= ~TALENT_KEEPS_APPEARANCE;
         }
         NODE_MARK_REMOVE(donor);

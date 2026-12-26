@@ -41,7 +41,7 @@ s32 use_item_to_heal_small_random_amount(ActorRecord *target, DungeonItemEntry *
     if ((u32)target < KSEG1_BASE) {
         display_item_status_message(target, item, effect_mode);
         feed_result = feed_actor_restore_mp(target,
-                          (entity_action_selectors[target->species] >> 6) & 3,
+                          (entity_action_selectors[target->species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK,
                           item);
         if (feed_result == 0) {
             place_actor_item(target, item);

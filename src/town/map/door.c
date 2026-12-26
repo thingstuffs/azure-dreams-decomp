@@ -9,14 +9,15 @@
 #include "town/map.h"
 #include "engine/script.h"
 #include "shared/action_log_codes.h"
+#include "shared/disc_layout.h"
 #include "town/person.h"
 #include "town/player/input.h"
 #include "town/scene/motion.h"
 #include "shared/direction.h"
 
-/* Test the object status, reversing the result when the linked record has bit 3 set. */
+/* Test the object status, reversing the result with TOWN_SPAWN_DOOR_REVERSED. */
 s32 check_door_status_inverted(TownObjectRecord *door) {
-    if ((door->spawn_entry->flags & 8) != 0) {
+    if ((door->spawn_entry->flags & TOWN_SPAWN_DOOR_REVERSED) != 0) {
         return door->item_slot == 0;
     }
     return door->item_slot != 0;
@@ -96,7 +97,7 @@ void open_door_to_target(TownObjectRecord *object, TownObjectRecord *collision_b
     object->origin_heading += 0x40;
     if ((s16) object->origin_heading >= ANGLE_QUARTER_TURN) {
         object->origin_heading = ANGLE_QUARTER_TURN;
-        change_door_map(object, collision_body->creation_argument);
+        change_door_map(object, collision_body->creation_argument.number);
         object->state_callback = &door_no_op;
     }
 }
@@ -146,7 +147,7 @@ void *find_door_keyed_node(s32 requested_value)
             if ((s32)node->update_callback < 0) {
                 if (!(node->flags & NODE_SKIP_CALLBACK)) {
                     node_data = NODE_BODY(node);
-                    if ((node->update_callback == update_door_object) && (node_data->creation_argument == requested_value)) {
+                    if ((node->update_callback == update_door_object) && (node_data->creation_argument.number == requested_value)) {
                         result = node;
                         return result;
                     }
@@ -216,7 +217,7 @@ void check_door_entry_and_change_map(TownObjectRecord *actor, TownObjectRecord *
     if (check_door_input_and_angle(actor, collision_body) == 0) {
         return;
     }
-    change_door_map(actor, collision_body->creation_argument);
+    change_door_map(actor, collision_body->creation_argument.number);
     actor->state_callback = &door_no_op;
     initialize_entity_handlers_and_position(actor->heading, position->x.w.i, position->y.w.i);
 }
@@ -279,7 +280,7 @@ void start_door_transition_effect(TownObjectRecord *door, TownObjectRecord *unus
         no_op_callback_a(&door_transition_state, position, sprite);
         door->state_callback = update_door_transition_spin;
         load_indexed_resource_package(0);
-        sound_set_cd_cue_parameters(0, cd_cue_base, 0x0600065E, 0x030008B6);
+        sound_set_cd_cue_parameters(0, cd_cue_base, TOWER_SOUND_DOOR_FROM, TOWER_SOUND_DOOR_TO);
         SD_Call(AUDIO_PLAY_CD_CUE);
     }
 }
@@ -299,7 +300,7 @@ void tick_door_countdown(TownObjectRecord *object, TownObjectRecord *collision_b
     step_door_transition_sprite(&door_transition_state, position, sprite);
     object->timer--;
     if (object->timer <= 0) {
-        change_door_map(object, collision_body->creation_argument);
+        change_door_map(object, collision_body->creation_argument.number);
         object->state_callback = &door_no_op;
         into_dn_door_jobs();
     }

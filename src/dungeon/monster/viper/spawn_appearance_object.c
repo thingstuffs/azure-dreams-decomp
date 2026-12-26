@@ -15,6 +15,7 @@
 #include "shared/actor_status_flags.h"
 #include "shared/item_ids.h"
 #include "dungeon/actor/state_ids.h"
+#include "shared/audio_commands.h"
 
 
 /* Spawns an object from stored appearance data and advances the actor's state. */
@@ -48,7 +49,7 @@ void spawn_appearance_object(ActorRecord *actor, ObjectPosition *transform, Spri
                 spawned_transform->y.v = transform->y.v;
                 pos_z = transform->z.v;
                 spawned_transform->velocity_x.v = spawned_transform->velocity_y.v = 0;
-                spawned_transform->velocity_z.v = -0x120000;
+                spawned_transform->velocity_z.v = WORLD_UNITS(-18);
                 spawned_transform->z.v = pos_z;
                 angle = 0xC90;
                 register_node(spawned_obj, project_sprite_chain);
@@ -83,7 +84,7 @@ void spawn_appearance_object(ActorRecord *actor, ObjectPosition *transform, Spri
         sprite->color.word = COLOR_NEUTRAL;
         actor->action_timer = 0x10;
         actor->action_phase++;
-        play_sound_if_enabled(0x805);
+        play_sound_if_enabled(AUDIO_DEFEAT);
         return;
     case ACTOR_FADE_DEFEAT_FADE_OUT:
         update_actor_defeat_removal(actor, transform, sprite, actor_data);

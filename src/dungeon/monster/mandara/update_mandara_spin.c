@@ -39,7 +39,7 @@ extern RECT D_8017086C;
 
 /* ActorRecord.action_phase of the spin. */
 enum MandaraSpinPhase {
-    MANDARA_SPIN_BEGIN = 0, /* find the target, set the frames, show the message, create a wavy picture of the target; off screen go to FINISH */
+    MANDARA_SPIN_BEGIN = 0, /* find the target, set the frames, show the message, create a wavy picture of Mandara at its own tile; off screen go to FINISH */
     MANDARA_SPIN_SPIN = 1, /* turn the target and create particles while the ticks run */
     MANDARA_SPIN_FINISH = 2, /* wait for the end of the frames, try to confuse the target, spend MP, give control back */
 };
@@ -48,7 +48,7 @@ enum MandaraSpinPhase {
  * spends MP. */
 void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    RECT spawn = D_8017086C;
+    RECT clip_rect = D_8017086C;
     ScreenPoint16 center;
     ActorRecord *spawned_object;
     ActorRecord *rotating_object;
@@ -93,9 +93,9 @@ void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         tile = NODE_HEADER(actor->target)->sprite;
         actor->target_tile_x = tile->tile_x;
         actor->target_tile_y = tile->tile_y;
-        center.vx = spawn.x + (spawn.w >> 1);
-        center.vy = spawn.y + (spawn.h >> 1);
-        draw_transformed_sprite_with_clip_rect(body, &spawn, &center, 1, 0);
+        center.vx = clip_rect.x + (clip_rect.w >> 1);
+        center.vy = clip_rect.y + (clip_rect.h >> 1);
+        draw_transformed_sprite_with_clip_rect(body, &clip_rect, &center, 1, 0);
 
         effect_alloc = allocate_list_node(NODE_PLAIN_SPRITE | NODE_EVICTABLE, &scene_object_list_anchor.next);
         if (effect_alloc == 0) {
@@ -164,7 +164,7 @@ void update_mandara_spin(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                 tile->color.word = 0x00208020;
                 tile->source = texture_word;
                 particle = effect_body;
-                particle->unk_9A = 0;
+                particle->unread_byte = 0;
             }
         }
         body->action_timer--;

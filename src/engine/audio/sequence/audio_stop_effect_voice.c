@@ -28,14 +28,14 @@ s32 audio_stop_effect_voice(s16 slot_id)
         voice->note = 0;
         sound_apply_indexed_voice_envelope(slot_index, voice);
         sound_reset_indexed_voice_envelope(slot_index);
-        SpuSetKey(0, audio_voice_masks[slot_index]);
+        SpuSetKey(SPU_OFF, audio_voice_masks[slot_index]);
         do {
-            SpuSetKey(0, slot_handle);
+            SpuSetKey(SPU_OFF, slot_handle);
             status = SpuGetKeyStatus(slot_handle);
-            if (status == 2) {
+            if (status == SPU_OFF_ENV_ON) {
                 break;
             }
-        } while (status != 0);
+        } while (status != SPU_OFF);
     } else {
         audio_update_guard = 0;
         return -1;

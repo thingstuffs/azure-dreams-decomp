@@ -14,10 +14,10 @@ void reset_state_defaults(void)
     GAME_STATE->carry.dungeon_money = 0;
     GAME_STATE->tower_entry_count = 0;
     reset_entry_flags();
-    GAME_STATE->map_view.rect[0] = 0xD5;
-    globals_base->map_view.rect[1] = 0x38;
-    globals_base->map_view.rect[2] = 0x6B;
-    globals_base->map_view.rect[3] = 0x70;
+    GAME_STATE->map_view.corner.parts.x = 0xD5;
+    globals_base->map_view.corner.parts.y = 0x38;
+    globals_base->map_view.size.parts.x = 0x6B;
+    globals_base->map_view.size.parts.y = 0x70;
     GAME_STATE->map_view.center_x = 0x100;
     GAME_STATE->map_view.center_y = 0x78;
     GAME_STATE->map_view.scale = 0x4000;

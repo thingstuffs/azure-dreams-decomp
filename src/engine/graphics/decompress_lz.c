@@ -3,7 +3,8 @@
 #include "engine/graphics.h"
 
 /* Decompress an LZ stream with LSB-first flags and return the end of the output. */
-u8 *decompress_lz(u8 *src, u8 *dst) {
+u8 *decompress_lz(u8 *src, void *output) {
+    u8 *dst = output;
     u32 flags;
     s32 bits_left;
     u32 offset;

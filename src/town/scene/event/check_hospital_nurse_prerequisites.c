@@ -18,7 +18,7 @@ s32 check_hospital_nurse_prerequisites(void) {
     if (get_script_flag_mask(F_first_nurse_event) == 0) {
         town = town_scene_root;
         town->position->default_script = hospital_first_nurse_event_default_script;
-        town->services->callback_2F8(0x10, 0x200);
+        town->services->town_seq_reserve(0x10, 0x200);
         return 0;
     }
 
@@ -29,6 +29,6 @@ s32 check_hospital_nurse_prerequisites(void) {
         return 1;
     }
 
-    town_scene_root->services->callback_2F8(0x10, 0x200);
+    town_scene_root->services->town_seq_reserve(0x10, 0x200);
     return 0;
 }

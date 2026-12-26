@@ -10,9 +10,8 @@
 #include "sdk/libgte.h"
 
 /* Transform, light, and queue visible textured mesh quads for rendering. */
-void draw_lit_mesh(void *unused, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
+void draw_lit_mesh(void *unused, ObjectPosition *position, LitMeshSprite *mesh, s16 depth_bias)
 {
-    LitMeshSprite *object = (LitMeshSprite *)sprite;
     MATRIX view_matrix;
     LitMeshFace *face;
     LitMeshQuadPacket *prim;
@@ -29,19 +28,19 @@ void draw_lit_mesh(void *unused, ObjectPosition *position, SpriteFrameState *spr
 
     PushMatrix();
     scratch = (LitMeshDrawScratch *)0x1F800000;
-    scratch->scale.vx = object->scale[0];
-    scratch->scale.vy = object->scale[1];
-    scratch->scale.vz = object->scale[2];
+    scratch->scale.vx = mesh->scale[0];
+    scratch->scale.vy = mesh->scale[1];
+    scratch->scale.vz = mesh->scale[2];
     scratch->translation.vx = position->x.w.i;
     scratch->translation.vy = position->y.w.i;
     scratch->translation.vz = position->z.w.i;
     ReadRotMatrix(&view_matrix);
     TransMatrix(&scratch->transform, &scratch->translation);
-    RotMatrix((SVECTOR *)&object->rotation[0], &scratch->transform);
-    if (sprite->flags & SPRITE_FLIP_X) {
+    RotMatrix((SVECTOR *)&mesh->rotation[0], &scratch->transform);
+    if (mesh->flags & SPRITE_FLIP_X) {
         scratch->scale.vx = -scratch->scale.vx;
     }
-    if (sprite->flags & SPRITE_FLIP_Y) {
+    if (mesh->flags & SPRITE_FLIP_Y) {
         scratch->scale.vy = -scratch->scale.vy;
     }
     ScaleMatrix(&scratch->transform, &scratch->scale);
@@ -50,8 +49,8 @@ void draw_lit_mesh(void *unused, ObjectPosition *position, SpriteFrameState *spr
     SetRotMatrix(&scratch->view_transform);
     scratch->ordering_table = &work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
     prim = work->draw_buffer->packetCursor;
-    sprite->flags |= SPRITE_OFFSCREEN;
-    face = work->map.cell_faces[object->mesh_index];
+    mesh->flags |= SPRITE_OFFSCREEN;
+    face = work->map.cell_faces[mesh->mesh_index];
     for (;;) {
         /* BYTES: each vertex word is read before the previous one is stored. */
         xy = vertex_table[face->vertex_indices[0]].xy;
@@ -80,7 +79,7 @@ void draw_lit_mesh(void *unused, ObjectPosition *position, SpriteFrameState *spr
             &prim->xy3,
             &scratch->depth_cue,
             &scratch->gte_flag);
-        switch (sprite->flags & (SPRITE_FLIP_X | SPRITE_FLIP_Y)) {
+        switch (mesh->flags & (SPRITE_FLIP_X | SPRITE_FLIP_Y)) {
         case 0:
             scratch->clip = NormalClip(prim->xy0, prim->xy1, prim->xy2);
             break;
@@ -96,21 +95,21 @@ void draw_lit_mesh(void *unused, ObjectPosition *position, SpriteFrameState *spr
         }
         if (scratch->clip > 0) {
             scratch->depth -= depth_bias;
-            if (scratch->depth < 0x1E0) {
+            if (scratch->depth < GPU_ORDER_DEPTH_COUNT) {
                 NormalColorCol(
-                    &normal_table[face->normal_index],
-                    (CVECTOR *)&sprite->color,
+                    &normal_table[face->normal_uv2.halves.normal_index],
+                    (CVECTOR *)&mesh->color,
                     (CVECTOR *)&prim->color);
                 prim->uv_clut.word = face->uv_clut;
-                prim->uv_clut.halves.clut += sprite->clut;
+                prim->uv_clut.halves.clut += mesh->clut;
                 prim->uv_page.word = face->uv_page;
-                if (sprite->tpage_abr != 0) {
-                    prim->uv_page.halves.page = sprite->tpage_abr + (prim->uv_page.halves.page & 0xFF9F);
+                if (mesh->tpage_abr != 0) {
+                    prim->uv_page.halves.page = mesh->tpage_abr + (prim->uv_page.halves.page & 0xFF9F);
                 }
-                prim->uv2 = face->uv2;
-                prim->uv3 = face->uv3;
+                prim->uv2 = face->normal_uv2.halves.uv2;
+                prim->uv3 = face->uv3_flags.parts.uv3;
                 SetPolyFT4(prim);
-                flags = sprite->flags;
+                flags = mesh->flags;
                 if (flags & SPRITE_SET_SEMI_TRANS) {
                     if (flags & SPRITE_SEMI_TRANS) {
                         prim->color.c.code |= 2;
@@ -118,10 +117,10 @@ void draw_lit_mesh(void *unused, ObjectPosition *position, SpriteFrameState *spr
                 }
                 AddPrim(&scratch->ordering_table[scratch->depth], prim);
                 prim++;
-                sprite->flags &= ~SPRITE_OFFSCREEN;
+                mesh->flags &= ~SPRITE_OFFSCREEN;
             }
         }
-        if (face->kind == 1 && face->flags < 0) {
+        if (face->uv3_flags.parts.kind == 1 && face->uv3_flags.parts.flags < 0) {
             break;
         }
         face++;

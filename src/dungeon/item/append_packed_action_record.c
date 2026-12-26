@@ -81,12 +81,12 @@ void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payloa
     case 144:
         old_entry = entry;
         entry_tag = saved_action | kind;
-        entry = find_matching_action_record(entry_tag, (saved_payload & 1) << 5);
-        flag_bit = (saved_payload & 1) << 5;
+        entry = find_matching_action_record(entry_tag, (saved_payload & 1) << LOG_FAMILIAR_SHIFT);
+        flag_bit = (saved_payload & 1) << LOG_FAMILIAR_SHIFT;
         if (old_entry != entry) {
             state->head.length--;
             entry->action = entry_tag;
-            entry->payload = flag_bit | -0x80 | (saved_extra & 0x1F);
+            entry->payload = flag_bit | -0x80 | (saved_extra & LOG_VALUE_MASK);
             return;
         }
                 /* fall through */
@@ -97,7 +97,7 @@ void append_packed_action_record(ActorRecord *actor, s32 action_code, s32 payloa
     case 152:
     case 160:
         entry->action = saved_action | kind;
-        entry->payload = ((saved_payload & 1) << 5) | -0x80 | (saved_extra & 0x1F);
+        entry->payload = ((saved_payload & 1) << LOG_FAMILIAR_SHIFT) | -0x80 | (saved_extra & LOG_VALUE_MASK);
         break;
     default:
         break;

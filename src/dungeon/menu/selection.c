@@ -46,9 +46,9 @@ void update_menu_selection_from_input(TextEditorChild *menu) {
         if (g_game_work.pressed_buttons & (PAD_L1 | PAD_R1)) {
             menu->repeat_ticks = 0;
             buttons = g_game_work.pressed_buttons;
-            if (buttons & 4) {
+            if (buttons & PAD_L1) {
                 direction = -1;
-            } else if (buttons & 8) {
+            } else if (buttons & PAD_R1) {
                 direction = 1;
             }
         } else if (g_game_work.buttons & (PAD_L1 | PAD_R1)) {
@@ -56,9 +56,9 @@ void update_menu_selection_from_input(TextEditorChild *menu) {
             if (repeat_ticks >= 9) {
                 menu->repeat_ticks = repeat_ticks - 1;
                 buttons = g_game_work.buttons;
-                if (buttons & 4) {
+                if (buttons & PAD_L1) {
                     direction = -1;
-                } else if (buttons & 8) {
+                } else if (buttons & PAD_R1) {
                     direction = 1;
                 }
             } else {
@@ -156,14 +156,14 @@ void step_menu_open_animation(TextEditorChild *step) {
 ColorCommand *initialize_variant_packet(ColorCommand *packet, s32 variant) {
     s32 payload;
 
-    packet->code = 0x28;
+    packet->code = GPU_POLY_F4;
     payload = text_editor_packet_payload;
     packet->x = -0x21;
     packet->y = 5;
     packet->color = payload;
     packet->width = (variant == 1) ? 0x42 : 0x5A;
     packet->height = 0x16;
-    packet->flags = 0x80;
+    packet->flags = DISPLAY_LAST;
     return packet;
 }
 
@@ -175,14 +175,14 @@ void set_descriptor_fields_and_flag(ColorCommand *packet)
     s32 settings;
 
     saved_settings = 0x8040F0;
-    packet->code = 0x28;
+    packet->code = GPU_POLY_F4;
     settings = *&saved_settings;
     packet->y = 0x18;
     packet->width = 7;
     packet->x = 0;
     packet->height = 2;
     packet->color = settings;
-    packet->flags |= 0x80;
+    packet->flags |= DISPLAY_LAST;
 }
 
 /*

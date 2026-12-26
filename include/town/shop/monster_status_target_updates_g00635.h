@@ -8,10 +8,6 @@
 
 #include "engine/resource.h"
 #include "slus.h"
-/* Canonical global flags word shared by several sibling functions across
- * the codebase (code9.c, code10.c, code11.c, code5.c, w_8004FE78.c, ...).
- * Declared as a plain `extern int` so the address is recomputed separately
- * for the load and the store, matching this function's tail. */
 #include "town/shop/monster_status_display_chains_g00632.h"
 
 /* Functions defined in this file. */

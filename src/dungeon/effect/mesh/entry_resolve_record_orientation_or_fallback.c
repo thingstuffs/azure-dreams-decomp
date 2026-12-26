@@ -60,7 +60,7 @@ void follow_source_then_seek_target(FollowSeekSpriteBody *effect, ObjectPosition
             }
         }
 
-        if (*effect->spell_context & 0x80) {
+        if (*effect->spell_context & ACTION_SPELL_RELEASED) {
             effect->frames_left = 10;
             effect->phase++;
         }

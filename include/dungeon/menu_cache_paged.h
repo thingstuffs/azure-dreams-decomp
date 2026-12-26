@@ -8,21 +8,7 @@
 struct OutlinedGradientCommands;
 /* The paged menu allocates 26 draw parts and uses four groups of six rows. */
 typedef struct CachedPagedMenu {
-    void (*motion_callback)(); /* called with the body, position and display links; the handlers declare what they use */
-    s32 row_transition_duration;
-    s32 row_transition_progress;
-    s16 initial_x;
-    s16 initial_y;
-    s16 initial_depth;
-    u8 pad_12[2];
-    s16 distance_x;
-    s16 distance_y;
-    s16 distance_depth;
-    u8 pad_1A[2];
-    s32 selected_row;
-    s32 previous_row;
-    s32 opening_ticks;
-    s32 entry_count;
+    ItemMenuListMotion motion;
     u8 pad_2C[8];
     s32 repeat_ticks;
     u8 pad_38[4];
@@ -44,7 +30,7 @@ typedef struct CachedPagedMenu {
     ItemMenuDisplayLinks links;
     struct ItemMenuPart *draw_chain;
     ItemMenuPart **parts;
-    u16 *resources[8];
+    void *resources[8];
 } CachedPagedMenu;
 
 /* What a menu action returns: zero asks for another try on the next frame, any other value ends the menu.

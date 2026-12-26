@@ -102,7 +102,7 @@ static RECT cached_familiar_backdrop_rect = {-23, -8, 46, 16};
 void build_familiar_backdrop(OutlinedGradientCommands *backdrop)
 {
     fill_primitive_pair(backdrop->outline, &cached_familiar_backdrop_rect);
-    build_tinted_gradient_rect(&backdrop->fill.top.command, &cached_familiar_backdrop_rect,
+    build_tinted_gradient_rect(backdrop->fill.slots, &cached_familiar_backdrop_rect,
                                &shared_primitive_color);
 }
 

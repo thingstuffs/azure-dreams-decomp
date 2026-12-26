@@ -16,7 +16,7 @@ const char *select_item_data(struct DungeonItemEntry *item, s32 *out_mode);
  * data is a runtime item-data slot in categories that allocate item state.
  * The last two halfwords are selected by calc_item_value and its callback. */
 typedef struct ItemRecord {
-    u16 flags;
+    u16 flags; /* enum ItemRecordFlags; the monsters of category 19 use the bits for their menu commands */
     s16 icon_index;
     const char *text_04;
     const char *text_08;
@@ -24,6 +24,17 @@ typedef struct ItemRecord {
     u16 value0;
     u16 value1;
 } ItemRecord;
+
+/* ItemRecord.flags. */
+enum ItemRecordFlags {
+    ITEM_NEVER_RANDOM = 0x10,       /* neither the floor items nor a Barong's exchange pick it */
+    ITEM_ONLY_IN_SECOND_TOWER = 0x40, /* on the floor only in DUNGEON_MODE_SECOND_TOWER */
+    ITEM_NAME_ALWAYS_KNOWN = 0x200, /* mark_category_items leaves it alone */
+    ITEM_NAME_UNKNOWN = 0x400,      /* the player has not found out what it is: the lists show the made-up name of its slot. Kept in GameState.item_mark_bits */
+    ITEM_ASKS_SECOND_ITEM = 0x800,  /* using it asks for another item, see ITEM_MARKED */
+    ITEM_RARITY_MASK = 0x3000,      /* 0 often to 3 almost never: weights 0x80, 0x55, 0x20 and 1 of the floor items */
+    ITEM_METAL = 0x8000             /* it rusts, conducts an electric shock, and is fed to a monster as a piece of equipment */
+};
 
 /* Categories with a nonzero record format store three words per entry.
  * The selector returns the encoded address at +4. The name reader uses +8. */
@@ -39,6 +50,16 @@ typedef struct ItemDataShuffle {
     u8 indices[0x40];
     void *slots[0x40];
 } ItemDataShuffle;
+
+/* ItemCategory.name_format: what stands beside the name and which commands the item menu offers */
+enum ItemNameFormat {
+    ITEM_FORMAT_PLAIN = 0, /* also balls, with their charges, and coins */
+    ITEM_FORMAT_EQUIPMENT = 1, /* the bonus with its sign, marks for cursed and in use */
+    ITEM_FORMAT_EGG = 2,
+    ITEM_FORMAT_FAMILIAR = 3,
+    ITEM_FORMAT_TRAP = 4,
+    ITEM_FORMAT_ELEVATOR = 5 /* only the table of categories holds it, no routine tests it */
+};
 
 /* Record format (+0) selects 20- versus 12-byte entries. Name format (+0x10)
  * independently selects the modifier/status text emitted by format_item_name.
@@ -57,7 +78,7 @@ typedef struct ItemCategory {
         ItemRecord *full;
         ShortItemRecord *brief;
     } records;
-    u8 name_format;
+    u8 name_format; /* enum ItemNameFormat */
     u8 unk_11[3];
 } ItemCategory;
 
@@ -127,10 +148,11 @@ struct ObjectNodeHeader *open_view_primary(struct ObjectNodeHeader *owner, s32 i
 struct ObjectNodeHeader *open_view_secondary(struct ObjectNodeHeader *owner, s32 item_index, struct DungeonItemEntry *item);
 
 /* release_counted_entries.c */
-void release_counted_entries(u16 **entries, s32 count);
+void release_counted_entries(void **entries, s32 count);
 
 /* release_null_terminated_entries.c */
-void release_null_terminated_entries(u16 **entries);
+/* The lists hold blocks from allocate_node_body of any kind: a part table, banks of parts and banks of positions. */
+void release_null_terminated_entries(void **entries);
 
 /* resolve_familiar_slot_value.c */
 struct ActorRecord *resolve_familiar_slot_value(int index);

@@ -19,15 +19,15 @@ void script_play_voice_cue(MessageWindow *window)
     u32 payload_word;
     u32 table_index;
 
-    runtime_state = read_sound_mode_blocking_status(4);
+    runtime_state = read_sound_mode_blocking_status(SOUND_KIND_STREAM);
     owner_gate = check_state_or_global_flags(window);
     if (owner_gate != 0) {
-        if (runtime_state != 0) {
+        if (runtime_state != SOUND_STATUS_IDLE) {
             window->message_handler = 0;
             window->cursor--;
             return;
         }
-    } else if (runtime_state == 0x100 || runtime_state == 3) {
+    } else if (runtime_state == SOUND_STATUS_STARTING || runtime_state == SOUND_STATUS_FADING_OUT) {
         window->message_handler = 0;
         window->cursor--;
         return;

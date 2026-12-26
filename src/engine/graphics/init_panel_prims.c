@@ -9,5 +9,5 @@
 void init_panel_prims(OutlinedGradientCommands *commands)
 {
     fill_primitive_pair(commands->outline, panel_primary_primitive_template);
-    build_tinted_gradient_rect(&commands->fill.top.command, panel_primary_primitive_template, panel_gradient_primitive_template);
+    build_tinted_gradient_rect(commands->fill.slots, panel_primary_primitive_template, panel_gradient_primitive_template);
 }

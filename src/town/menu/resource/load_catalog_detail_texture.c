@@ -61,7 +61,7 @@ void load_catalog_detail_texture(CatalogDisplay *loader)
 
     loader->choices[loader->active_detail_slot] =
         loader->selected_entry;
-    loader->phase = 6;
+    loader->phase = CATALOG_OPEN_DETAIL;
     loader->texture_load_phase = 0;
     loader->transition_frame = palette_rows;
     loader->transition_duration = 0x19;

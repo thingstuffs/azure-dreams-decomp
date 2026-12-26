@@ -21,23 +21,23 @@ void create_window_overlay_object(ObjectNodeHeader *node_addr, WindowModel *disp
     SpriteFrameState *render_data;
     MessageWindow *message;
 
-    node = initialize_runtime_node_storage(0x11, node_addr, 0x49, &window_node_list_storage);
+    node = initialize_runtime_node_storage(0x11, node_addr, 0x49, &window_node_list_storage.task.header.next);
     node->update_callback = update_window_state;
     register_node(node, draw_linked_sprite_nodes);
 
     overlay = NODE_BODY(node);
     render_data = node->sprite;
-    overlay->parent = parent;
-    overlay->active = 1;
-    overlay->index = option;
+    overlay->head.parent = &parent->head;
+    overlay->head.active = 1;
+    overlay->head.index = option;
     ClearImage(&image->rect, 0, 0, 0);
 
-    init_unit_scale_record(display, parent->render.model);
-    overlay->draw.render.model = display;
-    overlay->draw.render.image = image;
-    overlay->draw.render.draw_callback = draw_window_rects;
-    copy_window_params(&overlay->draw, window_overlay_parameter_template);
-    prepend_embedded_object_node(owner, overlay);
+    init_unit_scale_record(display, parent->head.draw.render.model);
+    overlay->head.draw.render.model = display;
+    overlay->head.draw.render.image = image;
+    overlay->head.draw.render.draw_callback = draw_window_rects;
+    copy_window_params(&overlay->head.draw, window_overlay_parameter_template);
+    prepend_embedded_object_node(owner, &overlay->head);
 
     overlay->handler = scroll_window_y;
     message = &owner->window;
@@ -48,11 +48,11 @@ void create_window_overlay_object(ObjectNodeHeader *node_addr, WindowModel *disp
     render_data->frame_ticks = 0;
     overlay->message = message;
 
-    overlay->draw.textured.size.height = window_overlay_field_12_values[message->controller->mode];
-    overlay->draw.solid.size.height = window_overlay_field_2e_values[message->controller->mode];
-    overlay->draw.solid.texture_size.height = window_overlay_field_36_values[message->controller->mode];
-    copy_window_offset_rectangle(&overlay->draw.textured, overlay->message);
+    overlay->head.draw.textured.size.height = window_overlay_field_12_values[message->controller->mode];
+    overlay->head.draw.solid.size.height = window_overlay_field_2e_values[message->controller->mode];
+    overlay->head.draw.solid.texture_size.height = window_overlay_field_36_values[message->controller->mode];
+    copy_window_offset_rectangle(&overlay->head.draw.textured, overlay->message);
     render_data->source = window_overlay_render_variants[message->controller->mode];
-    overlay->draw.render.model->translation_y =
+    overlay->head.draw.render.model->translation_y =
         window_overlay_model_values[message->controller->mode];
 }

@@ -6,11 +6,11 @@
 /* Clears caller-provided node storage and links it at the list head like allocate_list_node: next at 0x00,
  * the back-link slot at 0x04, flags at 0x1E, and the optional sprite and position records carved from the
  * storage's tail (word_count words). */
-void *initialize_runtime_node_storage(s32 flags, void *storage, s16 word_count, void *list_storage)
+ObjectNodeHeader *initialize_runtime_node_storage(s32 flags, ObjectNodeHeader *storage, s16 word_count, ObjectNodeHeader **list_head)
 {
-    ObjectNodeHeader **list_head = list_storage;
     ObjectNodeHeader *old_head;
-    u8 *payload_cursor = storage;
+    /* Goes to the end of the storage, then back over the sprite and position records, whose sizes are in bytes. */
+    u8 *payload_cursor = (u8 *)storage;
     ObjectNodeHeader *node;
     s32 payload_flags;
 

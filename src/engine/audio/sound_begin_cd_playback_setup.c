@@ -10,7 +10,7 @@ void sound_begin_cd_playback_setup(void) {
     u8 pending_2c;
     u8 pending_2d;
 
-    audio_sequence_task_mode.ramp_mode = 2;
+    audio_sequence_task_mode.ramp_mode = SOUND_FADE_DOWN;
 
     status = &sound_playback_state;
     pending_2c = status->stream_xa_file;
@@ -18,7 +18,7 @@ void sound_begin_cd_playback_setup(void) {
 
     status->cd_filter_file = pending_2c;
     status->cd_filter_channel = pending_2d;
-    status->flags04 |= 0x200;
+    status->flags04 |= SOUND_STREAM_STARTING;
 
     set_cd_ext_reverb_or_mix(0, 0, 0);
     set_spu_cd_or_ext_volume(0, 0, 0);

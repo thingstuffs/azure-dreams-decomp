@@ -15,7 +15,7 @@ void set_style_for_tagged_glyph_entries(SpritePartTexture *entries, s32 process_
         do {
             set_glyph_style_index(entry, entry_process_arg);
             flags = entry->flags;
-            if (flags & 0x80) {
+            if (flags & SPRITE_PART_LAST) {
                 break;
             }
             entry++;

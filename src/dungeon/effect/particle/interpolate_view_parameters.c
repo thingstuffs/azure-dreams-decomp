@@ -16,9 +16,10 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
 #include "shared/direction.h"
+#include "shared/actor_property_flags.h"
 #include "dungeon/system.h"
 
-void (*const dungeon_18e8800_entry)(AttachedProjectileSpellBody *, ObjectPosition *, SpriteFrameState *) = update_attached_effect_motion;
+void (*const dungeon_18e8800_entry)(AttachedProjectileSpellBody *, ObjectPosition *, SpriteFrameState *) = update_lablind_spell;
 const SpriteDirectionSteps interpolation_direction_offsets = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,65504},{0,65504},{32,65504}}};
 
 /* Apply the effect offset, update its object, and flag expired or inactive effects. */
@@ -188,7 +189,7 @@ void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectP
         if (effect->ticks >= 0x29) {
             effect->phase = 2;
             effect->ticks = 0;
-            if (try_trigger_target_record_effect(source->target, 1, source) == 0) {
+            if (try_trigger_target_record_effect(source->target, ACTOR_ELEMENT_FIRE, source) == 0) {
                 s16 random_bonus = (generate_random_value() & 3) + 2;
 
                 effect_value = (effect->variant >> 2) + random_bonus;
@@ -214,7 +215,7 @@ enum AttachedMotionSpellPhase {
 };
 
 /* Updates an effect through attachment, motion, and timed cleanup. */
-void update_attached_effect_motion(AttachedProjectileSpellBody *body, ObjectPosition *output_pos, SpriteFrameState *part)
+void update_lablind_spell(AttachedProjectileSpellBody *body, ObjectPosition *output_pos, SpriteFrameState *part)
 {
     u16 old_timer;
     s16 next_timer;
@@ -228,12 +229,10 @@ void update_attached_effect_motion(AttachedProjectileSpellBody *body, ObjectPosi
     ObjectPosition *owner_pos;
     ObjectNodeHeader *effect_node;
     ObjectPosition *effect_pos;
-    SpriteDirectionSteps *offset_table;
     const SpriteDirectionSteps *offset_source = &interpolation_direction_offsets;
 
     object = body->spell.caster;
     offsets = *offset_source;
-    offset_table = &offsets;
     frame_count = body->frame_count;
     mode = body->spell.phase;
     owner_node = NODE_HEADER(object);
@@ -295,28 +294,23 @@ void update_attached_effect_motion(AttachedProjectileSpellBody *body, ObjectPosi
             if (effect_node != 0) {
                 SpriteFrameState *effect_part;
                 ParticleSpawningEffectBody *effect;
-                s32 direction_index;
-                SpriteFrameState *tile;
+                            SpriteFrameState *tile;
 
                 effect = NODE_BODY(effect_node);
 
-                direction_index = body->direction;
-                effect->step_x = offset_table->entries[direction_index].x << 16;
-                direction_index = body->direction;
-                effect->step_y = offset_table->entries[direction_index].y << 16;
+                effect->step_x = offsets.entries[body->direction].x << 16;
+                effect->step_y = offsets.entries[body->direction].y << 16;
                 effect->source = object;
                 effect->target = object->target;
                 effect->chain_index = (body->timer - 1) / 2;
                 effect->variant = body->spell.variant;
                 effect->direction = body->direction;
 
-                direction_index = body->direction * 2;
                 tile = NODE_HEADER(object)->sprite;
                 body->tile_x =
-                    tile->tile_x + dir_step_x[direction_index >> 1];
-                direction_index = body->direction * 2;
+                    tile->tile_x + dir_step_x[body->direction];
                 body->tile_y =
-                    tile->tile_y + dir_step_y[direction_index >> 1];
+                    tile->tile_y + dir_step_y[body->direction];
 
                 if (object->target != 0) {
                     s32 tile_distance;

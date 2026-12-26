@@ -11,7 +11,8 @@ are for a person to judge.  The definitions of the columns, one sentence each:
   source_files   files of src and include that use the routine's name, its own file, include lines and other definitions of that
                  name not counted.
   data_tables    places on the disc that hold or build one of its load addresses and are not explained by another load image
-                 (from --hits, the judged result of the address search; the only column this tool does not search itself).
+                 (from --hits, the judged result of the address search; the only column this tool does not search itself; its
+                 optional column `holder` names the file of the other image, and the row then names it too).
   script_tables  calls of the routine among the decoded script calls of tools/fixtures/script_returns/sites.tsv, which are all
                  value-returning calls the script decoder found; a call not resolved to one routine counts for each candidate.
   bound_calls    calls in the built images whose target is the routine's own code, among all rows of the code map's call_bind
@@ -30,12 +31,17 @@ are for a person to judge.  The definitions of the columns, one sentence each:
   search_covers  what the address search looked at.
   risk           what the search cannot see, read off the other columns.
 
+A routine of a packed image (config/decoded/*.json) has no place in the code map.  Its address and size are read from that
+configuration, and the unpacked and joined image is its load unit: a word, script operand, jump or built address in it that
+reaches the routine holds the row.  Twins of every routine are looked for in the disc files and in the packed images.
+
 The code map is written by tools/codemap/codemap.py, the play index by the port's recorder (see tools/typing/rtq.py); the scene
 table has the columns idx foff size load_vma label event_files.  None of the three is part of the repository."""
 import argparse
 import bisect
 import collections
 import csv
+import hashlib
 import json
 import os
 import re
@@ -45,9 +51,13 @@ import sys
 from array import array
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from decoded import lz  # noqa: E402
+
 LEDGER = 'ledger/unreferenced_routines.tsv'
 SITES = 'tools/fixtures/script_returns/sites.tsv'
 STREAMS = 'config/physical_census/compressed_streams.json'
+PACKED = 'config/decoded'
 COLUMNS = ('routine file searched_as source_files data_tables script_tables bound_calls play_sessions scene_visited '
            'retail_load twins search_covers risk').split()
 CONTAINERS = dict(town='TOWN_TOWN.BIN', dungeon='DUNGEON_DUNGEON.BIN', main='MAIN_MAIN.BIN', ovmovie='OVMOVIE.BIN')
@@ -106,11 +116,12 @@ def risk(row):
     return ' '.join(out)
 
 
-def search_covers(addresses, streams):
-    return ('%s in 5 disc files and %d packed streams: the full address at any alignment, 24-bit tagged pointers in its own '
+def search_covers(addresses, streams, packed=False):
+    return ('%s in 5 disc files and %d packed streams%s: the full address at any alignment, 24-bit tagged pointers in its own '
             'image, script operands, jumps, and upper and lower halves joined within 40 instructions. Not covered: halves '
             'further apart, partial addresses, a base plus an offset'
-            % ('its load address' if addresses == 1 else 'its %d load addresses' % addresses, streams))
+            % ('its load address' if addresses == 1 else 'its %d load addresses' % addresses, streams,
+               ' and in its own unpacked image' if packed else ''))
 
 
 def script_calls(sites, name):
@@ -131,6 +142,32 @@ def body_length(words, offset):
             return (i + 2) * 4 - offset
         i += 1
     return None
+
+
+# Primary opcodes and SPECIAL functions a routine of these programs begins with.
+OPCODES = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 32, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 46, 50, 58}
+FUNCTIONS = {0, 2, 3, 4, 6, 7, 8, 9, 12, 13, 16, 17, 18, 19, 24, 25, 26, 27, 32, 33, 34, 35, 36, 37, 38, 39, 42, 43}
+
+
+def is_code(words):
+    """Whether words can be the first instructions of a routine.  A stored address reads as a byte load from register 0."""
+    return bool(words) and all(
+        w >> 26 in OPCODES and (w >> 26 != 0 or w & 63 in FUNCTIONS) and not (32 <= w >> 26 <= 46 and w >> 21 & 31 == 0)
+        for w in words)
+
+
+def past_leading_data(places, own, size):
+    """The places of the routine itself when its ledger rows begin with data that stands before it.
+
+    own is the address in the routine's symbol, size {(container, offset): bytes of the ledger row}.  A row that holds the
+    symbol's address behind its start gives the length of the data; the other placements begin with the same data."""
+    if own is None or any(v == own for _, _, v in places):
+        return places
+    lead = {own - v for c, off, v in places if 0 < own - v < size.get((c, off), 0)}
+    if len(lead) != 1:
+        return places
+    lead = lead.pop()
+    return {(c, off + lead, v + lead) for c, off, v in places}
 
 
 def shape(word):
@@ -156,7 +193,7 @@ def scene_text(groups):
     label, (total, entered) = labels[0], next(iter(groups.values()))
     word = 'no' if not entered else 'yes' if label.startswith('the resident') or entered == total else 'partly'
     what = ('scene-only source files' if label.startswith('scene') else 'other routines' if label == 'its source file' else
-            'other source files' if label == 'its load unit' else 'source files')
+            'other source files' if label == 'its load unit' or label.startswith('the packed') else 'source files')
     return '%s: %d of %d %s of %s entered' % (word, entered, total, what, label)
 
 
@@ -186,6 +223,24 @@ def number(value):
 
 def open_database(path):
     return sqlite3.connect('file:%s?mode=ro&immutable=1' % path, uri=True)
+
+
+def packed_images(root, data):
+    """{name: (bytes, run address, [(routine, file, offset)])} of the images the disc keeps in compressed streams."""
+    out = {}
+    for path in sorted((root / PACKED).glob('*.json')):
+        image = json.loads(path.read_text())
+        parts = []
+        for s in image['streams']:
+            container = next(c for c, f in CONTAINERS.items() if f == Path(s['container']).name)
+            start = number(s['offset'])
+            parts.append(lz.decode(data[container][start:start + s['input_limit']], s['size'])[0])
+        joined, address = b''.join(parts), number(image['address'])
+        if hashlib.sha256(joined).hexdigest() != image['sha256']:
+            raise ValueError('%s: the unpacked streams are not the recorded image' % path)
+        out['packed image ' + path.stem] = joined, address, [
+            (f['name'], u['source'], number(f['address']) - address) for u in image['units'] for f in u['functions']]
+    return out
 
 
 def unit_files(code_map, files, moves, defined):
@@ -254,6 +309,8 @@ class Disc:
         self.root = root
         self.data = {c: (Path(containers) / f).read_bytes() for c, f in CONTAINERS.items()}
         self.data['slus'] = (root / EXECUTABLE).read_bytes()
+        self.packed = packed_images(root, self.data)
+        self.data.update((name, image[0]) for name, image in self.packed.items())
         self.words = {c: array('I', d[:len(d) // 4 * 4]) for c, d in self.data.items()}
         self.shapes = {c: array('I', map(shape, w)).tobytes() for c, w in self.words.items()}
         self.scenes = [(int(r['foff'], 16), int(r['size'], 16), int(r['load_vma'], 16), r['label'], r['idx'], r) for r in scenes]
@@ -270,6 +327,13 @@ class Disc:
                 self.unit_file[image.split('/')[0]].setdefault(off, file_of[recipe])
         self.images = [Window(s, s + z, v - s, n) for n, s, z, v in code_map.execute(
             "SELECT name, start, size, vma FROM image WHERE kind = 'image'") if v]
+        self.packed_places = collections.defaultdict(set)
+        for image, (joined, address, routines) in self.packed.items():
+            self.images.append(Window(0, len(joined), address, image))
+            for name, file, offset in routines:
+                self.units[image].add((offset, file))
+                self.unit_file[image].setdefault(offset, file)
+                self.packed_places[name, file].add((image, offset, address + offset))
         self.members = collections.defaultdict(list)
         self.windows = self._windows()
         self.scene_files = {(a, label): {f for o, f in self.units['town'] if a <= o < a + z}
@@ -331,6 +395,8 @@ class Disc:
                     return a, a + z, label
         if container == 'slus':
             return 0, len(self.data['slus']), 'slus'
+        if container in self.packed:
+            return 0, len(self.data[container]), container
         for w in self.images:
             if w.label == container + '/engine' and w.start <= offset < w.end:
                 return w.start, w.end, w.label
@@ -348,6 +414,8 @@ class Disc:
         if container == 'town' and (start, label) in self.scene_files:
             return 'scene ' + label, start, {f for f in self.scene_files[start, label] if self.holders[f] == 1}
         files = {f for o, f in self.units[container] if start <= o < end}
+        if container in self.packed:
+            return 'the ' + label, start, files
         if label == 'town/engine':
             return 'the resident town code', start, files
         if label == 'dungeon/engine':
@@ -394,6 +462,7 @@ class Disc:
 def placements(disc, code_map, root, keys, file_of):
     """{(routine, file): sorted [(container, offset, run address)]}: every place the build or the ledger puts the routine."""
     ledger = {r['id']: r for r in json_lines(root / 'ledger/rows.jsonl')}
+    size = {(r['container'], r['foff']): r.get('size') or 0 for r in ledger.values() if r.get('foff') is not None}
     symbols = dict(code_map.execute('SELECT name, symbol FROM function'))
     count = collections.Counter(f for f, in code_map.execute('SELECT file FROM (SELECT DISTINCT name, file FROM defn)'))
     units = collections.defaultdict(set)
@@ -430,7 +499,7 @@ def placements(disc, code_map, root, keys, file_of):
                         got.add((row['container'], row['foff'], v))
         if not got and own and own < CONSOLE_END and file.startswith(('src/slus/', 'src/engine/')):
             got.add(('slus', own - base.delta, own))
-        out[name, file] = sorted(got)
+        out[name, file] = sorted(past_leading_data(got, own, size) or disc.packed_places[name, file])
     return out
 
 
@@ -551,10 +620,15 @@ class Search:
             bound_calls='%d calls in %s bound calls' % (bound, format(self.bound_total, ',')),
             play_sessions='%d entries in %s recorded sessions' % (entries, format(self.play.sessions, ',')),
             scene_visited=self.visited(places, file), retail_load=self.loadable(places), twins=twins,
-            search_covers=search_covers(len(addresses), self.streams))
+            search_covers=search_covers(len(addresses), self.streams, any(c in self.disc.packed for c, _, _ in places)))
         row['risk'] = risk(row)
         problems = ['%s finds a reference: %s' % (c, row[c]) for c in
                     ('source_files', 'data_tables', 'script_tables', 'bound_calls', 'play_sessions') if counted(row, c)]
+        problems += ['data, not code, stands at the searched address 0x%08X' % v for c, off, v in places
+                     if not is_code(self.disc.words[c][off // 4:off // 4 + 4])]
+        for container, off, _ in places:
+            if container in self.disc.packed and (kinds := self.disc.references(container, off)[1]):
+                problems.append('the %s refers to it: %s' % (container, '/'.join(sorted(kinds))))
         if addresses[0] < 0x80010000:
             problems.append('only an offset inside a relocatable image is known')
         if same:
@@ -563,13 +637,15 @@ class Search:
 
 
 def data_tables(hits, name, file, streams):
-    """data_tables from the judged address search (columns function file verdict where)."""
+    """data_tables from the judged address search (columns function file verdict where, and holder where known)."""
     rows = [h for h in hits if (h['function'], h['file']) == (name, file)]
     own = sum(h['verdict'] in ('UNPLACED', 'SAME SCENE') or h['where'] == 'slus' for h in rows)
     packed = sum(h['verdict'] == 'packed data' for h in rows)
     other = len(rows) - own - packed
+    holders = sorted({h['holder'] for h in rows if h.get('holder')})
     return '%d addresses in %d disc files and packed streams' % (own, len(CONTAINERS) + 1 + streams) + (
         '; %d equal values belong to other load images' % other if other else '') + (
+        ' (another image at the same address: %s)' % ', '.join(holders) if holders else '') + (
         '; %d equal values lie in packed data' % packed if packed else '')
 
 

@@ -7,6 +7,7 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/sprite_part_command.h"
 #include "dungeon/effect/shade.h"
+#include "dungeon/effect/particle.h"
 
 /* The head-bank emitters allocate these children with func_7003CF18(0x212); the body is the
  * FadingMotionParticleBody the SLUS emitters spawn (include/dungeon/effect/shade.h).
@@ -17,12 +18,11 @@ typedef struct EmitterParticleNode {
     FadingMotionParticleBody body;
 } EmitterParticleNode;
 
-/* The timed emitters select the vertical offset of a spawned particle
- * with this byte of their source. */
-typedef struct EmitterHeightSource {
-    u8 pad_00[0x13];
-    u8 height_index;
-} EmitterHeightSource;
+/* The node that the colored-effect creators make: the emitter's body behind the header. */
+typedef struct TimedEmitterNode {
+    ObjectNodeHeader header;
+    TimedParticleEmitter body;
+} TimedEmitterNode;
 
 extern SpritePartTexture alternating_tick_effect_sprite_command;
 extern SpritePartTexture odd_tick_emitter_sprite_command;
@@ -32,7 +32,7 @@ extern SpritePartTexture periodic_source_effect_sprite_command;
 /* The emitters update the first halfword at 0x80094422. No extent beyond that slot is known. */
 extern s16 emitted_effect_counter[];
 
-/* Byte lookup by emitter kind at 0x800E0F20; allocation extent is unconfirmed. */
+/* Height above the ground by species at 0x800E0F20, as in entity_height_offsets; allocation extent is unconfirmed. */
 extern u8 emitter_height_offsets[];
 
 #endif

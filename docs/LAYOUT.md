@@ -56,7 +56,7 @@ code that refers to other symbols.
 ## Rows, translation units and placements
 
 A **row** identifies a registered function or data extent, for example
-`town/func_8008D54C`. A **translation unit** (TU) is a compiler input and may
+`town/func_800A201C`. A **translation unit** (TU) is a compiler input and may
 contain several rows and static helpers. A **placement** links a home's code
 at another address or in another image, including across containers. Source
 folders describe ownership, so engine and frontend source can still belong
@@ -68,13 +68,13 @@ An ID is not a path: `src/main/` holds no C, and the files of MAIN's rows are un
 `src/frontend/`. Ask the resolver. It needs neither a disc nor a compiler:
 
 ```sh
-python3 tools/source_layout.py path town/func_8008D54C
-python3 tools/source_layout.py ids src/town/scene/copy_words_backward_from_offset.c
+python3 tools/source_layout.py path town/func_800A201C
+python3 tools/source_layout.py ids src/town/shop/item/find_stored_item.c
 python3 tools/source_layout.py --root . check
 ```
 
 The first command prints the file of a row, here
-`src/town/scene/copy_words_backward_from_offset.c`. The second prints all rows of a
+`src/town/shop/item/find_stored_item.c`. The second prints all rows of a
 file. The third checks the tables. Ask again after an update, because files move.
 
 | Table | What it holds |

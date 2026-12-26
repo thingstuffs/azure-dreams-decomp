@@ -5,7 +5,7 @@
 
 /* Advances sprite animation when unlink_cursor_when_finished returns zero. */
 void update_cursor_callback(WindowCursorBody *cursor, ObjectPosition *position, SpriteFrameState *sprite) {
-    if (unlink_cursor_when_finished(&cursor->render) == 0) {
+    if (unlink_cursor_when_finished(&cursor->head) == 0) {
         advance_sprite_animation_and_textures(sprite);
     }
 }

@@ -44,9 +44,9 @@ void set_height_and_slope_velocity(ObjectPosition *motion, s32 base_value, TownM
         }
         clamp_value = motion->velocity_z.v;
         if (clamp_value > 0xCC000) {
-            motion->velocity_z.v = 0xCC000;
+            motion->velocity_z.v = WORLD_UNITS(51) / 4;
         } else if (clamp_value < -0xCC000) {
-            motion->velocity_z.v = -0xCC000;
+            motion->velocity_z.v = WORLD_UNITS(-51) / 4;
         }
     }
     copy_z_to_collision_motion(motion);

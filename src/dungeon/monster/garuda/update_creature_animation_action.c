@@ -144,12 +144,12 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *positi
             }
         }
         action = creature->action_flags & ACTOR_ACTION_CODE_MASK;
-        if (((u32) (action - 1)) >= 12) {
+        if (((u32) (action - 1)) >= TURN_ACTION_WAIT) {
             choose_monster_move(actor, position, sprite, creature);
             return;
         }
-        switch (action - 1) {
-        case 8:
+        switch (action) {
+        case TURN_ACTION_SPECIAL:
         {
             ActorRecord *target = probe_directional_neighbor(creature, sprite->tile_x, sprite->tile_y, creature->facing);
             actor->tail.scratch.garuda.target = target;
@@ -168,15 +168,15 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *positi
             choose_monster_move(actor, position, sprite, creature);
             return;
         }
-        case 7:
+        case TURN_ACTION_ATTACK:
             if (try_monster_attack(actor, position, sprite, creature) != 0) {
                 return;
             }
             begin_monster_attack_without_gravity(actor, position, sprite, creature);
             return;
-        case 4:
-        case 5:
-        case 6:
+        case TURN_ACTION_COMBINED_1:
+        case TURN_ACTION_COMBINED_2:
+        case TURN_ACTION_COMBINED_3:
         {
             SpriteFrameState *player_pos = &reference_tile_object;
             ActorRecord *player;
@@ -191,17 +191,17 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *positi
             }
         }
         /* fallthrough */
-        case 11:
+        case TURN_ACTION_WAIT:
             update_actor_status_and_mp(creature);
             return;
-        case 0:
-        case 1:
-        case 2:
+        case TURN_ACTION_ABILITY_1:
+        case TURN_ACTION_ABILITY_2:
+        case TURN_ACTION_ABILITY_3:
             begin_actor_spell_action(actor, position, sprite, garuda_frame_set, update_creature_animation_action);
             return;
-        case 3:
-        case 9:
-        case 10:
+        case TURN_ACTION_UNUSED:
+        case TURN_ACTION_SPECIAL_2:
+        case TURN_ACTION_MOVE:
         default:
             choose_monster_move(actor, position, sprite, creature);
             return;

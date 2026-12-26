@@ -29,14 +29,14 @@ void select_title_object_handler(MapSecondaryCallbackState *obj)
 
     if ((estimate_vector_length(town_position_reference_state.velocity_x.v,
                        town_position_reference_state.velocity_y.v) > 0xDFFFF) &&
-        (map_runtime_state.scene_selector != 0xC)) {
+        (map_runtime_state.scene_selector != SCENE_PLACE)) {
         obj->current_z = 0x448;
         obj->select_title = set_record_handler_below_threshold;
         return;
     }
 
     if (service_script_controller() != 0) {
-        if (map_runtime_state.scene_selector == 12 && map_runtime_state.map_index == 56) {
+        if (map_runtime_state.scene_selector == SCENE_PLACE && map_runtime_state.map_index == 56) {
             obj->current_z = 0x448;
         } else {
             obj->current_z = 0x380;

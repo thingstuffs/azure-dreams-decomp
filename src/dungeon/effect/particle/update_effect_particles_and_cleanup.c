@@ -46,7 +46,7 @@ enum MirroredSpellPhase {
 };
 
 /* Updates an effect's movement, particles, target effects, and cleanup state. */
-void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_ladown_spell(ParticleCleanupWork *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     SpritePartTexture *source_part;
     s32 part_tpage;
     SVECTOR offset;
@@ -133,7 +133,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             effect->flags |= 4;
         }
-        if (!(*effect->spell.context & 0x80)) {
+        if (!(*effect->spell.context & ACTION_SPELL_RELEASED)) {
             return;
         }
         flight_target = parent->target;
@@ -294,7 +294,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             first_sprite->color.c.r = first_sprite->color.c.g = first_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             child_effect->part = particle_cleanup_still_child_command;
             first_sprite->source = &child_effect->part;
-            part_tpage = GetTPage(2, 2, 0x340, 0x154);
+            part_tpage = GetTPage(TEXTURE_16BIT, BLEND_RATE_SUBTRACT, 0x340, 0x154);
             source_part = first_sprite->source;
             source_part->tpage = part_tpage;
         }
@@ -325,7 +325,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             second_sprite->color.c.r = second_sprite->color.c.g = second_sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
             child_effect->part = particle_cleanup_bobbing_child_command;
             second_sprite->source = &child_effect->part;
-            part_tpage = GetTPage(2, 1, 0x340, 0x1A8);
+            part_tpage = GetTPage(TEXTURE_16BIT, BLEND_RATE_ADD, 0x340, 0x1A8);
             source_part = second_sprite->source;
             source_part->tpage = part_tpage;
         }

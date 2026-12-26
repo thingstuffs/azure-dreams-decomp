@@ -33,9 +33,9 @@ s32 queue_gouraud_textured_quad(s32 color0, s32 color1, s32 color2, s32 color3) 
     band->ordering_table = &context->orderTag[GPU_ORDER_DEPTH_BASE];
     quad = context->packetCursor;
     context->packetCursor = quad + 1;
-    setlen(quad, 0xC);
-    quad->code = 0x3E;
-    texture_page = GetTPage(0, 3, 0x300, 0x100);
+    setlen(quad, GPU_POLY_GT4_LENGTH);
+    quad->code = GPU_POLY_GT4 | GPU_CODE_SEMI_TRANS;
+    texture_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD_QUARTER, 0x300, 0x100);
     screen0 = &band->screen[0].word;
     screen1 = &band->screen[1].word;
     screen2 = &band->screen[2].word;
@@ -91,7 +91,7 @@ s32 queue_gouraud_textured_quad(s32 color0, s32 color1, s32 color2, s32 color3) 
     quad->y2 = band->screen[2].parts.y;
     quad->x3 = band->screen[3].parts.x;
     quad->y3 = band->screen[3].parts.y;
-    if (band->ot_index < 0x1E0U) {
+    if (band->ot_index < GPU_ORDER_DEPTH_LIMIT) {
         addPrim(band->ordering_table + band->ot_index, quad);
     }
     return 0;

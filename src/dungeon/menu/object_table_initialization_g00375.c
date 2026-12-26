@@ -2,6 +2,7 @@
 #include "engine/graphics.h"
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
+#include "shared/game_state.h"
 #include "dungeon/menu.h"
 #include "dungeon/menu_callbacks_api.h"
 #include "engine/resource.h"
@@ -36,7 +37,6 @@ s32 initialize_nine_record_tables(MenuTableSetup *setup, MenuDisplayNode *nodes)
 void *create_dungeon_menu_object(void) {
     MenuDisplayNode *nodes;
     DungeonMenuSetupBody *header;
-    s32 *source_table;
     MenuTableSetup *data;
     ObjectNodeHeader *object;
 
@@ -48,10 +48,9 @@ void *create_dungeon_menu_object(void) {
         if (nodes != 0) {
             data = &header->tables;
             initialize_nine_record_tables(data, nodes);
-            source_table = (s32 *)0x800133A0;
-            header->cycle_index_ptr = source_table;
+            header->cycle_index_ptr = &GAME_STATE->tower_display_style;
             /* The head display node sits in the node's sprite slot; draw_tinted_node_sprites reads it back as a node. */
-            object->sprite = (SpriteFrameState *)run_object_setup_and_finalize(data, source_table[0]);
+            object->sprite = (SpriteFrameState *)run_object_setup_and_finalize(data, *header->cycle_index_ptr);
             invalidate_hud_cache(object);
             object->update_callback = update_dungeon_menu_object;
             register_node(object, draw_tinted_node_sprites_scratch);

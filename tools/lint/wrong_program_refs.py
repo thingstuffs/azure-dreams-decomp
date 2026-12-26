@@ -20,7 +20,9 @@ disc instead of names or addresses:
 Not reported: names of resident code, places of a foreign program (`foreign-program:` headers), and what cannot be judged
 (Checker.open): an address in another load of the same container, a data name used in every scene, a unit without an image.
 --base also takes the users of a changed name row or macro, and the units whose copy link or module record changed.
---known takes a table of accepted rows (source, symbol, reason).  Exit 0 nothing sure, 1 something sure, 2 could not look."""
+Places that were read and stay are in config/lint/wrong_program_known.tsv (source, symbol, reason); --known names another table.  A row whose
+source or name is gone, or whose place is no finding any more, is reported: take it out.  With --base only what the change itself made so.
+Exit 0 nothing sure and no such row, 1 something of it, 2 could not look."""
 from __future__ import annotations
 
 import argparse
@@ -41,6 +43,7 @@ from name_scope import Geometry, Location, NameTable, Sources, symbol_address   
 
 RESIDENT = (0x8002D000, 0x80088760)      # the executable with its uninitialised data; the engines start after it
 OVERLAY = 0x80016000
+KNOWN = 'config/lint/wrong_program_known.tsv'
 INCLUDE = re.compile(r'"([^"]+)"')
 WORD = re.compile(r'\b[A-Za-z_]\w*\b')
 FOREIGN = re.compile(r'\b(main|town|dungeon|ovmovie) (0x[0-9A-Fa-f]+)-(0x[0-9A-Fa-f]+)')
@@ -437,13 +440,29 @@ def read_known(path):
         return {(r['source'], r['symbol']) for r in csv.DictReader(fh, delimiter='\t') if r.get('reason')}
 
 
+def gone(known, read):
+    """{row: why} of the accepted rows whose source, or whose name in it, does not exist; read gives the text of a path, '' without one."""
+    out = {}
+    for path, symbol in known:
+        text = read(path)
+        if symbol not in WORD.findall(cscan.mask(text)):
+            out[path, symbol] = 'the source does not use the name' if text else 'there is no such source'
+    return out
+
+
+def text_at(root, base, path):
+    if base is None:
+        return (Path(root) / path).read_text(errors='replace') if (Path(root) / path).is_file() else ''
+    return subprocess.run(['git', '-C', str(root), 'show', '%s:%s' % (base, path)], capture_output=True, text=True, errors='replace').stdout
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('sources', nargs='*')
     ap.add_argument('--root', default=str(HERE.parents[2]))
     ap.add_argument('--base', help='look at what changed since this revision')
     ap.add_argument('--all', action='store_true', help='every source (about two minutes)')
-    ap.add_argument('--known', help='accepted rows: source, symbol, reason')
+    ap.add_argument('--known', help='accepted rows: source, symbol, reason (default %s)' % KNOWN)
     ap.add_argument('--tsv', help='write every row here, the grades copy and twin too')
     a = ap.parse_args(argv)
     try:
@@ -452,7 +471,11 @@ def main(argv=None):
             (Path(a.root) / path).stat()
         if a.all:
             paths = sorted(str(p.relative_to(a.root)) for p in (Path(a.root) / 'src').rglob('*.c'))
-        known = read_known(a.known) if a.known else set()
+        table = a.known or (KNOWN if (Path(a.root) / KNOWN).is_file() else None)
+        known = read_known(Path(a.root) / table) if table else set()
+        old = gone(known, lambda p: text_at(a.root, None, p))
+        if a.base:                                               # an item answers for what it changes, not for a row that was gone before
+            old = {row: why for row, why in old.items() if row not in gone([row], lambda p: text_at(a.root, a.base, p))}
         if not paths and not a.base:
             return 0
         checker = Checker(a.root)
@@ -467,7 +490,11 @@ def main(argv=None):
             w = csv.DictWriter(fh, COLUMNS, delimiter='\t', lineterminator='\n')
             w.writeheader()
             w.writerows(rows)
-    shown, fault, wanted = set(), False, ('sure', 'likely') if a.all or a.tsv else ('sure',)
+    found = {(r['source'], r['symbol']) for r in rows if r['grade'] in ('sure', 'likely')}
+    old.update({row: 'the place is no finding any more' for row in known - found if row[0] in paths and row not in old})
+    for (path, symbol), why in sorted(old.items()):              # the first words are those the callers look for
+        print('WRONG PROGRAM list: %s has a row for %s in %s, but %s: take the row out' % (table, symbol, path, why))
+    shown, fault, wanted = set(), bool(old), ('sure', 'likely') if a.all or a.tsv else ('sure',)
     for r in rows:
         key = r['source'], r['symbol']
         if r['grade'] not in wanted or key in shown or key in known:

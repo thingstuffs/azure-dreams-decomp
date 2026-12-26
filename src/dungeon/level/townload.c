@@ -1,4 +1,6 @@
-/* Resource descriptor queueing, slot reuse, and deferred loading. */
+/* Resource descriptor queueing, slot reuse, and deferred loading.
+ * Code of the town program. The copy in DUNGEON.BIN is what the build left in the last sectors of a part of that file:
+ * no caller, table or load record of the dungeon was found that enters it (link/leftovers/README.md, "Old copies"). */
 #include "dungeon/level/townload.h"
 #include "dungeon/level.h"
 #include "engine/scene.h"

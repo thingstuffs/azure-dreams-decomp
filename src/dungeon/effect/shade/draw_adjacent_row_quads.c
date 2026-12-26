@@ -79,7 +79,7 @@ s32 draw_adjacent_row_quads(void)
                      late_stores));
                 scratch->ot_index -= 8;
 
-                if (scratch->ot_index < 0x1E0U) {
+                if (scratch->ot_index < GPU_ORDER_DEPTH_LIMIT) {
                     DR_MODE *draw_mode;
 
                     if ((quad_index % 32) < 16) {
@@ -95,13 +95,13 @@ s32 draw_adjacent_row_quads(void)
                     }
 
                     SetPolyG4(quad);
-                    quad->code |= 2;
+                    quad->code |= GPU_CODE_SEMI_TRANS;
                     AddPrim(scratch->ordering_table + scratch->ot_index, quad);
 
                     draw_mode = scratch->packet_cursor;
                     scratch->packet_cursor = draw_mode + 1;
                     SetDrawMode(draw_mode, 0, 0,
-                                  GetTPage(0, 1, 0, 0), 0);
+                                  GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
                     AddPrim(scratch->ordering_table + scratch->ot_index,
                                   draw_mode);
                 }

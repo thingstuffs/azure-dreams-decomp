@@ -1,12 +1,7 @@
+#include "common.h"
 #include "shared/game_work.h"
 #include "town/scene/collision.h"
 
-typedef unsigned char u8;
-typedef signed char s8;
-typedef unsigned short u16;
-typedef short s16;
-typedef unsigned int u32;
-typedef int s32;
 /*
  * For an unflagged entry, subtracts its adjustment from the current value and clears the pending
  * delta. Increments the selected slot byte and stores the entry value in the indexed word table.

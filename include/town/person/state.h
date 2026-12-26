@@ -71,7 +71,7 @@ void initialize_person_state(TownObjectRecord *object, ObjectPosition *position)
 void initialize_reaction_object_and_clear_flag(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* install_object_handler_and_clear_slot_flag.c */
-void install_object_handler_and_clear_slot_flag(TownObjectRecord *object);
+void install_object_handler_and_clear_slot_flag(TownObjectRecord *object, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 /* install_update_after_flag_clear.c */
 void install_update_after_flag_clear(struct TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
@@ -96,8 +96,8 @@ void reset_mother_event_global_state(TownObjectRecord *object);
 /* reset_object_flag_and_set_countdown.c */
 void reset_person_slot_flag_and_angle(TownObjectRecord *object);
 
-/* initialize_scene_slot_39.c */
-void initialize_scene_slot_39(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+/* init_mee_person.c */
+void init_mee_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
 /* reset_reaction_global_flag_and_angle.c */
 void reset_reaction_global_flag_and_angle(TownObjectRecord *object);
@@ -105,8 +105,8 @@ void reset_reaction_global_flag_and_angle(TownObjectRecord *object);
 /* run_object_handlers_supplied_state.c */
 void run_object_handlers_supplied_state(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* set_actor_flag_copy_global.c */
-void set_actor_flag_copy_global(TownObjectRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+/* init_kewne_person.c */
+void init_kewne_person(TownObjectRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
 /* set_flag_object_direction_c.c */
 void set_flag_object_heading_three_quarter_turn(TownObjectRecord *object);

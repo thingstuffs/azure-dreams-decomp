@@ -2,6 +2,7 @@
 #include "shared/vector.h"
 #include "shared/gpu_packets.h"
 #include "engine/graphics.h"
+#include "engine/graphics/sprite_scratch.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 #include "sdk/libgpu_packets.h"
@@ -10,10 +11,10 @@
 
 
 /* Builds a tinted flat or shaded triangle fan for an ellipse or quarter ellipse. */
-PacketColorWords *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor *tint_b, POLY_FT4 *primitives,
+PacketColorWords *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor *tint_b, FanPacket *primitives,
                                     PacketColorWords *color_data, EllipseFanCommand *style, s32 *out_count, s32 shaded)
 {
-    ScreenPoint16 edge_pos;
+    RotatedCorner edge_pos;
     s32 center_x;
     s32 radius_x;
     s32 angle_step;
@@ -31,15 +32,15 @@ PacketColorWords *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor
     u32 copied_word;
 
     first_segment = 1;
-    template = (ShadedFanTriangle *)primitives;
+    template = &primitives->shaded;
     shaded_tri = template;
-    flat_tri = (FlatFanTriangle *)template;
-    radius_x = primitives->x1 - primitives->x0;
-    radius_y = primitives->y3 - primitives->y0;
+    flat_tri = &primitives->flat;
+    radius_x = primitives->quad.x1 - primitives->quad.x0;
+    radius_y = primitives->quad.y3 - primitives->quad.y0;
     flags = style->flags;
-    if (!(flags & 0x20)) {
+    if (!(flags & DISPLAY_64_SEGMENTS)) {
         segment_count = 0x10;
-        if (flags & 0x10) {
+        if (flags & DISPLAY_32_SEGMENTS) {
             segment_count = 0x20;
         }
     } else {
@@ -47,44 +48,44 @@ PacketColorWords *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor
     }
     angle_step = ANGLE_FULL_TURN / segment_count;
     flags = style->flags;
-    if (flags & 0x40) {
-        if (flags & 1) {
+    if (flags & DISPLAY_QUARTER_ELLIPSE) {
+        if (flags & DISPLAY_MIRROR_X) {
             first_segment += 0x400;
-            center_x = primitives->x0 - radius_x;
+            center_x = primitives->quad.x0 - radius_x;
         } else {
-            center_x = primitives->x0;
+            center_x = primitives->quad.x0;
         }
-        if (style->flags & 2) {
+        if (style->flags & DISPLAY_MIRROR_Y) {
             first_segment += 0x800;
-            center_y = primitives->y0 - radius_y;
+            center_y = primitives->quad.y0 - radius_y;
         } else {
-            center_y = primitives->y0;
+            center_y = primitives->quad.y0;
         }
         segment_count = segment_count / 4;
     } else {
         radius_y = radius_y >> 1;
         radius_x = radius_x >> 1;
-        center_x = primitives->x0 + radius_x;
-        center_y = primitives->y0 + radius_y;
+        center_x = primitives->quad.x0 + radius_x;
+        center_y = primitives->quad.y0 + radius_y;
     }
 
     if (radius_x != 0 && radius_y != 0) {
         s32 offset_y_2;
         s8 center_offset_y;
 
-        edge_pos.vx = ((rcos(0) * radius_x) >> 12) + center_x;
+        edge_pos.vector.vx = ((rcos(0) * radius_x) >> 12) + center_x;
         offset_y_2 = (rsin(0) * radius_y) >> 12;
-        edge_pos.vy = offset_y_2 + center_y;
+        edge_pos.vector.vy = offset_y_2 + center_y;
         shaded_tri->center.parts.x = (s8)style->extent + center_x;
         center_offset_y = (style->extent & 0xFF00) >> 8;
         shaded_tri->center.parts.y = center_offset_y + center_y;
         if (shaded == 0) {
-            setlen(shaded_tri, 4);
+            setlen(shaded_tri, GPU_POLY_F3_LENGTH);
         } else {
-            setlen(shaded_tri, 6);
+            setlen(shaded_tri, GPU_POLY_G3_LENGTH);
         }
         field_ptr = &shaded_tri->center_color;
-        ((ShadedFanTriangle *)primitives)->center_color.word = style->center_color;
+        primitives->shaded.center_color.word = style->center_color;
         multiply_rgb_tint_saturated(field_ptr, tint_a);
         multiply_rgb_tint_saturated(field_ptr, tint_b);
         shaded_tri->center_color.c.code = style->opcode & 0x7F;
@@ -104,12 +105,12 @@ PacketColorWords *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor
                 shaded_tri->center = template->center;
                 shaded_tri->start_color = template->start_color;
                 copied_word = template->end_color.word;
-                shaded_tri->edge_start.word = *(s32 *)&edge_pos;
+                shaded_tri->edge_start.word = edge_pos.packed.xy;
                 shaded_tri->end_color.word = copied_word;
-                edge_pos.vx = ((rcos(segment * angle_step) * radius_x) >> 12) + center_x;
+                edge_pos.vector.vx = ((rcos(segment * angle_step) * radius_x) >> 12) + center_x;
                 offset_y = (rsin(segment * angle_step) * radius_y) >> 12;
-                edge_pos.vy = offset_y + center_y;
-                shaded_tri->edge_end.word = *(s32 *)&edge_pos;
+                edge_pos.vector.vy = offset_y + center_y;
+                shaded_tri->edge_end.word = edge_pos.packed.xy;
             }
         } else {
             for (segment = first_segment; segment <= first_segment + segment_count; segment++, flat_tri++) {
@@ -118,12 +119,12 @@ PacketColorWords *build_elliptical_triangle_fan(SpriteColor *tint_a, SpriteColor
                 flat_tri->tag = template->tag;
                 flat_tri->color = template->center_color;
                 copied_word = template->center.word;
-                flat_tri->edge_start.word = *(s32 *)&edge_pos;
+                flat_tri->edge_start.word = edge_pos.packed.xy;
                 flat_tri->center.word = copied_word;
-                edge_pos.vx = ((rcos(segment * angle_step) * radius_x) >> 12) + center_x;
+                edge_pos.vector.vx = ((rcos(segment * angle_step) * radius_x) >> 12) + center_x;
                 offset_y = (rsin(segment * angle_step) * radius_y) >> 12;
-                edge_pos.vy = offset_y + center_y;
-                flat_tri->edge_end.word = *(s32 *)&edge_pos;
+                edge_pos.vector.vy = offset_y + center_y;
+                flat_tri->edge_end.word = edge_pos.packed.xy;
             }
         }
         *out_count = segment_count;

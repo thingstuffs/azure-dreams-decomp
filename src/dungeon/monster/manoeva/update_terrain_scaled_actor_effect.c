@@ -132,7 +132,7 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Moving
         }
     } else {
         sprite->scale_x += 0x100;
-        if (sprite->scale_x > 0x2000) {
+        if (sprite->scale_x > ONE * 2) {
             NODE_MARK_REMOVE(effect);
             return;
         }

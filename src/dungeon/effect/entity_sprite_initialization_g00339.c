@@ -8,6 +8,7 @@
 #include "shared/monster_ids.h"
 #include "dungeon/effect_callbacks_api.h"
 #include "dungeon/level/tile.h"
+#include "sdk/gpu_codes.h"
 
 /* Initialize the entity sprite position, scale, color, and active state. */
 void initialize_entity_sprite_effect(ObjectNodeHeader *node, ObjectPosition *position, SpriteFrameState *sprite, s16 unused)
@@ -23,7 +24,7 @@ void initialize_entity_sprite_effect(ObjectNodeHeader *node, ObjectPosition *pos
                       position->z.w.i - 0x20);
 
     sprite->scale_x = sprite->scale_y = ONE;
-    sprite->color.word = 0x2C808080;
+    sprite->color.word = GPU_COLOR_WORD(GPU_POLY_FT4, 0x808080);
     sprite->flags |= SPRITE_OFFSCREEN;
     insert_node_before_primary_actor(node);
 

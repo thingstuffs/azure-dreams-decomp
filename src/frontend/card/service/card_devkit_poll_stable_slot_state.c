@@ -11,7 +11,7 @@ s32 card_devkit_poll_stable_slot_state(void)
 
     state = card_devkit_dispatch_polled_event();
     slot_index = card_dev_has_selected_channel();
-    if (state != 0) {
+    if (state != CARD_STATUS_PENDING) {
         if (card_last_polled_slot_state[slot_index] == state) {
             card_slot_state_repeat_count[slot_index]++;
         } else {
@@ -19,17 +19,17 @@ s32 card_devkit_poll_stable_slot_state(void)
         }
         card_last_polled_slot_state[slot_index] = state;
         switch (state) {
-        case 1:
-        case 2:
+        case CARD_STATUS_READY:
+        case CARD_STATUS_CHANGED:
             card_stable_slot_state[slot_index] = state;
             break;
-        case 3:
+        case CARD_STATUS_UNFORMATTED:
             if (card_slot_state_repeat_count[slot_index] >= 4) {
                 card_stable_slot_state[slot_index] = state;
             }
             break;
-        case 5:
-        case 4:
+        case CARD_STATUS_FAILED:
+        case CARD_STATUS_NO_CARD:
             if (card_slot_state_repeat_count[slot_index] >= 11) {
                 card_stable_slot_state[slot_index] = state;
             }

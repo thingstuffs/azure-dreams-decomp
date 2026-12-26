@@ -15,6 +15,7 @@
 #include "dungeon/data.h"
 #include "shared/pad_state.h"
 #include "dungeon/actor/state_ids.h"
+#include "shared/audio_commands.h"
 
 /* Advances actor animation states, periodic events, and handler transitions. */
 void update_player_sleep_action(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *animation, ActorRecord *actor) {
@@ -35,9 +36,9 @@ void update_player_sleep_action(ActorRecord *body, ObjectPosition *unused_positi
 
     case PLAYER_SLEEP_WAIT:
         if (!(body->action_timer & 0x1F)) {
-            event_code = 0x50F;
+            event_code = AUDIO_SLEEP_BREATH_2;
             if (body->action_timer & 0x20) {
-                event_code = 0x50E;
+                event_code = AUDIO_SLEEP_BREATH_1;
             }
             play_sound_if_enabled(event_code);
         }

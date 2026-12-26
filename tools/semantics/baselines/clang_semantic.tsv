@@ -1,7 +1,7 @@
 # clang_semantic baseline: open sites keyed by class, file, function, message; lines are informational
 # compiler: Ubuntu clang version 18.1.3 (1ubuntu1)
 class	file	function	message	sites	lines
--Wcomma	src/dungeon/actor/ability_eligibility.c	check_active_object_state_567	possible misuse of comma operator here	1	467
+-Wcomma	src/dungeon/actor/ability_eligibility.c	has_familiar_with_combined_action	possible misuse of comma operator here	1	467
 -Wcomma	src/dungeon/actor/advance_go_up_trap_sequence.c	advance_go_up_trap_sequence	possible misuse of comma operator here	1	46
 -Wcomma	src/dungeon/actor/effect/effect.c	update_dropped_object_motion	possible misuse of comma operator here	1	957
 -Wcomma	src/dungeon/actor/object/select_object_by_flags_and_keys.c	select_object_by_flags_and_keys	possible misuse of comma operator here	2	44,45
@@ -11,7 +11,7 @@ class	file	function	message	sites	lines
 -Wcomma	src/dungeon/effect/mesh/create_shrinking_arc_effect.c	queue_perimeter_vertical_quads	possible misuse of comma operator here	5	492,493,572,573,574
 -Wcomma	src/dungeon/effect/mesh/render_map_cell_mesh.c	render_map_cell_mesh	possible misuse of comma operator here	1	701
 -Wcomma	src/dungeon/effect/motion/update_directional_actor_effect.c	update_spiral_spawner	possible misuse of comma operator here	1	306
--Wcomma	src/dungeon/effect/particle/create_display_spawner_effect.c	update_palette_particle_transition	possible misuse of comma operator here	2	609,609
+-Wcomma	src/dungeon/effect/particle/create_display_spawner_effect.c	update_thunder_finger_spell	possible misuse of comma operator here	2	609,609
 -Wcomma	src/dungeon/effect/particle/create_eight_part_textured_ribbon.c	create_eight_part_textured_ribbon	possible misuse of comma operator here	2	132,133
 -Wcomma	src/dungeon/effect/particle/impact.c	advance_rotating_ballistic_particle_and_expire	possible misuse of comma operator here	2	707,708
 -Wcomma	src/dungeon/effect/particle/impact.c	update_owner_following_effect	possible misuse of comma operator here	1	1082
@@ -25,8 +25,8 @@ class	file	function	message	sites	lines
 -Wcomma	src/dungeon/effect/sprite/create_radial_effect_from_source.c	queue_shaded_line_chain	possible misuse of comma operator here	1	879
 -Wcomma	src/dungeon/effect/sprite/route.c	advance_damped_ground_sliding_sprite	possible misuse of comma operator here	2	324,324
 -Wcomma	src/dungeon/effect/sprite/update_linked_object_chain.c	update_linked_object_chain	possible misuse of comma operator here	2	135,136
--Wcomma	src/dungeon/effect/trap.c	apply_chance_based_trap_effect	possible misuse of comma operator here	1	1303
--Wcomma	src/dungeon/effect/trap.c	attempt_random_status_effect	possible misuse of comma operator here	1	245
+-Wcomma	src/dungeon/effect/trap.c	spring_seal_trap	possible misuse of comma operator here	1	1303
+-Wcomma	src/dungeon/effect/trap.c	spring_slow_trap	possible misuse of comma operator here	1	245
 -Wcomma	src/dungeon/effect/update_oriented_offset_effect_position.c	update_oriented_offset_effect_position	possible misuse of comma operator here	2	60,60
 -Wcomma	src/dungeon/item/advance_monster_timed_sequence.c	advance_monster_timed_sequence	possible misuse of comma operator here	2	44,45
 -Wcomma	src/dungeon/item/append_packed_action_record.c	append_packed_action_record	possible misuse of comma operator here	3	42,43,44
@@ -48,17 +48,17 @@ class	file	function	message	sites	lines
 -Wcomma	src/dungeon/monster/griffon/update_griffon_actor_behavior.c	advance_griffon_replacement	possible misuse of comma operator here	2	2149,2149
 -Wcomma	src/dungeon/monster/kewne_uncached/create_entity_at_tile_center.c	update_actor_scripts_and_motion	possible misuse of comma operator here	19	189,189,269,271,272,285,287,288,415,418,420,434,437,439,461,462,507,510,512
 -Wcomma	src/dungeon/monster/killer/begin_killer_attack_action.c	begin_killer_attack_action	possible misuse of comma operator here	1	20
--Wcomma	src/dungeon/monster/kraken/create_actor_child_display_c.c	spawn_kraken	possible misuse of comma operator here	1	46
--Wcomma	src/dungeon/monster/kraken/spawn_configured_overlay_effect.c	spawn_kraken	possible misuse of comma operator here	1	45
--Wcomma	src/dungeon/monster/kraken/spawn_kraken.c	spawn_kraken	possible misuse of comma operator here	1	45
--Wcomma	src/dungeon/monster/kraken/spawn_mode_dependent_object_variant.c	spawn_kraken	possible misuse of comma operator here	1	46
--Wcomma	src/dungeon/monster/kraken/update_actor_action_controller.c	update_actor_action_controller	possible misuse of comma operator here	1	62
+-Wcomma	src/dungeon/monster/kraken/create_actor_child_display_c.c	spawn_kraken_slot_d	possible misuse of comma operator here	1	46
+-Wcomma	src/dungeon/monster/kraken/spawn_configured_overlay_effect.c	spawn_kraken_slot_a	possible misuse of comma operator here	1	45
+-Wcomma	src/dungeon/monster/kraken/spawn_kraken.c	spawn_kraken_slot_f	possible misuse of comma operator here	1	45
+-Wcomma	src/dungeon/monster/kraken/spawn_mode_dependent_object_variant.c	spawn_kraken_slot_c	possible misuse of comma operator here	1	46
+-Wcomma	src/dungeon/monster/kraken/update_actor_action_controller.c	spawn_kraken_slot_g	possible misuse of comma operator here	1	62
 -Wcomma	src/dungeon/monster/mandara/reset_action_and_select_facing_animation.c	reset_action_and_select_facing_animation	possible misuse of comma operator here	1	21
 -Wcomma	src/dungeon/monster/mandara/update_mandara_behavior.c	update_mandara_behavior	possible misuse of comma operator here	2	305,306
 -Wcomma	src/dungeon/monster/manoeva/project_depth_sorted_sprite_quads.c	project_depth_sorted_sprite_quads	possible misuse of comma operator here	1	57
 -Wcomma	src/dungeon/monster/manoeva/spawn_offset_motion_object.c	spawn_offset_motion_object	possible misuse of comma operator here	20	39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,57,58,59
 -Wcomma	src/dungeon/monster/picket/create_picket_held_item_sprite.c	create_picket_held_item_sprite	possible misuse of comma operator here	1	41
--Wcomma	src/dungeon/monster/saber/saber_attack_actors_on_target_tile.c	saber_attack_actors_on_target_tile	possible misuse of comma operator here	1	33
+-Wcomma	src/dungeon/monster/saber/saber_attack_actors_on_target_tile.c	prepare_attack_on_actors_on_tile	possible misuse of comma operator here	1	33
 -Wcomma	src/dungeon/monster/snowman/move_and_shrink_fading_effect.c	prepare_directional_attacks_for_neighbor_entities	possible misuse of comma operator here	1	2051
 -Wcomma	src/dungeon/monster/u_boat/choose_and_execute_actor_step.c	choose_and_execute_actor_step	possible misuse of comma operator here	2	158,158
 -Wcomma	src/dungeon/monster/u_boat/surface_u_boat.c	surface_u_boat	possible misuse of comma operator here	1	45
@@ -81,8 +81,8 @@ class	file	function	message	sites	lines
 -Wcomma	src/town/map/flagged_tile_scan_g00593.c	count_flagged_tiles_along_direction	possible misuse of comma operator here	1	222
 -Wcomma	src/town/map/shaded_tile_rendering_g00594.c	render_shaded_map_tiles	possible misuse of comma operator here	3	437,437,439
 -Wcomma	src/town/map/state/fill_wrapped_tile_pair.c	fill_wrapped_tile_pair	possible misuse of comma operator here	2	35,35
--Wcomma	src/town/old_minigame/old_slots_update_machine.c	update_slot_machine	possible misuse of comma operator here	2	382,383
--Wcomma	src/town/old_minigame/old_snowball_update_target.c	step_cutscene_actor	possible misuse of comma operator here	2	145,146
+-Wcomma	src/town/old_minigame/old_slots_update_machine.c	old_slots_update_machine	possible misuse of comma operator here	2	382,383
+-Wcomma	src/town/old_minigame/old_snowball_update_target.c	old_snowball_update_target	possible misuse of comma operator here	2	145,146
 -Wcomma	src/town/person/count_down_and_select_next_setup.c	count_down_and_select_next_setup	possible misuse of comma operator here	3	19,20,21
 -Wcomma	src/town/player/effect/initialize_effect_and_adjust_value_g01140.c	update_actor_effect_transition	possible misuse of comma operator here	2	336,336
 -Wcomma	src/town/player/effect/initialize_effect_and_adjust_value_g01140.c	update_object_view_transition	possible misuse of comma operator here	2	175,175
@@ -116,10 +116,10 @@ class	file	function	message	sites	lines
 -Wreturn-type	src/dungeon/player/object/can_entity_gain_level.c	raise_entity_level	non-void function does not return a value	1	411
 -Wreturn-type	src/engine/audio/sequence/sound_tick_guarded_periodic_update.c	sound_tick_guarded_periodic_update	non-void function does not return a value	1	25
 -Wsometimes-uninitialized	src/dungeon/effect/screen/menu.c	draw_textured_ellipse_segments	variable 'state_slot' is used uninitialized whenever 'if' condition is false	1	156
--Wtautological-bitwise-compare	src/dungeon/effect/particle/create_randomly_rotated_sprite_object.c	update_launched_projectile_effect	bitwise comparison always evaluates to false	1	526
--Wtautological-bitwise-compare	src/dungeon/effect/particle/create_randomly_rotated_sprite_object.c	update_launched_projectile_effect	bitwise comparison always evaluates to true	1	490
--Wtautological-bitwise-compare	src/dungeon/effect/travel/random_rotation_sprite_effects.c	advance_launched_effect	bitwise comparison always evaluates to true	2	325,378
--Wtautological-bitwise-compare	src/dungeon/effect/update_transform_spell.c	update_transform_spell	bitwise comparison always evaluates to true	2	87,122
+-Wtautological-bitwise-compare	src/dungeon/effect/particle/create_randomly_rotated_sprite_object.c	update_dearock_spell	bitwise comparison always evaluates to false	1	526
+-Wtautological-bitwise-compare	src/dungeon/effect/particle/create_randomly_rotated_sprite_object.c	update_dearock_spell	bitwise comparison always evaluates to true	1	490
+-Wtautological-bitwise-compare	src/dungeon/effect/travel/random_rotation_sprite_effects.c	update_derock_spell	bitwise comparison always evaluates to true	2	325,378
+-Wtautological-bitwise-compare	src/dungeon/effect/update_transform_spell.c	update_deorock_spell	bitwise comparison always evaluates to true	2	87,122
 -Wtautological-bitwise-compare	src/dungeon/monster/cyclone/advance_source_adjusted_motion_action.c	advance_source_adjusted_motion_action	bitwise comparison always evaluates to false	1	59
 -Wuninitialized	src/dungeon/effect/sprite/endpoint_delta.c	draw_animated_shaded_lines	variable 'fixed_delta' is uninitialized when used here	1	133
 -Wuninitialized	src/dungeon/monster/volcano/volcano_actions.c	try_begin_action_on_tile_ahead	variable 'next_x' is uninitialized when used here	1	921

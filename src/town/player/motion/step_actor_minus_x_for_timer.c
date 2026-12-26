@@ -19,5 +19,5 @@ void step_actor_minus_x_for_timer(TownPlayerRecord *player, ObjectPosition *posi
         initialize_record_with_handler_table(player, (position), sprite);
         return;
     }
-    position->x.v += -0x20000;
+    position->x.v += WORLD_UNITS(-2);
 }

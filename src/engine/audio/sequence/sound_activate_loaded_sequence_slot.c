@@ -19,16 +19,16 @@ void sound_activate_loaded_sequence_slot(s16 slot_index, u8 mode, s16 sub_id)
             audio_current_bank_slot = audio_sequence_slots[slot_index].sequence_id;
             audio_active_sequence_sub_id = sub_id;
             audio_sequence_stream_limit = 0x10000;
-            audio_sequence_data_base = audio_sequence_slots[slot_index].data_address;
+            audio_sequence_data_base = audio_sequence_slots[slot_index].data;
             initialize_audio_sequence_tracks();
             if (!(mode & 0xFF)) {
                 audio_sequence_active[0] = 0;
                 audio_update_guard = 1;
-                audio_sequence_slots[slot_index].state = 4;
+                audio_sequence_slots[slot_index].state = SEQUENCE_SLOT_PAUSED;
             } else {
                 audio_sequence_active[0] = 1;
                 audio_update_guard = 0;
-                audio_sequence_slots[slot_index].state = 1;
+                audio_sequence_slots[slot_index].state = SEQUENCE_SLOT_PLAYS;
             }
         }
     }

@@ -6,12 +6,12 @@ void card_dev_select_sub_block(CardBackgroundBody *background) {
     if (flag_ptr != NULL) {
         s32 flag = *flag_ptr;
         if (flag != 0) {
-            EllipseGlowCommands *alt_block = &background->selected_packets.commands;
+            CommandSlot *selected_commands = background->selected_packets;
             background->entries[5].display.draw_commands = NULL;
-            background->entries[6].display.draw_commands = alt_block;
+            background->entries[6].display.draw_commands = selected_commands;
             return;
         }
-        background->entries[5].display.draw_commands = &background->alternate_packets.commands;
+        background->entries[5].display.draw_commands = background->alternate_packets;
         background->entries[6].display.draw_commands = NULL;
     }
 }

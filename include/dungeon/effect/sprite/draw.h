@@ -6,31 +6,12 @@
 #include "shared/game_work.h"
 #include "dungeon/effect/spell_effect.h"
 #include "dungeon/effect/particle/get_a_random_sign_either.h"
-
-
-/* Local rotation and the previous strip's right edge for each of the two halves. */
-typedef struct SpriteStripProjection {
-    MATRIX rotation;
-    s16 top_x[2];
-    u8 pad_24[4];
-    s16 bottom_x[2];
-    u8 pad_2C[4];
-    s16 top_y[2];
-    u8 pad_34[4];
-    s16 bottom_y[2];
-    u8 pad_3C[4];
-} SpriteStripProjection;
-
-/* Builds textured quad strips and adds visible quads to the ordering table. */
-
-/* Render each linked effect, using its appearance field as the draw parameter. */
-
-/* Projects linked points and queues shaded tiles with draw-mode packets. */
-
 #include "sdk/libgte.h"
 #include "dungeon/effect/sprite.h"
 #include "sdk/libgpu.h"
 
+/* Build textured strips and queue visible quads. */
 void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position, SpriteFrameState *sprite, s32 depth_offset);
+/* Draw each linked effect with its own depth offset. */
 s32 draw_linked_gap_effects(BoltBurst *body, ObjectPosition *position, SpriteFrameState *sprite);
 #endif

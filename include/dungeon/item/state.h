@@ -13,9 +13,9 @@ typedef struct RegionFlagExpiryBody {
     s16 room_index;
 } RegionFlagExpiryBody;
 
-/* apply_item_and_update_matching_actor_state.c */
+/* feed_item_to_restore_mp.c */
 struct ActorRecord;
-s32 apply_item_and_update_matching_actor_state(struct ActorRecord *entity, DungeonItemEntry *action_id, s16 action_arg);
+s32 feed_item_to_restore_mp(struct ActorRecord *entity, DungeonItemEntry *action_id, s16 action_arg);
 
 /* create_timed_region_flag_expiry.c */
 void *create_timed_region_flag_expiry(s32 unused0, s32 unused1, s32 unused2, s16 payloadValueA, s16 payloadValueC);

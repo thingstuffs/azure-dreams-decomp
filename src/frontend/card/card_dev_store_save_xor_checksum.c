@@ -12,7 +12,7 @@ void card_dev_store_save_xor_checksum(CardDevSaveWork *save) {
     s32 words_left;
 
     check_sum = 0;
-    save_word = save->words;
+    save_word = &save->dungeon_save_marker;
     words_left = 0x1781;
     do {
         word = *save_word;

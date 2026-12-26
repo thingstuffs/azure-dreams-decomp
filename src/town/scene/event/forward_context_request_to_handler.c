@@ -3,6 +3,6 @@
 #include "town/scene/event.h"
 #include "town/scene.h"
 
-s32 forward_context_request_to_handler(TownObjectSet *set, s32 entry_index) {
+s32 forward_context_request_to_handler(SceneObjectSet *set, s32 entry_index) {
     return process_checked_entry(set, entry_index);
 }

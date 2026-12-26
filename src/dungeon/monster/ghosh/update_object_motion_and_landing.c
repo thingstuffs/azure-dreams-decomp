@@ -18,16 +18,16 @@ void update_object_motion_and_landing(ConditionalSourceEffectBody *motion, Objec
     SignedPair16 *direction_step;
     SignedPair16 *direction_table;
 
-    if (motion->phase == 3) {
+    if (motion->phase == GHOSH_ITEM_WAIT) {
         if (motion->phase_timer++ >= 0x38) {
-            motion->phase = 0;
+            motion->phase = GHOSH_ITEM_FLY;
             sprite->flags &= ~SPRITE_HIDDEN;
             motion->phase_timer = 0;
             motion->acceleration_z = 0x14900;
         }
     }
 repeat_settling:
-    if (motion->phase != 1) {
+    if (motion->phase != GHOSH_ITEM_SETTLE) {
         goto check_falling;
     }
     if (motion->settle_started == 0) {
@@ -73,7 +73,7 @@ repeat_settling:
     }
     do {
 check_falling:
-        if (motion->phase != 2) {
+        if (motion->phase != GHOSH_ITEM_LOSE) {
             break;
         }
         position->z.v += motion->velocity_z;
@@ -94,7 +94,7 @@ mark_removed:
         return;
     } while (sprite->flags & SPRITE_OFFSCREEN);
     do {
-        if (motion->phase != 0) {
+        if (motion->phase != GHOSH_ITEM_FLY) {
             return;
         }
         position->x.v += motion->velocity_x;
@@ -137,7 +137,7 @@ mark_removed:
             if (find_valid_floor_item_position(motion->tile_x, motion->tile_y,
                 position->z.w.i - 0x20, &position->velocity_x.w.i, &position->velocity_y.w.i,
                 &position->velocity_z.w.i) == 0) {
-                motion->phase = 2;
+                motion->phase = GHOSH_ITEM_LOSE;
                 motion->velocity_z = -0x80000;
             }
         }

@@ -2,6 +2,7 @@
 #include "common.h"
 #include "shared/dungeon_status.h"
 #include "dungeon/item.h"
+#include "shared/monster_ids.h"
 
 
 /* Normalize the entry type and increment the matching entry and dungeon counts. */
@@ -10,8 +11,8 @@ s32 retain_spawn_resource(s32 entry_type, s16 entry_key) {
     MonsterResourceSlot *entry;
 
     type = entry_type;
-    if (type == 0x39) {
-        type = 2;
+    if (type == MONSTER_KEWNE_FIRST_VISIT) {
+        type = MONSTER_KEWNE;
     }
     entry = find_or_retain_sprite_resource_slot(type, entry_key);
     if (entry != NULL) {

@@ -4,7 +4,7 @@
 # NEW window for 8 banked byte-verified candidate(s) that lacked an economically bounded verification window
 # (result==NOMATCH in the split JSON,
 # closed by mutation/knob/model search), so overlay_reconcile_lane can freeze + land them:
-#   func_80AC5000
+#   func_80AC50A4
 #   func_80AC5284
 #   func_80AC5470
 #   func_80AC55DC

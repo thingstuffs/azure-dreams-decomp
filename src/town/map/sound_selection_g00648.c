@@ -32,7 +32,7 @@ s16 *build_town_sound_selection(s32 unused, s32 index) {
     output[2] = -1;
     output[3] = -1;
 
-    if (map_runtime_state.scene_selector != 12) {
+    if (map_runtime_state.scene_selector != SCENE_PLACE) {
         entry_index = index;
     } else {
         MapSoundSetting *entries;

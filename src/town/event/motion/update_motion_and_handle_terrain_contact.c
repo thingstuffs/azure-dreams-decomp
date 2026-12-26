@@ -25,8 +25,8 @@ void update_motion_and_handle_terrain_contact(TownObjectRecord *object, struct M
     s32 contact_height_ext;
 
     add_vertical_gravity(motion);
-    if (motion->velocity_z.v > 0x200000) {
-        motion->velocity_z.v = 0x200000;
+    if (motion->velocity_z.v > WORLD_UNITS(32)) {
+        motion->velocity_z.v = WORLD_UNITS(32);
     }
     add_motion_deltas_to_position(motion);
     contact_height = get_min_surface_probe_capped(motion, &position_query_scratch);
@@ -52,7 +52,7 @@ void update_motion_and_handle_terrain_contact(TownObjectRecord *object, struct M
             s16 threshold = thresholds[tile_type];
 
             if (height > threshold) {
-                SD_Call(0x517);
+                SD_Call(AUDIO_SPLASH);
             }
         }
     }

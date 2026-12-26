@@ -15,7 +15,7 @@ void apply_scaled_sound_slot_volume(void)
     s32 scaled_value;
     s16 channel_value;
 
-    if (sound_playback_state.flags00 & 0x100) {
+    if (sound_playback_state.flags00 & SOUND_SEQUENCE_PLAYING) {
         scale_product = sound_sequence_task.fade_level * g_volume_scale[1];
         scaled_value = (s16) (scale_product / 32767);
         scaled_value = scaled_value * sound_sequence_task.ramp_level;

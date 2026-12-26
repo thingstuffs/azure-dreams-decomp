@@ -16,37 +16,37 @@ s32 format_item_name(SpritePartTexture *glyphs, DungeonItemEntry *item)
     s32 category;
     s32 kind;
 
-    memset(text, 0x20, 0x20);
+    memset(text, ' ', 0x20);
     text[0x1F] = 0;
 
-    if ((runtime_dispatch_mode_alias[0] == 2) && (get_item_category_flags(item) != 0)) {
+    if ((runtime_dispatch_mode_alias[0] == SCENE_CATEGORY_DUNGEON) && (get_item_category_flags(item) != 0)) {
         return 0;
     }
 
     category = item->kind;
     kind = itemCategoryTable[category].name_format;
-    if (kind >= 4) {
+    if (kind >= ITEM_FORMAT_TRAP) {
         return 0;
     }
 
-    if (kind == 3) {
+    if (kind == ITEM_FORMAT_FAMILIAR) {
         s32 subtype = item->flags & FAMILIAR_RECORD_MASK;
-        if ((subtype < 0x14) && (runtime_dispatch_mode_alias[0] != 1)) {
+        if ((subtype < 0x14) && (runtime_dispatch_mode_alias[0] != SCENE_CATEGORY_TOWN)) {
             ActorRecord *entry = resolve_familiar_slot_value(subtype);
             if (entry->hp == 0) {
-                text[0] = 0x7A;
+                text[0] = GLYPH_BAD_MARK;
             }
         }
     }
     else {
         if (item->kind == ITEM_KIND_EGG) {
-            if (runtime_dispatch_mode_alias[0] != 1) {
+            if (runtime_dispatch_mode_alias[0] != SCENE_CATEGORY_TOWN) {
                 format_int_space_padded(0x64 - item->amount, 3, &text[9]);
                 remap_flagged_string_bytes(&text[9]);
-                text[0xC] = 0xA;
-                text[0xD] = 9;
-                text[0xE] = 0x39;
-                text[0x12] = 0x25;
+                text[0xC] = '\n';
+                text[0xD] = '\t';
+                text[0xE] = '9';
+                text[0x12] = '%';
             }
         }
         else if (item->kind == ITEM_KIND_BALL) {
@@ -56,27 +56,27 @@ s32 format_item_name(SpritePartTexture *glyphs, DungeonItemEntry *item)
         else if (item->kind == ITEM_KIND_COIN) {
             format_int_space_padded(get_scaled_byte_value(item), 5, &text[6]);
             remap_flagged_string_bytes(&text[6]);
-            text[0xB] = 0xA;
-            text[0xC] = 9;
-            text[0xD] = 0x39;
-            text[0x10] = 0x47;
+            text[0xB] = '\n';
+            text[0xC] = '\t';
+            text[0xD] = '9';
+            text[0x10] = 'G';
         }
-        else if (kind == 1) {
+        else if (kind == ITEM_FORMAT_EQUIPMENT) {
             s8 modifier = item->amount;
             if (modifier != 0) {
-                text[0xA] = (modifier > 0) ? (0x6B) : (0x6C);
+                text[0xA] = (modifier > 0) ? GLYPH_SMALL_PLUS : GLYPH_SMALL_MINUS;
                 format_int_space_padded((item->amount >= 0) ? item->amount : (-item->amount), 2, &text[0xB]);
                 remap_flagged_string_bytes(&text[0xB]);
             }
         }
 
-        if (kind == 1) {
+        if (kind == ITEM_FORMAT_EQUIPMENT) {
             if (item->flags & ITEM_CURSED) {
-                text[0xD] = 0xA;
-                text[0xE] = 0x7A;
+                text[0xD] = '\n';
+                text[0xE] = GLYPH_BAD_MARK;
             }
             if (item->flags & ITEM_IN_USE) {
-                text[0] = 0x79;
+                text[0] = GLYPH_ITEM_IN_USE;
             }
         }
     }

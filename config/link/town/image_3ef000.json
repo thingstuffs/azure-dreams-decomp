@@ -225,6 +225,15 @@
       "size": 100
     },
     {
+      "row": "town/func_80472778",
+      "tu": "src/town/scene/hooks/has_carried_item.c",
+      "home": "town/func_8048189C",
+      "foff": "0x3F2778",
+      "vma": "0x80019778",
+      "size": 36,
+      "evidence": "placement: the routine has the bytes of has_carried_item but for the call; the call goes to find_carried_item_index of the same image"
+    },
+    {
       "row": "town/func_803D279C",
       "tu": "src/town/scene/find_carried_item_index.c",
       "home": "town/func_8032F2DC",

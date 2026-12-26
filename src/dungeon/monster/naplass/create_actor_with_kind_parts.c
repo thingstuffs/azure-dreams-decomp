@@ -14,7 +14,7 @@
 /* Creates an actor and initializes its parts and flags for the requested kind. */
 /* Creates Naplass with default frames at naplass_slot_a_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-ActorRecord *spawn_naplass(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_naplass_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *obj;
@@ -58,7 +58,7 @@ ActorRecord *spawn_naplass(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_he
             if ((spawn_flags & ~3) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
                 work->flags1C |= ACTOR_ASLEEP;
                 set_or_clear_actor_status_slot(work, STATUS_SLEEP,
-                              (generate_random_value() & 0x3F) | 0x20);
+                              NEW_MONSTER_SLEEP_TIME());
                 part_b->frameTable = naplass_slot_f_sleep_direction_frames;
             }
         }

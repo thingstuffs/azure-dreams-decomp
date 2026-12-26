@@ -18,7 +18,7 @@ void advance_timed_motion_continuation(ActorRecord *body, ObjectPosition *motion
         if (body->action_timer > 0) {
             return;
         }
-        motion->velocity_z.v = -0x160000;
+        motion->velocity_z.v = WORLD_UNITS(-22);
         body->action_timer = 0; body->action_phase++;
         return;
     case FROG_JUMP_AIRBORNE:

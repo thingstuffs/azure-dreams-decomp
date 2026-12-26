@@ -22,49 +22,49 @@ void card_boot_open_events(void) {
     int hw_new_event;
 
     func_8006A084();
-    card_done_event = OpenEvent(0xF4000001, 4, 0x2000, 0);
+    card_done_event = OpenEvent(SwCARD, EvSpIOE, EvMdNOINTR, 0);
     card_sw_done_event[0] = card_done_event;
     if (card_done_event == -1) {
         printf(card_event_error_format, card_server_filename, 0xB9);
         exit(1);
     }
-    card_error_event = OpenEvent(0xF4000001, 0x8000, 0x2000, 0);
+    card_error_event = OpenEvent(SwCARD, EvSpERROR, EvMdNOINTR, 0);
     card_sw_error_event[0] = card_error_event;
     if (card_error_event == -1) {
         printf(card_event_error_format, card_server_filename, 0xBB);
         exit(1);
     }
-    card_timeout_event = OpenEvent(0xF4000001, 0x100, 0x2000, 0);
+    card_timeout_event = OpenEvent(SwCARD, EvSpTIMOUT, EvMdNOINTR, 0);
     card_sw_timeout_event[0] = card_timeout_event;
     if (card_timeout_event == -1) {
         printf(card_event_error_format, card_server_filename, 0xBD);
         exit(1);
     }
-    card_new_event = OpenEvent(0xF4000001, 0x2000, 0x2000, 0);
+    card_new_event = OpenEvent(SwCARD, EvSpNEW, EvMdNOINTR, 0);
     card_sw_new_event[0] = card_new_event;
     if (card_new_event == -1) {
         printf(card_event_error_format, card_server_filename, 0xBF);
         exit(1);
     }
-    hw_done_event = OpenEvent(0xF0000011, 4, 0x1000, card_boot_latch_hw_done);
+    hw_done_event = OpenEvent(HwCARD, EvSpIOE, EvMdINTR, card_boot_latch_hw_done);
     card_hw_done_event[0] = hw_done_event;
     if (hw_done_event == -1) {
         printf(card_event_error_format, card_server_filename, 0xC2);
         exit(1);
     }
-    hw_error_event = OpenEvent(0xF0000011, 0x8000, 0x1000, card_boot_latch_hw_error);
+    hw_error_event = OpenEvent(HwCARD, EvSpERROR, EvMdINTR, card_boot_latch_hw_error);
     card_hw_error_event[0] = hw_error_event;
     if (hw_error_event == -1) {
         printf(card_event_error_format, card_server_filename, 0xC4);
         exit(1);
     }
-    hw_timeout_event = OpenEvent(0xF0000011, 0x100, 0x1000, card_boot_latch_hw_timeout);
+    hw_timeout_event = OpenEvent(HwCARD, EvSpTIMOUT, EvMdINTR, card_boot_latch_hw_timeout);
     card_hw_timeout_event[0] = hw_timeout_event;
     if (hw_timeout_event == -1) {
         printf(card_event_error_format, card_server_filename, 0xC6);
         exit(1);
     }
-    hw_new_event = OpenEvent(0xF0000011, 0x2000, 0x1000, card_boot_latch_hw_new_card);
+    hw_new_event = OpenEvent(HwCARD, EvSpNEW, EvMdINTR, card_boot_latch_hw_new_card);
     card_hw_new_event[0] = hw_new_event;
     if (hw_new_event == -1) {
         printf(card_event_error_format, card_server_filename, 0xC8);
@@ -118,7 +118,7 @@ void card_boot_init_server(void) {
     card_filtered_status[1] = 0;
     card_presence_flags[0] = 0;
     card_presence_flags[1] = 0;
-    card_operation_state[0] = 0;
+    card_operation_state[0] = CARD_OPERATION_NONE;
 }
 
 /* Closes memory card events, exiting if any close fails. */

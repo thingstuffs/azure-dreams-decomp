@@ -6,7 +6,7 @@
 #include "shared/record_ptrs.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
-#include "dungeon/level/trap_request_blocked.h"
+#include "dungeon/level/trap_always_works.h"
 #include "dungeon/level/floor_object_positions.h"
 extern SpritePartCommand tile_effect_quad_source[];
 #endif

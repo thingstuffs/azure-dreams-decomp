@@ -9,6 +9,6 @@
  * callback.
  */
 void mark_menu_slot_used(WindowOverlayBody *overlay) {
-    overlay->parent->finished[overlay->index] = 0xFF;
+    overlay->head.parent->finished[overlay->head.index] = 0xFF;
     overlay->handler = noop_after_menu_slot_release;
 }

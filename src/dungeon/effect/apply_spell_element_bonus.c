@@ -7,6 +7,7 @@
 #include "dungeon/player.h"
 
 #include "dungeon/actor.h"
+#include "shared/spell_ids.h"
 
 /* Apply effect flags and value bonuses based on the effect and attached record data. */
 void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_target, ActorRecord *actor) {
@@ -16,8 +17,8 @@ void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_target, ActorR
     DungeonItemEntry *water_weapon;
     DungeonItemEntry *wind_weapon;
 
-    switch ((s16)resolve_alternate_spell_id(effect_id)) {
-    case 1:
+    switch ((s16)get_weapon_spell_id(effect_id)) {
+    case SPELL_BREATH:
     {
         s32 value_bonus =
             actor->attack_power * current_spell_effect_variant / (current_spell_effect_variant
@@ -27,7 +28,7 @@ void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_target, ActorR
         actor->attack_power += value_bonus;
         return;
     }
-    case 2:
+    case SPELL_NEABREATH:
     {
         s32 value_bonus =
             actor->attack_power * current_spell_effect_variant / (current_spell_effect_variant
@@ -37,7 +38,7 @@ void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_target, ActorR
         actor->attack_power += value_bonus;
         return;
     }
-    case 3:
+    case SPELL_NOABREATH:
     {
         s32 value_bonus =
             actor->attack_power * current_spell_effect_variant / (current_spell_effect_variant
@@ -47,7 +48,7 @@ void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_target, ActorR
         actor->attack_power += value_bonus;
         return;
     }
-    case 7:
+    case SPELL_BRID:
         fire_weapon = actor->weapon;
         actor->flags14 |= ACTOR_ELEMENT_FIRE;
         if (fire_weapon->kind == ITEM_KIND_WAND) {
@@ -64,7 +65,7 @@ void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_target, ActorR
         if (bonus_base < 0) {
             bonus_base = 0;
         }
-        if (actor->weapon->subtype == (5)) {
+        if (actor->weapon->subtype == ITEM_FIRE_SWORD) {
             actor->attack_power += (bonus_base * (current_spell_effect_variant
                 + (current_spell_effect_variant >> 1))) / (current_spell_effect_variant
                 + 1);
@@ -73,7 +74,7 @@ void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_target, ActorR
                 (bonus_base * current_spell_effect_variant) / (current_spell_effect_variant + 1);
         }
         return;
-    case 8:
+    case SPELL_NEABRID:
         water_weapon = actor->weapon;
         actor->flags14 |= ACTOR_ELEMENT_WATER;
         if (water_weapon->kind == ITEM_KIND_WAND) {
@@ -90,7 +91,7 @@ void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_target, ActorR
         if (bonus_base < 0) {
             bonus_base = 0;
         }
-        if (actor->weapon->subtype == (6)) {
+        if (actor->weapon->subtype == ITEM_BLIZZARD_SWORD) {
             actor->attack_power += (bonus_base * (current_spell_effect_variant
                 + (current_spell_effect_variant >> 1))) / (current_spell_effect_variant
                 + 1);
@@ -99,7 +100,7 @@ void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_target, ActorR
                 (bonus_base * current_spell_effect_variant) / (current_spell_effect_variant + 1);
         }
         return;
-    case 9:
+    case SPELL_NOABRID:
         wind_weapon = actor->weapon;
         actor->flags14 |= ACTOR_ELEMENT_WIND;
         if (wind_weapon->kind == ITEM_KIND_WAND) {
@@ -116,7 +117,7 @@ void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_target, ActorR
         if (bonus_base < 0) {
             bonus_base = 0;
         }
-        if (actor->weapon->subtype == (7)) {
+        if (actor->weapon->subtype == ITEM_GULFWIND_SWORD) {
             actor->attack_power += (bonus_base * (current_spell_effect_variant
                 + (current_spell_effect_variant >> 1))) / (current_spell_effect_variant
                 + 1);
@@ -125,53 +126,53 @@ void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_target, ActorR
                 (bonus_base * current_spell_effect_variant) / (current_spell_effect_variant + 1);
         }
         return;
-    case 13:
-    case 40:
-    case 43:
+    case SPELL_POISON:
+    case SPELL_LADOWN:
+    case SPELL_LAGRAVE:
         actor->flags14 |= ACTOR_ELEMENT_FIRE;
         return;
-    case 14:
-    case 41:
-    case 44:
+    case SPELL_NEAPOISON:
+    case SPELL_LEDOWN:
+    case SPELL_LEOGRAVE:
         actor->flags14 |= ACTOR_ELEMENT_WATER;
         return;
-    case 16:
-    case 19:
+    case SPELL_DEAWALL:
+    case SPELL_DEAMIRROR:
         actor->flags14 |= ACTOR_ELEMENT_FIRE;
         return;
-    case 17:
-    case 20:
+    case SPELL_DEWALL:
+    case SPELL_DEMIRROR:
         actor->flags14 |= ACTOR_ELEMENT_WATER;
         return;
-    case 22:
+    case SPELL_DEAROCK:
         actor->flags14 |= ACTOR_ELEMENT_FIRE;
         return;
-    case 23:
+    case SPELL_DEROCK:
         actor->flags14 |= ACTOR_ELEMENT_WATER;
         return;
-    case 31:
-    case 34:
-    case 37:
+    case SPELL_LABLIND:
+    case SPELL_LABIND:
+    case SPELL_LASLEEP:
         actor->flags14 |= ACTOR_ELEMENT_FIRE;
         return;
-    case 32:
-    case 35:
-    case 38:
+    case SPELL_LEBLIND:
+    case SPELL_LEBIND:
+    case SPELL_LESLEEP:
         actor->flags14 |= ACTOR_ELEMENT_WATER;
         return;
-    case 15:
-    case 18:
-    case 21:
-    case 24:
-    case 33:
-    case 36:
-    case 39:
-    case 42:
-    case 45:
+    case SPELL_NOAPOISON:
+    case SPELL_DEOWALL:
+    case SPELL_DEOMIRROR:
+    case SPELL_DEOROCK:
+    case SPELL_LOBLIND:
+    case SPELL_LOBIND:
+    case SPELL_LOSLEEP:
+    case SPELL_LODOWN:
+    case SPELL_LOGRAVE:
         updated_flags = actor->flags14 | ACTOR_ELEMENT_WIND;
         actor->flags14 = updated_flags;
         return;
-    case 49:
+    case SPELL_ACID_RAIN:
     default:
         return;
     }

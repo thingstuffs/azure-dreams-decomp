@@ -10,45 +10,34 @@
 
 #include "dungeon/effect/sprite/render_rotated_effect_quads.h"
 
-typedef struct TimedRectangleWork {
-    RECT rect;
-    SignedPair16 pos;
-} TimedRectangleWork;
-
 #include "dungeon/data.h"
 
 /* Updates a timed rectangle effect, fading its color in and out and marking completion. */
 void update_timed_rectangle_effect(OrbChildEffect *effect, ObjectPosition *unused_position, SpriteFrameState *sprite)
 {
-    TimedRectangleWork work;
+    GpuRectBuffer clip;
+    SignedPair16 pos;
     s16 frame;
-    s32 one;
-    u16 flags;
-    RECT *rect_template;
 
-    rect_template = &timed_rectangle_effect_rect_init;
-    work.rect = *rect_template;
+    clip.rect = timed_rectangle_effect_rect_init;
     rectangle_effect_updated = 1;
     switch (effect->state) {
     case 0:
         effect->state++;
-        flags = sprite->flags;
-        flags &= ~SPRITE_HIDDEN;
-        sprite->flags = flags;
+        sprite->flags &= ~SPRITE_HIDDEN;
         break;
     case 1:
         break;
     default:
         return;
     }
-    work.rect.x = 0x340;
-    work.rect.y = 0x100;
-    work.rect.w = 0x60;
-    work.rect.h = 0x40;
-    work.pos.x = 0x370;
-    work.pos.y = 0x120;
-    one = 1;
-    draw_effect_and_restore_clip(effect->ramp, &work.rect, &work.pos, one, one);
+    clip.rect.x = 0x340;
+    clip.rect.y = 0x100;
+    clip.rect.w = 0x60;
+    clip.rect.h = 0x40;
+    pos.x = 0x370;
+    pos.y = 0x120;
+    draw_effect_and_restore_clip(effect->ramp, &clip, &pos, 1, 1);
     frame = effect->ticks;
     if (frame < 0x15) {
         sprite->color.c.b = (frame << 7) / 20;
@@ -64,7 +53,7 @@ void update_timed_rectangle_effect(OrbChildEffect *effect, ObjectPosition *unuse
     if (effect->ticks >= 0x65) {
         effect->ticks = 0;
         effect->state++;
-        effect->spell->flash_done = one;
+        effect->spell->flash_done = 1;
         NODE_MARK_REMOVE(effect);
     }
 }

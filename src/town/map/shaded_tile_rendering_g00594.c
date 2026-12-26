@@ -88,7 +88,7 @@ void render_shaded_map_tiles(void) {
     edges = (ScanEdge *)(scratch.address | 0x1C);
     base_color = render_state->view.tint.word;
     edge_count = (u16 *)(scratch.address | 0x174);
-    scratch.ptr->base_color = base_color;
+    scratch.ptr->scan.color = base_color;
     ordering_table = &render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
     width_shift = map_data->shiftX;
     height_shift = map_data->shiftY;
@@ -98,271 +98,264 @@ void render_shaded_map_tiles(void) {
     flat_color = game->options.option_color;
     draw_mode = game->options.draw_mode;
     draw_flags = game->options.blend_enabled;
-    scratch.ptr->x_shift = width_shift;
+    scratch.ptr->scan.x_shift = width_shift;
     scratch.ptr->draw_flags = draw_flags;
-    scratch.ptr->ordering_table = ordering_table;
-    scratch.ptr->y_shift = height_shift;
-    scratch.ptr->step_x = 0x40 << scratch.ptr->x_shift;
-    scratch.ptr->max_column = max_column;
-    scratch.ptr->max_row = max_row;
-    scratch.ptr->flat_color = flat_color;
+    scratch.ptr->scan.ordering_table = ordering_table;
+    scratch.ptr->scan.y_shift = height_shift;
+    scratch.ptr->scan.map_width = 0x40 << scratch.ptr->scan.x_shift;
+    scratch.ptr->scan.column_mask = max_column;
+    scratch.ptr->scan.row_mask = max_row;
+    scratch.ptr->scan.flat_color = flat_color;
     scratch.ptr->draw_mode = draw_mode;
     render_buffer = render_state->draw_buffer;
-    scratch.ptr->step_y = 0x40 << scratch.ptr->y_shift;
+    scratch.ptr->scan.map_height = 0x40 << scratch.ptr->scan.y_shift;
     packet = render_buffer->packetCursor;
-    scratch.ptr->last_normal = 0xFFFF;
+    scratch.ptr->scan.last_normal = 0xFFFF;
     scratch.ptr->edge_count = 4;
     scratch.ptr->packet_limit = (u8 *) packet + 0xCCCC;
-    scratch.ptr->scan_y = init_polygon_edges(view_bounds, edges, edge_count);
+    scratch.ptr->scan.scan_y = init_polygon_edges(view_bounds, edges, edge_count);
     if (scratch.ptr->edge_count != 0) {
         one = 1;
-        vertex_input = &scratch.ptr->v[0].xy;
+        vertex_input = &scratch.ptr->scan.v[0].xy;
         tile_uvs = &map_tile_uvs;
         do {
             for (edge_index = 3; edge_index >= 0; edge_index--) {
-                if (scratch.ptr->edges[edge_index].state == 0) {
-                    if (scratch.ptr->edges[edge_index].start_y <= scratch.ptr->scan_y) {
-                        scratch.ptr->edges[edge_index].state = one;
+                if (scratch.ptr->scan.edges[edge_index].state == 0) {
+                    if (scratch.ptr->scan.edges[edge_index].start_y <= scratch.ptr->scan.scan_y) {
+                        scratch.ptr->scan.edges[edge_index].state = one;
                     }
                 }
             }
-            scratch.ptr->min_x = 0x7FFF;
-            scratch.ptr->max_x = -0x7FFF;
+            scratch.ptr->scan.min_x.word = 0x7FFF;
+            scratch.ptr->scan.max_x = -0x7FFF;
             for (edge_index = 3; edge_index >= 0; edge_index--) {
-                if (scratch.ptr->edges[edge_index].state > 0) {
-                    scratch.ptr->edge_x = scratch.ptr->edges[edge_index].x;
-                    if (scratch.ptr->edge_x < scratch.ptr->min_x) {
-                        scratch.ptr->min_x = scratch.ptr->edge_x;
+                if (scratch.ptr->scan.edges[edge_index].state > 0) {
+                    scratch.ptr->scan.edge_x = scratch.ptr->scan.edges[edge_index].x;
+                    if (scratch.ptr->scan.edge_x < scratch.ptr->scan.min_x.word) {
+                        scratch.ptr->scan.min_x.word = scratch.ptr->scan.edge_x;
                     }
-                    if (scratch.ptr->edge_x > scratch.ptr->max_x) {
-                        scratch.ptr->max_x = scratch.ptr->edge_x;
+                    if (scratch.ptr->scan.edge_x > scratch.ptr->scan.max_x) {
+                        scratch.ptr->scan.max_x = scratch.ptr->scan.edge_x;
                     }
-                    scratch.ptr->edges[edge_index].error += scratch.ptr->edges[edge_index].error_inc;
-                    if (scratch.ptr->edges[edge_index].error >= 0) {
+                    scratch.ptr->scan.edges[edge_index].error += scratch.ptr->scan.edges[edge_index].error_inc;
+                    if (scratch.ptr->scan.edges[edge_index].error >= 0) {
                         do {
-                            scratch.ptr->edges[edge_index].x += scratch.ptr->edges[edge_index].x_inc;
-                            scratch.ptr->edges[edge_index].height -= 0x40;
-                            scratch.ptr->edges[edge_index].error -= scratch.ptr->edges[edge_index].error_dec;
-                        } while (scratch.ptr->edges[edge_index].height > 0 && scratch.ptr->edges[edge_index].error >= 0);
+                            scratch.ptr->scan.edges[edge_index].x += scratch.ptr->scan.edges[edge_index].x_inc;
+                            scratch.ptr->scan.edges[edge_index].height -= 0x40;
+                            scratch.ptr->scan.edges[edge_index].error -= scratch.ptr->scan.edges[edge_index].error_dec;
+                        } while (scratch.ptr->scan.edges[edge_index].height > 0 && scratch.ptr->scan.edges[edge_index].error >= 0);
                     }
-                    scratch.ptr->edge_x = scratch.ptr->edges[edge_index].x;
-                    if (scratch.ptr->edge_x < scratch.ptr->min_x) {
-                        scratch.ptr->min_x = scratch.ptr->edge_x;
+                    scratch.ptr->scan.edge_x = scratch.ptr->scan.edges[edge_index].x;
+                    if (scratch.ptr->scan.edge_x < scratch.ptr->scan.min_x.word) {
+                        scratch.ptr->scan.min_x.word = scratch.ptr->scan.edge_x;
                     }
-                    if (scratch.ptr->edge_x > scratch.ptr->max_x) {
-                        scratch.ptr->max_x = scratch.ptr->edge_x;
+                    if (scratch.ptr->scan.edge_x > scratch.ptr->scan.max_x) {
+                        scratch.ptr->scan.max_x = scratch.ptr->scan.edge_x;
                     }
                 }
             }
-            scratch.ptr->min_x = (scratch.ptr->min_x - 0x20) & ~0x3F;
-            scratch.ptr->max_x = (scratch.ptr->max_x + 0x20) & ~0x3F;
-            scratch.ptr->cell_x = scratch.ptr->min_x / 64;
-            scratch.ptr->row_base = scratch.ptr->scan_y / 64;
-            if (scratch.ptr->row_base < 0) {
-                scratch.ptr->row_base = 0;
-            } else if (scratch.ptr->row_base >= scratch.ptr->max_row) {
-                scratch.ptr->row_base = scratch.ptr->max_row << scratch.ptr->x_shift;
+            scratch.ptr->scan.min_x.word = (scratch.ptr->scan.min_x.word - 0x20) & ~0x3F;
+            scratch.ptr->scan.max_x = (scratch.ptr->scan.max_x + 0x20) & ~0x3F;
+            scratch.ptr->scan.column = scratch.ptr->scan.min_x.word / 64;
+            scratch.ptr->scan.row_base = scratch.ptr->scan.scan_y / 64;
+            if (scratch.ptr->scan.row_base < 0) {
+                scratch.ptr->scan.row_base = 0;
+            } else if (scratch.ptr->scan.row_base >= scratch.ptr->scan.row_mask) {
+                scratch.ptr->scan.row_base = scratch.ptr->scan.row_mask << scratch.ptr->scan.x_shift;
             } else {
-                scratch.ptr->row_base <<= scratch.ptr->x_shift;
+                scratch.ptr->scan.row_base <<= scratch.ptr->scan.x_shift;
             }
 
-            if (scratch.ptr->min_x <= scratch.ptr->max_x) {
+            if (scratch.ptr->scan.min_x.word <= scratch.ptr->scan.max_x) {
                 while (1) {
-                    if (scratch.ptr->cell_x < 0) {
-                        scratch.ptr->cell_index = scratch.ptr->row_base + (scratch.ptr->cell_x & 3);
-                    } else if (scratch.ptr->cell_x >= scratch.ptr->max_column) {
-                        scratch.ptr->cell_index = scratch.ptr->row_base + scratch.ptr->max_column + (scratch.ptr->cell_x & 3) - 3;
+                    if (scratch.ptr->scan.column < 0) {
+                        scratch.ptr->scan.cell_index = scratch.ptr->scan.row_base + (scratch.ptr->scan.column & 3);
+                    } else if (scratch.ptr->scan.column >= scratch.ptr->scan.column_mask) {
+                        scratch.ptr->scan.cell_index = scratch.ptr->scan.row_base + scratch.ptr->scan.column_mask + (scratch.ptr->scan.column & 3) - 3;
                     } else {
-                        scratch.ptr->cell_index = scratch.ptr->row_base + scratch.ptr->cell_x;
+                        scratch.ptr->scan.cell_index = scratch.ptr->scan.row_base + scratch.ptr->scan.column;
                     }
-                    scratch.ptr->tile_index = tile_map[scratch.ptr->cell_index] & 0x3FFF;
-                    if (scratch.ptr->tile_index != 0) {
-                        scratch.ptr->tile_flags = tile_map[scratch.ptr->cell_index] & 0xC000;
+                    scratch.ptr->scan.tile_index = tile_map[scratch.ptr->scan.cell_index] & TOWN_CELL_MODEL_MASK;
+                    if (scratch.ptr->scan.tile_index != 0) {
+                        scratch.ptr->tile_flags = tile_map[scratch.ptr->scan.cell_index] & (TOWN_CELL_SEE_THROUGH | TOWN_CELL_CAN_FADE);
                         if (scratch.ptr->tile_flags != 0) {
-                            scratch.ptr->v[0].z = scratch.ptr->v[1].z = scratch.ptr->v[2].z =
-                                scratch.ptr->v[3].z = 0;
-                            scratch.ptr->v[0].xy = (u16) scratch.ptr->min_x | (scratch.ptr->scan_y << 0x10);
-                            scratch.ptr->v[1].xy = ((u16) (scratch.ptr->min_x + 0x40))
-                                | (scratch.ptr->scan_y << 0x10);
-                            scratch.ptr->v[2].xy = (u16) scratch.ptr->min_x | ((scratch.ptr->scan_y + 0x40) << 0x10);
-                            scratch.ptr->v[3].xy = ((u16) (scratch.ptr->min_x + 0x40))
-                                | ((scratch.ptr->scan_y + 0x40) << 0x10);
-                            gte_ldv3(vertex_input, &scratch.ptr->v[1], &scratch.ptr->v[2]);
+                            scratch.ptr->scan.v[0].z = scratch.ptr->scan.v[1].z = scratch.ptr->scan.v[2].z =
+                                scratch.ptr->scan.v[3].z = 0;
+                            scratch.ptr->scan.v[0].xy = (u16) scratch.ptr->scan.min_x.word | (scratch.ptr->scan.scan_y << 0x10);
+                            scratch.ptr->scan.v[1].xy = ((u16) (scratch.ptr->scan.min_x.word + 0x40))
+                                | (scratch.ptr->scan.scan_y << 0x10);
+                            scratch.ptr->scan.v[2].xy = (u16) scratch.ptr->scan.min_x.word | ((scratch.ptr->scan.scan_y + 0x40) << 0x10);
+                            scratch.ptr->scan.v[3].xy = ((u16) (scratch.ptr->scan.min_x.word + 0x40))
+                                | ((scratch.ptr->scan.scan_y + 0x40) << 0x10);
+                            gte_ldv3(vertex_input, &scratch.ptr->scan.v[1], &scratch.ptr->scan.v[2]);
                             packet->color.word = 0x2C404040;
                             gte_rtpt_b();
                             gte_avsz3();
-                            gte_stotz(&scratch.ptr->depth);
+                            gte_stotz(&scratch.ptr->scan.depth);
                             gte_stsxy3_g3(packet);
-                            gte_ldv0(&scratch.ptr->v[3]);
+                            gte_ldv0(&scratch.ptr->scan.v[3]);
                             packet->uv_clut.word = map_tile_uvs.uv0_clut.word;
                             gte_rtps_b();
                             gte_stsxy(&packet->xy3);
                             packet->uv_page.word = tile_uvs->uv1_tpage.word;
                             packet->uv2 = tile_uvs->uv2.uv;
                             packet->uv3 = tile_uvs->uv3.uv;
-                            gte_stszotz(&scratch.ptr->fourth_depth);
-                            scratch.ptr->depth = ((scratch.ptr->depth + scratch.ptr->depth * 2 + scratch.ptr->fourth_depth + 3) >> 2) + 4;
-                            if ((u32)scratch.ptr->depth >= 0x200) {
-                                scratch.ptr->depth = 0x1FF;
+                            gte_stszotz(&scratch.ptr->scan.fourth_depth);
+                            scratch.ptr->scan.depth = ((scratch.ptr->scan.depth + scratch.ptr->scan.depth * 2 + scratch.ptr->scan.fourth_depth + 3) >> 2) + 4;
+                            if ((u32)scratch.ptr->scan.depth >= 0x200) {
+                                scratch.ptr->scan.depth = 0x1FF;
                             }
-                            setlen(packet, 9);
-                            addPrim(scratch.ptr->ordering_table + scratch.ptr->depth, packet);
+                            setlen(packet, GPU_POLY_FT4_LENGTH);
+                            addPrim(scratch.ptr->scan.ordering_table + scratch.ptr->scan.depth, packet);
                             packet++;
                         }
-                        scratch.ptr->face_height = 0;
-                        polygon = map_data->cell_faces[scratch.ptr->tile_index];
+                        scratch.ptr->scan.cell_height = 0;
+                        polygon = map_data->cell_faces[scratch.ptr->scan.tile_index];
                         for (;;) {
                             if (polygon->uv_page != 0) {
-                                /* BYTES: Combining the plane and UV halves changes the load. */
-                                work_value = *(s32 *)&polygon->normal_index;
-                                packed_xy = (u16) scratch.ptr->min_x;
-                                /* BYTES: Copy the packed face words before their UV and flag fields are read. */
-                                *(s32 *)&scratch.ptr->face_normal = work_value;
+                                work_value = polygon->normal_uv2.word;
+                                packed_xy = (u16) scratch.ptr->scan.min_x.word;
+                                scratch.ptr->face_attr.word = work_value;
                                 work_value = polygon->vertex_indices[0];
-                                /* BYTES: Combining the UV and flag halves changes the load. */
-                                work_bits = *(s32 *)&polygon->uv3;
-                                /* BYTES: Splitting the UV and traversal fields changes the store. */
+                                work_bits = polygon->uv3_flags.word;
                                 *(s32 *)&scratch.ptr->face_uv3 = work_bits;
                                 work_value = vertices[work_value].xy;
-                                work_bits = (u16)scratch.ptr->face_height;
-                                /* BYTES: Transfer both vertex halves together before adjusting each coordinate. */
-                                *(s32 *)&scratch.ptr->face_vertex_x = work_value;
+                                work_bits = (u16)scratch.ptr->scan.cell_height;
+                                scratch.ptr->vtx.word = work_value;
                                 work_value = polygon->vertex_indices[0];
-                                coord_offset = scratch.ptr->face_vertex_x;
+                                coord_offset = scratch.ptr->vtx.parts.x;
                                 work_value <<= 3;
                                 work_value += (s32)vertices;
                                 packed_xy += coord_offset;
                                 work_value = (u16)((Vec8 *)work_value)->z;
                                 packed_xy &= 0xFFFF;
                                 work_value -= work_bits;
-                                scratch.ptr->v[0].z = work_value;
-                                work_value = scratch.ptr->face_vertex_y;
-                                work_bits = scratch.ptr->scan_y;
+                                scratch.ptr->scan.v[0].z = work_value;
+                                work_value = scratch.ptr->vtx.parts.y;
+                                work_bits = scratch.ptr->scan.scan_y;
                                 y_shift = work_value << 0x10;
                                 work_value = polygon->vertex_indices[1];
                                 y_shift >>= 0x10;
                                 work_bits += y_shift;
                                 work_bits <<= 0x10;
                                 packed_xy |= work_bits;
-                                scratch.ptr->v[0].xy = packed_xy;
-                                packed_xy = (u16) scratch.ptr->min_x;
-                                work_bits = (u16)scratch.ptr->face_height;
+                                scratch.ptr->scan.v[0].xy = packed_xy;
+                                packed_xy = (u16) scratch.ptr->scan.min_x.word;
+                                work_bits = (u16)scratch.ptr->scan.cell_height;
                                 work_value = vertices[work_value].xy;
-                                /* BYTES: Separate X and Y stores change the vertex transfer. */
-                                *(s32 *)&scratch.ptr->face_vertex_x = work_value;
+                                scratch.ptr->vtx.word = work_value;
                                 work_value = polygon->vertex_indices[1];
-                                coord_offset = scratch.ptr->face_vertex_x;
+                                coord_offset = scratch.ptr->vtx.parts.x;
                                 work_value <<= 3;
                                 work_value += (s32)vertices;
                                 packed_xy += coord_offset;
                                 work_value = (u16)((Vec8 *)work_value)->z;
                                 packed_xy &= 0xFFFF;
                                 work_value -= work_bits;
-                                scratch.ptr->v[1].z = work_value;
-                                work_value = scratch.ptr->face_vertex_y;
-                                work_bits = scratch.ptr->scan_y;
+                                scratch.ptr->scan.v[1].z = work_value;
+                                work_value = scratch.ptr->vtx.parts.y;
+                                work_bits = scratch.ptr->scan.scan_y;
                                 y_shift = work_value << 0x10;
                                 work_value = polygon->vertex_indices[2];
                                 y_shift >>= 0x10;
                                 work_bits += y_shift;
                                 work_bits <<= 0x10;
                                 packed_xy |= work_bits;
-                                scratch.ptr->v[1].xy = packed_xy;
-                                packed_xy = (u16) scratch.ptr->min_x;
+                                scratch.ptr->scan.v[1].xy = packed_xy;
+                                packed_xy = (u16) scratch.ptr->scan.min_x.word;
                                 work_value = vertices[work_value].xy;
-                                /* BYTES: Separate X and Y stores change the vertex transfer. */
-                                *(s32 *)&scratch.ptr->face_vertex_x = work_value;
-                                work_value = scratch.ptr->face_vertex_x;
-                                half_y = ((volatile ShadedTileScratch *)(scratch.ptr))->face_vertex_y;
+                                scratch.ptr->vtx.word = work_value;
+                                work_value = scratch.ptr->vtx.parts.x;
+                                half_y = ((volatile ShadedTileScratch *)(scratch.ptr))->vtx.parts.y;
                                 work_bits = half_y;
                                 packed_xy += work_value;
                                 packed_xy &= 0xFFFF;
                                 work_bits <<= 0x10;
-                                work_value = scratch.ptr->scan_y;
+                                work_value = scratch.ptr->scan.scan_y;
                                 work_bits >>= 0x10;
                                 work_value += work_bits;
                                 work_value <<= 0x10;
                                 packed_xy |= work_value;
-                                scratch.ptr->v[2].xy = packed_xy;
-                                scratch.ptr->v[2].z = vertices[polygon->vertex_indices[2]].z - scratch.ptr->face_height;
-                                gte_ldv3(vertex_input, &scratch.ptr->v[1], &scratch.ptr->v[2]);
+                                scratch.ptr->scan.v[2].xy = packed_xy;
+                                scratch.ptr->scan.v[2].z = vertices[polygon->vertex_indices[2]].z - scratch.ptr->scan.cell_height;
+                                gte_ldv3(vertex_input, &scratch.ptr->scan.v[1], &scratch.ptr->scan.v[2]);
                                 gte_rtpt();
                                 gte_nclip();
-                                gte_stopz(&scratch.ptr->clip_area);
-                                if (scratch.ptr->clip_area >= 0) {
-                                    scratch.ptr->v[3].z = vertices[polygon->vertex_indices[3]].z - scratch.ptr->face_height;
+                                gte_stopz(&scratch.ptr->scan.clip_area);
+                                if (scratch.ptr->scan.clip_area >= 0) {
+                                    scratch.ptr->scan.v[3].z = vertices[polygon->vertex_indices[3]].z - scratch.ptr->scan.cell_height;
                                     gte_stsxy3_g3(packet);
                                     gte_avsz3();
-                                    gte_stotz(&scratch.ptr->depth);
-                                    if (scratch.ptr->last_normal != scratch.ptr->face_normal) {
-                                        scratch.ptr->last_normal = scratch.ptr->face_normal;
+                                    gte_stotz(&scratch.ptr->scan.depth);
+                                    if (scratch.ptr->scan.last_normal != scratch.ptr->face_attr.parts.x) {
+                                        scratch.ptr->scan.last_normal = scratch.ptr->face_attr.parts.x;
                                         gte_ldrgb(scratch.ptr);
-                                        gte_ldv0(&normals[scratch.ptr->last_normal]);
+                                        gte_ldv0(&normals[scratch.ptr->scan.last_normal]);
                                         gte_nccs();
-                                        gte_strgb(&scratch.ptr->lit_color);
+                                        gte_strgb(&scratch.ptr->scan.lit_color);
                                     }
                                     work_value = polygon->vertex_indices[3];
-                                    packed_xy = (u16) scratch.ptr->min_x;
+                                    packed_xy = (u16) scratch.ptr->scan.min_x.word;
                                     work_value = vertices[work_value].xy;
-                                    /* BYTES: Separate X and Y stores change the vertex transfer. */
-                                    *(s32 *)&scratch.ptr->face_vertex_x = work_value;
-                                    work_value = scratch.ptr->face_vertex_x;
-                                    half_y = ((volatile ShadedTileScratch *)(scratch.ptr))->face_vertex_y;
+                                    scratch.ptr->vtx.word = work_value;
+                                    work_value = scratch.ptr->vtx.parts.x;
+                                    half_y = ((volatile ShadedTileScratch *)(scratch.ptr))->vtx.parts.y;
                                     work_bits = half_y;
                                     packed_xy += work_value;
                                     packed_xy &= 0xFFFF;
                                     work_bits <<= 0x10;
-                                    work_value = scratch.ptr->scan_y;
+                                    work_value = scratch.ptr->scan.scan_y;
                                     work_bits >>= 0x10;
                                     work_value += work_bits;
                                     work_value <<= 0x10;
                                     packed_xy |= work_value;
-                                    scratch.ptr->v[3].xy = packed_xy;
-                                    gte_ldv0(&scratch.ptr->v[3]);
+                                    scratch.ptr->scan.v[3].xy = packed_xy;
+                                    gte_ldv0(&scratch.ptr->scan.v[3]);
                                     packet->uv_clut.word = polygon->uv_clut;
                                     gte_rtps_b();
                                     packet->uv_page.word = polygon->uv_page;
-                                    packet->uv2 = scratch.ptr->face_uv2;
+                                    packet->uv2 = scratch.ptr->face_attr.parts.y;
                                     packet->uv3 =
                                         scratch.ptr->face_uv3;
                                     gte_stsxy(&packet->xy3);
-                                    gte_stszotz(&scratch.ptr->fourth_depth);
-                                    scratch.ptr->depth = (scratch.ptr->depth + scratch.ptr->depth * 2 + scratch.ptr->fourth_depth + 3) >> 2;
-                                    if ((u32)scratch.ptr->depth >= 0x200) {
-                                        scratch.ptr->depth = 0x1FF;
+                                    gte_stszotz(&scratch.ptr->scan.fourth_depth);
+                                    scratch.ptr->scan.depth = (scratch.ptr->scan.depth + scratch.ptr->scan.depth * 2 + scratch.ptr->scan.fourth_depth + 3) >> 2;
+                                    if ((u32)scratch.ptr->scan.depth >= 0x200) {
+                                        scratch.ptr->scan.depth = 0x1FF;
                                     }
-                                    if (((scratch.ptr->depth < 0x1C1) || ((s32)(scratch.ptr->v[0].z << 0x10) >= 0)
-                                        || (normals[scratch.ptr->last_normal].z < 0
-                                            && !(normals[scratch.ptr->last_normal].xy & 0x0FFF0FFF)))
-                                        && ((u32) scratch.ptr->depth < 0x200U)) {
-                                        setlen(packet, 9);
+                                    if (((scratch.ptr->scan.depth < 0x1C1) || ((s32)(scratch.ptr->scan.v[0].z << 0x10) >= 0)
+                                        || (normals[scratch.ptr->scan.last_normal].z < 0
+                                            && !(normals[scratch.ptr->scan.last_normal].xy & 0x0FFF0FFF)))
+                                        && ((u32) scratch.ptr->scan.depth < 0x200U)) {
+                                        setlen(packet, GPU_POLY_FT4_LENGTH);
                                         packet->color.word =
-                                            scratch.ptr->lit_color;
+                                            scratch.ptr->scan.lit_color;
                                         if (scratch.ptr->face_flags & 1) {
                                             packet->color.c.code |= 2;
                                         } else {
-                                            if ((scratch.ptr->tile_flags & 0xC000) == 0xC000) {
+                                            if ((scratch.ptr->tile_flags & (TOWN_CELL_SEE_THROUGH | TOWN_CELL_CAN_FADE))
+                                                == (TOWN_CELL_SEE_THROUGH | TOWN_CELL_CAN_FADE)) {
                                                 work_value = packet->xy1;
                                                 work_bits = packet->xy2;
                                                 packed_xy = packet->xy3;
                                                 packet->uv_clut.word = work_value;
                                                 packet->xy1 = work_bits;
                                                 packet->uv_page.word = packed_xy;
-                                                work_bits = scratch.ptr->flat_color;
+                                                work_bits = scratch.ptr->scan.flat_color;
                                                 work_value = 5;
                                                 setlen(packet, work_value);
                                                 packet->color.word =
                                                     work_bits;
-                                                addPrim(scratch.ptr->ordering_table + scratch.ptr->depth, packet);
+                                                addPrim(scratch.ptr->scan.ordering_table + scratch.ptr->scan.depth, packet);
                                                 packet++;
                                                 setlen(packet, one);
                                                 packet->color.word = 0xE1000000 | (scratch.ptr->draw_mode & 0x9FF);
                                             }
                                         }
 
-                                        addPrim(scratch.ptr->ordering_table + scratch.ptr->depth, packet);
+                                        addPrim(scratch.ptr->scan.ordering_table + scratch.ptr->scan.depth, packet);
                                         packet++;
-                                        work_bits = scratch.ptr->face_skip;
+                                        work_bits = scratch.ptr->face_kind;
                                         if ((work_bits & 0xF) == one) {
                                             work_value = scratch.ptr->face_flags;
                                             work_value <<= 0x18;
@@ -378,15 +371,15 @@ void render_shaded_map_tiles(void) {
                                     }
                                     break;
                                 }
-                                if (normals[scratch.ptr->face_normal].z < 0) {
-                                    if (scratch.ptr->face_skip != one
+                                if (normals[scratch.ptr->face_attr.parts.x].z < 0) {
+                                    if (scratch.ptr->face_kind != one
                                         || (s32) scratch.ptr->face_flags << 0x18 >= 0) {
                                         polygon++;
                                         continue;
                                     }
                                     break;
                                 }
-                                work_bits = scratch.ptr->face_skip;
+                                work_bits = scratch.ptr->face_kind;
                                 if ((work_bits & 0xF0) || (s32) scratch.ptr->face_flags << 0x18 >= 0) {
                                     work_bits &= 0xF;
                                     polygon += work_bits;
@@ -394,7 +387,7 @@ void render_shaded_map_tiles(void) {
                                 }
                                 break;
                             }
-                            if (polygon->kind != one || polygon->flags >= 0) {
+                            if (polygon->uv3_flags.parts.kind != one || polygon->uv3_flags.parts.flags >= 0) {
                                 polygon++;
                                 continue;
                             }
@@ -413,19 +406,19 @@ void render_shaded_map_tiles(void) {
                             return;
                         }
                     }
-                    scratch.ptr->cell_x++;
-                    scratch.ptr->min_x += 0x40;
-                    if (scratch.ptr->min_x > scratch.ptr->max_x) {
+                    scratch.ptr->scan.column++;
+                    scratch.ptr->scan.min_x.word += 0x40;
+                    if (scratch.ptr->scan.min_x.word > scratch.ptr->scan.max_x) {
                         break;
                     }
                 }
             }
-            scratch.ptr->scan_y += 0x40;
+            scratch.ptr->scan.scan_y += 0x40;
             for (edge_index = 3; edge_index >= 0; edge_index--) {
-                if (scratch.ptr->edges[edge_index].state > 0) {
-                    scratch.ptr->edges[edge_index].remaining -= 0x40;
-                    if (scratch.ptr->edges[edge_index].remaining <= 0) {
-                        scratch.ptr->edges[edge_index].state = -1;
+                if (scratch.ptr->scan.edges[edge_index].state > 0) {
+                    scratch.ptr->scan.edges[edge_index].remaining -= 0x40;
+                    if (scratch.ptr->scan.edges[edge_index].remaining <= 0) {
+                        scratch.ptr->scan.edges[edge_index].state = -1;
                         scratch.ptr->edge_count--;
                     }
                 }
@@ -690,7 +683,7 @@ void draw_empty_map_cell_quads(u8 *packet_limit)
                                 shade_factor = vertex_z << 2;
                             }
                             gte_ldir0(shade_factor);
-                            setlen(quad, 9);
+                            setlen(quad, GPU_POLY_FT4_LENGTH);
                             gte_ncds_b();
                             gte_strgb(&quad->r0);
 

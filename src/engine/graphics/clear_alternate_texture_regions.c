@@ -16,12 +16,12 @@ void clear_alternate_texture_regions(s16 use_alt_rect)
 
     if (use_alt_rect) {
         LoadImage(&alternate_texture_clear_rect_1.area, clear_buf);
-        upload_vram_row_and_cache(clear_buf, 0x7A40, 1, 2);
-        upload_vram_row_and_cache(clear_buf, 0x79C0, 1, 2);
+        upload_vram_row_and_cache(clear_buf, CLUT_ID(0, 489), 1, PALETTES_NOT_KEPT);
+        upload_vram_row_and_cache(clear_buf, CLUT_ID(0, 487), 1, PALETTES_NOT_KEPT);
     } else {
         LoadImage(&alternate_texture_clear_rect_0.area, clear_buf);
-        upload_vram_row_and_cache(clear_buf, 0x7A41, 1, 2);
-        upload_vram_row_and_cache(clear_buf, 0x79C1, 1, 2);
+        upload_vram_row_and_cache(clear_buf, CLUT_ID(16, 489), 1, PALETTES_NOT_KEPT);
+        upload_vram_row_and_cache(clear_buf, CLUT_ID(16, 487), 1, PALETTES_NOT_KEPT);
     }
     DrawSync(0);
 }

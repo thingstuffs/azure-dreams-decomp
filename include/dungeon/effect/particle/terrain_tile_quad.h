@@ -7,7 +7,7 @@
 
 /* Quad body allocated by create_terrain_tile_quad for terrain height rendering. */
 typedef struct TerrainTileQuadBody {
-    SpritePartCommand part;
+    SpritePartTexture part;
     u8 pad_0C[4];
     RotatingQuadVertex vertices[4]; /* the update turns the X and Y halves; the drawer copies them as one word */
     u8 pad_30[0x18];

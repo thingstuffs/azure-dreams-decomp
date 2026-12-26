@@ -5,10 +5,10 @@
 
 /* Initialize window data and configure the four window objects. */
 void card_boot_configure_slot_details_pieces(CardBootSlotDetails *window_state) {
-    CardShadedPanelPackets *window_data;
+    CommandSlot *window_data;
     CardBootSlotDetailsEntry *window;
 
-    window_data = &window_state->panel_packets;
+    window_data = window_state->panel_packets.slots;
     card_boot_build_shaded_panel_packets(window_data, 0xF8, 0x48);
 
     window = window_state->pointers[3];

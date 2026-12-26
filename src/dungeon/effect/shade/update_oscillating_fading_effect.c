@@ -31,7 +31,7 @@ void update_oscillating_fading_effect(BoltBurst *effect, ObjectPosition *positio
 
     pulsing_bolt_effect_updated = 1;
     global_state = &g_game_work.view;
-    view_state = &global_state->slot[0].work;
+    view_state = &global_state->slot[0].work.tracking;
     initialized = effect->initialized;
     initial_value = effect->initialized;
     if (initialized == 0) {

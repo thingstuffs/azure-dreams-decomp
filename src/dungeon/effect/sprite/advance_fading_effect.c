@@ -20,7 +20,7 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/data.h"
 #include "dungeon/level/terrain_surface_height_api.h"
-void (*const dungeon_ovl_188298c_entry)(LinkedTargetEffectBody *ctrl, ObjectPosition *motion, SpriteFrameState *render_data) = move_to_linked_object;
+void (*const dungeon_ovl_188298c_entry)(LinkedTargetEffectBody *ctrl, ObjectPosition *motion, SpriteFrameState *render_data) = update_neapoison_spell;
 
 /* Attempts a status effect on compatible, eligible actors within two tiles of the supplied center. */
 void apply_status_to_nearby_actors(s32 x, s32 y, ActorRecord *caster, s32 flags) {
@@ -149,7 +149,7 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
             effect_data->color.c.r = effect_data->color.c.g = effect_data->color.c.b = COLOR_NEUTRAL_LEVEL;
             select_record_entry_and_value(effect_data, countdown_sprite_entries, 0);
             effect_data->scale_x = ONE;
-            effect_data->scale_y = 0x3000;
+            effect_data->scale_y = ONE * 3;
             effect_data->clut = CLUT_ID(176, 504);
             effect_data->tpage_abr |= BLEND_ADD;
             effect_data->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
@@ -183,7 +183,7 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
                     effect_data->color.c.r = effect_data->color.c.g = effect_data->color.c.b = 0x40;
                     select_record_entry_and_value(effect_data, countdown_sprite_entries, 0);
                     effect_data->scale_x = ONE;
-                    effect_data->scale_y = 0x1800;
+                    effect_data->scale_y = ONE * 3 / 2;
                     effect_data->clut = CLUT_ID(176, 504);
                     effect_data->tpage_abr |= BLEND_ADD;
                     effect_data->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
@@ -243,8 +243,8 @@ s32 project_and_queue_shaded_line(LinkedTargetEffectBody *line, SpriteFrameState
     packet = render_ctx->packetCursor;
     render_ctx->packetCursor = packet + 1;
 
-    setlen(packet, 4);
-    packet->code = 0x50;
+    setlen(packet, GPU_LINE_G2_LENGTH);
+    packet->code = GPU_LINE_G2;
 
     scratch->vertices[0].vx = line->saved.x.w.i;
     scratch->vertices[0].vy = line->saved.y.w.i;
@@ -379,7 +379,7 @@ s32 project_and_queue_shaded_line(LinkedTargetEffectBody *line, SpriteFrameState
     packet->y1 = scratch->screen[1].parts.y;
 
     scratch->ot_index = (scratch->start_depth + scratch->end_depth) / 2;
-    if (scratch->ot_index < 0x1E0) {
+    if (scratch->ot_index < GPU_ORDER_DEPTH_COUNT) {
 
         addPrim(&scratch->ordering_table[scratch->ot_index], packet);
     }
@@ -398,7 +398,7 @@ enum AreaStatusSpellPhase {
 };
 
 /* Moves a line effect to a linked actor or forward tile, emits radial sprites, and applies a nearby status effect. */
-void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion, SpriteFrameState *sprite)
+void update_neapoison_spell(LinkedTargetEffectBody *ctrl, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     ActorRecord *root;
     s16 effect_tick;
@@ -409,7 +409,6 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
     ObjectPosition *root_motion;
 
     ActorRecord *linked_root;
-    u8 *slot;
     SVECTOR delta;
     u16 final_x;
     u16 final_y;
@@ -429,14 +428,9 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
         ctrl->timer = 0;
         ctrl->spell.phase++;
         ctrl->angle = FACING_DIRECTION(root->facing);
-        /* Clear slots[7] through slots[0]. Keep the slot offset (+0x16) on the store. */
-        step = sizeof(ctrl->slots) - 1;
-        slot = (u8 *)ctrl + step;
-        do {
-            slot[0x16] = 0;
-            step--;
-            slot--;
-        } while (step >= 0);
+        for (step = 0; step < 8; step++) {
+            ctrl->slots[step] = 0;
+        }
         sprite->color.word = COLOR_NEUTRAL;
 
     /* fallthrough */
@@ -461,7 +455,7 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
         } else {
             motion->z.w.i = start_z - 64;
         }
-        if (!(*ctrl->spell.context & 0x80)) {
+        if (!(*ctrl->spell.context & ACTION_SPELL_RELEASED)) {
             break;
         }
 

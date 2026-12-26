@@ -10,7 +10,7 @@ void finish_catalog_detail_transition(CatalogDisplay *display) {
     display->transition_frame++;
     if (display->transition_frame == display->transition_duration) {
         reset_catalog_scroll_indicators(display);
-        display->phase = 8;
+        display->phase = CATALOG_DETAIL;
         display->transition_duration = 0;
         display->transition_frame = 0;
     }

@@ -30,8 +30,8 @@ void *create_four_groups_of_angular_effects(s16 pos_x, s16 pos_y, s16 pos_z, s32
     void *data;
     void *callback = advance_effect_positions_and_fade;
 
-    rect.words[0] = 0x01800380;
-    rect.words[1] = 0x400040;
+    rect.words[0] = RECT_WORD(0x380, 0x180);
+    rect.words[1] = RECT_WORD(0x40, 0x40);
     angle = ((view_facing_angle_alias + 0x500) >> DIRECTION_SHIFT) & DIRECTION_MASK;
     facing = angle << DIRECTION_SHIFT;
     sprite = angular_effect_ellipse_source;
@@ -64,7 +64,7 @@ spawn:
         sprite = effect->sprite;
         /* BYTES: The color waits in the local that held the callback; a local of its own takes another register. */
         data = (void *)COLOR_NEUTRAL;
-        sprite->scale_x = sprite->scale_y = 0x400;
+        sprite->scale_x = sprite->scale_y = ONE / 4;
         sprite->source = angular_effect_sprite_source;
         sprite->tpage_abr = BLEND_ADD;
         sprite->color.word = (s32)data;

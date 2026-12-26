@@ -9,6 +9,27 @@
   "evidence": "config/overlays/dungeon.rowbase.jsonl proven regions with delta 0x7F68B800: row_ae5000_80170800, sweep_0AE5958, w4d1_row_ae5284, w4d1_row_ae5470, w4d1_row_ae55dc, w4d1_row_ae5820; symbol map: r121 obj_screen bindings of the placements in this image (rule 5)",
   "entries": [
     {
+      "row": "dungeon/D_80AC5000",
+      "home": "dungeon/D_80AC5000",
+      "tu": "src/dungeon/monster/saber/saber_bank_header.c",
+      "foff": "0xAE5000",
+      "vma": "0x80170800",
+      "size": 8,
+      "evidence": "DUNGEON +0xae5000 starts the bank at 0x80170800. The first word points to dungeon/func_80AC5958, the second to dungeon/func_80AC5B20."
+    },
+    {
+      "row": "dungeon/func_80AC50A4",
+      "tu": "src/dungeon/effect/mesh/queue_projected_mesh_points_and_texture_packets.c",
+      "home": "dungeon/func_800D1194",
+      "foff": "0xAE50A4",
+      "vma": "0x801708A4",
+      "size": 480,
+      "bindings": {
+        "0x80083160": "0x80083160"
+      },
+      "evidence": "all 120 instruction words equal the home at DUNGEON 0xF1194 except one jump inside the routine; no reference to this copy at 0x801708A4 was found on the disc, in the script calls or in the recorded play sessions"
+    },
+    {
       "row": "dungeon/func_80AC5284",
       "home": "dungeon/func_80AC5284",
       "tu": "src/dungeon/monster/saber/update_shrinking_sprite_effect.c",

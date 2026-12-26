@@ -8,6 +8,7 @@
 #include "dungeon/player/object/action_state.h"
 #include "shared/actor_status_flags.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/actor_node.h"
 #include "shared/entity.h"
 #include "shared/actor_status_ids.h"
 #include "sdk/libgte.h"
@@ -34,6 +35,7 @@ struct ObjectPosition;
 #include "dungeon/player.h"
 #include "dungeon/player/action_handlers_data.h"
 #include "engine/camera.h"
+#include "engine/audio/data.h"
 #include "engine/resource.h"
 
 struct Dst;
@@ -66,7 +68,6 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
     s32 pending_action;
     ActorActionHandler update_callback;
     ObjectNodeHeader *node;
-    DungeonObjectFlagPage *flags_page;
     DungeonGlobalStatus *loop_status;
     s32 facing;
     s32 state_or_address;
@@ -114,18 +115,15 @@ void update_player_and_actor_turns(PlayerRecord *player, ObjectPosition *positio
     actor = &player->actor;
     world_object = &world_state->view;
     if (GAME_STATE->log.head.flags & LOG_DEMO_FLOOR) {
-        flags_page = (DungeonObjectFlagPage *)0x80080000;
         if ((dungeon_button_latch == 0) && (world_state->pressed_buttons != 0)) {
             dungeon_button_latch = 1;
-            request_scene_dispatch_state(3);
+            request_scene_dispatch_state(SCENE_TITLE);
             return;
         }
-    } else {
-        flags_page = (DungeonObjectFlagPage *)0x80080000;
     }
-    if ((flags_page->pending_sound != 0) && (dungeon_button_latch == 0) && (read_sound_mode_blocking_status(1) == 0)) {
+    if ((dungeon_music_restart_pending != 0) && (dungeon_button_latch == 0) && (read_sound_mode_blocking_status(1) == 0)) {
         SD_Call(AUDIO_PLAY_SEQUENCE);
-        flags_page->pending_sound = 0;
+        dungeon_music_restart_pending = 0;
         scene_music_hold = 1;
     }
     if (GAME_STATE->log.head.flags & LOG_DEMO_FLOOR) {
@@ -543,7 +541,10 @@ begin_linked_pass:
                     pending_action = has_pending_actor_or_turn_action(0);
                     if (loop_status->trap_counts.pending_trap_count != 0) {
                         if (pending_action == 0) {
-                            if (((ActorRecord *)NODE_BODY(node))->action_id == ACTOR_STATE_FLOOR_TRAP && ((ActorRecord *)NODE_BODY(node))->action_phase == ACTOR_FLOOR_TRAP_SPRING) {
+                            ActorNode *actor_node = (ActorNode *)node;
+
+                            if (actor_node->body.action_id == ACTOR_STATE_FLOOR_TRAP
+                                && actor_node->body.action_phase == ACTOR_FLOOR_TRAP_SPRING) {
                                 loop_status->active_actor =  NODE_BODY(node);
                             } else {
                                 node = actor_update_node_cursor;

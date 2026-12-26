@@ -72,7 +72,7 @@ void set_troll_spawn_variant_code(struct ActorRecord *entity);
 void swap_saved_state_block(void);
 
 /* test_item_action_pattern.c */
-s32 test_item_action_pattern(s16 entry_id);
+s32 test_spell_element_pattern(s16 entry_id);
 
 /* set_scaled_cell_flags.c */
 void mark_scripted_boundary_cells(void);

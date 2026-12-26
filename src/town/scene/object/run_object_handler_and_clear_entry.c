@@ -10,7 +10,7 @@
 
 
 /* Runs the selected object handler and clears the current entry status. */
-s32 run_object_handler_and_clear_entry(TownObjectSet *set, s32 entry_index) {
+s32 run_object_handler_and_clear_entry(SceneObjectSet *set, s32 entry_index) {
     s32 result;
 
     result = 0;

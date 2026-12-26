@@ -50,7 +50,7 @@ void sync_old_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosi
     target_part->scale_x = owner_part->scale_x;
     target_part->scale_y = owner_part->scale_y;
     target_part->flags = owner_part->flags;
-    command->code &= 0xFE;
+    command->code &= ~GPU_CODE_RAW_TEXTURE;
 
     if (root->offset_id == 1) {
         phase = owner_part->frame_index;

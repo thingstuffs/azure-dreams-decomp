@@ -6,7 +6,7 @@
 
 /* If the second finished flag is set, marks the linked message window and selects select_menu_initializer_from_message_handler. */
 void request_message_advance_on_second_flag(WindowOverlayBody *overlay) {
-    if (overlay->finished[WINDOW_CHOICE_CURSOR] != 0) {
+    if (overlay->head.finished[WINDOW_CHOICE_CURSOR] != 0) {
         overlay->message->advance_requested = 1;
         overlay->handler = &select_menu_initializer_from_message_handler;
     }

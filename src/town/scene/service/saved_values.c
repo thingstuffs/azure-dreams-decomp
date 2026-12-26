@@ -17,7 +17,7 @@ typedef void (*Callback)(s32);
 /* Save the state value in scene_saved_player_value and invoke the state callback with 0. */
 void save_player_value_and_run_service_44(void) {
     scene_saved_player_value = town_scene_root->position->script_var_15;
-    town_scene_root->services->callback_044(0);
+    town_scene_root->services->town_map_del(0);
 }
 
 /* Call the context callback with the two global values. */

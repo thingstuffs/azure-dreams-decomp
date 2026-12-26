@@ -54,7 +54,7 @@ void create_knockback_travel_object(ActorRecord *body, ObjectPosition *origin, S
     if (actor->target == dungeon_actor_ring_anchor) {
         special_data = actor->target->weapon;
         if (special_data != 0) {
-            if (special_data->kind == ITEM_KIND_SWORD && special_data->subtype == 8) {
+            if (special_data->kind == ITEM_KIND_SWORD && special_data->subtype == ITEM_VITAL_SWORD) {
                 return;
             }
         }
@@ -63,7 +63,7 @@ void create_knockback_travel_object(ActorRecord *body, ObjectPosition *origin, S
     if (g_dungeon_status.monster_count >= 32) {
         return;
     }
-    if (!find_or_retain_sprite_resource_slot(actor->species, 1) && !find_or_retain_sprite_resource_slot(actor->species, 3)) {
+    if (!find_or_retain_sprite_resource_slot(actor->species, MONSTER_SLOT_FLOOR) && !find_or_retain_sprite_resource_slot(actor->species, MONSTER_SLOT_FAMILIAR)) {
         return;
     }
 

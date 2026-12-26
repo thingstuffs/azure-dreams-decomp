@@ -5,6 +5,8 @@
 #include "dungeon/effect/head_bank_imports.h"
 #include "dungeon/data.h"
 #include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
+#include "shared/object_node.h"
 
 void D_8010C994(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
@@ -12,12 +14,12 @@ void D_8010C994(void *body, struct ObjectPosition *position, struct SpriteFrameS
 void spawn_young_emitter_particles(TimedParticleEmitter *emitter, ObjectPosition *origin, SpriteFrameState *sprite) {
     s32 spawn_count;
     ObjectPosition *position;
-    EmitterHeightSource *emitter_data;
+    ActorRecord *emitter_data;
     EmitterParticleNode *particle;
 
     if (++emitter->age < 40) {
         for (spawn_count = 0; spawn_count < 2; spawn_count++) {
-            particle = func_7003CF18(0x212);
+            particle = func_7003CF18(NODE_WITH_SPRITE | NODE_EVICTABLE);
             if (particle != NULL) {
                 func_7010CD00(particle, emitter, origin, sprite);
                 position = particle->header.position;
@@ -28,7 +30,7 @@ void spawn_young_emitter_particles(TimedParticleEmitter *emitter, ObjectPosition
                 position->y.w.i += (func_700750E0() & 0x3F) - 0x1F;
                 emitter_data = emitter->source;
                 particle->body.origin_z = position->z.w.i;
-                position->z.w.i -= emitter_height_offsets[emitter_data->height_index] + 0x20 - (func_700750E0() & 0xF);
+                position->z.w.i -= emitter_height_offsets[emitter_data->species] + 0x20 - (func_700750E0() & 0xF);
                 particle->header.sprite->color.word = 0;
             }
         }
@@ -37,7 +39,7 @@ void spawn_young_emitter_particles(TimedParticleEmitter *emitter, ObjectPosition
         u16 *flag_word = &NODE_HEADER(emitter)->flags;
 
         *flag_word |= NODE_REMOVE;
-        particle_object_flags |= 0x8000;
+        particle_object_flags |= OBJECT_REMOVE_PENDING;
         emitted_effect_counter[0]--;
     }
 }

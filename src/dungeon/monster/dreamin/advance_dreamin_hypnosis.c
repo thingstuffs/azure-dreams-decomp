@@ -19,6 +19,7 @@
 #include "shared/gpu_packets.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/actor/effect.h"
+#include "shared/audio_commands.h"
 
 /* ActorRecord.action_phase of the hypnosis. */
 enum DreaminHypnosisPhase {
@@ -48,7 +49,7 @@ void advance_dreamin_hypnosis(ActorRecord *body, ObjectPosition *motion, SpriteF
                                actor->facing, 0x10);
         actor->target = object;
         SELECT_VIEW_FRAMES(part_b, dreamin_hypnosis_direction_frames, actor->facing);
-        play_sound_if_enabled(0x812);
+        play_sound_if_enabled(AUDIO_DREAMIN_HYPNOSIS);
         body->action_phase++;
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         return;

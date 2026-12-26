@@ -230,8 +230,7 @@ extern void func_80042640(void *, s32);
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 /* One declaration serves the whole bank. */
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
-extern s16 try_claim_dungeon_action_slot();
-extern s16 check_entity_interaction_compatibility(ActorRecord *, ActorRecord *);
+#include "dungeon/player/object.h"
 
 struct ObjectNodeHeader;
 #include "dungeon/actor/lifecycle.h"
@@ -239,7 +238,7 @@ struct ObjectNodeHeader;
 
 
 
-struct ActorRecord *spawn_mode_dependent_112_object(s16 flags,s16 tile_x,s16 tile_y,s16 spawn_height);
+struct ActorRecord *spawn_volcano_slot_g(s16 flags,s16 tile_x,s16 tile_y,s16 spawn_height);
 void update_volcano_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *monster);
 void update_volcano_turn_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite_in, ActorRecord *actor);
 void update_actor_targeting_and_movement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *tile, ActorRecord *actor);

@@ -53,7 +53,7 @@ s32 update_actor_transform_from_parent(struct ActorRecord *body, ObjectPosition 
 
 
 s32 update_actor_movement_to_tile(ActorRecord *move_state, struct ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void update_actor_target_after_check(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void walk_actor_to_tile_and_reset_height(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 
 /* Creators initialize eight 8-byte trail samples at work +0x24; callbacks
@@ -72,11 +72,22 @@ typedef struct ActorTrailWork {
     /* 0x6E */ s16 shade_offset;
 } ActorTrailWork;
 
-/* The linked graphic chain shares the trail history and stores its own effect option. */
+/* Body of a piece of the linked graphic chain, laid out like ActorTrailWork up to the shade offset: here the target is the
+ * position record of the source object. update_position_history_and_shading reads neither target nor owner. */
 typedef struct LinkedGraphicTrailBody {
-    ActorTrailWork trail;
+    /* 0x00 */ ObjectPosition *target;
+    /* 0x04 */ ActorRecord *owner;
+    /* 0x08 */ ObjectNodeHeader *follow;
+    /* 0x0C */ FixedVector3 position;
+    /* 0x18 */ FixedVector3 previous;
+    /* 0x24 */ DungeonVertex history[8];
+    /* 0x64 */ s16 state, timer;
+    /* 0x68 */ u16 ticks;
+    /* 0x6A */ s16 brightness;
+    u8 pad_6C[2];
+    /* 0x6E */ s16 shade_offset;
     u8 pad_70[2];
-    s16 effect_option;
+    /* 0x72 */ s16 effect_option;
 } LinkedGraphicTrailBody;
 
 void *create_six_trailing_effects(s16 x, s16 y, s16 z, SpriteFrameState *source_sprite);

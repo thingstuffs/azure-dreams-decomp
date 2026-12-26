@@ -1,3 +1,5 @@
+#include "shared/monster_ids.h"
+#include "shared/item_ids.h"
 #include "town/map/variant_data.h"
 #include "town/player/initialize_record_and_select_active_data.h"
 #include "town/player/initialize_scene_for_mode_api.h"
@@ -65,7 +67,7 @@ void initialize_scene_for_mode(void)
     init_secondary_list_record(&town_motion_list, scene, bounds);
 
     state = &map_runtime_state;
-    if (state->scene_selector == 12 && state->map_index == 55) {
+    if (state->scene_selector == SCENE_PLACE && state->map_index == 55) {
         init_view_reference_entity();
         return;
     }
@@ -121,7 +123,7 @@ void initialize_scene_for_mode(void)
         }
 
         render->animation_resource = loaded_sprite_bundle_attributes;
-        if ((map_runtime_state.scene_selector != 0xC) && (find_item_by_kind_and_type(2, 0x13) != 0)) {
+        if ((map_runtime_state.scene_selector != SCENE_PLACE) && (find_carried_item(MONSTER_KEWNE, ITEM_KIND_FAMILIAR) != 0)) {
             create_person_object();
         }
     }
@@ -215,7 +217,7 @@ void rebuild_menu_node_list(TownPlayerRecord *owner, ObjectPosition *position, S
         update_object_and_clear_status_fields(position);
     }
 
-    if (position->z.v > 0 && map_runtime_state.scene_selector != 12 && position->y.v > 0x03FFFFFF) {
+    if (position->z.v > 0 && map_runtime_state.scene_selector != SCENE_PLACE && position->y.v > 0x03FFFFFF) {
         if (check_masked_value_in_current_range(read_map_cell_at_world_position(position->x.w.i,
                                                   position->y.w.i)) == 0) {
             position->z.v = 0;
@@ -285,12 +287,12 @@ void process_scene_record_update(TownPlayerRecord *player, ObjectPosition *motio
         callback = player->action_callback;
         if (callback == invoke_object_state_callback || callback == &noop_player_scene_action ||
             service_script_controller() != 0) {
-            if (map_runtime_state.scene_selector == 12) {
+            if (map_runtime_state.scene_selector == SCENE_PLACE) {
                 to_camera_zero_00();
             } else if (motion->y.w.i < 0x400) {
                 clear_record_state_or_update(motion);
             }
-        } else if (map_runtime_state.scene_selector == 12) {
+        } else if (map_runtime_state.scene_selector == SCENE_PLACE) {
             initial_flags = work->buttons;
             if (initial_flags & PAD_R1) {
                 work->view.camera_rotation.parts.viewAngle -= 0x20;

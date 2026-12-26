@@ -58,7 +58,7 @@ void *create_phase_colored_effect(ColorCyclingShrinkEffect *owner, ObjectPositio
 
         random_angle = rand();
         part->angle_z = random_angle % 0x1000;
-        part->scale_x = part->scale_y = 0xC00;
+        part->scale_x = part->scale_y = ONE * 3 / 4;
         register_node(node, project_sprite_chain);
 
         coords = node->position;

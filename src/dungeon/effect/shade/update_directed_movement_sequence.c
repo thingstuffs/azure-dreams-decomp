@@ -28,7 +28,7 @@ enum HealSpellPhase {
 };
 
 /* Updates an owner-directed movement sequence and its timed action states. */
-void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosition *motion, SpriteFrameState *aux_sprite)
+void update_deoforth_spell(DirectedMovementSpell *action, ObjectPosition *motion, SpriteFrameState *aux_sprite)
 {
     ObjectNodeHeader *owner_node;
     ActorRecord *owner;
@@ -78,7 +78,7 @@ void update_directed_movement_sequence(DirectedMovementSpell *action, ObjectPosi
             motion->z.w.i = position_z - 64;
         }
 
-        if (*action->spell.context & 0x80) {
+        if (*action->spell.context & ACTION_SPELL_RELEASED) {
             ObjectPosition *target;
             if (owner->target != 0) {
                 s32 x_delta;

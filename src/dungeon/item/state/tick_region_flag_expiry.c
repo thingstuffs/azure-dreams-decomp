@@ -1,3 +1,4 @@
+#include "shared/dungeon_status.h"
 #include "shared/object_node.h"
 #include "shared/dungeon_floor.h"
 #include "shared/item_ids.h"
@@ -11,7 +12,7 @@
 void tick_region_flag_expiry(RegionFlagExpiryBody *body)
 {
     s32 entry_index;
-    if (dungeon_status_flags_alias & 0x10) {
+    if (dungeon_status_flags_alias & TURN_PLAYER_ACTED) {
         body->ticks_remaining--;
         if (body->ticks_remaining <= 0) {
             if (body->item_id == ITEM_HOLY_BELL) {

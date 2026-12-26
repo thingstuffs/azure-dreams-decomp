@@ -8,6 +8,373 @@
   "evidence": "config/overlays/town.rowbase.jsonl proven regions with delta 0x8007D760: xfer_town_B000; symbol map: r121 obj_screen bindings of the placements in this image (rule 5)",
   "entries": [
     {
+      "row": "town/func_8008D54C",
+      "tu": "src/dungeon/system/resource.c",
+      "home": "dungeon/func_7FFED54C",
+      "foff": "0xD54C",
+      "vma": "0x8008ACAC",
+      "size": 60,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_8008D588",
+      "tu": "src/dungeon/system/resource.c",
+      "home": "dungeon/func_7FFED588",
+      "foff": "0xD588",
+      "vma": "0x8008ACE8",
+      "size": 52,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_8008D5BC",
+      "tu": "src/dungeon/system/resource.c",
+      "home": "dungeon/func_7FFED5BC",
+      "foff": "0xD5BC",
+      "vma": "0x8008AD1C",
+      "size": 116,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_8008D630",
+      "tu": "src/dungeon/system/resource.c",
+      "home": "dungeon/func_7FFED630",
+      "foff": "0xD630",
+      "vma": "0x8008AD90",
+      "size": 188,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_8008D6EC",
+      "tu": "src/dungeon/system/resource.c",
+      "home": "dungeon/func_7FFED6EC",
+      "foff": "0xD6EC",
+      "vma": "0x8008AE4C",
+      "size": 224,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_8008D7CC",
+      "tu": "src/dungeon/system/resource.c",
+      "home": "dungeon/func_7FFED7CC",
+      "foff": "0xD7CC",
+      "vma": "0x8008AF2C",
+      "size": 132,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_8008D850",
+      "tu": "src/dungeon/system/resource.c",
+      "home": "dungeon/func_7FFED850",
+      "foff": "0xD850",
+      "vma": "0x8008AFB0",
+      "size": 312,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_8008D988",
+      "tu": "src/dungeon/system/resource.c",
+      "home": "dungeon/func_7FFED988",
+      "foff": "0xD988",
+      "vma": "0x8008B0E8",
+      "size": 112,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_8008D9F8",
+      "tu": "src/dungeon/system/resource.c",
+      "home": "dungeon/func_7FFED9F8",
+      "foff": "0xD9F8",
+      "vma": "0x8008B158",
+      "size": 228,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_8008DADC",
+      "tu": "src/dungeon/system/resource.c",
+      "home": "dungeon/func_7FFEDADC",
+      "foff": "0xDADC",
+      "vma": "0x8008B23C",
+      "size": 128,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_8008DB7C",
+      "tu": "src/town/scene/resource/jyotyu_set_reserve_dngn.c",
+      "home": "town/func_8008DB7C",
+      "foff": "0xDB7C",
+      "vma": "0x8008B2DC",
+      "size": 8
+    },
+    {
+      "row": "town/func_8008DB84",
+      "tu": "src/dungeon/level/townload.c",
+      "home": "dungeon/func_7FFEDB84",
+      "foff": "0xDB84",
+      "vma": "0x8008B2E4",
+      "size": 68,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_8008DBC8",
+      "tu": "src/dungeon/level/townload.c",
+      "home": "dungeon/func_7FFEDBC8",
+      "foff": "0xDBC8",
+      "vma": "0x8008B328",
+      "size": 132,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_8008DC4C",
+      "tu": "src/dungeon/level/townload.c",
+      "home": "dungeon/func_7FFEDC4C",
+      "foff": "0xDC4C",
+      "vma": "0x8008B3AC",
+      "size": 92,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_8008DCA8",
+      "tu": "src/dungeon/level/townload.c",
+      "home": "dungeon/func_7FFEDCA8",
+      "foff": "0xDCA8",
+      "vma": "0x8008B408",
+      "size": 168,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_8008DD50",
+      "tu": "src/dungeon/level/townload.c",
+      "home": "dungeon/func_7FFEDD50",
+      "foff": "0xDD50",
+      "vma": "0x8008B4B0",
+      "size": 160,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_8008DDF0",
+      "tu": "src/town/scene/resource/reserve_tw_mon_load.c",
+      "home": "town/func_8008DDF0",
+      "foff": "0xDDF0",
+      "vma": "0x8008B550",
+      "size": 12
+    },
+    {
+      "row": "town/func_8008DDFC",
+      "tu": "src/dungeon/level/townmap.c",
+      "home": "dungeon/func_7FFEDDFC",
+      "foff": "0xDDFC",
+      "vma": "0x8008B55C",
+      "size": 124,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_8008DE78",
+      "tu": "src/dungeon/level/townmap.c",
+      "home": "dungeon/func_7FFEDE78",
+      "foff": "0xDE78",
+      "vma": "0x8008B5D8",
+      "size": 72,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_8008DEC0",
+      "tu": "src/dungeon/level/townmap.c",
+      "home": "dungeon/func_7FFEDEC0",
+      "foff": "0xDEC0",
+      "vma": "0x8008B620",
+      "size": 52,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_8008DEF4",
+      "tu": "src/dungeon/level/townmap.c",
+      "home": "dungeon/func_7FFEDEF4",
+      "foff": "0xDEF4",
+      "vma": "0x8008B654",
+      "size": 416,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_8008E094",
+      "tu": "src/dungeon/level/townmap.c",
+      "home": "dungeon/func_7FFEE094",
+      "foff": "0xE094",
+      "vma": "0x8008B7F4",
+      "size": 20,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_8008E0A8",
+      "tu": "src/dungeon/level/townmap.c",
+      "home": "dungeon/func_7FFEE0A8",
+      "foff": "0xE0A8",
+      "vma": "0x8008B808",
+      "size": 16,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_8008E0B8",
+      "tu": "src/dungeon/level/townmap.c",
+      "home": "dungeon/func_7FFEE0B8",
+      "foff": "0xE0B8",
+      "vma": "0x8008B818",
+      "size": 448,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_8008E278",
+      "tu": "src/dungeon/level/townmap.c",
+      "home": "dungeon/func_7FFEE278",
+      "foff": "0xE278",
+      "vma": "0x8008B9D8",
+      "size": 40,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_8008E2A0",
+      "tu": "src/dungeon/level/townmap.c",
+      "home": "dungeon/func_7FFEE2A0",
+      "foff": "0xE2A0",
+      "vma": "0x8008BA00",
+      "size": 68,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_8008E2E4",
+      "tu": "src/dungeon/level/townmap.c",
+      "home": "dungeon/func_7FFEE2E4",
+      "foff": "0xE2E4",
+      "vma": "0x8008BA44",
+      "size": 136,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_8008E36C",
+      "tu": "src/dungeon/level/townmap.c",
+      "home": "dungeon/func_7FFEE36C",
+      "foff": "0xE36C",
+      "vma": "0x8008BACC",
+      "size": 132,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_8008E3F0",
+      "tu": "src/dungeon/level/townmap.c",
+      "home": "dungeon/func_7FFEE3F0",
+      "foff": "0xE3F0",
+      "vma": "0x8008BB50",
+      "size": 132,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_8008E474",
+      "tu": "src/dungeon/level/townmap.c",
+      "home": "dungeon/func_7FFEE474",
+      "foff": "0xE474",
+      "vma": "0x8008BBD4",
+      "size": 132,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_8008E4F8",
+      "tu": "src/dungeon/level/townmap.c",
+      "home": "dungeon/func_7FFEE4F8",
+      "foff": "0xE4F8",
+      "vma": "0x8008BC58",
+      "size": 640,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_8008E778",
+      "tu": "src/dungeon/level/townmap.c",
+      "home": "dungeon/func_7FFEE778",
+      "foff": "0xE778",
+      "vma": "0x8008BED8",
+      "size": 52,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_8008E7AC",
+      "tu": "src/dungeon/level/townmap.c",
+      "home": "dungeon/func_7FFEE7AC",
+      "foff": "0xE7AC",
+      "vma": "0x8008BF0C",
+      "size": 80,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_8008EB58",
+      "tu": "src/town/map/position/read_map_cell_at_tile_g01115.c",
+      "home": "town/func_8008EB58",
+      "foff": "0xEB58",
+      "vma": "0x8008C2B8",
+      "size": 76
+    },
+    {
+      "row": "town/func_8008EBA4",
+      "tu": "src/town/map/position/read_map_cell_at_tile_g01115.c",
+      "home": "town/func_8008EBA4",
+      "foff": "0xEBA4",
+      "vma": "0x8008C304",
+      "size": 112
+    },
+    {
+      "row": "town/func_8008EC14",
+      "tu": "src/town/map/position/read_map_cell_at_tile_g01115.c",
+      "home": "town/func_8008EC14",
+      "foff": "0xEC14",
+      "vma": "0x8008C374",
+      "size": 68
+    },
+    {
+      "row": "town/func_8008EC58",
+      "tu": "src/town/map/dot_sign_with_truncated_q_coefficients.c",
+      "home": "town/func_8008EC58",
+      "foff": "0xEC58",
+      "vma": "0x8008C3B8",
+      "size": 104
+    },
+    {
+      "row": "town/func_8008ECC0",
+      "tu": "src/town/map/position/query_offset_position_minus_z.c",
+      "home": "town/func_8008ECC0",
+      "foff": "0xECC0",
+      "vma": "0x8008C420",
+      "size": 168
+    },
+    {
+      "row": "town/func_8008ED68",
+      "tu": "src/town/map/position/evaluate_summed_vector_minus_base.c",
+      "home": "town/func_8008ED68",
+      "foff": "0xED68",
+      "vma": "0x8008C4C8",
+      "size": 168
+    },
+    {
+      "row": "town/func_8008EE10",
+      "tu": "src/town/map/position/query_offset_position_minus_x.c",
+      "home": "town/func_8008EE10",
+      "foff": "0xEE10",
+      "vma": "0x8008C570",
+      "size": 160
+    },
+    {
+      "row": "town/func_8008EEB0",
+      "tu": "src/town/map/position/evaluate_summed_position_minus_y_offset.c",
+      "home": "town/func_8008EEB0",
+      "foff": "0xEEB0",
+      "vma": "0x8008C610",
+      "size": 168
+    },
+    {
+      "row": "town/func_8008EF58",
+      "tu": "src/town/map/position/adjust_summed_vector_by_entry_component.c",
+      "home": "town/func_8008EF58",
+      "foff": "0xEF58",
+      "vma": "0x8008C6B8",
+      "size": 160
+    },
+    {
       "row": "town/func_8008F35C",
       "tu": "src/dungeon/system/get_maximum_sampled_offset_value.c",
       "home": "dungeon/func_7FFEF494",
@@ -19,6 +386,15 @@
         "0x800CDF00": "0x800CDF00"
       },
       "evidence": "r124w_dupes1: current complete objects and dependent placements re-paired by tools/tu/copy_place.py; scoped retail proof required; TU view gather: moved from town/s2_xfer_town_B000 (same load delta) so the merged file's members share one view"
+    },
+    {
+      "row": "town/func_8008F6A8",
+      "tu": "src/dungeon/system/quad_turn.c",
+      "home": "dungeon/func_7FFEF6A8",
+      "foff": "0xF6A8",
+      "vma": "0x8008CE08",
+      "size": 320,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
     },
     {
       "row": "town/func_80091CBC",
@@ -61,6 +437,69 @@
       "evidence": "r124w_dupes1: current complete objects and dependent placements re-paired by tools/tu/copy_place.py; scoped retail proof required; TU view gather: moved from town/s2_xfer_town_B000 (same load delta) so the merged file's members share one view"
     },
     {
+      "row": "town/func_80096B08",
+      "tu": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+      "home": "dungeon/func_7FFF6B08",
+      "foff": "0x16B08",
+      "vma": "0x80094268",
+      "size": 72,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_80096B50",
+      "tu": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+      "home": "dungeon/func_7FFF6B50",
+      "foff": "0x16B50",
+      "vma": "0x800942B0",
+      "size": 108,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_80096CB4",
+      "tu": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+      "home": "dungeon/func_7FFF6CB4",
+      "foff": "0x16CB4",
+      "vma": "0x80094414",
+      "size": 96,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_80096D5C",
+      "tu": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+      "home": "dungeon/func_7FFF6D5C",
+      "foff": "0x16D5C",
+      "vma": "0x800944BC",
+      "size": 96,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_80096DFC",
+      "tu": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+      "home": "dungeon/func_7FFF6DFC",
+      "foff": "0x16DFC",
+      "vma": "0x8009455C",
+      "size": 92,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_80096E58",
+      "tu": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+      "home": "dungeon/func_7FFF6E58",
+      "foff": "0x16E58",
+      "vma": "0x800945B8",
+      "size": 104,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
+      "row": "town/func_80096F9C",
+      "tu": "src/dungeon/actor/object/initialize_action_object_type_three.c",
+      "home": "dungeon/func_7FFF6F9C",
+      "foff": "0x16F9C",
+      "vma": "0x800946FC",
+      "size": 24,
+      "evidence": "placement: the same words at the same address and file offset in TOWN.BIN and DUNGEON.BIN"
+    },
+    {
       "row": "town/func_80097C00",
       "tu": "src/town/player/view_relative_angle_sector.c",
       "home": "town/func_80097C00",
@@ -75,6 +514,22 @@
       "foff": "0x1C3A0",
       "vma": "0x80099B00",
       "size": 112
+    },
+    {
+      "row": "town/func_8009E188",
+      "tu": "src/town/event/motion/update_motion_toward_town_target.c",
+      "home": "town/func_8009E188",
+      "foff": "0x1E188",
+      "vma": "0x8009B8E8",
+      "size": 212
+    },
+    {
+      "row": "town/func_8009E25C",
+      "tu": "src/town/event/resolve_owner_position_and_dispatch.c",
+      "home": "town/func_8009E25C",
+      "foff": "0x1E25C",
+      "vma": "0x8009B9BC",
+      "size": 648
     },
     {
       "row": "town/func_800A0C74",
@@ -1505,6 +1960,14 @@
         "0x800CDF00": "0x800CDF00"
       },
       "evidence": "placement: re-homed from relinked copy town/func_800C90B4 onto dungeon/func_8002DB7C; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
+    },
+    {
+      "row": "town/func_800CDD14",
+      "tu": "src/town/person/apply_setup_timeout_variant_c.c",
+      "home": "town/func_800CDD14",
+      "foff": "0x4DD14",
+      "vma": "0x800CB474",
+      "size": 60
     },
     {
       "row": "town/func_8002DE10",

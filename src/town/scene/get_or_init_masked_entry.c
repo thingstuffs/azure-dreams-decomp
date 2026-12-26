@@ -6,13 +6,13 @@
 
 
 /* Gets an entry by its masked key and initializes its offset slot if empty. */
-PackedResourceEntry *get_or_init_masked_entry(PackedResourceEntry *entries, TownObjectSet *descriptor) {
+PackedResourceEntry *get_or_init_masked_entry(PackedResourceEntry *entries, SceneObjectSet *descriptor) {
     s32 entry_key;
     CdReadDescriptor *cd_header;
     PackedResourceEntry *result;
     PackedResourceEntry *entry;
 
-    entry_key = descriptor->flags & 0x3FFF0000;
+    entry_key = descriptor->flags & OBJECT_SET_KEY_MASK;
     entry = find_entry_by_paired_key(entries, entry_key);
     result = entry;
     if (entry->descriptor == NULL) {

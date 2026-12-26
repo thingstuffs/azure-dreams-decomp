@@ -6,6 +6,7 @@
 #include "town/scene/score_sprite_data.h"
 #include "town/data.h"
 #include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
 
 /* Advance motion and reduce scale, marking the effect complete at the scale threshold. */
 void old_tako_drift_and_shrink_effect(RisingScoreChild *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
@@ -16,14 +17,14 @@ void old_tako_drift_and_shrink_effect(RisingScoreChild *effect, ObjectPosition *
     panel = effect->panel;
     motion->x.v += effect->step_x;
     motion->y.v += motion->velocity_y.v;
-    panel->flags |= 1;
+    panel->flags |= TAKO_TARGET_SHOT_ALIVE;
     next_scale = sprite->scale_y - 0x100;
     sprite->scale_x = next_scale;
     sprite->scale_y = next_scale;
     if (sprite->scale_x < 0x201U) {
-        panel->flags &= 0xFFFE;
+        panel->flags &= 0xFFFF & ~TAKO_TARGET_SHOT_ALIVE;
         flags = &NODE_HEADER(effect)->flags;
         *flags |= NODE_REMOVE;
-        scene_object_flags |= 0x8000;
+        scene_object_flags |= OBJECT_REMOVE_PENDING;
     }
 }

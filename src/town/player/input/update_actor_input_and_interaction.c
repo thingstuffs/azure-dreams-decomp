@@ -23,6 +23,7 @@ struct TownPlayerRecord;
 #include "town/scene/resource/resource_install_g00520.h"
 #include "town/player.h"
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
+#include "shared/pad_state.h"
 /* Updates the actor and dispatches town actions from input and interaction state. */
 void update_actor_input_and_interaction(TownPlayerRecord *action_state, ObjectPosition *motion, SpriteFrameState *sprite)
 {
@@ -53,11 +54,11 @@ void update_actor_input_and_interaction(TownPlayerRecord *action_state, ObjectPo
         spawn_directional_effects(motion, ((u16) scale_random_by_limit(2)) + 2);
     }
     buttons = input_state->pressed_buttons;
-    if (buttons & 0x10) {
+    if (buttons & PAD_TRIANGLE) {
         initialize_actor_action_state(action_state, motion, sprite);
         return;
     }
-    if (buttons & 0x40) {
+    if (buttons & PAD_CROSS) {
         action_result = select_adjacent_source_entry(action_state, &town_actor_control.collider);
         if (action_result != 0) {
             if (action_result == 2) {
@@ -79,21 +80,20 @@ void update_actor_input_and_interaction(TownPlayerRecord *action_state, ObjectPo
             store_input_angle(action_state);
             initialize_record_and_select_active_data(action_state, (motion), sprite);
             action_state->carried_object = 0;
-            /* The collider is the first member of its object. */
-            submit_object_resource_data((TownObjectRecord *)town_actor_control.collider.head.selected);
+            submit_object_resource_data(town_actor_control.collider.head.selected);
             return;
         }
         init_movement_action(action_state, motion, sprite);
         return;
     }
     buttons = input_state->buttons;
-    if (!(buttons & 0x20)) {
+    if (!(buttons & PAD_CIRCLE)) {
         initialize_motion_action(action_state, motion, sprite);
         store_input_angle(action_state);
         accelerate_toward_input_angle(motion);
         return;
     }
-    if (buttons & 0xF000) {
+    if (buttons & PAD_DIRECTIONS) {
         timer = --action_state->step_sound_timer;
         play_periodic_sound(timer, 8);
         store_input_angle(action_state);

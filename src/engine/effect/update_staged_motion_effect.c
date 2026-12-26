@@ -22,9 +22,9 @@ void update_staged_motion_effect(CdCueEffectBody *obj, ObjectPosition *position,
         if (obj->timer < 0x40) {
             return;
         }
-        position->x.v = 0x01000000;
-        position->y.v = 0x900000;
-        position->z.v = 0x700000;
+        position->x.v = WORLD_UNITS(0x100);
+        position->y.v = WORLD_UNITS(144);
+        position->z.v = WORLD_UNITS(112);
         obj->timer = 0; obj->state++;
         return;
 
@@ -38,8 +38,8 @@ void update_staged_motion_effect(CdCueEffectBody *obj, ObjectPosition *position,
         return;
 
     case 3:
-        position->x.v += -0xC0000;
-        position->y.v += 0x20000;
+        position->x.v += WORLD_UNITS(-12);
+        position->y.v += WORLD_UNITS(2);
         if (obj->timer < 0x40) {
             return;
         }
@@ -53,5 +53,5 @@ void update_staged_motion_effect(CdCueEffectBody *obj, ObjectPosition *position,
     obj->owner->finished++;
     status_word = &NODE_HEADER(obj)->flags;
     *status_word |= NODE_REMOVE;
-    D_800814A0_abs |= 0x8000;
+    D_800814A0_abs |= OBJECT_REMOVE_PENDING;
 }

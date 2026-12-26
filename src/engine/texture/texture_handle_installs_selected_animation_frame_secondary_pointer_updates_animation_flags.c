@@ -7,13 +7,13 @@
  * flag 0x40 while setting flag 0x20.
  */
 void texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(SpriteFrameState *sprite, s16 animation_index, s16 frame_index, s32 unused_context) {
-    AnimationFrameEntry **frame_table = (*sprite->animation_resource)->parts.list;
-    AnimationFrameEntry *frame_base = frame_table[animation_index];
+    SpriteFrameGroup *frame_table = (*sprite->animation_resource)->parts.list.groups;
+    AnimationFrameEntry *frame_base = frame_table[animation_index].entries;
     AnimationFrameEntry *frame = &frame_base[frame_index];
     void *frame_data;
 
     sprite->frame_entry = frame;
-    frame_data = frame->source;
+    frame_data = frame->source.commands;
     sprite->frame_index = frame_index;
     sprite->flags = (sprite->flags & ~SPRITE_UPDATED_THIS_FRAME) | SPRITE_UPLOAD_ONCE;
     sprite->source = frame_data;

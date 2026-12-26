@@ -54,7 +54,7 @@ extern s32 item_panel_display_ids[3];
 extern s32 saved_random_seed[ ];
 
 extern u8 *dungeon_menu_text_entries[ ];
-extern u8 dungeon_palette_row_sources[ ];
+extern u16 dungeon_palette_row_sources[ ];
 extern u8 numeric_character_flags[ ];
 extern u8 packed_tile_heights[ ];
 
@@ -67,7 +67,7 @@ extern SpriteSourceEntry countdown_sprite_entries[];
 extern SpriteSourceEntry directional_effect_entries[];
 extern s16 linked_effect_chain_count[ 6 ];
 extern s16 parent_effect_update_flag;
-extern u8 particle_fade_pixels[ ];
+extern u16 particle_fade_pixels[ ];
 extern SpriteSourceEntry spark_sprite_entries[];
 extern s32 tile_actor_sprite_entries;
 
@@ -75,7 +75,7 @@ extern u8 actor_attack_frames[ ];
 extern s16 camera_depth_target[ 5 ];
 extern u8 camera_height_tracking[ ];
 extern struct ObjectPosition effect_saved_position; /* a tracked position after its object is gone */
-extern u8 familiar_defeat_text[ ];
+extern u8 clear_counted_action_address[ ];
 extern u8 familiar_save_alt_frames[ ];
 extern u8 familiar_save_frames[ ];
 extern u8 familiar_save_restore_frames[ ];
@@ -86,7 +86,7 @@ extern u8 player_attack_start_frames[ ];
 
 extern s16 linked_effect_chain_updated[ 6 ];
 extern SpritePartCommand screen_effect_sprite_entries[];
-extern u8 screen_transition_pixels[ ];
+extern u16 screen_transition_pixels[ ];
 
 void paired_random_effect_callback(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern SpriteColor radial_effect_colors; /* the first colour of the radial effect */
@@ -115,7 +115,7 @@ extern u8 player_sleep_frames;
 extern u8 player_throw_followup_frames[ 8 ];
 extern s32 player_turn_fraction;
 extern u8 return_magic_frames[ ];
-extern s32 selected_item_action_alias;
+extern s32 selected_item_action_alias; /* the request of selected_item_record_alias: enum DungeonMenuRequest */
 
 extern u16 actor_direction_dispatch_key;
 extern s16 beldo_camera_position[ 4 ];
@@ -297,7 +297,7 @@ extern u8 creature_summon_suffix_text[15];
 extern u8 electric_shock_ability_text[9];
 extern u8 familiar_defeated_message[];
 extern u8 floor_collapse_first_warning_text[];
-extern s32 floor_collapse_node[];
+extern struct FloorCollapseNode floor_collapse_node;
 extern u8 floor_collapse_second_warning_text[];
 extern u8 floor_collapse_third_warning_text[];
 extern u8 genus_change_fire_text[];
@@ -339,7 +339,7 @@ extern char attack_loss_opening_text[];
 extern char attack_loss_unnamed_text[];
 extern u8 strength_increased_ability_text[];
 extern u8 player_facing_camera_direction_frames[];
-extern u8 return_effect_sprite_source[];
+extern SpriteSourceEntry return_effect_sprite_source[];
 extern void *floor_exit_screen_rectangle;
 extern u8 fusion_period[];
 s32 ghosh_object_callback_2(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
@@ -350,10 +350,6 @@ extern u8 nyuel_frame_set_8[];
 extern u8 player_facing_camera_end_direction_frames[];
 extern u8 thrown_item_barong_catch;
 extern u8 zu_action_direction_frames[];
-extern struct ObjectNodeHeader *beldo_active_entity_stale_bank;
-extern s16 beldo_command_ticks_stale_bank;
-extern u8 *beldo_effect_scripts_stale_bank[];
-extern u8 *beldo_effect_stream_stale_bank;
 extern u8 killer_slot_f_item_use_effect_direction_frames[];
 extern u8 garuda_abduct_flight_frames_slot_f[];
 extern u8 garuda_abduct_idle_frames_slot_f[];
@@ -368,8 +364,7 @@ extern ActorActionHandler gravity_motion_callbacks[];
 extern u8 zu_frame_set_3[];
 
 extern s16 particle_quad_count;
-/* [0] counts the live children of an effect; the packet data drawn with them starts at [2]. */
-extern u16 child_effects_alive_count[];
+extern s16 child_effects_alive_count; /* the live children of an effect */
 extern ActorActionHandler floor_contact_callbacks[];
 extern ActorActionHandler actor_gravity_callbacks[];
 extern SpritePartTexture attached_effect_sprite_source;
@@ -377,9 +372,7 @@ extern SpritePartTexture chasing_star_first_trail_sprite_command;
 extern SpritePartTexture chasing_star_second_sparkle_sprite_commands;
 extern RECT timed_rectangle_effect_rect_init;
 extern const u8 zu_slot_f_roar_suffix_text[20];
-extern struct ActionLogEntry *beldo_reset_log_data_pointer[];
 extern struct ActionLogEntry view_marker_transition_log_script[];
-extern u8 monster_slot_g_module_base[];
 extern u8 manoeva_transform_refused_lead_text[];
 extern s32 nyuel_cd_effect_resource_offsets;
 extern void *nyuel_transition_sprite_source[];

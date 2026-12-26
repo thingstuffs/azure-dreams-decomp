@@ -7,6 +7,15 @@
 #include "shared/entity.h"
 #include "shared/object_node.h"
 
+/* ActorValuePopupBody.phase. The number bounces through the first three phases. */
+enum ActorValuePopupPhase {
+    VALUE_POPUP_BEGIN = 0,
+    VALUE_POPUP_FADE_IN = 1,
+    VALUE_POPUP_BOUNCE = 2, /* until the bounces die away */
+    VALUE_POPUP_REST = 3,
+    VALUE_POPUP_LEAVE = 4, /* fades or shrinks, then is removed */
+};
+
 /* create_actor_value_popup installs either fading callback on this body. */
 typedef struct ActorValuePopupBody {
     ObjectNodeHeader *owner;

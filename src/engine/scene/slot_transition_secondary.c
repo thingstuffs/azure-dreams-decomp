@@ -26,8 +26,8 @@ void load_object_scene_dispatch_resources(void)
     if (run_dispatch_entry_callbacks(state->current_entry)) {
         scene_save_previous_mode_and_reset_callbacks();
     } else {
-        secondary_transition_slot_index = reserve_transition_slot(5, 8);
-        runtime_dispatch_state.status_flags &= ~1;
+        secondary_transition_slot_index = reserve_transition_slot(SCREEN_FADE_IN, 8);
+        runtime_dispatch_state.status_flags &= ~SCENE_IS_LOADING;
         set_scene_phase_callback(render_object_scene_until_slot_idle);
     }
 }
@@ -35,7 +35,7 @@ void load_object_scene_dispatch_resources(void)
 /* Renders a scene frame and advances to confirmation once the selected transition slot is free. */
 void render_object_scene_until_slot_idle(void) {
     render_object_scene_frame();
-    if (runtime_transition_slots[secondary_transition_slot_index].type == 0) {
+    if (runtime_transition_slots[secondary_transition_slot_index].type == SCREEN_FADE_FREE) {
         set_scene_phase_callback(await_object_scene_confirmation);
     }
 }
@@ -47,7 +47,7 @@ void render_object_scene_until_slot_idle(void) {
 void await_object_scene_confirmation(void) {
     render_object_scene_frame();
     if (runtime_dispatch_state.transition_requested != 0) {
-        secondary_transition_slot_index = reserve_transition_slot(6, 8);
+        secondary_transition_slot_index = reserve_transition_slot(SCREEN_FADE_OUT, 8);
         set_scene_phase_callback(finish_object_scene_when_slot_idle);
     } else {
         update_reset_button_hold();
@@ -57,8 +57,8 @@ void await_object_scene_confirmation(void) {
 /* Updates the frame, then sets bit 0 and calls scene_save_previous_mode_and_reset_callbacks if the current slot is unflagged. */
 void finish_object_scene_when_slot_idle(void) {
     render_object_scene_frame();
-    if (runtime_transition_slots[secondary_transition_slot_index].type == 0) {
-        runtime_dispatch_state.status_flags |= 1;
+    if (runtime_transition_slots[secondary_transition_slot_index].type == SCREEN_FADE_FREE) {
+        runtime_dispatch_state.status_flags |= SCENE_IS_LOADING;
         scene_save_previous_mode_and_reset_callbacks();
     }
 }

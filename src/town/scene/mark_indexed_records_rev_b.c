@@ -13,7 +13,7 @@ void mark_indexed_records_8000_rev_b(s32 records_base, u8 *indices) {
             record_flags = (*index_cursor * 0x1C) + records_base;
             flags = *record_flags;
             index_cursor += 1;
-            *record_flags = flags | 0x8000;
+            *record_flags = flags | OBJECT_SET_HIDDEN;
         } while (*index_cursor != 0xFF);
     }
 }

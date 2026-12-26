@@ -20,7 +20,7 @@
 #include "engine/scene.h"
 #include "dungeon/actor/position.h"
 
-/* Body of the launched projectile spell (the module entry update_launched_projectile_effect): the spell header,
+/* Body of the launched projectile spell (the module entry update_dearock_spell): the spell header,
  * its direction, the updates counted in a phase and the phase's length, the child sprites alive (each child's
  * update raises it every tick), the target point and a status byte. */
 typedef struct LaunchedProjectileSpellBody {
@@ -78,7 +78,7 @@ void *create_timed_transform_copy_effect(LaunchedProjectileSpellBody *object_arg
 void emit_animated_transform_copies(AnimatedSpriteBurstBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 void step_sprite_height_and_animation(AnimatedSpriteBurstBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 void create_animated_sprite_burst(LaunchedProjectileSpellBody *source, ObjectPosition *origin, s16 status_param);
-void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state, ObjectPosition *effect_motion, SpriteFrameState *color_part);
+void update_dearock_spell(LaunchedProjectileSpellBody *effect_state, ObjectPosition *effect_motion, SpriteFrameState *color_part);
 extern s32 func_80065530(void *, void *, void *, void *, void *, void *, void *, void *);
 extern void func_80042640(void *, s32);
 extern s32 animated_sprite_burst_frames;

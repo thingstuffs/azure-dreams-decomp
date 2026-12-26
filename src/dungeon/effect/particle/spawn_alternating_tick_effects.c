@@ -4,6 +4,8 @@
 #include "dungeon/effect/head_bank_imports.h"
 #include "dungeon/globals.h"
 #include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
+#include "shared/object_node.h"
 
 
 void D_8010CEE0(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
@@ -15,7 +17,7 @@ void spawn_alternating_tick_effects(TimedParticleEmitter *effect, ObjectPosition
     ObjectPosition *position;
 
     if (++effect->age < 23 && (effect->age & 1)) {
-        spawned_effect = func_7003CF18(0x212);
+        spawned_effect = func_7003CF18(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (spawned_effect != NULL) {
             func_7010D230(spawned_effect, effect, origin, init_param_2);
             spawned_effect->body.remaining_ticks = 0x1E;
@@ -23,7 +25,7 @@ void spawn_alternating_tick_effects(TimedParticleEmitter *effect, ObjectPosition
             spawned_effect->header.update_callback = D_8010CEE0;
 
             position = spawned_effect->header.position;
-            position->z.w.i -= emitter_height_offsets[effect->source->height_index] >> 1;
+            position->z.w.i -= emitter_height_offsets[effect->source->species] >> 1;
 
             part = spawned_effect->header.sprite;
             spawned_effect->body.command = alternating_tick_effect_sprite_command;
@@ -39,7 +41,7 @@ void spawn_alternating_tick_effects(TimedParticleEmitter *effect, ObjectPosition
         u16 *flag_word = &NODE_HEADER(effect)->flags;
 
         *flag_word |= NODE_REMOVE;
-        particle_object_flags |= 0x8000;
+        particle_object_flags |= OBJECT_REMOVE_PENDING;
         emitted_effect_counter[0]--;
     }
 }

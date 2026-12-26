@@ -2977,6 +2977,129 @@
         "ccver": "2.7.2-cdk"
       },
       "source": "src/menu_backdrop_owned.c"
+    },
+    {
+      "name": "const_80038C40",
+      "source": "src/konami_runtime_w_80038C40_const_owned.c",
+      "members": [
+        {
+          "id": "slus/konami_runtime_w_80038C40",
+          "source": "src/konami_runtime_w_80038C40.c",
+          "functions": [
+            "func_80038C40"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [
+        {
+          "symbol": "D_8002D03C",
+          "asset": "assets/800.bin",
+          "offset": 60,
+          "size": 9,
+          "vram": 2147668028,
+          "bytes": {
+            "$retail": {
+              "file": "SLUS_006.14",
+              "offset": 2108,
+              "length": 9,
+              "sha256": "62f5ed95ae068683f36c995be6292736a83126462c85b50e3e2b4095e4a7b33c"
+            },
+            "format": "hex"
+          },
+          "section": ".rodata"
+        }
+      ],
+      "evidence": "docs/evidence/slus_local_constants.md"
+    },
+    {
+      "name": "const_80054104",
+      "source": "src/w_80054104_const_owned.c",
+      "members": [
+        {
+          "id": "slus/w_80054104",
+          "source": "src/w_80054104.c",
+          "functions": [
+            "func_80054104"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "-G0",
+        "asflags": "-G0"
+      },
+      "data": [
+        {
+          "symbol": "D_80032E0C",
+          "asset": "assets/800.bin",
+          "offset": 24076,
+          "size": 8,
+          "vram": 2147692044,
+          "bytes": {
+            "$retail": {
+              "file": "SLUS_006.14",
+              "offset": 26124,
+              "length": 8,
+              "sha256": "bcecd4f24d1c3da073a5a81e61fc1e48baf00a23678626bdb57217fd13bc7ce3"
+            },
+            "format": "hex"
+          },
+          "section": ".rodata"
+        }
+      ],
+      "evidence": "docs/evidence/slus_local_constants.md"
+    },
+    {
+      "name": "const_800498A0",
+      "source": "src/w_800498A0_const_owned.c",
+      "members": [
+        {
+          "id": "slus/w_800498A0",
+          "source": "src/w_800498A0.c",
+          "functions": [
+            "func_800498A0"
+          ]
+        }
+      ],
+      "headers": [
+        "include/common.h"
+      ],
+      "recipe": {
+        "ccver": "2.7.2-cdk",
+        "ccflags": "",
+        "asflags": ""
+      },
+      "data": [
+        {
+          "symbol": "D_80080B20",
+          "asset": "assets/54240.bin",
+          "offset": 224,
+          "size": 8,
+          "vram": 2148010784,
+          "bytes": {
+            "$retail": {
+              "file": "SLUS_006.14",
+              "offset": 344864,
+              "length": 8,
+              "sha256": "e40fb757b9dd469e17a106fd57123a74aacc2b7670b27468b40f0e1614e05122"
+            },
+            "format": "hex"
+          },
+          "section": ".sdata"
+        }
+      ],
+      "evidence": "docs/evidence/slus_local_constants.md"
     }
   ],
   "version": 1

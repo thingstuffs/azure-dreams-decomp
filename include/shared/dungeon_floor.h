@@ -47,6 +47,12 @@ typedef struct DungeonFloorGenerationState {
 extern DungeonFloorGenerationState floor_generation_state;
 extern s16 current_dungeon_floor;
 
-extern int dungeon_mode_state;
+#define DUNGEON_TOP_FLOOR 40 /* the last floor of the story: the ending starts there */
 
+/* GameState.dungeon_mode_state. */
+enum DungeonMode {
+    DUNGEON_MODE_STORY = 0,
+    DUNGEON_MODE_FIRST_VISIT = 1, /* the first floor of the first visit: its own room without monsters or items, and several actions are refused */
+    DUNGEON_MODE_SECOND_TOWER = 2        /* the way in is on floor 2 after the ending (try_add_second_tower_entry): tile sets and monsters by chance, no story events, more kinds of items */
+};
 #endif

@@ -7,7 +7,7 @@
 #include "town/scene.h"
 
 /* Record whether the check returned zero and invoke the handler when it did. */
-s32 record_checked_entry_result(TownObjectSet *check_input_1, s32 check_input_2) {
+s32 record_checked_entry_result(SceneObjectSet *check_input_1, s32 check_input_2) {
     s32 result;
 
     result = process_checked_entry(check_input_1, check_input_2);

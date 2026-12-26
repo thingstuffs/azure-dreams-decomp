@@ -18,5 +18,5 @@ void init_save_header_buffer(CardDevSaveWork *save, int index, int mode)
     memcpy(dest_start->header.title_and_reserved, card_dev_save_title_template, 39);
     func_8003830C(index + 1, index_data);
     strcat_8007BF50(dest_start->header.title_and_reserved, index_data);
-    dungeon_save_marker_word = (mode == 2);
+    CARD_DEV_SAVE_WORK->dungeon_save_marker = (mode == 2);
 }

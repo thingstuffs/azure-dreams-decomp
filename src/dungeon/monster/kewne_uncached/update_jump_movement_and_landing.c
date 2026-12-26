@@ -35,7 +35,7 @@ void update_jump_movement_and_landing(ActorRecord *body, ObjectPosition *motion,
     s16 *y_entry_2;
     s32 y_step_or_arc;
     s32 direction_x;
-    s32 dir_offset;
+    s32 direction;
     s32 velocity_x;
     s32 velocity_y;
 
@@ -73,9 +73,8 @@ void update_jump_movement_and_landing(ActorRecord *body, ObjectPosition *motion,
         return;
 
     case KEWNE_TRAIL_ATTACK_LEAP:
-        dir_offset = (actor->facing >> 8) & 0xE;
-        step_x = dir_step_x[dir_offset >> 1] << 16;
-        step_y = dir_step_y[dir_offset >> 1] << 16;
+        step_x = dir_step_x[FACING_DIRECTION(actor->facing)] << 16;
+        step_y = dir_step_y[FACING_DIRECTION(actor->facing)] << 16;
         motion->velocity_x.v += step_x;
         motion->velocity_y.v += step_y;
         x_step_or_arc = -rsin(body->action_timer * (ANGLE_HALF_TURN / 12));
@@ -94,10 +93,10 @@ void update_jump_movement_and_landing(ActorRecord *body, ObjectPosition *motion,
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
         }
         x_table_2 = dir_step_x;
-        dir_offset = FACING_DIRECTION(actor->facing);
-        x_entry_2 = &x_table_2[dir_offset];
+        direction = FACING_DIRECTION(actor->facing);
+        x_entry_2 = &x_table_2[direction];
         y_table_2 = dir_step_y;
-        y_entry_2 = &y_table_2[dir_offset];
+        y_entry_2 = &y_table_2[direction];
         direction_x = *x_entry_2;
         y_step_or_arc = *y_entry_2;
         step_x = direction_x << 16;

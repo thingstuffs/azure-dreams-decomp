@@ -11,7 +11,7 @@
 
 
 /* Shop slot fill: take the next entry (or the default record) into slot arg1 and redraw. */
-s32 fill_shop_slot_and_redraw(TownObjectSet *owner, s32 slot_index)
+s32 fill_shop_slot_and_redraw(SceneObjectSet *owner, s32 slot_index)
 {
     s32 value;
 
@@ -22,9 +22,9 @@ s32 fill_shop_slot_and_redraw(TownObjectSet *owner, s32 slot_index)
 
     value = find_first_enabled_entry_id();
     if (value != 0) {
-        owner->choices[slot_index].value = copy_indexed_entry_value(value);
+        owner->choices.rows[slot_index].value = copy_indexed_entry_value(value);
     } else {
-        owner->choices[slot_index].value = &shop_slot_fallback_spawn_entries;
+        owner->choices.rows[slot_index].value = &shop_slot_fallback_spawn_entries;
     }
 
     scene_progress_event_entry->progress.shop_value = value;

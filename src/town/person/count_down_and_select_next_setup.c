@@ -10,7 +10,7 @@
 #include "town/scene/motion.h"
 
 /* Count down when the object is ready and choose its next setup when the timer expires. */
-void count_down_and_select_next_setup(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite, s32 check_param) {
+void count_down_and_select_next_setup(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     CollisionOverlap *state;
     s16 ticks_left;
 

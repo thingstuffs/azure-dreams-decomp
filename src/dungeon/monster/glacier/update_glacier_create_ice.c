@@ -65,8 +65,6 @@ void update_glacier_create_ice(ActorRecord *actor, ObjectPosition *motion, Sprit
     ActorDirectionStep *directions;
     s32 spin_angle;
 
-#define motion motion
-
     switch (actor->action_phase) {
     case GLACIER_ICE_BEGIN:
         if (animation->flags & SPRITE_OFFSCREEN) {

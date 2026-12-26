@@ -23,7 +23,7 @@
 #include "shared/audio_commands.h"
 #include "dungeon/effect/screen.h"
 
-void (*const dungeon_19b4800_entry)(struct PaletteTransitionSpellBody *, ObjectPosition *, SpriteFrameState *) = update_palette_particle_transition;
+void (*const dungeon_19b4800_entry)(struct PaletteTransitionSpellBody *, ObjectPosition *, SpriteFrameState *) = update_thunder_finger_spell;
 const RectTable linked_particle_texture_rects = {{
  {0x340,0x140,0x40,0x40}, {0x340,0x180,0x40,0x40},
  {0x340,0x1C0,0x40,0x40}, {0x380,0x100,0x40,0x40},
@@ -198,7 +198,7 @@ enum TransitionPhase {
  * action_state_flags halfword is loaded through a self-assignment to preserve the read without an
  * extra store.
  */
-void update_palette_particle_transition(PaletteTransitionSpellBody *body, ObjectPosition *source_position, SpriteFrameState *source_sprite) {
+void update_thunder_finger_spell(PaletteTransitionSpellBody *body, ObjectPosition *source_position, SpriteFrameState *source_sprite) {
     GameWork *transition_flags = &g_game_work;
     PaletteControl *first_palette;
     GpuRectBuffer upload_rect;
@@ -236,14 +236,14 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *body, Object
         ellipse_palette_channel_limits.high_r = 0xFF;
         ellipse_palette_channel_limits.high_g = 0xFF;
         ellipse_palette_channel_limits.high_b = 0xFF;
-        upload_rect.words[0] = 0x01000340;
-        upload_rect.words[1] = 0x400040;
+        upload_rect.words[0] = RECT_WORD(0x340, 0x100);
+        upload_rect.words[1] = RECT_WORD(0x40, 0x40);
         draw_textured_ellipse(&ellipse_palette_channel_limits, &upload_rect, 1, 0);
         parent_effect_update_flag = 1;
         body->spell.phase++;
         /* fallthrough */
     case PHASE_WAIT_CONFIRM: /* wait for the trigger bit, then snapshot facing and start the effect */
-        if (*body->spell.context & 0x80) {
+        if (*body->spell.context & ACTION_SPELL_RELEASED) {
             actor = primary_actor_record;
             body->countdown = 0x14;
             actor->action_data.halves.high -= 1; /* halfword counter at +0xA6 (high half of action_data) */
@@ -299,9 +299,9 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *body, Object
             body->spell.phase++;
         }
         if (body->countdown == 0x11) {
-            sound_mode = read_sound_mode_blocking_status(4);
+            sound_mode = read_sound_mode_blocking_status(SOUND_KIND_STREAM);
             sound_request = AUDIO_RESUME_CD;
-            if (sound_mode != 2) {
+            if (sound_mode != SOUND_STATUS_PAUSED) {
                 sound_request = AUDIO_PLAY_CD_CUE;
             }
             play_sound_if_enabled(sound_request);
@@ -582,8 +582,8 @@ void update_palette_particle_transition(PaletteTransitionSpellBody *body, Object
                 ellipse_palette_channel_limits.high_g = 0;
                 ellipse_palette_channel_limits.high_b = 0;
             }
-            upload_rect.words[0] = 0x01800380;
-            upload_rect.words[1] = 0x400040;
+            upload_rect.words[0] = RECT_WORD(0x380, 0x180);
+            upload_rect.words[1] = RECT_WORD(0x40, 0x40);
             draw_textured_ellipse(&ellipse_palette_channel_limits, &upload_rect, 1, 0);
         }
     }

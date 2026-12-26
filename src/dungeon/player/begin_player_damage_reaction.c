@@ -20,7 +20,7 @@ void begin_player_damage_reaction(PlayerRecord *player, ObjectPosition *unused_p
     s32 mode_mask_2;
     u8 *direction_table;
 
-    player->damage_reaction_flags &= 0xFFFE;
+    player->damage_reaction_flags &= 0xFFFF & ~PLAYER_DAMAGE_REACTION_DUE;
     mode_mask = ACTOR_HURT_BY_EFFECT;
     if (actor->flags1C & mode_mask) {
         direction_table = player_damage_frames_2;

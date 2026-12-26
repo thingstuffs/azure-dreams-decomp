@@ -1,12 +1,13 @@
 #ifndef SLUS_CD_COHORT_TYPES_H
 #define SLUS_CD_COHORT_TYPES_H
 #include "engine/scene/cd_state.h"
+#include "engine/scene/command_words.h"
 
 /* Observed driver prefix only; no enclosing allocation extent is asserted. */
 typedef struct {
     u32 unk0;
-    u8 unk4;
-    u8 unk5;
+    u8 status;
+    u8 read_completion_count; /* sector reads that ended well; counted, not read */
     u16 counter1;
     u16 counter2;
     u16 flags;
@@ -24,9 +25,13 @@ typedef struct CdCommandParameters {
  * argument. */
 typedef struct CdQueueEntry {
     u8 command;
-    /* As the caller gives it: a sector for CdlSetloc, CdlSeekL and CdlReadS, a CdReadDescriptor for CdlReadN, a routine
-     * for CD_QUEUE_CALLBACK (the parameters then hold the pointer passed on to it). */
-    void *argument;
+    /* UNION: command selects the member: service_cd_command_queue passes sector to CdIntToPos for CdlSetloc, CdlSeekL and
+     * CdlReadS and unpacks read for CdlReadN, and update_cd_queue_head_entry copies read when command is CdlReadN.
+     * CD_QUEUE_CALLBACK keeps the address of a routine in sector; the parameters then hold the pointer passed to it. */
+    union {
+        u32 sector;
+        CdReadCommand *read;
+    } argument;
     CdCommandParameters parameters;
 } CdQueueEntry;
 extern CdQueueEntry cd_command_records[32];

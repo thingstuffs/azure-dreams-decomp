@@ -6,13 +6,13 @@
 #include "town/person.h"
 
 /* anyone_now_pos_get: store the actor's current position in the script variables. */
-void anyone_now_pos_get(s32 actor_id) {
+void anyone_now_pos_get(s32 person_id) {
     ScriptController *controller = &runtime_script_state;
     ObjectNodeHeader *actor;
     ObjectPosition *position;
 
-    if (actor_id != 0) {
-        actor = object_index_slots[actor_id].object;
+    if (person_id != 0) {
+        actor = object_index_slots[person_id].object;
         if (actor != 0) {
             position = actor->position;
             controller->variables[1] = position->x.w.i;

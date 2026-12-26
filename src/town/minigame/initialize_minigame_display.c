@@ -34,7 +34,7 @@ void initialize_minigame_display(SpritePartTexture *glyphs)
         rect_data->panel.y = 0x14;
         rect_data->panel.width = 0x7C;
         rect_data->panel.height = 0x18;
-        rect_data->panel.flags = 1;
+        rect_data->panel.flags = MENU_LINE_SEMI_TRANS;
         rect_data->panel.color = 0x402020;
     }
 
@@ -45,7 +45,7 @@ void initialize_minigame_display(SpritePartTexture *glyphs)
         register_node(image_obj, build_text_glyph_sprites);
         label->x = 0xF0;
         label->y = 0x20;
-        label->blend_mode = 3;
+        label->blend_mode = BLEND_RATE_ADD_QUARTER;
         image_resource = minigame_reward_total_text;
         label->clut = CLUT_ID(0, 498);
         label->color = COLOR_NEUTRAL;

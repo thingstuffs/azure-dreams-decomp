@@ -14,7 +14,7 @@ s32 card_boot_debounce_card_status_events(void) {
 
     state = card_boot_dispatch_event_callbacks();
     slot = card_boot_has_selected_channel();
-    if (state != 0) {
+    if (state != CARD_STATUS_PENDING) {
         if (card_last_status[slot] == state) {
             card_status_repeats[slot]++;
         } else {
@@ -22,19 +22,19 @@ s32 card_boot_debounce_card_status_events(void) {
         }
         card_last_status[slot] = state;
         switch (state) {
-        case 1:
-        case 2:
+        case CARD_STATUS_READY:
+        case CARD_STATUS_CHANGED:
             card_filtered_status[slot] = state;
             break;
-        case 3:
+        case CARD_STATUS_UNFORMATTED:
             if (card_status_repeats[slot] > 10) {
                 card_filtered_status[slot] = state;
                 card_status_repeats[slot] = 0;
                 card_last_status[slot] = 0;
             }
             break;
-        case 4:
-        case 5:
+        case CARD_STATUS_NO_CARD:
+        case CARD_STATUS_FAILED:
             card_slot_completion_flags[slot] = 0;
             if (card_status_repeats[slot] > 10) {
                 card_filtered_status[slot] = state;

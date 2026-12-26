@@ -1,5 +1,6 @@
 #include "dungeon/item/monster_resource_slots_g00325.h"
 #include "dungeon/item.h"
+#include "shared/monster_ids.h"
 #include "engine/texture.h"
 
 
@@ -10,8 +11,8 @@ s16 has_matching_six_slot_entry(s32 entry_id)
     MonsterResourceSlot *entry = monster_resource_cache_slots;
     s16 index;
 
-    if (match_id == 0x39)
-        match_id = 2;
+    if (match_id == MONSTER_KEWNE_FIRST_VISIT)
+        match_id = MONSTER_KEWNE;
     for (index = 0; index < 6; index++, entry++) {
         if (entry->resource_id != match_id) {
             continue;
@@ -39,7 +40,7 @@ MonsterResourceSlot *find_or_retain_sprite_resource_slot(s32 requested_id, s32 r
     slot_type = requested_type;
     short_id = requested_id;
     short_id = (s16)short_id;
-    if (short_id == 0x38) {
+    if (short_id == MONSTER_BELDO_LARGE) {
         MonsterResourceSlot *table;
         table = monster_resource_cache_slots;
         result = table + 2;
@@ -49,8 +50,8 @@ MonsterResourceSlot *find_or_retain_sprite_resource_slot(s32 requested_id, s32 r
         monster_resource_cache_ids[0] = 0;
         return result;
     }
-    match_id = 0x31;
-    if (short_id == 0x31) {
+    match_id = MONSTER_GHOSH;
+    if (short_id == MONSTER_GHOSH) {
         MonsterResourceSlot *table;
         table = monster_resource_cache_slots;
         result = table + 1;
@@ -59,24 +60,24 @@ MonsterResourceSlot *find_or_retain_sprite_resource_slot(s32 requested_id, s32 r
         monster_resource_cache_ids[0] = 0;
         return result;
     }
-    if (short_id == 0x39)
-        slot_id = 2;
-    if ((s16)slot_type == 3) {
+    if (short_id == MONSTER_KEWNE_FIRST_VISIT)
+        slot_id = MONSTER_KEWNE;
+    if ((s16)slot_type == MONSTER_SLOT_FAMILIAR) {
         entry = monster_resource_cache_slots + 4;
         slot_index = 4;
     } else {
-        if ((s16)slot_type == 2) {
+        if ((s16)slot_type == MONSTER_SLOT_SUMMONED) {
             MonsterResourceSlot *slot_result;
             slot_result = monster_fixed_resource_slot;
             return slot_result;
         }
         entry = monster_resource_cache_slots;
-        if (entry[2].resource_id == 0x38) {
+        if (entry[2].resource_id == MONSTER_BELDO_LARGE) {
             entry += 3;
             slot_index = 3;
         } else {
             slot_index = 0;
-            if (entry[1].resource_id == 0x31) {
+            if (entry[1].resource_id == MONSTER_GHOSH) {
                 entry += 2;
                 slot_index = 2;
             }
@@ -93,14 +94,14 @@ scan:
         s32 type_three;
         u8 entry_value;
         slot_type = saved_type;
-        type_one = 1;
-        type_three = 3;
+        type_one = MONSTER_SLOT_FLOOR;
+        type_three = MONSTER_SLOT_FAMILIAR;
         match_id = slot_id;
         do {
             if (((slot_type != type_one) && (slot_type != type_three)) || (entry->type == slot_type)) {
                 entry_value = entry->resource_id;
                 if ((entry_value == 0) || (entry_value == match_id)) {
-                    if (slot_type == 2) {
+                    if (slot_type == MONSTER_SLOT_SUMMONED) {
                         goto return_type_two;
                     }
                     candidate = entry;
@@ -128,15 +129,15 @@ MonsterResourceSlot *find_monster_entry_by_type_and_id(s16 entry_id, s32 entry_t
     raw_type = entry_type;
     entry_type <<= 16;
     entry_type >>= 16;
-    if (entry_type == 3) {
+    if (entry_type == MONSTER_SLOT_FAMILIAR) {
         entry = monster_type_three_resource_entries;
         entry_index = 4;
-    } else if (entry_type == 2) {
+    } else if (entry_type == MONSTER_SLOT_SUMMONED) {
         return monster_fixed_resource_slot;
-    } else if (monster_resource_cache_slots[2].resource_id == 0x38) {
+    } else if (monster_resource_cache_slots[2].resource_id == MONSTER_BELDO_LARGE) {
         entry = monster_resource_cache_slots + 3;
         entry_index = 3;
-    } else if (monster_resource_cache_slots[1].resource_id == 0x31) {
+    } else if (monster_resource_cache_slots[1].resource_id == MONSTER_GHOSH) {
         entry = monster_resource_cache_slots + 2;
         entry_index = 2;
     } else {
@@ -147,7 +148,7 @@ MonsterResourceSlot *find_monster_entry_by_type_and_id(s16 entry_id, s32 entry_t
     if (entry_index < 6) {
         entry_type = raw_type;
         do {
-            if ((entry_type == 1 || entry_type == 3) && entry->type != entry_type) {
+            if ((entry_type == MONSTER_SLOT_FLOOR || entry_type == MONSTER_SLOT_FAMILIAR) && entry->type != entry_type) {
                 return 0;
             }
             if (entry->resource_id == entry_id) {
@@ -167,18 +168,18 @@ void decrement_monster_entry_count(s16 requested_id, s16 requested_type) {
     s16 match_id = requested_id;
     MonsterResourceSlot *entry = monster_resource_cache_slots;
 
-    if (requested_id == 0x39) {
-        match_id = 2;
+    if (requested_id == MONSTER_KEWNE_FIRST_VISIT) {
+        match_id = MONSTER_KEWNE;
     }
 
-    if (requested_type == 1 || requested_type == 3) {
+    if (requested_type == MONSTER_SLOT_FLOOR || requested_type == MONSTER_SLOT_FAMILIAR) {
         for (slot = 0; slot < 6; slot++, entry++) {
             u8 entry_type = entry->type;
             s16 entry_id;
 
             if (entry_type == requested_type && (entry_id = entry->resource_id, entry_id == match_id)) {
                 if ((s8)entry->count > 0) {
-                    if (entry_type != 1) {
+                    if (entry_type != MONSTER_SLOT_FLOOR) {
                         if ((s8)--entry->count <= 0) {
                             entry->resource_id = 0;
                             entry->count = 0;

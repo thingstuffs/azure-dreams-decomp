@@ -8,7 +8,7 @@
 #include "town/player/state.h"
 
 /* Advance the town scene: clear flag 0x943 when it is set and the step check passes, otherwise hand back to the scene callback. */
-s32 advance_town_scene_flag_step(TownObjectSet *kind, s32 entry_index) {
+s32 advance_town_scene_flag_step(SceneObjectSet *kind, s32 entry_index) {
     set_script_flag_sbs32_pad34();
     init_okami_give_cape_state();
 
@@ -20,6 +20,6 @@ s32 advance_town_scene_flag_step(TownObjectSet *kind, s32 entry_index) {
         }
     }
 
-    town_scene_root->services->callback_2F8(0xE, 0x200);
+    town_scene_root->services->town_seq_reserve(0xE, 0x200);
     return 0;
 }

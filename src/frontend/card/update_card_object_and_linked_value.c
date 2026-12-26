@@ -7,10 +7,10 @@
 
 /* Updates the object, and refreshes its value once the task it started is done. */
 void update_card_object_and_linked_value(CardDevLinkedValue *body, s32 first_value, s32 second_value) {
-    CardDevAllocatedObject *object = (CardDevAllocatedObject *)NODE_HEADER(body);
+    ObjectNodeHeader *node = NODE_HEADER(body);
 
-    func_80047938(&object->body, first_value, second_value);
-    if (object->node.flags & NODE_TASK_DONE) {
-        refresh_object_value(object);
+    func_80047938(body, first_value, second_value);
+    if (node->flags & NODE_TASK_DONE) {
+        refresh_object_value(node);
     }
 }

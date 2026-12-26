@@ -6,5 +6,5 @@
 /* Call the scene object's 0x238 method with (0x11, 0x200). */
 void call_scene_service_pair_a(void)
 {
-    town_scene_root->services->callback_238(0x11, 0x200);
+    town_scene_root->services->tw_sd_sq_ld_call(0x11, 0x200);
 }

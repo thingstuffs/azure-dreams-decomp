@@ -10,7 +10,7 @@ void *init_paired_packet_records(ColorCommand *line, const RECT *rect)
     void *records_end;
 
     line->color = 0x586868;
-    line->code = 0x48;
+    line->code = GPU_LINE_F3;
     line->x = rect->x;
     line->y = rect->y;
     line->width = rect->w;
@@ -19,13 +19,13 @@ void *init_paired_packet_records(ColorCommand *line, const RECT *rect)
     line++;
 
     line->color = 0x98B8B8;
-    line->code = 0x48;
+    line->code = GPU_LINE_F3;
     line->x = rect->x;
     line->y = rect->y;
     line->width = rect->w;
 
     last_byte = rect->h;
-    line->flags = 3;
+    line->flags = DISPLAY_MIRROR_X | DISPLAY_MIRROR_Y;
     records_end = line + 1;
     line->height = last_byte;
     return records_end;

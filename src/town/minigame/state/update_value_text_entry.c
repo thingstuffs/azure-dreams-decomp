@@ -14,7 +14,7 @@ void update_value_text_entry(TextGlyphBody *text_entry) {
     if (text_entry->state == 0) {
         format_decimal_field_space_padded(*text_entry->value, strlen(text_entry->text),
             text_entry->text);
-        if (text_config->flags & 8) {
+        if (text_config->flags & TAKO_GAME_OVER) {
             NODE_MARK_REMOVE(text_entry);
         }
     }

@@ -18,7 +18,7 @@
 #include "dungeon/effect/shade.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/dungeon_height_query.h"
-void (*const dungeon_ovl_188898c_entry)(LinkedPathEffectBody *input_ctrl, ObjectPosition *input_motion, SpriteFrameState *render_data) = move_linked_effect_along_path;
+void (*const dungeon_ovl_188898c_entry)(LinkedPathEffectBody *input_ctrl, ObjectPosition *input_motion, SpriteFrameState *render_data) = update_noapoison_spell;
 
 /* Attempts a status effect on compatible, eligible actors within two tiles of the supplied center. */
 void apply_status_to_nearby_actors(s32 x, s32 y, ActorRecord *caster, s32 flags) {
@@ -80,7 +80,7 @@ void create_randomized_grayscale_effect(LinkedPathEffectBody *owner, ObjectPosit
         body->owner = owner;
         render_state->color.c.r = render_state->color.c.g = render_state->color.c.b = intensity;
         select_record_entry_and_value(render_state, &rising_sprite_entries, 0);
-        render_state->scale_x = render_state->scale_y = 0x1800;
+        render_state->scale_x = render_state->scale_y = ONE * 3 / 2;
         render_state->clut = CLUT_ID(176, 504);
         render_state->tpage_abr |= BLEND_ADD_QUARTER;
         render_state->flags = render_state->flags | (SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT);
@@ -107,7 +107,7 @@ void animate_spiral_grayscale_effect(CoordinateSpriteObjectBody *effect, ObjectP
     effect->owner->active++;
     effect->phase_ticks++;
     switch (effect->phase) {
-    case 0:
+    case SPIRAL_TRAIL_RISE:
         position->z.w.i -= 4;
         create_randomized_grayscale_effect(effect->owner, position, effect->brightness);
         if (effect->phase_ticks < 8) {
@@ -115,7 +115,7 @@ void animate_spiral_grayscale_effect(CoordinateSpriteObjectBody *effect, ObjectP
         }
         effect->phase_ticks = 0; effect->phase++;
         return;
-    case 1:
+    case SPIRAL_TRAIL_WIDEN:
         grow_point = 0;
         grow_angle_fixed = grow_point;
         effect->radius += 6;
@@ -144,7 +144,7 @@ void animate_spiral_grayscale_effect(CoordinateSpriteObjectBody *effect, ObjectP
         }
         effect->phase_ticks = 0; effect->phase++;
         return;
-    case 2:
+    case SPIRAL_TRAIL_DARKEN:
         grow_point = 0;
         fade_angle_fixed = grow_point;
         effect->radius += 6;
@@ -172,7 +172,7 @@ void animate_spiral_grayscale_effect(CoordinateSpriteObjectBody *effect, ObjectP
         }
         effect->phase_ticks = 0; effect->phase++;
         return;
-    case 3:
+    case SPIRAL_TRAIL_END:
 
         effect->owner->ready = 1;
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
@@ -180,7 +180,7 @@ void animate_spiral_grayscale_effect(CoordinateSpriteObjectBody *effect, ObjectP
         global_flags->flags |= OBJECT_REMOVE_PENDING;
         return;
     default:
-        effect->phase = 3;
+        effect->phase = SPIRAL_TRAIL_END;
     }
 }
 
@@ -199,7 +199,7 @@ void create_coordinate_sprite_object(LinkedPathEffectBody *owner, ObjectPosition
     if (object != 0) {
         object->update_callback = animate_spiral_grayscale_effect;
         state = NODE_BODY(object);
-        state->phase = 0;
+        state->phase = SPIRAL_TRAIL_RISE;
         state->phase_ticks = 0;
         owner_value = owner->spell.variant;
         state->radius = 0;
@@ -253,7 +253,7 @@ void create_shrinking_brightening_gray_sprite(LinkedPathEffectBody *owner, Objec
         body->owner = owner;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         select_record_entry_and_value(sprite, shrinking_gray_sprite_animation_list, 0);
-        sprite->scale_x = sprite->scale_y = 0x4000;
+        sprite->scale_x = sprite->scale_y = ONE * 4;
         sprite->clut = CLUT_ID(176, 504);
         sprite->tpage_abr |= BLEND_ADD_QUARTER;
         sprite->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;
@@ -309,8 +309,8 @@ s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFram
     packet = render_ctx->packetCursor;
     render_ctx->packetCursor = packet + 1;
 
-    setlen(packet, 4);
-    packet->code = 0x50;
+    setlen(packet, GPU_LINE_G2_LENGTH);
+    packet->code = GPU_LINE_G2;
 
     scratch->vertices[0].vx = line_data->saved.x.w.i;
     scratch->vertices[0].vy = line_data->saved.y.w.i;
@@ -448,7 +448,7 @@ s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFram
     packet->y1 = scratch->screen[1].parts.y;
 
     scratch->ot_index = (scratch->start_depth + scratch->end_depth) / 2;
-    if (scratch->ot_index < 0x1E0) {
+    if (scratch->ot_index < GPU_ORDER_DEPTH_COUNT) {
 
         addPrim(&scratch->ordering_table[scratch->ot_index], packet);
     }
@@ -467,7 +467,7 @@ enum LinkedPathSpellPhase {
 };
 
 /* Moves a line effect to a linked actor or forward tile, runs two arrival effects, and applies a nearby status effect. */
-void move_linked_effect_along_path(LinkedPathEffectBody *input_ctrl, ObjectPosition *input_motion, SpriteFrameState *sprite)
+void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *input_motion, SpriteFrameState *sprite)
 {
     ActorRecord *root;
     ObjectNodeHeader *root_prefix;
@@ -523,7 +523,7 @@ void move_linked_effect_along_path(LinkedPathEffectBody *input_ctrl, ObjectPosit
         } else {
             input_motion->z.w.i = source_z - 64;
         }
-        if (!(*input_ctrl->spell.context & 0x80)) {
+        if (!(*input_ctrl->spell.context & ACTION_SPELL_RELEASED)) {
             break;
         }
 

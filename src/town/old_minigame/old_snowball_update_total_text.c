@@ -5,6 +5,7 @@
 #include "town/data.h"
 #include "town/devkit/old_minigame_imports.h"
 #include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
 
 
 /* Waits for a delay, passes the eight-entry sum to format_decimal_field_space_padded_80058588, and handles a linked cleanup flag. */
@@ -35,7 +36,7 @@ void old_snowball_update_total_text(TextGlyphBody *text) {
         next_state = text->state;
         flags = text->flags;
         next_state += 1;
-        flags &= 0xFFFD;
+        flags &= ~TEXT_HIDDEN;
         text->flags = flags;
         text->state = next_state;
         return;
@@ -44,7 +45,7 @@ void old_snowball_update_total_text(TextGlyphBody *text) {
         if (sequence->flags & TOWN_COLLECTION_FINISHED) {
             u16 *node_flags = &NODE_HEADER(text)->flags;
             *node_flags |= NODE_REMOVE;
-            scene_object_flags |= 0x8000;
+            scene_object_flags |= OBJECT_REMOVE_PENDING;
         }
         return;
     default:

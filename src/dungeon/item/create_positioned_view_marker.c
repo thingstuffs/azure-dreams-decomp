@@ -4,6 +4,7 @@
 #include "sdk/libgpu_packets.h"
 #include "sdk/libgpu_types.h"
 #include "common.h"
+#include "shared/scratchpad.h"
 #include "shared/dungeon_floor.h"
 #include "shared/entity.h"
 #include "shared/gpu_packets.h"
@@ -60,6 +61,7 @@
 #include "dungeon/level/movement_limits.h"
 #include "engine/cd_commands.h"
 #include "shared/action_log_codes.h"
+#include "shared/disc_layout.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/level/tile.h"
 #include "dungeon/level/terrain_surface_height_api.h"
@@ -156,7 +158,7 @@ void update_view_marker_rotation(SlotViewMarkerBody *body, ObjectPosition *posit
         break;
     case 4:
         if (body->slot == 0) {
-            sound_set_cd_cue_parameters(0, cd_cue_base, 0x0600065E, 0x030008B6);
+            sound_set_cd_cue_parameters(0, cd_cue_base, TOWER_SOUND_DOOR_FROM, TOWER_SOUND_DOOR_TO);
             Control_CD(CdlSeekL, read_stream_cue_start_offset(), 0);
         }
         body->turn_steps = 0x60;
@@ -224,7 +226,7 @@ void create_slot_positioned_effect(s32 x, s32 y, s32 slot) {
         body = NODE_BODY(object);
         position->z.w.i = height;
         body->base_z = height;
-        body->unk_08 = slot;
+        body->slot_copy = slot;
         if (slot != 0) {
             mesh->rotation[2] = body->rest_angle = 0x800;
         }
@@ -310,7 +312,7 @@ void start_view_marker_transition(void) {
         transition->transition_parameter = 0x38;
         status = GAME_STATE;
         if (!(status->log.head.flags & LOG_PLAYBACK)) {
-            __builtin_memcpy(status->log_data, view_marker_transition_log_script, 10);
+            __builtin_memcpy(status->log.entries, view_marker_transition_log_script, 10);
             status->log.head.cursor = 0;
             status->log.head.repeat = 0;
             status->log.head.length = 4;
@@ -369,7 +371,7 @@ void lift_scripted_map_boundary(void *owner) {
     }
 
     clear_player_linked_action_flags();
-    __builtin_memcpy(GAME_STATE->log_data, map_boundary_lift_timed_sequence, sizeof(map_boundary_lift_timed_sequence));
+    __builtin_memcpy(GAME_STATE->log.entries, map_boundary_lift_timed_sequence, sizeof(map_boundary_lift_timed_sequence));
     game = GAME_STATE;
     game->log.head.cursor = mode - 1;
     game->log.head.repeat = 0;
@@ -814,7 +816,7 @@ void create_owner_attached_color_effect(ActorRecord *owner) {
         child_data->owner = owner;
         child_data->owner_facing = owner->facing;
         child_data->ticks_left = 0x30;
-        texture_rect.words[1] = 0x200020;
+        texture_rect.words[1] = RECT_WORD(0x20, 0x20);
         texture_rect.words[0] = rect_origin;
         draw_textured_ellipse(owner_attached_color_effect_ellipse_parameters, rect_ptr, 1, 0);
     }
@@ -1046,7 +1048,7 @@ void emit_scattered_animated_particles(TerrainParticleEmitterBody *emitter) {
             particle->position->z.w.i = emitter->height - (rand() & 7);
             particle->position->velocity_x.v = ((rand() & 0xFF) - 0x7F) << 0xA;
             particle->position->velocity_y.v = ((rand() & 0xFF) - 0x7F) << 0xA;
-            sprite->scale_x = sprite->scale_y = 0xC00;
+            sprite->scale_x = sprite->scale_y = ONE * 3 / 4;
             sprite->tpage_abr = BLEND_ADD_QUARTER;
             sprite->frame_entry = &scattered_particle_sprite_source;
             sprite->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -1059,15 +1061,6 @@ void emit_scattered_animated_particles(TerrainParticleEmitterBody *emitter) {
     }
 }
 
-
-/* Scratchpad work of the flame drawer: the corners, their colors and the projected points. */
-typedef struct ParticleFlameScratch {
-    SVECTOR corners[4];
-    u8 pad_20[0x20];
-    SpriteColor colors[4];
-    u8 pad_50[0x30];
-    s32 screen[4];
-} ParticleFlameScratch;
 
 /* Builds and queues textured and shaded quads for an effect and advances to the next object. */
 s32 render_particle_effect_object(TerrainParticleEmitterBody *body, s32 caller_a1, SpriteFrameState *unused_sprite) {

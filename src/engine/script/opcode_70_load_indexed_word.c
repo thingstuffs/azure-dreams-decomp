@@ -11,23 +11,20 @@ void script_load_table_word_b(MessageWindow *window) {
     u8 *cursor;
     u8 *address_bytes;
     u8 dst_index;
-    u8 src_index;
     u32 src_offset;
     u32 base_address;
     u8 *table;
 
     cursor = window->cursor;
-    dst_index = cursor[0];
-    cursor = cursor + 1;
+    dst_index = *cursor++;
     window->cursor = cursor;
-    src_index = cursor[0];
+    src_offset = cursor[0] << 2;
     address_bytes = cursor + 1;
     window->cursor = address_bytes;
-    src_offset = src_index << 2;
 
-    base_address = cursor[1] + (address_bytes[1] << 8)
-    + (address_bytes[2] << 16) + ((u32)address_bytes[3] << 24);
-    window->cursor = cursor + 5;
+    base_address = address_bytes[0] + (address_bytes[1] << 8)
+        + (address_bytes[2] << 16) + ((u32)address_bytes[3] << 24);
+    window->cursor = address_bytes + 4;
     controller = window->controller;
 
     table = script_address_from_word(base_address);

@@ -6,11 +6,11 @@
 #include "shared/entity.h"
 #include "town/player/state.h"
 
-/* Adjust the inner X edges of the third and fourth blocking rectangles outside mode 12. */
+/* Adjust the inner X edges of the third and fourth blocking rectangles outside SCENE_PLACE. */
 void update_state_limits(ObjectPosition *position) {
     s32 input_value;
 
-    if (map_runtime_state.scene_selector == 12) {
+    if (map_runtime_state.scene_selector == SCENE_PLACE) {
         return;
     }
 

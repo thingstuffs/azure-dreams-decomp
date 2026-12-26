@@ -7,8 +7,7 @@
 
 /* Select one of the eight bytes using the actor's low property bits. */
 s32 lookup_masked_byte_table(ActorRecord *actor) {
-    u8 lookup_table[8];
+    u8 lookup_table[8] = { 0, 1, 3, 3, 2, 2, 2, 2 };
 
-    __builtin_memcpy(lookup_table, texture_masked_byte_values, sizeof(lookup_table));
     return lookup_table[actor->flags14 & ACTOR_ELEMENT_MASK];
 }

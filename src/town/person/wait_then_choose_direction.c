@@ -7,7 +7,7 @@
 #include "town/person/object.h"
 
 /* Count down after an unhandled entity update and choose a direction when the timer expires. */
-void wait_then_choose_direction(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, s32 update_arg) {
+void wait_then_choose_direction(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite) {
     if (select_object_setup_path(entity, motion, sprite) == 0) {
         entity->timer--;
         if (entity->timer <= 0) {

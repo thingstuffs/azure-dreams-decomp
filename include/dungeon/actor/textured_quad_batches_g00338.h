@@ -26,10 +26,15 @@ typedef struct QuadBatchScratch {
     u8 pad_98[0x20];
     SpriteScratchScreenPoint screen_origin;
     u8 pad_BC[0x4];
-    u32 unk_C0; /* Callback depth, then the resolved bucket's address. */
+    /* UNION: the batch callback stores the depth in the word; transform_linked_quad_batches turns it into the address
+     * of the ordering table entry of that depth, and the packet routines take it as that pointer. */
+    union {
+        u32 word;
+        u32 *bucket;
+    } order;
     u8 pad_C4[0xC];
     MATRIX transform;
-    SpriteScratchScreenPoint projected_vertices[4];
+    SpriteLinkedCorner projected_vertices[4]; /* RotTransPers4 outputs */
     SVECTOR rotation;
 } QuadBatchScratch;
 
@@ -52,6 +57,6 @@ struct POLY_FT4;
 #include "dungeon/actor.h"
 #include "sdk/libgpu_packets.h"
 void *submit_textured_quad(u32 *ordering_bucket, SpriteFrameState *sprite,
-                           SpritePartTexture **texture_cursor, struct POLY_FT4 *packet);
+                           struct DisplayCommand **command_cursor, struct POLY_FT4 *packet);
 
 #endif

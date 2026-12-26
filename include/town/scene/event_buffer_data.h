@@ -7,8 +7,10 @@
 extern u8 scene_event_buffer[];
 extern u8 scene_event_data[];
 
-extern u8 mia_scene_exit_map_change_input[];
+struct InputRecord;
+extern struct InputRecord mia_scene_exit_map_change_input;
 extern char mia_scene_dev_asset_path[];
-extern u8 D_80016A90[];
-extern u8 D_80016AF0[];
+/* The two entry routines of the scene image that follows this one on the disc. */
+void D_80016A90(void);
+void D_80016AF0(void);
 #endif

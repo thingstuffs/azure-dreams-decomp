@@ -8,7 +8,7 @@
 #include "shared/object_node.h"
 
 /* Selects a result for the object, using its status to choose an override. */
-void *select_status_override_result(TownObjectSet *set, s32 unused, s32 mode)
+void *select_status_override_result(SceneObjectSet *set, s32 unused, s32 mode)
 {
     void *base;
     void *result;

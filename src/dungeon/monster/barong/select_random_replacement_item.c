@@ -18,7 +18,7 @@ s32 select_random_replacement_item(DungeonItemEntry *selection, ActorRecord *act
 
     accepted = 0;
     retries_left = 15;
-    original_class = item_category_groups[selection->kind].records.full[selection->subtype].flags & 0x3000;
+    original_class = item_category_groups[selection->kind].records.full[selection->subtype].flags & ITEM_RARITY_MASK;
 
     for (; retries_left >= 0; retries_left--) {
         category_index = random_dungeon_range_16(1, 19);
@@ -29,7 +29,7 @@ s32 select_random_replacement_item(DungeonItemEntry *selection, ActorRecord *act
         }
 
         item_index = random_dungeon_range_16(1, (u16)(candidate_category->count - 1));
-        if (candidate_category->records.full[item_index].flags & 0x10) {
+        if (candidate_category->records.full[item_index].flags & ITEM_NEVER_RANDOM) {
             continue;
         }
 
@@ -41,14 +41,14 @@ s32 select_random_replacement_item(DungeonItemEntry *selection, ActorRecord *act
          */
         if (retries_left >= 12) {
             ItemRecord *records = item_category_groups[selection->kind].records.full;
-            class_check = records[selection->subtype].flags & 0x3000;
+            class_check = records[selection->subtype].flags & ITEM_RARITY_MASK;
             if (original_class == class_check) {
                 accepted = 1;
             }
             class_check = accepted;
         } else {
             ItemRecord *records = item_category_groups[selection->kind].records.full;
-            class_check = records[selection->subtype].flags & 0x3000;
+            class_check = records[selection->subtype].flags & ITEM_RARITY_MASK;
             if (original_class >= class_check) {
                 accepted = 1;
             }

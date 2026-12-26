@@ -58,6 +58,6 @@ void create_scripted_ghosh_actor(s32 unused_0, s32 unused_1, s32 unused_2, s32 u
         sprite_flags = sprite->flags;
         ghosh_scripted_actor = object;
         sprite->flags = sprite_flags | SPRITE_HIDDEN;
-        retain_spawn_resource(0x18, 1);
+        retain_spawn_resource(MONSTER_U_BOAT, 1);
     }
 }

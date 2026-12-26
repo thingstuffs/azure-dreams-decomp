@@ -21,42 +21,42 @@ s32 poll_selected_card_slot(void) {
     u32 state;
 
     state = card_ui_operation_state;
-    status = 0;
-    if (state != 0) {
+    status = CARD_STATUS_PENDING;
+    if (state != CARD_OPERATION_NONE) {
         switch (state) {
-        case 1:
+        case CARD_OPERATION_INFO:
             slot_flag = &dev_card_channel_completion_flags[0];
             if (card_selected_channel != 0) {
                 slot_flag = &dev_card_channel_completion_flags[1];
             }
             if (*slot_flag != 0) {
-                card_ui_operation_state = 0;
-                status = 1;
+                card_ui_operation_state = CARD_OPERATION_NONE;
+                status = CARD_STATUS_READY;
             } else if (((_card_status_80408644(0) & 1) != 0) ||
                        ((_card_status_80408644(1) & 1) != 0)) {
                 card_dev_drain_hw_events();
                 while (_card_load_80408674(card_selected_channel) == 0) {
                 }
-                card_ui_event_mode = 0;
-                card_ui_operation_state = 3;
+                card_ui_event_mode = CARD_EVENTS_SOFTWARE;
+                card_ui_operation_state = CARD_OPERATION_LOAD;
             }
             return status;
-        case 2:
+        case CARD_OPERATION_CLEAR:
             break;
-        case 3:
+        case CARD_OPERATION_LOAD:
             selected_slot = card_selected_channel;
             completion_flag = dev_card_channel_completion_flags;
             if (selected_slot != 0) {
                 completion_flag++;
-                status = 2;
+                status = CARD_STATUS_CHANGED;
             } else {
-                status = 2;
+                status = CARD_STATUS_CHANGED;
             }
             *completion_flag = 1;
-            card_ui_operation_state = 0;
+            card_ui_operation_state = CARD_OPERATION_NONE;
             break;
         default:
-            status = 5;
+            status = CARD_STATUS_FAILED;
             break;
         }
     }

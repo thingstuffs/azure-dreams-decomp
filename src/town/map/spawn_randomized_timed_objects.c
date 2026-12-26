@@ -1,3 +1,4 @@
+#include "script_symbols.h"
 #include "engine/node/allocation.h"
 #include "common.h"
 #include "engine/node/registration.h"
@@ -9,6 +10,7 @@
 #include "engine/runtime.h"
 #include "sdk/libc.h"
 #include "town/map.h"
+#include "script_symbols.h"
 
 
 
@@ -63,7 +65,7 @@ void spawn_randomized_timed_objects(TownMapSpawnState *spawner)
     }
     switch (spawner->state) {
     case 0:
-        if (test_resident_bit(0xA1) == 0) {
+        if (test_resident_bit(F_tw_rain_del) == 0) {
             return;
         }
         spawner->state++;

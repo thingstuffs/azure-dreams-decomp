@@ -10,7 +10,7 @@ s16 set_audio_bank(s16 value)
 {
     SpuReverbAttr attributes;
 
-    attributes.mask = 1;
+    attributes.mask = SPU_REV_MODE;
     attributes.mode = value;
     if (SpuSetReverbModeParam(&attributes) != 0) {
         return -1;

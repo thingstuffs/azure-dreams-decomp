@@ -35,8 +35,8 @@ void begin_familiar_deployment_change(ActorRecord *actor, ObjectPosition *unused
     actor->target_tile_y = variant;
 
 
-    if (selected_item_record_alias.item != NULL) {
-        lookup_result = get_item_slot_number(selected_item_record_alias.item);
+    if (selected_item_record_alias.subject.item != NULL) {
+        lookup_result = get_item_slot_number(selected_item_record_alias.subject.item);
         action_obj = actor;
         action_kind = LOG_ACTION_FAMILIAR_CALL;
         field_value = actor->action_param;

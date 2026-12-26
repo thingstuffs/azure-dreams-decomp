@@ -1,3 +1,4 @@
+#include "script_symbols.h"
 #include "common.h"
 #include "shared/game_state.h"
 #include "shared/tile_object.h"
@@ -16,6 +17,8 @@
 #include "town/player/object.h"
 #include "town/data.h"
 #include "shared/pad_state.h"
+#include "script_symbols.h"
+#include "shared/disc_layout.h"
 
 /* Advances a three-object shuffle sequence and handles its effects and completion. */
 void update_tako_minigame(TakoMinigameState *minigame)
@@ -39,12 +42,12 @@ void update_tako_minigame(TakoMinigameState *minigame)
     default:
         break;
 
-    case 0:
+    case TAKO_GAME_BEGIN:
         load_default_object_palette(5);
         initialize_global_player_object();
-        minigame->state = 1;
+        minigame->state = TAKO_GAME_WAIT_TARGETS;
         /* Fall through to the camera phase. */
-    case 1:
+    case TAKO_GAME_WAIT_TARGETS:
         {
             TakoChildNode *first_object;
             u16 round_delay;
@@ -52,26 +55,26 @@ void update_tako_minigame(TakoMinigameState *minigame)
             scene_data->view.view_offset.parts.vx +=
                 (-0x80 - scene_data->view.view_offset.parts.vx) >> 1;
             first_object = minigame->objects[0];
-            if (first_object->body.state != 1) {
+            if (first_object->body.state != TAKO_TARGET_READY) {
                 break;
             }
             scene_data->view.view_offset.parts.vx = -0x80;
             minigame->counter = 0;
             round_delay = tako_target_timing_table[minigame->table_y][minigame->table_x].delay;
-            minigame->state = 2;
+            minigame->state = TAKO_GAME_ROUNDS;
             minigame->timer = round_delay;
             break;
         }
 
-    case 2:
+    case TAKO_GAME_ROUNDS:
         scene_object_payload_alias.facing = ANGLE_QUARTER_TURN;
         flags = minigame->flags;
 
-        if (flags & 1) {
-            minigame->flags = flags & ~1;
+        if (flags & TAKO_GAME_THROW) {
+            minigame->flags = flags & ~TAKO_GAME_THROW;
             minigame->table_x++;
             if (minigame->table_x >= 10) {
-                minigame->state = 3;
+                minigame->state = TAKO_GAME_END;
                 minigame->timer = 30;
                 return;
             }
@@ -83,7 +86,7 @@ void update_tako_minigame(TakoMinigameState *minigame)
         if (minigame->timer > 0) {
             break;
         }
-        minigame->flags |= 1;
+        minigame->flags |= TAKO_GAME_THROW;
         do {
             TakoChildNode **object_slot;
 
@@ -99,8 +102,8 @@ void update_tako_minigame(TakoMinigameState *minigame)
                  minigame->objects[2]->body.column_index == minigame->objects[0]->body.column_index);
         break;
 
-    case 3:
-        if (minigame->flags & 4) {
+    case TAKO_GAME_END:
+        if (minigame->flags & TAKO_GAME_SHOT_ALIVE) {
             break;
         }
         minigame->timer--;
@@ -123,10 +126,10 @@ void update_tako_minigame(TakoMinigameState *minigame)
         initialize_player_object_data();
         initialize_global_player_object();
         minigame->timer = 25;
-        minigame->state = 4;
+        minigame->state = TAKO_GAME_FADE;
         break;
 
-    case 4:
+    case TAKO_GAME_FADE:
         if (minigame->timer < 15) {
             scene_data->view.view_offset.parts.vx >>= 1;
         }
@@ -145,18 +148,18 @@ void update_tako_minigame(TakoMinigameState *minigame)
                               0);
             }
         }
-        if (minigame->flags & 2) {
+        if (minigame->flags & TAKO_GAME_TARGET_ALIVE) {
             break;
         }
         if (minigame->timer > 0) {
             break;
         }
         scene_data->view.view_offset.parts.vx = 0;
-        minigame->state = 5;
-        minigame->flags |= 8;
+        minigame->state = TAKO_GAME_RESULT;
+        minigame->flags |= TAKO_GAME_OVER;
         break;
 
-    case 5:
+    case TAKO_GAME_RESULT:
         {
             s16 progress;
 
@@ -165,14 +168,14 @@ void update_tako_minigame(TakoMinigameState *minigame)
             progress = GAME_STATE->tako_best_score;
             GAME_STATE->tako_best_score = progress;
             if (progress < minigame->threshold) {
-                sound_set_cd_cue_parameters(0, 0x2C3D, 0x01000001, 0x01000271);
+                sound_set_cd_cue_parameters(0, DISC_TOWN_SOUND, TOWN_SOUND_RECORD_FROM, TOWN_SOUND_RECORD_TO);
                 SD_Call(AUDIO_PLAY_CD_CUE);
                 GAME_STATE->tako_best_score = minigame->threshold;
-                set_resident_bit(0xAE4);
+                set_resident_bit(F_sbs42_pad12); /* a new best score */
             } else {
-                sound_set_cd_cue_parameters(0, 0x2C3D, 0, 0x01000290);
+                sound_set_cd_cue_parameters(0, DISC_TOWN_SOUND, TOWN_SOUND_NO_RECORD_FROM, TOWN_SOUND_NO_RECORD_TO);
                 SD_Call(AUDIO_PLAY_CD_CUE);
-                clear_resident_bit(0xAE4);
+                clear_resident_bit(F_sbs42_pad12);
             }
             clear_alternate_texture_regions(2);
             reference_tile_object.color.word = COLOR_NEUTRAL;
@@ -181,5 +184,5 @@ void update_tako_minigame(TakoMinigameState *minigame)
         }
 
     }
-    minigame->flags &= ~6;
+    minigame->flags &= ~(TAKO_GAME_TARGET_ALIVE | TAKO_GAME_SHOT_ALIVE);
 }

@@ -8,9 +8,9 @@
 
 /* Save the selected choice in the linked message window, install state 0x11 and its handler, and set flag 0x80. */
 void confirm_list_menu_choice(WindowOverlayBody *overlay, ObjectPosition *position, SpriteFrameState *sprite) {
-    overlay->message->choice_selection = overlay->cursor_state[WINDOW_CHOICE_CURSOR];
+    overlay->message->choice_selection = overlay->head.child_state[WINDOW_CHOICE_CURSOR];
     overlay->countdown = 0x11;
     overlay->handler = &wait_menu_confirm_countdown;
-    overlay->cursor_state[WINDOW_CHOICE_CURSOR] |= 0x80;
+    overlay->head.child_state[WINDOW_CHOICE_CURSOR] |= WINDOW_CURSOR_CONFIRMED;
     SD_Call(AUDIO_MENU_CONFIRM);
 }

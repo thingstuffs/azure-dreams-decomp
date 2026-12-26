@@ -3,7 +3,7 @@
 
 /* Species IDs: monster_species_table[0], 20-byte records, name at +4.
  * Names come from the resident game text (see monster_get_species_name_text).
- * Zero and later duplicate/special IDs are deliberately left unnamed.
+ * Zero is no species. The last two are forms of a species that has its own number.
  * Independent domains: 64 species-name records, 58 initial-stat records at
  * species_base_stats/initialStatsTable, and 57 eight-byte growth records.
  * These counts are not interchangeable bounds on MonsterId. */
@@ -63,6 +63,8 @@ enum MonsterId {
     MONSTER_WALL_OF_STORM = 0x35,
     MONSTER_ROCK = 0x36,
     MONSTER_BELDO = 0x37,
+    MONSTER_BELDO_LARGE = 0x38, /* the last boss in the forms of create_multi_form_actor */
+    MONSTER_KEWNE_FIRST_VISIT = 0x39, /* Kewne as the guide of the first visit to the tower; has the names and sprites of MONSTER_KEWNE, whose familiar takes this number for the visit */
 };
 
 #endif

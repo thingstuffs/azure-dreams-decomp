@@ -4,6 +4,6 @@
 #include "town/scene.h"
 
 /* Dispatch an object's indexed entry to the shared handler. */
-void forward_scene_entry_index_b(TownObjectSet *set, s32 entry_index) {
-    process_checked_entry(set, entry_index);
+s32 forward_scene_entry_index_b(SceneObjectSet *set, s32 entry_index) {
+    return process_checked_entry(set, entry_index);
 }

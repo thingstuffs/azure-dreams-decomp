@@ -95,7 +95,7 @@ void update_item_action_animation_and_effects(ActorRecord *body, ObjectPosition 
                 actor->target_tile_x = item_id->tile_x;
                 actor->target_tile_y = item_id->tile_y;
             } else {
-                if (item_action_definitions[*item_slot].kind == SPELL_AIM_TARGET) {
+                if (spell_definitions[*item_slot].kind == SPELL_AIM_TARGET) {
                     target = actor->target;
                     if (target != 0) {
                         item_id = NODE_HEADER(target)->sprite;

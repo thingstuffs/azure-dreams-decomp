@@ -19,7 +19,19 @@
 #include "shared/audio_commands.h"
 #include "shared/direction.h"
 
-void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, SpriteFrameState *sprite) {
+/* SpellEffectHeader.phase of update_orbit_ring_spell. */
+enum OrbitRingPhase {
+    ORBIT_RING_BEGIN = 0,
+    ORBIT_RING_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim */
+    ORBIT_RING_FLY = 2, /* to the target, then create the ring and the ten sprites */
+    ORBIT_RING_GROW = 3, /* the ring grows and brightens for 32 ticks */
+    ORBIT_RING_HOLD = 4, /* 32 ticks */
+    ORBIT_RING_SHRINK = 5, /* 32 ticks, then raise a value of the target */
+    ORBIT_RING_WAIT_PARTS = 6, /* wait until no part is left, then remove */
+    ORBIT_RING_FLY_ASTRAY = 7, /* without a target, fly ahead */
+};
+
+void update_deaheal_spell(OrbitRingSpell *spell, ObjectPosition *motion, SpriteFrameState *sprite) {
     ActorRecord *caster = spell->effect.caster;
     ObjectPosition destination;
     SVECTOR delta;
@@ -37,7 +49,7 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
     spell->spin = (spell->spin + 64) % 4096;
     spell->orbit = (spell->orbit + 128) % 4096;
     switch (spell->effect.phase) {
-    case 0:
+    case ORBIT_RING_BEGIN:
         spell->timer = 0;
         spell->effect.phase++;
         spell->direction = FACING_DIRECTION(caster->facing);
@@ -47,7 +59,7 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
         }
         sprite->color.word = COLOR_NEUTRAL;
         /* fall through */
-    case 1:
+    case ORBIT_RING_AT_CASTER:
         caster_node = NODE_HEADER(caster);
         if (!resolve_record_orientation_or_fallback(caster_node->sprite->source, caster_node->sprite, &delta, 0) &&
             !(caster_node->sprite->flags & SPRITE_OFFSCREEN)) {
@@ -65,7 +77,7 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
         } else {
             motion->z.w.i -= 64;
         }
-        if (!(*spell->effect.context & 0x80)) {
+        if (!(*spell->effect.context & ACTION_SPELL_RELEASED)) {
             break;
         }
         if (caster->target) {
@@ -135,12 +147,12 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
             motion->velocity_x.v = (target_position->x.v - motion->x.v) / spell->duration;
             motion->velocity_y.v = (target_position->y.v - motion->y.v) / spell->duration;
             motion->velocity_z.v = (target_position->z.v - motion->z.v) / spell->duration;
-            spell->effect.phase = 7;
+            spell->effect.phase = ORBIT_RING_FLY_ASTRAY;
         }
         spell->trail = create_coordinate_sprite_effect(spell, motion);
         spell->timer = 0;
         break;
-    case 2:
+    case ORBIT_RING_FLY:
         motion->x.w.i += motion->velocity_x.w.i;
         motion->y.w.i += motion->velocity_y.w.i;
         motion->z.w.i += motion->velocity_z.w.i;
@@ -163,7 +175,7 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         }
         break;
-    case 3:
+    case ORBIT_RING_GROW:
         spell->ring->sprite->color.word += 0x040404;
         spell->ring->sprite->scale_x = spell->ring->sprite->scale_y += 0x80;
         if (spell->trail && spell->timer == 1) {
@@ -172,13 +184,13 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
             spell->trail = 0;
         }
         /* fall through */
-    case 4:
+    case ORBIT_RING_HOLD:
         if (spell->timer >= 32) {
             spell->timer = 0;
             spell->effect.phase++;
         }
         break;
-    case 5:
+    case ORBIT_RING_SHRINK:
         spell->ring->sprite->color.word -= 0x040404;
         spell->ring->sprite->scale_x -= 0x80;
         spell->ring->sprite->scale_y -= 0x80;
@@ -200,13 +212,13 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
             }
         }
         break;
-    case 6:
+    case ORBIT_RING_WAIT_PARTS:
         if (!spell->busy) {
             g_dungeon_status.active_actor = 0;
             NODE_MARK_REMOVE(spell);
         }
         break;
-    case 7:
+    case ORBIT_RING_FLY_ASTRAY:
         motion->x.w.i += motion->velocity_x.w.i;
         motion->y.w.i += motion->velocity_y.w.i;
         motion->z.w.i += motion->velocity_z.w.i;
@@ -219,7 +231,7 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
                 object_removal_flags |= OBJECT_REMOVE_PENDING;
                 spell->trail = 0;
             }
-            spell->effect.phase = 6;
+            spell->effect.phase = ORBIT_RING_WAIT_PARTS;
             spell->timer = 0;
         }
         break;

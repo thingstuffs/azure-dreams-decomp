@@ -19,7 +19,7 @@
 
 
 struct SpriteFrameState;
-ActorRecord *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 height);
+#include "modules/dungeon_engine_tile_map_fragment_b5d50.h"
 #include "shared/gpu_packets.h"
 #include "dungeon/effect/camera_follow.h"
 

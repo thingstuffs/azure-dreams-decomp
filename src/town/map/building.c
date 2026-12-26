@@ -1,3 +1,4 @@
+#include "shared/town_building_ids.h"
 #include "common.h"
 #include "shared/game_state.h"
 #include "town/map/building_grid_g00638.h"
@@ -53,9 +54,9 @@ s32 CheckBuildBuildingLandNo(u8 record_key, s8 *slots_out)
         single_id = records[entry_id].partner_building_id;
         if (single_id == 0)
             break;
-        if (GAME_STATE->building_slots[33][0] == single_id) {
-            if (GAME_STATE->building_slots[33][1] != entry_id) {
-                *slots_out++ = 0xB;
+        if (GAME_STATE->building_slots[TOWN_LOT_MONSTER_HUT][0] == single_id) {
+            if (GAME_STATE->building_slots[TOWN_LOT_MONSTER_HUT][1] != entry_id) {
+                *slots_out++ = TOWN_LOT_PLAYER_HOME;
                 slot_count++;
             }
         }
@@ -75,8 +76,8 @@ s32 CheckBuildBuildingLandNo(u8 record_key, s8 *slots_out)
             }
             if (town_building_slot_rectangles[slot_index].width == town_building_records[record_key].slot_width &&
                 town_building_slot_rectangles[slot_index].height == town_building_records[record_key].slot_height &&
-                first_id >= 0x2D) {
-                excluded_id = 0x30;
+                first_id >= TOWN_BUILDING_FIRST_VACANT_LOT) {
+                excluded_id = TOWN_BUILDING_CLOSED_LOT;
                 if (first_id != excluded_id && GAME_STATE->building_slots[slot_index][1] == 0) {
                     *slots_out++ = slot;
                     slot_count++;

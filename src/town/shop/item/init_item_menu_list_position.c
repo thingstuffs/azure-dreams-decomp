@@ -5,7 +5,7 @@
 #include "shared/direction.h"
 
 /* Copies two templates into linked records and initializes position and offset vectors. */
-void init_item_menu_list_position(ItemMenuTransition *vectors, ItemMenuDisplayLinks *config, StorageDisplayBlock *display,
+void init_item_menu_list_position(ItemMenuListMotion *motion, ItemMenuDisplayLinks *config, StorageDisplayBlock *display,
                                   ItemMenuDisplayPosition *position, s32 x, s32 y) {
     MenuDisplayBlock *display_defaults = &display_block_defaults;
     DisplayPositionWords *vector_defaults = &display_vector_defaults;
@@ -28,14 +28,14 @@ void init_item_menu_list_position(ItemMenuTransition *vectors, ItemMenuDisplayLi
     config->display->y = y;
     config->display->depth = 0x400;
     config->display->mode = 4;
-    vectors->start_x = x;
-    vectors->start_y = y;
-    vectors->start_depth.low = 0x400;
+    motion->initial_x = x;
+    motion->initial_y = y;
+    motion->initial_depth = 0x400;
     if (x < 0) {
-        vectors->delta_xy.low = 0x30 - x;
+        motion->distance_x = 0x30 - x;
     } else {
-        vectors->delta_xy.low = -0x60 - x;
+        motion->distance_x = -0x60 - x;
     }
-    vectors->delta_xy.high = -0x40 - y;
-    vectors->delta_z = -0x200;
+    motion->distance_y = -0x40 - y;
+    motion->distance_depth = -0x200;
 }

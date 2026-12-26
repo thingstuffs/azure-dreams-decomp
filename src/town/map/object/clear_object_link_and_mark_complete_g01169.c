@@ -1,5 +1,6 @@
 /* Clear object link and mark complete. */
 #include "town/map/object/clear_object_link_and_mark_complete_g01169.h"
+#include "slus.h"
 #include "shared/object_flags.h"
 #include "town/map/object.h"
 #include "town/scene.h"
@@ -20,7 +21,7 @@ void retire_object_when_out_of_bounds(TownObjectRecord *object, ObjectPosition *
 
 /* Initialize object state, scale, and color, then offset and configure the object. */
 void init_lit_mesh_object(TownObjectRecord *object, ObjectPosition *position, LitMeshSprite *sprite) {
-    register_node(NODE_HEADER(object), lit_mesh_renderer_address);
+    register_node(NODE_HEADER(object), draw_linked_lit_meshes);
 
     sprite->clut = 0;
     sprite->flags = 0;
@@ -37,7 +38,7 @@ void init_lit_mesh_object(TownObjectRecord *object, ObjectPosition *position, Li
     sprite->color.c.r = g_game_work.view.tint.parts.r;
     sprite->color.c.g = g_game_work.view.tint.parts.g;
     sprite->color.c.b = g_game_work.view.tint.parts.b;
-    position->z.v += 0x200000;
+    position->z.v += WORLD_UNITS(32);
 
     init_scene_node_mode_3(&object->collider.head, position, town_lit_mesh_collision_bounds);
 }

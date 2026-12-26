@@ -31,7 +31,7 @@
 
 /* Fade both linked actor entries using the two selection states. */
 const u8 cached_actor_shade_keys[2][2] = {{0, 1}, {1, 0}};
-const SpriteColor cached_actor_shade_colors[2] = {{0x00808080}, {0x00282828}};
+const SpriteColor cached_actor_shade_colors[2] = {{COLOR_NEUTRAL}, {0x00282828}};
 
 void shade_actor_choices(CachedActorChoice *choice)
 {
@@ -45,9 +45,9 @@ void shade_actor_choices(CachedActorChoice *choice)
         s32 delta = (end - start) * choice->transition_tick / choice->transition_frames;
         MenuDisplayNode *node = entry->display;
 
-        node->block->color.r = start + delta;
-        node->block->color.g = node->block->color.r;
-        node->block->color.b = node->block->color.r;
+        node->block->color.c.r = start + delta;
+        node->block->color.c.g = node->block->color.c.r;
+        node->block->color.c.b = node->block->color.c.r;
     }
 }
 
@@ -156,7 +156,7 @@ void poll_actor_choice_input(CachedActorChoice *choice)
     if (input->buttons != 0 && choice->actor_count >= 2) {
         READ_CACHED_CHOICE_DIRECTION(choice, input, delta);
         if (delta != 0) {
-            SD_Call(0x504);
+            SD_Call(AUDIO_PANEL_TURN);
             begin_actor_choice_change(choice, delta);
         }
     }
@@ -181,7 +181,7 @@ s32 initialize_actor_choice_entries(CachedActorChoice *choice)
             s32 key = keys[choice->selected_index][index];
             s32 offset_y = key * 12 - 92;
 
-            choice->entries[index] = (AnimatedSelectionEntry *)allocate_menu_entry_object(choice->actors[index], index + 1,
+            choice->entries[index] = allocate_menu_entry_object(choice->actors[index], index + 1,
                 choice->spacing * index - 92, choice->origin_y + offset_y, 512 + key * 30);
             if (choice->entries[index] == 0) {
                 return 0;
@@ -468,7 +468,7 @@ void configure_familiar_behavior_panel(CachedFamiliarBehaviorPanel *panel, Objec
 s32 prepare_familiar_behavior_parts(CachedFamiliarBehaviorPanel *panel, s32 count)
 {
     s32 ready = 0;
-    u16 **resources = panel->resources;
+    void **resources = panel->resources;
 
     panel->parts = rebuild_pointer_pool(resources, count, 12);
     if (panel->parts != 0) {
@@ -495,17 +495,16 @@ RECT cached_familiar_behavior_rectangle = {-60, -36, 120, 72};
 
 void reorder_actor_choices(CachedActorChoice *choice)
 {
-    AnimatedSelectionEntry *ordered[2];
+    ObjectNodeHeader *ordered[2];
     s32 index;
 
     for (index = 0; index < choice->actor_count; index++) {
-        ordered[index] = choice->entries[index];
+        ordered[index] = (ObjectNodeHeader *)choice->entries[index];
     }
     sort_with_comparator(ordered, choice->actor_count, sizeof(ordered[0]),
                             compare_selection_menu_entry_order);
     for (index = 0; index < choice->actor_count - 1; index++) {
-        link_typed_list_node((ObjectNodeHeader *)ordered[index],
-                             (ObjectNodeHeader *)ordered[index + 1]);
+        link_typed_list_node(ordered[index], ordered[index + 1]);
     }
     position_cached_actor_choice_entries(choice);
     shade_actor_choices(choice);
@@ -546,7 +545,7 @@ void release_actor_choice(ObjectNodeHeader *node)
 
         for (index = 0; index < 2; index++) {
             if (choice->entries[index] != 0) {
-                release_menu_entry_object((ObjectNodeHeader *)choice->entries[index]);
+                release_menu_entry_object(choice->entries[index]);
             }
         }
         {
@@ -630,8 +629,8 @@ void poll_familiar_behavior_panel(CachedFamiliarBehaviorPanel *panel)
 
 void initialize_cached_compact_panel_rectangle(CachedStoragePanelPacket *packet)
 {
-    build_panel_rectangle_packets(&packet->commands, &cached_familiar_behavior_rectangle);
-    packet->commands.end.flags |= 0x80;
+    build_panel_rectangle_packets(packet->commands.slots, &cached_familiar_behavior_rectangle);
+    packet->commands.slots[5].mode.flags |= DISPLAY_LAST;
 }
 
 ItemMenuPart *link_familiar_behavior_parts(ItemMenuPart **parts)

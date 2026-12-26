@@ -9,6 +9,7 @@
 #include "town/minigame/position.h"
 #include "town/minigame/effect.h"
 #include "shared/direction.h"
+#include "town/scene/animation.h"
 
 
 /* Update the effect position, spin phases, animated icons, and rotation sound. */
@@ -88,8 +89,8 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
             }
         }
     } else {
-        state_arg->target.x.v = 0x03600000;
-        state_arg->target.y.v = 0x03600000;
+        state_arg->target.x.v = WORLD_UNITS(0x360);
+        state_arg->target.y.v = WORLD_UNITS(0x360);
     }
 
     state_arg->previous_x = view_reference_entity.x.v;
@@ -101,33 +102,33 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
 
     switch (state_arg->phase) {
 
-    case 0:
+    case WHEEL_SPIN_STANDS:
         value_idle = effect_arg->color.c.b;
         value_idle += (COLOR_NEUTRAL_LEVEL - value_idle) >> 1;
         effect_arg->color.c.r = effect_arg->color.c.g = effect_arg->color.c.b = value_idle;
-        state_arg->target.velocity_z.v = 0x00080000;
+        state_arg->target.velocity_z.v = WORLD_UNITS(8);
         break;
 
-    case 1:
+    case WHEEL_SPIN_SPEEDS_UP:
         reduced_speed = ((s16)state_arg->phase_value + 16) >> 4;
         value_accel = state_arg->phase_value + reduced_speed;
         state_arg->phase_value = value_accel;
         if (value_accel > speed_limit) {
             state_arg->phase_value = speed_limit;
-            state_arg->phase = 2;
+            state_arg->phase = WHEEL_SPIN_EVEN;
         }
         effect_arg->rotation[2] += state_arg->phase_value;
         break;
 
-    case 2:
+    case WHEEL_SPIN_EVEN:
         effect_arg->rotation[2] += speed_limit;
-        if (distance >= 161 && view_reference_entity.y.v > 0x03600000 && display->state == 5) {
+        if (distance >= 161 && view_reference_entity.y.v > WORLD_UNITS(0x360) && display->state == WHEEL_RUN_UP) {
             state_arg->phase_value = speed_limit;
-            state_arg->phase = 3;
+            state_arg->phase = WHEEL_SPIN_PICK_SECTOR;
         }
         break;
 
-    case 3:
+    case WHEEL_SPIN_PICK_SECTOR:
         dx = effect_arg->rotation[2] & 0x7FF;
         if (dx >= 0x6AB) {
             display->phase2 = 0;
@@ -150,7 +151,7 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
         display->timer = 0;
 
     /* fallthrough */
-    case 4:
+    case WHEEL_SPIN_SLOWS_DOWN:
         if (display->phase == 2) {
             dx = 6;
         } else {
@@ -163,11 +164,11 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
         display->timer += state_arg->phase_value;
         if ((s16)state_arg->phase_value < (1 << dx)) {
             state_arg->stop_ticks = 0;
-            state_arg->phase = 5;
+            state_arg->phase = WHEEL_SPIN_RUNS_OUT;
         }
         break;
 
-    case 5:
+    case WHEEL_SPIN_RUNS_OUT:
         effect_arg->rotation[2] += state_arg->phase_value;
         display->timer += state_arg->phase_value;
         state_arg->stop_ticks++;
@@ -175,16 +176,16 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
             state_arg->phase_value -= 2;
         }
         if ((s16)state_arg->phase_value < 4) {
-            state_arg->phase = 0;
+            state_arg->phase = WHEEL_SPIN_STANDS;
         }
         break;
 
-    case 6:
-        state_arg->phase = 7;
+    case WHEEL_SPIN_WON_BEGIN:
+        state_arg->phase = WHEEL_SPIN_WON_LIGHTS;
         state_arg->phase_value = 0;
 
     /* fallthrough */
-    case 7:
+    case WHEEL_SPIN_WON_LIGHTS:
         for (dx = 0; dx < 3; dx++) {
             point.x = 122 + dx * 16;
             point.w = 6;
@@ -193,7 +194,7 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
         }
         value_draw = state_arg->phase_value++;
         if (value_draw >= 198) {
-            state_arg->phase = 0;
+            state_arg->phase = WHEEL_SPIN_STANDS;
         }
 
     }

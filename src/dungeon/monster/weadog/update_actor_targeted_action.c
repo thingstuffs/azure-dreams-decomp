@@ -57,23 +57,23 @@ void update_actor_targeted_action(ActorRecord *body, ObjectPosition *motion, Spr
     case WEADOG_SPELL_CAST:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
             raw_kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
-            switch (raw_kind - 1) {
-            case TURN_ACTION_COMBINED_3 - 1:
+            switch (raw_kind) {
+            case TURN_ACTION_COMBINED_3:
                 use_player_target = 1;
                 /* fall through */
-            case TURN_ACTION_ABILITY_3 - 1:
+            case TURN_ACTION_ABILITY_3:
                 action_data = &actor->abilities[2].id;
                 break;
-            case TURN_ACTION_COMBINED_2 - 1:
+            case TURN_ACTION_COMBINED_2:
                 use_player_target = 1;
                 /* fall through */
-            case TURN_ACTION_ABILITY_2 - 1:
+            case TURN_ACTION_ABILITY_2:
                 action_data = &actor->abilities[1].id;
                 break;
-            case TURN_ACTION_COMBINED_1 - 1:
+            case TURN_ACTION_COMBINED_1:
                 use_player_target = 1;
                 /* fall through */
-            case TURN_ACTION_ABILITY_1 - 1:
+            case TURN_ACTION_ABILITY_1:
                 action_data = &actor->abilities[0].id;
                 break;
             default:
@@ -114,7 +114,7 @@ void update_actor_targeted_action(ActorRecord *body, ObjectPosition *motion, Spr
                 actor->target_tile_x = facing;
                 facing = target_sprite->tile_y;
                 actor->target_tile_y = facing;
-            } else if (item_action_definitions[*action_data].kind == SPELL_AIM_TARGET) {
+            } else if (spell_definitions[*action_data].kind == SPELL_AIM_TARGET) {
                 target_owner = actor->target;
                 if (target_owner != 0) {
                     u8 facing;

@@ -2,6 +2,7 @@
 #include "shared/dungeon_item_entries.h"
 #include "shared/game_state.h"
 #include "engine/entity.h"
+#include "shared/dungeon_floor.h"
 
 /* Reset global state and clear flags in the primary and secondary entry arrays. */
 void reset_entry_flags(void) {
@@ -9,7 +10,7 @@ void reset_entry_flags(void) {
     s32 i;
 
     state->ending_requested = 0;
-    state->dungeon_mode_state = 0;
+    state->dungeon_mode_state = DUNGEON_MODE_STORY;
     state->carry.familiar_items[0] = 0xFF;
     state->carry.familiar_items[1] = 0xFF;
     state->carry.player.f4C = 0xFF;

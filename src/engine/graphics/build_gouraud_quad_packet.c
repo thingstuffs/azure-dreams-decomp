@@ -48,7 +48,7 @@ void *build_gouraud_quad_packet(SpriteColor *tint_a, SpriteColor *tint_b, POLY_G
     color_0 = &packet->r0;
     multiply_rgb_tint_saturated(color_0, tint_a);
     multiply_rgb_tint_saturated(color_0, tint_b);
-    setlen(packet, 0xC);
+    setlen(packet, GPU_POLY_GT4_LENGTH);
     packet->code = command->code;
     packet->u0 = command->u0;
     packet->clut = command->clut;

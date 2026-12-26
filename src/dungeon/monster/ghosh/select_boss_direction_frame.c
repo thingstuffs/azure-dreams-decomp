@@ -13,8 +13,9 @@
 #include "engine/texture.h"
 #include "dungeon/monster/ghosh.h"
 
-/* Applies a direction-indexed table entry in state 2 and sets record and global flags. */
-void select_boss_direction_frame(void *record_data) {
+/* At frame 2 of the player's animation: selects the frames for the player's direction as seen by the camera and ends
+ * this task. */
+void select_boss_direction_frame(void *body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     ActorRecord *active_object = primary_actor_record;
     SpriteFrameState *state_data = &reference_tile_object;
 
@@ -25,6 +26,6 @@ void select_boss_direction_frame(void *record_data) {
                  VIEW_DIRECTION(active_object->facing)];
         texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(state_data, direction_entry,
             4, 1);
-        NODE_MARK_REMOVE(record_data);
+        NODE_MARK_REMOVE(body);
     }
 }

@@ -177,7 +177,7 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
                         begin_actor_attack(&player->actor, motion, sprite, actor_data);
                         break;
                     case 0xD8:
-                        actor_command_handlers[command->payload & 0x7F]();
+                        actor_command_handlers[command->payload & LOG_SCRIPT_VALUE_MASK]();
                         break;
                     }
                 }
@@ -187,7 +187,7 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
         } else {
             active_actor_command_code = 0;
             if (command_flags & LOG_DEMO_FLOOR) {
-                request_scene_dispatch_state(3);
+                request_scene_dispatch_state(SCENE_TITLE);
                 return;
             }
 
@@ -209,7 +209,7 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
                 actor_data->action_param = 2;
                 dungeon_menu_action_state.argument = 2;
                 begin_player_menu_action(&player->actor, motion, sprite, create_animated_selection_menu_owner);
-                selected_item_record_alias.item = NULL;
+                selected_item_record_alias.subject.item = NULL;
                 {
 
                     player->wait_object = 0;
@@ -220,7 +220,7 @@ void update_actor_commands_and_facing(PlayerRecord *player, ObjectPosition *moti
 
             flags_ptr = &player->actor.action_work.player.input_flags;
             if (input->buttons & (PAD_L2 | PAD_R2)) {
-                play_sound_if_enabled(0x506);
+                play_sound_if_enabled(AUDIO_REFUSED);
                 return;
             }
 

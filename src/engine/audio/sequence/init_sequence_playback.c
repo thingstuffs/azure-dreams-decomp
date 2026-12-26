@@ -21,7 +21,7 @@ s32 init_sequence_playback(void)
 
     audio_sequence_reset_state = 0;
     switch (audio_sequence_format) {
-    case 1:
+    case SEQUENCE_FORMAT_MIDI:
         header_offset = find_sequence_magic_after_offset(0);
         slot->position = header_offset;
         if (header_offset == -1) {
@@ -50,7 +50,7 @@ s32 init_sequence_playback(void)
             audio_sequence_stream_limit = stream_offset;
         }
         break;
-    case 0:
+    case SEQUENCE_FORMAT_SEQ:
         slot->position = 8;
         audio_sequence_timing_division = read_sequence_halfword(slot) & 0xFFFF;
         audio_sequence_multitrack_mode = 0;
@@ -58,7 +58,7 @@ s32 init_sequence_playback(void)
         audio_sequence_stream_limit = 0x10000;
         audio_sequence_stream_limit = find_sequence_entry_marker(0);
         timing_divisor = read_big_endian_word(slot) >> 8;
-        playback_rate = 0x3938700 / timing_divisor;
+        playback_rate = 60000000 / timing_divisor;
         slot->tempo = timing_divisor;
         slot->tick_step = playback_rate;
         slot->tempo = playback_rate;
@@ -78,9 +78,9 @@ s32 init_sequence_playback(void)
         }
         read_sequence_byte(slot);
         break;
-    case 2:
+    case SEQUENCE_FORMAT_KDT:
         audio_sequence_multitrack_mode = 1;
-        header = (PackedSequenceHeader *)audio_sequence_data_base;
+        header = &audio_sequence_data_base->packed;
         audio_sequence_timing_division = header->timing_division;
         audio_sequence_track_count = header->track_count;
         audio_sequence_stream_limit = header->stream_limit;

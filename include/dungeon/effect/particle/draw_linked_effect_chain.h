@@ -101,6 +101,6 @@ void fade_and_rotate_effect_sprite(EntityEffectSequenceBody *effect, s32 unused,
 void rotate_and_fade_timed_sprite(EntityEffectSequencePrefix *work, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void create_rotating_directional_sprite(LinkedTrailSpellBody *trail, ObjectPosition *unused_position,
                                         SpriteFrameState *unused_sprite, s16 offset_x, s16 offset_y, s16 offset_z);
-void advance_entity_effect_sequence(LinkedTrailSpellBody *entity, ObjectPosition *position, SpriteFrameState *saved_data);
+void update_wind_cutter_spell(LinkedTrailSpellBody *entity, ObjectPosition *position, SpriteFrameState *saved_data);
 extern s16 linked_effect_update_flag[];
 #endif

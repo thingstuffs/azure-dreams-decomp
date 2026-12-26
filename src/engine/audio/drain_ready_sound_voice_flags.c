@@ -21,7 +21,7 @@ void drain_ready_sound_voice_flags(void)
     if (audio_voice_drain_suppressed[0] == 0) {
         for (entry_index = 0; entry_index < audio_voice_count; entry_index++) {
             if (audio_voice_records[entry_index].active != 0) {
-                if (SpuGetKeyStatus(audio_voice_masks[entry_index]) == 3) {
+                if (SpuGetKeyStatus(audio_voice_masks[entry_index]) == SPU_ON_ENV_OFF) {
                     s32 dispatch_state;
                     u32 counter;
 
@@ -29,9 +29,9 @@ void drain_ready_sound_voice_flags(void)
                     if (counter >= 2) {
                         flags |= audio_voice_masks[entry_index];
                         do {
-                            SpuSetKey(0, audio_voice_masks[entry_index]);
+                            SpuSetKey(SPU_OFF, audio_voice_masks[entry_index]);
                             dispatch_state = SpuGetKeyStatus(audio_voice_masks[entry_index]);
-                        } while (dispatch_state != 2 && dispatch_state != 0);
+                        } while (dispatch_state != SPU_OFF_ENV_ON && dispatch_state != SPU_OFF);
                         audio_voice_records[entry_index].active = 0;
                     } else {
                         audio_voice_records[entry_index].active = counter + 1;
@@ -42,6 +42,6 @@ void drain_ready_sound_voice_flags(void)
     }
 
     if (flags != 0) {
-        SpuSetKey(0, flags);
+        SpuSetKey(SPU_OFF, flags);
     }
 }

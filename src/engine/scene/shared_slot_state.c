@@ -19,7 +19,7 @@ void render_cd_wait_animation_on_new_field(void)
 {
     GpuContext **draw_buffer = &g_game_work.draw_buffer;
 
-    if ((runtime_dispatch_state.status_flags & 3) == 1) {
+    if ((runtime_dispatch_state.status_flags & (SCENE_IS_LOADING | SCENE_LOADING_STILL)) == SCENE_IS_LOADING) {
         u8 field_id = (u32)VSync(1) >> 8;
 
         if (field_id != scene_sprite_last_field) {
@@ -210,8 +210,8 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
             u8 bottom_v = packet->v3; packet->v3 += 0xFF;
             packet->v2 = bottom_v;
         }
-        setlen(packet, 9);
-        packet->code = 0x2C;
+        setlen(packet, GPU_POLY_FT4_LENGTH);
+        packet->code = GPU_POLY_FT4;
 
         shade = ((rsin((scene_sprite_wave_tick << 8) + (sprite_index << 6)) >> 6) + 0x80) >> (blend_step / 2);
         packet->r0 = shade;
@@ -220,7 +220,7 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
             colour = shade;
         }
         packet->g0 = packet->b0 = colour;
-        packet->code |= 2;
+        packet->code |= GPU_CODE_SEMI_TRANS;
         DrawPrim(quad++);
         packet++;
         glyph++;

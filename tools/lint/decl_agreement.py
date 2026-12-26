@@ -1711,8 +1711,7 @@ OVERLAY_CONTAINERS = ('town', 'dungeon', 'main', 'ovmovie')
 # rest of the bank is not); their declarations are the town engine's
 ENGINE_BASE = 0x80088760
 ENGINE_COPIES = frozenset((
-    'src/dungeon/actor/track_player_and_dispatch_handler.c', 'src/dungeon/level/townmap.c',
-    'src/dungeon/system/resource.c', 'src/dungeon/system/upload_town_movie_pixel_data.c'))
+    'src/dungeon/level/townmap.c', 'src/dungeon/system/resource.c'))
 FILE_START = re.compile(r'^\s*file_start:\s*(0[xX][0-9A-Fa-f]+|\d+)', re.M)
 
 

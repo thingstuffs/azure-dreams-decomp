@@ -35,13 +35,13 @@ void handle_settings_menu_input(SettingsScreenBody *menu)
         return;
     case 2:
         buttons = pad->pressed_buttons;
-        if (buttons & 0x1000) {
+        if (buttons & PAD_UP) {
             SD_Call(AUDIO_CURSOR_MOVE);
             menu->row = (menu->row + 6) % 7;
-        } else if (buttons & 0x4000) {
+        } else if (buttons & PAD_DOWN) {
             SD_Call(AUDIO_CURSOR_MOVE);
             menu->row = (menu->row + 1) % 7;
-        } else if (buttons & 0xA000) {
+        } else if (buttons & (PAD_RIGHT | PAD_LEFT)) {
             if (menu->row == 0) {
                 SD_Call(AUDIO_CURSOR_MOVE);
                 if (menu->flags & 2) {
@@ -53,8 +53,8 @@ void handle_settings_menu_input(SettingsScreenBody *menu)
         }
         buttons = pad->buttons;
         step = -8;
-        if (!(buttons & 0x8000)) {
-            step = ((buttons & 0x2000) != 0) * 8;
+        if (!(buttons & PAD_LEFT)) {
+            step = ((buttons & PAD_RIGHT) != 0) * 8;
         }
         if (step != 0) {
             switch (menu->row) {
@@ -69,7 +69,7 @@ void handle_settings_menu_input(SettingsScreenBody *menu)
                     volume_slider_levels[value] = 0x100;
                 }
                 if (value == 1) {
-                    SD_Call(0x516);
+                    SD_Call(AUDIO_COINS);
                 }
                 saved_sequence_volume_scale = volume_slider_levels[0] < 0x100 ? volume_slider_levels[0] << 7 : 0x7FFF;
                 saved_voice_gain_scale = volume_slider_levels[1] < 0x100 ? volume_slider_levels[1] << 7 : 0x7FFF;
@@ -140,7 +140,7 @@ void handle_settings_menu_input(SettingsScreenBody *menu)
         if (render_screen_fade_increasing_intensity(&menu->fade) == 0) {
             return;
         }
-        create_settings_controller();
+        create_title_menu();
         NODE_MARK_REMOVE(menu);
         return;
     }

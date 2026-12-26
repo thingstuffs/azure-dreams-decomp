@@ -3,11 +3,6 @@
 #include "engine/util.h"
 #include "slus/data.h"
 
-/* S_80086C00: 12-byte-stride sound-driver "sequence slot" table (8 entries),
- * indexed by the slot index arg0. Canonical layout established by sibling
- * functions (w_8005AE08.c, w_8005AE90.c, w_8005B27C.c, w_8005C5D0.c). */
-
-
 /* Resets a sound sequence slot to its free/default state. */
 void sound_free_sequence_slot(s32 slot_id)
 {
@@ -19,7 +14,7 @@ void sound_free_sequence_slot(s32 slot_id)
     slot_index = slot_id;
 
     audio_sequence_slots[slot_index].sequence_id = -1;
-    audio_sequence_slots[slot_index].state = 0;
+    audio_sequence_slots[slot_index].state = SEQUENCE_SLOT_FREE;
     audio_sequence_slots[slot_index].right_gain = 0x7F;
     audio_sequence_slots[slot_index].left_gain = 0x7F;
 

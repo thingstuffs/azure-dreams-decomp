@@ -13,7 +13,6 @@ struct LitMeshSprite;
 #include "town/menu.h"
 #include "engine/node.h"
 #include "shared/town_object.h"
-#include "engine/graphics/lit_mesh_callback_data.h"
 extern struct CollisionBounds town_lit_mesh_collision_bounds[];
 
 /* Shared import declarations; data casts preserve each measured view. */

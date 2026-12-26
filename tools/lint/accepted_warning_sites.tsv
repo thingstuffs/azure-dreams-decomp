@@ -39,7 +39,7 @@ warning	file	function	sites	callees
 -Wincompatible-pointer-types	src/dungeon/effect/screen/transform_shade_and_queue_model_quads.c	queue_linked_visible_rectangle_copies	1	
 -Wincompatible-pointer-types	src/dungeon/effect/shade/update_directional_actor_effect.c	create_textured_offset_object	3	ApplyMatrixSV
 -Wincompatible-pointer-types	src/dungeon/effect/shade/update_directional_actor_effect.c	update_circling_offset_effect	3	ApplyMatrixSV
--Wincompatible-pointer-types	src/dungeon/effect/shade/update_directional_actor_effect.c	update_three_way_target_effect	6	RotMatrix,compute_direction_angles_between_points
+-Wincompatible-pointer-types	src/dungeon/effect/shade/update_directional_actor_effect.c	update_heat_wave_spell	6	RotMatrix,compute_direction_angles_between_points
 -Wincompatible-pointer-types	src/dungeon/effect/sprite/advance_timed_visual_effect.c	update_tiled_fade_effect	4	LoadImage,StoreImage
 -Wincompatible-pointer-types	src/dungeon/effect/sprite/build_offset_transform.c	build_offset_transform	3	RotMatrix,transform_vector_with_saved_matrix
 -Wincompatible-pointer-types	src/dungeon/effect/sprite/draw.c	draw_linked_shaded_tiles	2	RotTransPers,SetDrawMode
@@ -67,7 +67,7 @@ warning	file	function	sites	callees
 -Wincompatible-pointer-types	src/dungeon/monster/arachne/arachne.c	build_linked_curved_wireframe_grid	2	SetDrawMode
 -Wincompatible-pointer-types	src/dungeon/monster/arachne/arachne.c	transform_and_queue_line_packets	1	SetDrawMode
 -Wincompatible-pointer-types	src/dungeon/monster/blume/project_sprite_entries_to_quads.c	project_sprite_entries_to_quads	12	CompMatrix,RotTransPers,RotTransPers4,ScaleMatrix,SetRotMatrix,SetTransMatrix
--Wincompatible-pointer-types	src/dungeon/monster/cyclone/spawn_cyclone_actor.c	spawn_cyclone_actor	2	LoadImage
+-Wincompatible-pointer-types	src/dungeon/monster/cyclone/spawn_cyclone_actor.c	spawn_cyclone	2	LoadImage
 -Wincompatible-pointer-types	src/dungeon/monster/flame/flame_actions.c	append_linked_shaded_point_packets	2	RotTransPers,SetDrawMode
 -Wincompatible-pointer-types	src/dungeon/monster/flame/flame_actions.c	project_and_queue_textured_quad	8	CompMatrix,ReadRotMatrix,RotAverage4,RotMatrix,ScaleMatrix
 -Wincompatible-pointer-types	src/dungeon/monster/ifrit/divide_tex.c	render_linked_textured_strips	2	RotTransPers,SetPolyFT4

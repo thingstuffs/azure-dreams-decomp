@@ -1,0 +1,32 @@
+{
+  "schema": "azure-clean.linklist.v1",
+  "image": "dungeon/word_ae5064",
+  "container": "dungeon",
+  "foff": "0xae5064",
+  "size": 4,
+  "vma": "0x80170864",
+  "evidence": "alignment word between two switch tables of the Saber bank",
+  "entries": [
+    {
+      "kind": "padding",
+      "foff": "0xae5064",
+      "size": 4,
+      "sha256": "58e94f153bab0c562923cf1dc60544a26745eb2a0e6becba790bcf5a226c8909",
+      "extractor": "container-slice-v1",
+      "symbols": {
+        "D_80170864": "0x80170864"
+      },
+      "evidence": "census:ledger:linklist_padding",
+      "hash_size": 16
+    }
+  ],
+  "census": {
+    "proven_code": 0,
+    "library_code": 0,
+    "strongly_code": 0,
+    "proven_data": 0,
+    "noncode_typing_pending": 0,
+    "padding_leftover": 4,
+    "unknown": 0
+  }
+}

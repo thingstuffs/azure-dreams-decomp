@@ -18,5 +18,5 @@ void update_object_and_countdown(TownPlayerRecord *player, ObjectPosition *posit
         initialize_record_with_handler_table(player, (position), sprite);
         return;
     }
-    position->y.v += -0x20000;
+    position->y.v += WORLD_UNITS(-2);
 }

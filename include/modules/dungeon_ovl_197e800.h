@@ -31,7 +31,8 @@ struct SpriteFrameState;
 /* Body of one of the nine flashes that fly to the actor: the target point, the smoothed position and one
  * countdown per phase. The flash with trail index 0 creates the tile grid. */
 typedef struct FlashTransitionBody {
-    /* PAD: Bytes 0x00-0x2F, 0x36-0x37, 0x3E-0x47, 0x4A-0x4B, 0x4E-0x4F, 0x52-0x53 keep the body layout. Nothing uses them after the node is cleared. */
+    /* PAD: Bytes 0x00-0x2F, 0x36-0x37, 0x3E-0x47, 0x4A-0x4B, 0x4E-0x4F, 0x52-0x53 keep the body layout.
+     * Nothing uses them after the node is cleared. Nine objects were observed from creation to removal. */
     u8 pad_00[0x30];
     s16 target_x;
     s16 target_y;
@@ -49,16 +50,12 @@ typedef struct FlashTransitionBody {
     u8 pad_52[2];
     s16 trail_index;
 } FlashTransitionBody;
-typedef struct S_8195FB34_3 {
-    s32 part_flags_and_offset;
-    s16 tpage;
-    u8 pad_06[0x46];
-    s16 timer;
-} S_8195FB34_3;
 /* Body of the seven by seven tile grid: the drawer sets the texture bytes of the one part for every tile, and
  * the update counts the height steps and then the removal delay. */
 typedef struct TileGridBody {
     SpritePartTexture part;
+    /* PAD: Bytes 0x0C-0x47, 0x4A-0x4B keep the body layout.
+     * Nothing uses them after the node is cleared. Observed from creation to removal. */
     u8 pad_0C[0x3C];
     s16 phase;
     u8 pad_4A[2];
@@ -80,7 +77,7 @@ typedef struct SettlingTileMeshBody {
     s16 height_offset;
     s16 starting_height;
 } SettlingTileMeshBody;
-void update_seven_by_seven_tile_grid_spell(SevenBySevenTileSpellBody *body);
+void update_mt_burn_spell(SevenBySevenTileSpellBody *body);
 struct BrighteningFadeBody;
 void update_brightening_fading_effect(struct BrighteningFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void *create_brightening_fading_effect(ObjectPosition *origin, ActorRecord *source_body);

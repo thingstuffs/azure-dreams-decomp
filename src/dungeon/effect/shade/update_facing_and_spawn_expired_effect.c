@@ -49,7 +49,7 @@ void update_facing_and_spawn_expired_effect(ActorItemActionEffectBody *body, Obj
             effect_pos->y.w.i = position->y.w.i;
             effect_pos->z.w.i = position->z.w.i;
             effect_render = effect->sprite;
-            effect_render->scale_x = effect_render->scale_y = 0x1800;
+            effect_render->scale_x = effect_render->scale_y = ONE * 3 / 2;
             effect_render->color.c.r = effect_render->color.c.g = effect_render->color.c.b = COLOR_NEUTRAL_LEVEL;
             effect_render->depth_bias = sprite->depth_bias;
             effect->update_callback = update_effect_until_animation_ends;

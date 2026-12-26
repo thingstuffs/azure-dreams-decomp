@@ -10,5 +10,5 @@
 void init_packet_pair_and_gradient(OutlinedGradientCommands *commands, const RECT *rect)
 {
     init_paired_packet_records(commands->outline, rect);
-    build_tinted_gradient_rect(&commands->fill.top.command, rect, &shared_primitive_color);
+    build_tinted_gradient_rect(commands->fill.slots, rect, &shared_primitive_color);
 }

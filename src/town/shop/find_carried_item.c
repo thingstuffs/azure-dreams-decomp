@@ -4,8 +4,8 @@
 #include "town.h"
 
 
-/* Returns the first carried item matching both kind and type, or NULL when no item matches. */
-DungeonItemEntry *find_item_by_kind_and_type(s32 item_kind, s32 item_type) {
+/* Returns the first carried item with this id and kind, or NULL when there is none. The id comes first. */
+DungeonItemEntry *find_carried_item(s32 item_id, s32 item_kind) {
     GameState *table;
     DungeonItemEntry *item;
     s32 i;
@@ -13,7 +13,7 @@ DungeonItemEntry *find_item_by_kind_and_type(s32 item_kind, s32 item_type) {
     table = GAME_STATE;
     for (i = 0; table->item_list[i] != NULL; i++) {
         item = table->item_list[i];
-        if ((item->subtype == item_kind) && (item->kind == item_type)) {
+        if ((item->subtype == item_id) && (item->kind == item_kind)) {
             return item;
         }
     }

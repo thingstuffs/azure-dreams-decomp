@@ -5,20 +5,18 @@
 #include "slus.h"
 
 /*
- * When subsystem bit 4 is set, clears flag 0x200 and commits or arms the countdown.
- *
- * Canonical status block shared across the sound_playback_state family (established in
- * w_80054E00.c / w_800540A8.c / w_80054C58.c / w_800559B4.c).
+ * Acts when bit 2 of the CD status is set, which also stands for a retry that is due. A stream that waits is started;
+ * otherwise the stream is marked as playing unless it is paused, and gets its volume and the CD input.
  */
 void update_cd_stream_flags(void) {
     if (get_cd_flags_with_retry_bit() & 4) {
-        sound_playback_state.flags04 &= ~0x200;
+        sound_playback_state.flags04 &= ~SOUND_STREAM_STARTING;
         if (sound_playback_state.pending_start_sector != 0) {
-            audio_handle_stream_control_event(0x74);
+            audio_handle_stream_control_event(AUDIO_STOP_CD);
             return;
         }
-        if (!(sound_playback_state.flags00 & 0x4000)) {
-            sound_playback_state.flags00 |= 0x400;
+        if (!(sound_playback_state.flags00 & SOUND_STREAM_PAUSED)) {
+            sound_playback_state.flags00 |= SOUND_STREAM_PLAYING;
             apply_scaled_cd_stream_volume();
             set_cd_ext_reverb_or_mix(0, 0, 1);
         }

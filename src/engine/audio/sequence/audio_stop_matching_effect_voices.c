@@ -23,13 +23,13 @@ void audio_stop_matching_effect_voices(s32 packed_key, s32 packed_channel)
             audio_voice_records[slot_index].active = 0;
             audio_voice_records[slot_index].note = 0;
             sound_apply_indexed_voice_envelope(slot_index, &audio_voice_records[slot_index]);
-            SpuSetKey(0, audio_voice_masks[slot_index]);
+            SpuSetKey(SPU_OFF, audio_voice_masks[slot_index]);
             sound_apply_indexed_voice_envelope(slot_index, &audio_voice_records[slot_index]);
-            SpuSetKey(0, audio_voice_masks[slot_index]);
+            SpuSetKey(SPU_OFF, audio_voice_masks[slot_index]);
             combined_flags |= audio_voice_masks[slot_index];
         }
     }
 
-    SpuSetKey(0, combined_flags);
+    SpuSetKey(SPU_OFF, combined_flags);
     audio_update_guard = 0;
 }

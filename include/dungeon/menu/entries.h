@@ -79,7 +79,7 @@ typedef struct ListNode ListNode;
 /* The allocated panel adds its buffer list after the shared progress work. */
 typedef struct MenuPanelBody {
     MenuProgressState progress;
-    u16 *buffers[7];
+    void *buffers[7];
 } MenuPanelBody;
 
 typedef struct {
@@ -98,7 +98,7 @@ extern MenuProgressCallback menu_page_countdown_callbacks[2];
 union SpriteColor;
 struct ColorCommand *func_800499E8(struct ColorCommand *command, const RECT *rect, const union SpriteColor *tint);
 extern void *func_8004DC14(const char *text, s32 glyph_style);
-extern s32 menu_entry_name_prefix;
+extern const char menu_entry_name_prefix[4] __attribute__((aligned(4)));
 extern u8 menu_context_chain_indices[16];
 extern u8 menu_entry_chain_indices[4];
 

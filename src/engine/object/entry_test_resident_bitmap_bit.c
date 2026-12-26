@@ -1,3 +1,4 @@
+#include "shared/town_person_ids.h"
 #include "script_symbols.h"
 #include "common.h"
 
@@ -5,21 +6,21 @@
 #include "engine/message/data.h"
 #include "slus/data.h"
 
-/* Updates the selected entry and returns its value, applying special-case lookups. */
-s32 get_speaker_name(s32 entry_index) {
-    set_resident_bits_for_matching_key(entry_index);
+/* The text of a speaker's name; marks the entry as seen. Three entries take their text from elsewhere. */
+u8 *get_speaker_name(s32 person_id) {
+    set_resident_bits_for_matching_key(person_id);
 
-    if (entry_index == 1) {
-        return (unsigned long)message_control_string_table[0];
+    if (person_id == TOWN_PERSON_PLAYER) {
+        return message_control_string_table[0];
     }
 
-    if (entry_index == 2) {
+    if (person_id == TOWN_PERSON_KEWNE) {
         return resident_bitmap_special_value[0];
     }
 
-    if (entry_index == 10 && test_resident_bitmap_bit(Ft_mia_new) == 0) {
+    if (person_id == TOWN_PERSON_MIA && test_resident_bitmap_bit(Ft_mia_new) == 0) {
         return bitmap_fallback[0];
     }
 
-    return speaker_name_table[entry_index];
+    return speaker_name_table[person_id];
 }

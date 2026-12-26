@@ -24,7 +24,7 @@
 
 /* Creates a Garuda actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-ActorRecord *spawn_garuda_actor(s16 mask, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_garuda_slot_g(s16 mask, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *obj;
@@ -74,7 +74,7 @@ ActorRecord *spawn_garuda_actor(s16 mask, s16 tile_x, s16 tile_y, s16 spawn_heig
                 if (left & 1) {
                     work->flags1C |= ACTOR_ASLEEP;
                     set_or_clear_actor_status_slot(work, STATUS_SLEEP,
-                                  (generate_random_value() & 0x3F) | 0x20);
+                                  NEW_MONSTER_SLEEP_TIME());
                     part_b->frameTable = garuda_frame_set_2;
                 }
             }

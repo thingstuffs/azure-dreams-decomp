@@ -139,7 +139,7 @@ s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, Obje
 
     copy = packet + 1;
     copy_words_forward(copy, packet, 0xA);
-    packet_view->code |= 2;
+    packet_view->code |= GPU_CODE_SEMI_TRANS;
     packet = copy;
     packets = prim = packet;
     prim = &packets->shade;
@@ -169,7 +169,7 @@ s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, Obje
     quad->green >>= 1;
     quad->blue >>= 1;
     SetPolyF4(prim);
-    quad->code |= 2;
+    quad->code |= GPU_CODE_SEMI_TRANS;
 
     AddPrim(scratch->ordering_table + position->z.w.i,
                   prim);

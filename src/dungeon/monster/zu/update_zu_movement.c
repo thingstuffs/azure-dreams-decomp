@@ -46,7 +46,7 @@
 #include "engine/scene.h"
 
 
-ActorRecord *(*const dungeon_fa7000_entry)(s16,s16,s16,s16) = spawn_zu_actor;
+ActorRecord *(*const dungeon_fa7000_entry)(s16,s16,s16,s16) = spawn_zu_slot_g;
 void (*const dungeon_fa7000_update)(ActorRecord *,ObjectPosition *,SpriteFrameState *) = update_zu_movement;
 #include "common.h"
 #include "shared/object_node.h"
@@ -63,7 +63,7 @@ struct ObjectNodeHeader;
 
 /* Spawn this overlay's 0x112 object: put it at the given tile and height, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or, with all flags clear, put it to sleep half of the time unless it resists sleep), and run the two setup calls. */
 /* Creates Zu with default frames at zu_default_frames, applies spawn flags, and attempts valid tile placement. */
-ActorRecord *spawn_zu_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_zu_slot_g(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ActorRecord *work = 0;
@@ -1002,7 +1002,7 @@ void select_zu_tile_movement_callback(ActorRecord *body, ObjectPosition *motion,
 /* Select the bank actor callback when the resident checks succeed. */
 void update_pushed_monster(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if ((update_linked_actor_motion(body, position, sprite, actor) != 0) && (check_actor_floor_trap(sprite, actor) > 0)) {
-        body->action_callback.address = &update_zu_behavior;
+        body->action_callback.handler = update_zu_behavior;
     }
 }
 
@@ -1243,7 +1243,6 @@ void update_zu_spell_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
     SpriteFrameState *target_record;
     s32 abs_x;
     s32 abs_y;
-    s32 slot_index;
     s32 item_id;
 
     state = body->action_phase;
@@ -1251,24 +1250,23 @@ void update_zu_spell_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
     switch (state) {
     case ACTOR_SPELL_CAST:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            slot_index = (actor->action_flags & ACTOR_ACTION_CODE_MASK) - 1;
-            switch (slot_index) {
-            case TURN_ACTION_COMBINED_3 - 1:
+            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+            case TURN_ACTION_COMBINED_3:
                 special = 1;
                 /* fall through */
-            case TURN_ACTION_ABILITY_3 - 1:
+            case TURN_ACTION_ABILITY_3:
                 item_slot = &actor->abilities[2].id;
                 break;
-            case TURN_ACTION_COMBINED_2 - 1:
+            case TURN_ACTION_COMBINED_2:
                 special = 1;
                 /* fall through */
-            case TURN_ACTION_ABILITY_2 - 1:
+            case TURN_ACTION_ABILITY_2:
                 item_slot = &actor->abilities[1].id;
                 break;
-            case TURN_ACTION_COMBINED_1 - 1:
+            case TURN_ACTION_COMBINED_1:
                 special = 1;
                 /* fall through */
-            case TURN_ACTION_ABILITY_1 - 1:
+            case TURN_ACTION_ABILITY_1:
                 item_slot = &actor->abilities[0].id;
                 break;
             default:
@@ -1305,7 +1303,7 @@ void update_zu_spell_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
                 actor->target_tile_y = target_record->tile_y;
             } else {
                 item_id = *item_slot;
-                if (item_action_definitions[item_id].kind == SPELL_AIM_TARGET) {
+                if (spell_definitions[item_id].kind == SPELL_AIM_TARGET) {
                     target = actor->target;
                     if (target != 0) {
                         target_record = NODE_HEADER(target)->sprite;
@@ -1771,9 +1769,7 @@ void advance_zu_animation(ActorRecord *controller, ObjectPosition *context, Spri
     s32 direction;
 
     saved_context = context;
-#define controller controller
 #define context saved_context
-#define sprite sprite
 
     state = controller->action_phase;
     saved_entity = entity;
@@ -1914,7 +1910,7 @@ void update_zu_sprite_state(ActorRecord *body, ObjectPosition *position, SpriteF
 /* Select the bank actor callback when the resident checks succeed. */
 void update_thrown_monster(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if ((update_thrown_actor_travel(body, position, sprite, actor) != 0) && (check_actor_floor_trap(sprite, actor) > 0)) {
-        body->action_callback.address = &update_zu_behavior;
+        body->action_callback.handler = update_zu_behavior;
     }
 }
 

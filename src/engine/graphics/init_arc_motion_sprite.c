@@ -29,7 +29,7 @@ void init_arc_motion_sprite(ObjectNodeHeader *object, struct Controller *sub_obj
     register_node(object, draw_linked_sprites);
 
     vector = object->position;
-    vector->x.v = 0x1C00000;
-    vector->y.v = 0xC00000;
-    vector->z.v = 0x800000;
+    vector->x.v = WORLD_UNITS(0x1C0);
+    vector->y.v = WORLD_UNITS(192);
+    vector->z.v = WORLD_UNITS(128);
 }

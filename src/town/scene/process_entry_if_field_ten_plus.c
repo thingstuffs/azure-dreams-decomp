@@ -3,7 +3,7 @@
 #include "town/player.h"
 
 /* Returns whether process_checked_entry accepts the entry; 0 until floor 10 has been reached. */
-s32 process_entry_if_floor_10_reached(TownObjectSet *check_value, s32 check_data) {
+s32 process_entry_if_floor_10_reached(SceneObjectSet *check_value, s32 check_data) {
     s32 check_passed;
 
     check_passed = 0;

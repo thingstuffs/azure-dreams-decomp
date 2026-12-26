@@ -26,7 +26,7 @@ s32 dispatch_sequence_event(SequenceTrack *stream)
         status = stream->running_status;
         stream->using_running_status = 1;
     } else {
-        if (event_byte != 0xFF) {
+        if (event_byte != MIDI_META) {
             stream->running_status = input_byte;
         }
         status = input_byte;
@@ -47,8 +47,8 @@ s32 dispatch_sequence_event(SequenceTrack *stream)
         audio_dispatch_midi_event(stream, status & 0xFF, first_data, second_data & 0xFF);
         return 0;
     }
-    if (event_byte != 0xF0) {
-        if (event_byte == 0xFF) {
+    if (event_byte != MIDI_SYSTEM_EXCLUSIVE) {
+        if (event_byte == MIDI_META) {
             subcommand = read_sequence_byte(stream);
             handle_sequence_meta_event(stream, subcommand & 0xFF);
             return 0;

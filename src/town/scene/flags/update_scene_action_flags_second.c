@@ -9,7 +9,7 @@
 #include "town/scene.h"
 
 /* Update action flags from the active entry and check whether the action is allowed. */
-s32 update_scene_action_flags(TownObjectSet *row, s32 entry_index) {
+s32 update_scene_action_flags(SceneObjectSet *row, s32 entry_index) {
     set_global_entry_pair(row, entry_index);
     if (get_script_flag_mask(scene_request_flag_id) == 0) {
         set_script_flag_bit(F_sbs07_pad26);

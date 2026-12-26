@@ -2,6 +2,7 @@
 #define SHARED_DUNGEON_EFFECT_VIEWS_H
 #include "common.h"
 #include "shared/entity.h"
+#include "shared/sprite_frame_state.h"
 /* Position consumers use the entity coordinates directly. Sites that read the
  * signed fixed-point integer half as unsigned cast it at the access. */
 /* Point payload at node +0x20, initialized by the point spawners and passed
@@ -20,7 +21,10 @@ typedef struct PointRecord {
      * spawn_lowering_effect_under_parent, spawn_parent_attached_effect, spawn_scattered_point_particle, spawn_jittered_shaded_point
      * and create_jittered_terrain_seeking_point. Two renderers that take this record, build_projected_tile_packets and
      * queue_projected_mesh_points_and_texture_packets, draw nodes with other bodies (ParentReturnEffectBody, DampedFadeBody and
-     * SpriteDecayState), and those have members at bytes 0x00-0x07. */
+     * SpriteDecayState), and those have members at bytes 0x00-0x07. Seen in runs for spawn_jittered_shaded_point (396
+     * bodies: 181 updated and drawn, 93 ended by themselves, 303 evicted) and spawn_rising_effect_under_parent (300 bodies);
+     * 68 more calls got no node because the pool was full. The nine other creators and append_linked_shaded_point_packets are
+     * read in the source and on the disc, not run. */
     u8 pad_00[8];
     u32 color; /* packed RGB/command word copied to the point tile before channel scaling */
     u8 pad_0C[8];
@@ -43,9 +47,13 @@ typedef struct RisingPointEffectBody {
     u8 pad_36[0x12];
     s32 height_step;
 } RisingPointEffectBody;
-/* Twelve-byte point tile/draw-mode packet view allocated at the frame packet cursor.
- * Point renderers fill the tile form and append a draw-mode packet at the next cursor position. */
-typedef struct PointPacket { u32 tag; /* DMA chain address/count word; point tiles contain two command words */ u8 r; /* tile red modulation byte after brightness scaling */ u8 g; /* tile green modulation byte after brightness scaling */ u8 b; /* tile blue modulation byte after brightness scaling */ u8 code; /* tile GPU command byte; point renderers set 0x6A */ s32 data; /* packed projected screen X/Y for tiles; draw-mode form uses this word as command data */ } PointPacket;
+/* One point tile (TILE_1) at the frame packet cursor. Projection writes both coordinates together; the color is copied as a
+ * word before the renderers set the command byte (0x6A) for a translucent point. A draw-mode packet follows. */
+typedef struct PointPacket {
+    u32 tag; /* DMA chain address and word count (two command words) */
+    SpriteColor color;
+    s32 xy;
+} PointPacket;
 
 
 /* Signed lifetime word at +8 of the fading resident effect. */

@@ -36,14 +36,14 @@ void dispatch_town_transition(void)
     obj_disp23_cancel_sw_set(0);
 
     runtime_flags = runtime_dispatch_state.flags16;
-    if (runtime_flags & 0x4000) {
+    if (runtime_flags & TOWN_ENTRY_DEFEATED) {
         set_dungeon_exit_flags(0);
         reset_town_items();
         chg_map_second_house_sel();
         reserve_twch_load(1);
         reserve_tw_mon_load(1);
         file_load_com(&town_scene_resource);
-    } else if (runtime_flags & 0x8000) {
+    } else if (runtime_flags & TOWN_ENTRY_FROM_DUNGEON) {
         set_dungeon_exit_flags(1);
         refresh_items_and_add_counter();
         if ((test_resident_bitmap_bit(F_veld_kill) == 0) ||
@@ -64,7 +64,7 @@ void dispatch_town_transition(void)
         file_load_com(&town_scene_resource);
     } else {
         page = GAME_STATE;
-        if (runtime_flags & 2) {
+        if (runtime_flags & TOWN_ENTRY_SAVE_LOADED) {
             page->log.head.flags &= ~LOG_RESTORE;
             if (page->resume_in_dungeon != 0) {
                 set_dungeon_exit_flags(1);

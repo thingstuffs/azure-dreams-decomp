@@ -32,12 +32,12 @@ void *create_map_marker(s16 x, s16 y, s32 initial_value, s32 update_param, s32 m
     if (object != NULL) {
         position = object->position;
         object->update_callback = &update_map_marker_reveal;
-        scratchpad->rotated[0].vx = 0;
-        scratchpad->rotated[0].vy = 0;
+        scratchpad->rotated[0].vector.vx = 0;
+        scratchpad->rotated[0].vector.vy = 0;
         scratchpad->input.vx = scratchpad->input.vy = 0x1800;
         scratchpad->input.vz = 0;
-        scratchpad->rotated[0].vz = camera_config->camera_rotation.parts.viewAngle;
-        RotMatrix(&SPRITE_SCRATCH->rotated[0], &SPRITE_SCRATCH->matrix_D0);
+        scratchpad->rotated[0].vector.vz = camera_config->camera_rotation.parts.viewAngle;
+        RotMatrix(&SPRITE_SCRATCH->rotated[0].vector, &SPRITE_SCRATCH->matrix_D0);
         ScaleMatrix(&SPRITE_SCRATCH->matrix_D0, &SPRITE_SCRATCH->input);
         scratchpad->matrix_D0.t[0] = 0;
         scratchpad->matrix_D0.t[1] = 0;

@@ -24,7 +24,7 @@ typedef struct SlotViewMarkerBody {
     s16 rest_angle;
     s16 turn_steps;
     u8 pad_06[2];
-    s16 unk_08;
+    s16 slot_copy; /* the same as slot; not read */
     s16 target_angle;
     s16 shake_timer;
     s16 base_z;

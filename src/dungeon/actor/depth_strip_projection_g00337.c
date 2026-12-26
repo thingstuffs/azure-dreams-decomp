@@ -44,9 +44,9 @@ s32 process_circular_segments(ObjectPhaseBody *shape, ObjectPosition *unused_pos
     sprite->color.c.code = segment_byte;
     if (flags & SPRITE_SET_SEMI_TRANS) {
         if (flags & SPRITE_SEMI_TRANS) {
-            sprite->color.c.code = segment_byte | 2;
+            sprite->color.c.code = segment_byte | GPU_CODE_SEMI_TRANS;
         } else {
-            sprite->color.c.code = segment_byte & 0xfd;
+            sprite->color.c.code = segment_byte & ~GPU_CODE_SEMI_TRANS;
         }
     }
 

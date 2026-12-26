@@ -6,6 +6,7 @@
 #include "frontend/card/service.h"
 #include "frontend/card/server_imports.h"
 #include "frontend/card/server_aliases.h"
+#include "shared/pad_buttons.h"
 
 extern s32 boot_pad_state;
 extern s32 boot_pressed_buttons;
@@ -27,12 +28,12 @@ void handle_object_menu_input(CardSaveOperationBody *menu)
     needs_refresh = 0;
     if (held_buttons != 0) {
         pressed_buttons = boot_pressed_buttons;
-        if (pressed_buttons & 0x40) {
+        if (pressed_buttons & PAD_CROSS) {
             SD_Call_80063FF8(0x515);
             card_dev_refresh_save_screen(NODE_HEADER(menu));
             create_card_dev_slot_screen_effect(menu->request, 0);
             return;
-        } else if (pressed_buttons & 0x20) {
+        } else if (pressed_buttons & PAD_CIRCLE) {
             SD_Call_80063FF8(0x514);
             if (menu->slot_mode == 0) {
                 card_dev_set_save_menu_slot_mode(menu);
@@ -40,29 +41,29 @@ void handle_object_menu_input(CardSaveOperationBody *menu)
             } else {
                 card_dev_dispatch_callback_by_index(menu);
             }
-        } else if (held_buttons & 0x5000) {
-            if (pressed_buttons & 0x5000) {
+        } else if (held_buttons & (PAD_UP | PAD_DOWN)) {
+            if (pressed_buttons & (PAD_UP | PAD_DOWN)) {
                 menu->repeat_ticks = 0;
-                if (*press_p & 0x1000) {
+                if (*press_p & PAD_UP) {
                     nav_result = -1;
-                } else if (*press_p & 0x4000) {
+                } else if (*press_p & PAD_DOWN) {
                     nav_result = 1;
                 }
             } else {
                 repeat_ticks = menu->repeat_ticks;
                 if (repeat_ticks >= 13) {
                     menu->repeat_ticks = repeat_ticks - 4;
-                    if (*held_p & 0x1000) {
+                    if (*held_p & PAD_UP) {
                         nav_result = -1;
-                    } else if (*held_p & 0x4000) {
+                    } else if (*held_p & PAD_DOWN) {
                         nav_result = 1;
                     }
                 } else {
                     menu->repeat_ticks = repeat_ticks + 1;
                 }
             }
-        } else if (held_buttons & 0xA000) {
-            if (held_buttons & 0x2000) {
+        } else if (held_buttons & (PAD_RIGHT | PAD_LEFT)) {
+            if (held_buttons & PAD_RIGHT) {
                 menu->slot_mode = 1;
             } else {
                 menu->slot_mode = 0;
@@ -83,8 +84,8 @@ void handle_object_menu_input(CardSaveOperationBody *menu)
 
     nav_result = card_devkit_poll_stable_slot_state();
     card_dev_print_status();
-    if (nav_result != 0) {
-        if (nav_result != 1) {
+    if (nav_result != CARD_STATUS_PENDING) {
+        if (nav_result != CARD_STATUS_READY) {
             card_dev_refresh_save_screen(NODE_HEADER(menu));
             create_card_dev_slot_screen_effect(menu->request, 0);
         }

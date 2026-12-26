@@ -50,7 +50,7 @@ void update_actor_part_brightness(AttachedSpriteWithOffsetBody *root_data, Objec
     part_out->scale_x = source_part->scale_x;
     part_out->scale_y = source_part->scale_y;
     part_out->flags = source_part->flags;
-    command->code &= 0xFE;
+    command->code &= ~GPU_CODE_RAW_TEXTURE;
 
     if (root_data->offset_id == 1) {
         phase = source_part->frame_index;

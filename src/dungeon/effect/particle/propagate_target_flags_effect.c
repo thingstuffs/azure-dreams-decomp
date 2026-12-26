@@ -29,7 +29,7 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/data.h"
 
-void (*const dungeon_198a800_entry)(StagedParticleSpell *, ObjectPosition *, SpriteFrameState *) = update_staged_particle_effect;
+void (*const dungeon_198a800_entry)(StagedParticleSpell *, ObjectPosition *, SpriteFrameState *) = update_ice_finger_spell;
 const StagedParticleDirectionTable target_effect_direction_steps = {{{1,0},{1,1},{0,1},{-1,1},{-1,0},{-1,-1},{0,-1},{1,-1}}};
 const RectTable target_particle_texture_rects = {{{832,320,64,64},{832,384,64,64},{832,448,64,64},{896,256,64,64},{896,320,64,64},{896,384,64,64},{896,448,64,64},{832,256,64,64}}};
 
@@ -85,26 +85,26 @@ s32 draw_flagged_particle_points(PointRecord *first_point, ObjectPosition *first
         scratch->position.vy = position->y.w.i;
         scratch->position.vz = position->z.w.i;
         scratch->packet_cursor = tile + 1;
-        scratch->sort_depth = RotTransPers(&scratch->position, &tile->data,
+        scratch->sort_depth = RotTransPers(&scratch->position, &tile->xy,
                                        &scratch->depth_cue, &scratch->gte_flag);
 
-        if (scratch->sort_depth < 0x1E0U) {
-            __builtin_memcpy(&tile->r, &point->color, sizeof(point->color));
+        if (scratch->sort_depth < GPU_ORDER_DEPTH_LIMIT) {
+            tile->color.word = point->color;
 
-            tile->r = tile->r * point->brightness / 128;
+            tile->color.c.r = tile->color.c.r * point->brightness / 128;
 
-            tile->g = tile->g * point->brightness / 128;
+            tile->color.c.g = tile->color.c.g * point->brightness / 128;
 
-            color_value = tile->b * point->brightness;
-            tile->b = (color_value / 128);
+            color_value = tile->color.c.b * point->brightness;
+            tile->color.c.b = (color_value / 128);
 
-            setlen(tile, 2);
-            tile->code = 0x6A;
+            setlen(tile, GPU_TILE_1_LENGTH);
+            tile->color.c.code = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
             addPrim(&scratch->ordering_table[scratch->sort_depth], tile);
 
             draw_mode = scratch->packet_cursor;
             scratch->packet_cursor = draw_mode + 1;
-            draw_page = GetTPage(0, 1, 0, 0);
+            draw_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0);
             SetDrawMode(draw_mode, 0, 0, draw_page, 0);
 
             addPrim(&scratch->ordering_table[scratch->sort_depth], draw_mode);
@@ -343,8 +343,8 @@ void create_randomized_paletted_sprite(void *unused_owner, ObjectPosition *unuse
         state->velocity_z = rand();
         state->accel_z = 0x1000;
         render = node->sprite;
-        render->scale_x = 0xC00;
-        render->scale_y = 0xC00;
+        render->scale_x = ONE * 3 / 4;
+        render->scale_y = ONE * 3 / 4;
         render->color.c.r = render->color.c.g = render->color.c.b = COLOR_NEUTRAL_LEVEL;
         render->clut = CLUT_ID(240, 503);
         render->flags |= SPRITE_OWN_CLUT;
@@ -628,7 +628,7 @@ void expand_and_animate_sprite_effect(StagedParticleEffectBody *effect, ObjectPo
 void shrink_effect_and_step_texture(StagedParticleEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     effect->ticks_left--;
     sprite->scale_x -= 0x300;
-    sprite->scale_y -= 0x200;
+    sprite->scale_y -= ONE / 8;
     effect->part.u0 -= 0x18;
     if ((effect->part.u0 & 0xFF) == 0xE8) {
         effect->part.u0 = 0x18;
@@ -804,7 +804,7 @@ enum StagedParticlesPhase {
 };
 
 /* Update the staged particle effect and clear its actor state when it finishes. */
-void update_staged_particle_effect(StagedParticleSpell *work, ObjectPosition *position_arg, SpriteFrameState *sprite_arg)
+void update_ice_finger_spell(StagedParticleSpell *work, ObjectPosition *position_arg, SpriteFrameState *sprite_arg)
 {
     StagedParticleDirectionTable offsets;
     ObjectNodeHeader *effect;
@@ -834,7 +834,7 @@ void update_staged_particle_effect(StagedParticleSpell *work, ObjectPosition *po
         work->spell.phase++;
     /* fallthrough */
     case STAGED_PARTICLES_WAIT_RELEASE:
-        if ((*work->spell.context & 0x80) == 0) {
+        if ((*work->spell.context & ACTION_SPELL_RELEASED) == 0) {
             return;
         }
         effect_actor = primary_actor_record;
@@ -901,7 +901,7 @@ void update_staged_particle_effect(StagedParticleSpell *work, ObjectPosition *po
                         pos->x.w.i += view_reference_entity.x.w.i;
                         pos->y.w.i += view_reference_entity.y.w.i;
                         pos->z.w.i += view_reference_entity.z.w.i;
-                        sprite->scale_x = 0x1800;
+                        sprite->scale_x = ONE * 3 / 2;
                         sprite->scale_y = ONE;
                         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                         rectangle->part = staged_particle_wide_sprite_source;
@@ -1041,7 +1041,7 @@ void update_staged_particle_effect(StagedParticleSpell *work, ObjectPosition *po
                     pos->x.w.i += view_reference_entity.x.w.i;
                     pos->y.w.i += view_reference_entity.y.w.i;
                     pos->z.w.i += view_reference_entity.z.w.i;
-                    sprite->scale_x = 0x1800;
+                    sprite->scale_x = ONE * 3 / 2;
                     sprite->scale_y = ONE;
                     sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
                     motion->part = staged_particle_wide_sprite_source;

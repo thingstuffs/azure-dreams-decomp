@@ -6,35 +6,35 @@
 #include "shared/dungeon_effect_source.h"
 #include "shared/dungeon_moving_views.h"
 
-void create_periodic_source_color_effect(ColorEffectSource *source, u32 color)
+void create_periodic_source_color_effect(ObjectNodeHeader *source, u32 color)
 {
-    SourceColorEffect *effect;
+    TimedEmitterNode *effect;
     SpriteFrameState *render;
     ObjectPosition *position;
     u32 packed_color;
 
     effect = func_8003CF18(18);
     if (effect != 0) {
-        render = effect->render;
-        effect->update_callback = spawn_periodic_source_effect;
-        effect->source = source;
-        effect->lifetime = 55;
+        render = effect->header.sprite;
+        effect->header.update_callback = spawn_periodic_source_effect;
+        effect->body.anchor = source;
+        effect->body.lifetime = 55;
         render->tpage_abr = BLEND_ADD;
         render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
-        position = effect->position;
+        position = effect->header.position;
         position->x.w.i = source->position->x.w.i;
         position->y.w.i = source->position->y.w.i;
         position->z.w.i = source->position->z.w.i;
 
-        render = effect->render;
+        render = effect->header.sprite;
         render->color.c.r = render->color.c.g = render->color.c.b = COLOR_NEUTRAL_LEVEL;
         /* BYTES: Reading the color directly changes how it is retained across allocation. */
         packed_color = *&color;
         render->scale_y = ONE;
         render->scale_x = ONE;
         render->color.word = packed_color;
-        effect->color = packed_color;
+        effect->body.color = packed_color;
         render->clut = CLUT_ID(224, 503);
         render->flags |= SPRITE_OWN_CLUT;
         func_8003A7C4(render, positioned_effect_source, 0);

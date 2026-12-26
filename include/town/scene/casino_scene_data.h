@@ -5,7 +5,7 @@
 #include "town/scene/position_entry.h"
 
 extern char casino_initial_scene_data[];
-extern u8 casino_room_required_entry_flags[];
+extern s16 casino_room_required_entry_flags[];
 extern char *casino_current_scene_data;
 
 extern ScenePositionEntry casino_room_response_entries[];

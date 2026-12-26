@@ -20,7 +20,7 @@
 
 
 /* Handles a timed fade-out and fade-in, then marks the effect complete. */
-void fade_scene_for_message(GhoshFadeMessageBody *effect) {
+void fade_scene_for_message(GhoshFadeMessageBody *effect, ObjectPosition *unused_position, SpriteFrameState *unused_sprite) {
     s32 state;
     s32 state_arg;
     s16 frames;
@@ -44,13 +44,13 @@ void fade_scene_for_message(GhoshFadeMessageBody *effect) {
         effect->timer = 0;
         result = get_unused_text_buffer();
         first_result = result;
-        result = write_text_byte_and_advance(0xA, result);
-        result = write_text_byte_and_advance(0xA, result);
+        result = write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, result);
+        result = write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, result);
         result = expand_text_control_codes(dungeon_ghosh_fight_banner_message, result);
-        result = write_text_byte_and_advance(0xA, result);
-        result = write_text_byte_and_advance(0xA, result);
-        result = write_text_byte_and_advance(0xA, result);
-        result = write_text_byte_and_advance(1, result);
+        result = write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, result);
+        result = write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, result);
+        result = write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, result);
+        result = write_text_byte_and_advance(SCRIPT_OP_END_MESSAGE, result);
         clear_byte_and_advance(result);
         display_text_with_fullwidth_adjustment(first_result);
         return;

@@ -36,15 +36,15 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
     scripted_actor = NODE_BODY(ghosh_scripted_actor);
     advance_sprite_animation_and_textures(sprite);
     switch (actor->action_id) {
-    case 0:
+    case GHOSH_SCENE_WAIT:
         if (actor->action_timer++ < 0x1E) {
             break;
         }
         actor->action_timer = 0;
         actor->action_id++;
-        motion->velocity_x.v = -0x80000;
+        motion->velocity_x.v = WORLD_UNITS(-8);
         break;
-    case 1:
+    case GHOSH_SCENE_SLIDE_LEFT:
         motion->x.v += motion->velocity_x.v;
         if (++actor->action_timer >= 0x28) {
             actor->action_timer = 0;
@@ -52,7 +52,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
             motion->velocity_x.v = 0;
         }
         break;
-    case 3:
+    case GHOSH_SCENE_APPEAR:
         sprite->flags &= ~SPRITE_HIDDEN;
         if (++actor->action_timer >= 0xA) {
             actor->action_timer = 0;
@@ -60,13 +60,13 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
             motion->velocity_x.v = 0;
         }
         break;
-    case 5:
+    case GHOSH_SCENE_SURFACE:
         SELECT_VIEW_FRAMES(sprite, ghosh_frame_set_5, scripted_actor->facing);
-        play_sound_if_enabled(0x801);
+        play_sound_if_enabled(AUDIO_SURFACE);
         actor->action_timer = 0;
         actor->action_id++;
         break;
-    case 6:
+    case GHOSH_SCENE_END_SURFACE:
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
@@ -80,7 +80,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         actor->action_id++;
         create_directional_child_effect(actor, motion, sprite);
         break;
-    case 7:
+    case GHOSH_SCENE_RISE:
         motion->z.w.i -= 8;
         if (++actor->action_timer < 4) {
             break;
@@ -92,13 +92,13 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         actor->action_work.parts.high = 0;
         actor->height_offset.parts.high = HOVER_HEIGHT;
         break;
-    case 9:
+    case GHOSH_SCENE_SET_OFF:
         if (actor->action_timer++ < 7) {
             break;
         }
         actor->action_id++;
         SELECT_VIEW_FRAMES(sprite, ghosh_frame_set_2, scripted_actor->facing);
-        motion->velocity_x.v = -0x80000;
+        motion->velocity_x.v = WORLD_UNITS(-8);
         actor->tail.scratch.ghosh.progress.halves.low = 5;
         actor->action_timer = 0x10;
         path_start = ghosh_motion_path;
@@ -109,7 +109,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         motion->velocity_y.w.i = start_vector->y * 0x10;
         scripted_actor->facing = start_direction << 9;
         break;
-    case 10:
+    case GHOSH_SCENE_FLY_PATH:
         if (actor->action_timer <= 0) {
             path_table = ghosh_motion_path;
             actor->action_timer = (path_table[actor->tail.scratch.ghosh.progress.halves.low * 2] * 4) + 1;
@@ -146,7 +146,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
             actor->action_timer--;
         }
         break;
-    case 11:
+    case GHOSH_SCENE_LEAVE_PATH:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         if (sprite->frame_index == 5) {
@@ -166,7 +166,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         }
         SELECT_VIEW_FRAMES(sprite, ghosh_frame_set_6, scripted_actor->facing);
         break;
-    case 12:
+    case GHOSH_SCENE_LOOK_ROUND:
         if (--actor->action_timer <= 0) {
             actor->action_timer = 6;
             if (scripted_actor->facing < ANGLE_HALF_TURN) {
@@ -195,13 +195,13 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
             scripted_actor->facing = 0;
         }
         break;
-    case 8:
-    case 13:
+    case GHOSH_SCENE_HOVER:
+    case GHOSH_SCENE_HOVER_AGAIN:
         actor->action_work.height += rsin(actor->action_count++ * 0x55) * 0x10;
         motion->z.w.i = scripted_actor->ground_height
             + actor->height_offset.parts.high - actor->action_work.parts.high;
         break;
-    case 14:
+    case GHOSH_SCENE_SET_DRIVE_FRAMES:
         if (++actor->action_timer < 3) {
             break;
         }
@@ -209,7 +209,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         actor->action_id++;
         SELECT_VIEW_FRAMES(sprite, ghosh_frame_set_2, scripted_actor->facing);
         break;
-    case 15:
+    case GHOSH_SCENE_GET_READY:
         if (sprite->frame_index == 5) {
             SELECT_VIEW_FRAMES(sprite, ghosh_frame_set_2, scripted_actor->facing);
             play_sound_if_enabled(0x706);
@@ -225,7 +225,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         motion->velocity_x.w.i = -0x10;
         motion->velocity_y.w.i = 0;
         break;
-    case 16:
+    case GHOSH_SCENE_CHARGE:
         if (++actor->action_timer >= 0xA) {
             actor->action_timer = 0;
             actor->action_id++;
@@ -235,14 +235,14 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
             create_offset_sprite_by_variant(motion, -0x28, 0, -8, 0);
             create_offset_sprite_by_variant(motion, -0x1C, 0, -0x1E, 0);
             initialize_timed_motion_step(6, 0xC);
-            play_sound_if_enabled(0x601);
+            play_sound_if_enabled(AUDIO_IMPACT_1);
         }
         if (actor->action_timer == 8) {
             create_offset_sprite_by_variant(motion, -0x30, 0, -0xA, 1);
             create_offset_sprite_by_variant(motion, -0x18, 0, -0x18, 1);
             create_offset_sprite_by_variant(motion, 0, 0, -0x10, 1);
             initialize_timed_motion_step(6, 0xC);
-            play_sound_if_enabled(0x601);
+            play_sound_if_enabled(AUDIO_IMPACT_1);
         }
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
@@ -254,7 +254,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
             }
         }
         break;
-    case 17:
+    case GHOSH_SCENE_TUMBLE_BACK:
         if (++actor->action_timer < 0xE) {
             if (!(actor->action_timer & 1)) {
                 scripted_actor->facing += ANGLE_STEP;
@@ -278,27 +278,27 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
             create_random_velocity_particle(motion, 0xC, 0, -0xC);
         }
         break;
-    case 18:
+    case GHOSH_SCENE_LIE:
         if (++actor->action_timer >= 0x3C) {
             actor->action_timer = 4;
             actor->action_id++;
             create_tracked_fade_sprite(actor, motion, sprite);
             SELECT_VIEW_FRAMES(sprite, ghosh_frame_set_11, scripted_actor->facing);
-            play_sound_if_enabled(0x800);
+            play_sound_if_enabled(AUDIO_DIVE);
         }
         if ((actor->action_timer & 3) == 1) {
             create_random_velocity_particle(motion, -0x10, 0, -4);
             create_random_velocity_particle(motion, 0xC, 0, -0xC);
         }
         break;
-    case 19:
+    case GHOSH_SCENE_DIVE:
         if (--actor->action_timer > 0) {
             break;
         }
         actor->action_id++;
         SELECT_VIEW_FRAMES(sprite, ghosh_frame_set_1, scripted_actor->facing);
         break;
-    case 20:
+    case GHOSH_SCENE_GONE:
         release_scripted_actor();
         break;
     default:

@@ -13,10 +13,6 @@
 
 
 
-struct ConfigWord { s32 value; };
-
-
-
 /* Create and initialize the type 0x12 object if it is not already active. */
 void create_viewport_transition_object(void) {
     ObjectNodeHeader *object;
@@ -54,7 +50,8 @@ void create_viewport_transition_object(void) {
             object_state->frames_left = 8;
             color = COLOR_NEUTRAL;
             render_data->color.word = color;
-            config_word = ((struct ConfigWord *)&GAME_STATE->map_view)->value;
+            /* BYTES: The two words are read through the address of the member; as plain members they change the registers. */
+            config_word = (&GAME_STATE->map_view.corner)->word;
             render_data->angle_y = 0;
             render_data->angle_x = 0;
             render_data->angle_y = 0;
@@ -63,7 +60,7 @@ void create_viewport_transition_object(void) {
             *(s32 *)&object_state->view_x = config_word;
             /* BYTES: Halfword stores change the viewport setup. */
             *(s32 *)&object_state->target_x = config_word;
-            config_word = ((struct ConfigWord *)&GAME_STATE->map_view.rect[2])->value;
+            config_word = (&GAME_STATE->map_view.size)->word;
             /* BYTES: Halfword stores change the viewport setup. */
             *(s32 *)&object_state->view_width = config_word;
             /* BYTES: Halfword stores change the viewport setup. */

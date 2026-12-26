@@ -4,6 +4,7 @@
 #include "shared/object_node.h"
 #include "town/data.h"
 #include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
 
 /* Retire a waiting label once the controller marks the scene complete. */
 void old_mole_retire_label_on_completion(TextGlyphBody *label) {
@@ -11,10 +12,10 @@ void old_mole_retire_label_on_completion(TextGlyphBody *label) {
 
     owner = label->owner;
     if (label->state == 0) {
-        if (owner->flags & 2) {
+        if (owner->flags & MOLE_GAME_OVER) {
             u16 *flags = &NODE_HEADER(label)->flags;
             *flags |= NODE_REMOVE;
-            scene_object_flags |= 0x8000;
+            scene_object_flags |= OBJECT_REMOVE_PENDING;
         }
     }
 }

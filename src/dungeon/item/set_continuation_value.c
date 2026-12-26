@@ -5,6 +5,6 @@
 #include "shared/object_node.h"
 
 /* Stores the address the floor setup passes in text_glyph_pair_table_pointer. */
-void set_continuation_value(u8 *glyph_pairs) {
+void set_text_glyph_pair_table(u8 *glyph_pairs) {
     text_glyph_pair_table_pointer = glyph_pairs;
 }

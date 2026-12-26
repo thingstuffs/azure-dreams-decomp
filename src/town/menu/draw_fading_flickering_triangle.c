@@ -104,7 +104,7 @@ void draw_fading_flickering_triangle(FadingTriangleEffectBody *effect)
         render_state = g_game_work.draw_buffer;
         draw_packet = render_state->packetCursor;
         render_state->packetCursor = draw_packet + 1;
-        draw_page = GetTPage(0, 0, 0x140, 0);
+        draw_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0x140, 0);
         SetDrawMode(draw_packet, 0, 0, draw_page & 0xFFFF, 0);
         AddPrim(&g_game_work.draw_buffer->orderTag[26], draw_packet);
 
@@ -113,7 +113,7 @@ void draw_fading_flickering_triangle(FadingTriangleEffectBody *effect)
         render_state = g_game_work.draw_buffer;
         draw_packet = render_state->packetCursor;
         render_state->packetCursor = draw_packet + 1;
-        draw_page = GetTPage(0, 1, 0x140, 0);
+        draw_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x140, 0);
         SetDrawMode(draw_packet, 0, 0, draw_page & 0xFFFF, 0);
         AddPrim(&g_game_work.draw_buffer->orderTag[26], draw_packet);
     }

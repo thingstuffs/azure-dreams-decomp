@@ -21,7 +21,7 @@ s32 town_sd_sq_callagain_sub(s32 sequence_flags) {
     s32 sequence;
 
     entry_index = find_sound_entry_or_terminator_index(map_runtime_state.map_index);
-    if (map_runtime_state.scene_selector == 12) {
+    if (map_runtime_state.scene_selector == SCENE_PLACE) {
         s16 *current_sound;
 
         current_sound = town_saved_sound;

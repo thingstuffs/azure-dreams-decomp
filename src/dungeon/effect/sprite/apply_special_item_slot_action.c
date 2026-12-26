@@ -1,3 +1,4 @@
+#include "shared/monster_ids.h"
 #include "common.h"
 #include "dungeon/system.h"
 #include "dungeon/effect/sprite.h"
@@ -13,7 +14,7 @@ void apply_special_item_slot_action(void) {
 
     entry = GAME_STATE->items;
     for (entry_index = 0; entry_index < 0x14; entry_index++) {
-        if ((entry->kind == ITEM_KIND_FAMILIAR) && (entry->subtype == 2)) {
+        if ((entry->kind == ITEM_KIND_FAMILIAR) && (entry->subtype == MONSTER_KEWNE)) {
             release_entity_slot_and_update_flags(entry, 1);
         }
         entry += 1;

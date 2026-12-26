@@ -39,7 +39,7 @@ ObjectNodeHeader *create_dimmed_copy_effect(ColorCyclingBurstEffect *source, Obj
         select_record_entry_and_value(visual, shaded_quad_frame_set, 0);
         init_data = draw_linked_sprites_clipped;
         angle = visual_template->angle_z;
-        visual->scale_x = visual->scale_y = 0x1400;
+        visual->scale_x = visual->scale_y = ONE * 5 / 4;
         visual->angle_z = angle;
         register_node(object, init_data);
         *object->position = *origin;

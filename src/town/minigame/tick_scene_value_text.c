@@ -21,7 +21,7 @@ void tick_scene_value_text(TextGlyphBody *message)
     case 0:
         message->timer--;
         if (message->timer <= 0) {
-            message->flags &= 0xFFFD;
+            message->flags &= ~TEXT_HIDDEN;
             message->state++;
         }
         break;

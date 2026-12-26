@@ -24,8 +24,8 @@ void poll_item_action_confirmation(CachedItemActionMenu *menu)
         if (result == 1) {
             finish_action_cleanup(NODE_HEADER(menu));
             enqueue_script_message_command();
-            selected_item_record_alias.item = 0;
-            selected_item_record_alias.request = ITEM_KIND_FAMILIAR;
+            selected_item_record_alias.subject.item = 0;
+            selected_item_record_alias.request = MENU_REQUEST_FLOOR_EXIT;
         } else {
             schedule_action_menu_close(NODE_HEADER(menu));
             enqueue_script_message_command();
@@ -87,8 +87,8 @@ void poll_item_action_notice(CachedItemActionMenu *menu)
     if (result != 0) {
         if (result == 1) {
             enqueue_script_message_command();
-            selected_item_record_alias.item = 0;
-            selected_item_record_alias.request = ITEM_KIND_FAMILIAR;
+            selected_item_record_alias.subject.item = 0;
+            selected_item_record_alias.request = MENU_REQUEST_FLOOR_EXIT;
         } else {
             enqueue_script_message_command();
         }

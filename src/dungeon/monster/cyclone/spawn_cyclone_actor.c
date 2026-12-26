@@ -25,7 +25,7 @@
 /* Spawn this overlay's 0x112 object: put it at the given tile and height, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or, with all flags clear, put it to sleep half of the time unless it resists sleep), and run the two setup calls. */
 /* Creates Cyclone with frames at cyclone_move_direction_frames, loads a palette row from cyclone_palette_row, and attempts tile
  * placement. */
-ActorRecord *spawn_cyclone_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_cyclone(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ObjectNodeHeader *obj;
     ActorRecord *work = 0;
@@ -72,7 +72,7 @@ ActorRecord *spawn_cyclone_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_he
                 if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                     if (generate_random_value() & 1) {
                         set_or_clear_actor_status_slot(work, STATUS_SLEEP,
-                                      (generate_random_value() & 0x3F) | 0x20);
+                                      NEW_MONSTER_SLEEP_TIME());
                         part_b->frameTable = cyclone_direction_frames;
                     }
                 }
@@ -90,7 +90,7 @@ ActorRecord *spawn_cyclone_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_he
 
         cursor = part_b->source;
         while (1) {
-            if (!(cursor[count].flags & 0x20)) {
+            if (!(cursor[count].flags & SPRITE_PART_CALLBACK)) {
                 cursor = part_b->source;
                 value = (cursor[count].clut >> 6) - 1;
                 break;

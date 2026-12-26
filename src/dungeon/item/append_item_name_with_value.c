@@ -25,7 +25,7 @@ u8 *append_item_name_with_value(DungeonItemEntry *item, u8 *buffer) {
     if (!(dungeon_actor_ring_anchor->flags1C & ACTOR_BLIND)) {
         prefix_kind = item->kind;
         prefix_id = item_type_text_prefixes[prefix_kind];
-        if ((prefix_id != 0) && ((prefix_kind != ITEM_KIND_SWORD) || (item->subtype < 0xEU))) {
+        if ((prefix_id != 0) && ((prefix_kind != ITEM_KIND_SWORD) || (item->subtype < ITEM_HAMMER))) {
             out = expand_text_control_codes(prefix_id, out);
         }
     }
@@ -33,7 +33,7 @@ u8 *append_item_name_with_value(DungeonItemEntry *item, u8 *buffer) {
     if (!(dungeon_actor_ring_anchor->flags1C & ACTOR_BLIND)) {
         suffix_kind = item->kind;
         suffix_id = item_type_text_suffixes[suffix_kind];
-        if ((suffix_id != 0) && ((suffix_kind != ITEM_KIND_SWORD) || (item->subtype < 0xEU))) {
+        if ((suffix_id != 0) && ((suffix_kind != ITEM_KIND_SWORD) || (item->subtype < ITEM_HAMMER))) {
             out = expand_text_control_codes(suffix_id, out);
         }
         switch (item->kind) {

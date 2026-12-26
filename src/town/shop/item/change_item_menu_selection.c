@@ -10,12 +10,12 @@ void change_item_menu_selection(ObjectNodeHeader *object, s32 value_arg, s32 res
     ItemMenuTransition *state;
 
     state = NODE_BODY(object);
-    new_value = advance_index_with_single_wrap(state->end_row, value_arg, state->entry_count);
-    if (new_value != state->end_row) {
-        state->end_row = new_value;
-        state->duration = reset_value;
-        state->progress = 0;
-        state->callback = tick_item_menu_selection_delay;
-        state->start_row = state->end_row;
+    new_value = advance_index_with_single_wrap(state->motion.selected_row, value_arg, state->motion.entry_count);
+    if (new_value != state->motion.selected_row) {
+        state->motion.selected_row = new_value;
+        state->motion.row_transition_duration = reset_value;
+        state->motion.row_transition_progress = 0;
+        state->motion.callback = tick_item_menu_selection_delay;
+        state->motion.previous_row = state->motion.selected_row;
     }
 }

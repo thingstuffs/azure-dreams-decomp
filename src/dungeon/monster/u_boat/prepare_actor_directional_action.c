@@ -25,8 +25,8 @@ void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *posit
 {
     ActorRecord *self;
     ActorRecord *player;
-    DefEntry *action_table;
-    DefEntry *action_entry;
+    SpellDefinition *action_table;
+    SpellDefinition *action_entry;
     u16 *action_flags;
     s32 action_word;
     s32 special_action;
@@ -84,7 +84,7 @@ void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *posit
             action_word = *action_flags;
             selection_index = action_word & 0x3FFF;
             entry_index = selection_index - 1;
-            action_table = item_action_definitions;
+            action_table = spell_definitions;
             entry_index = self->abilities[entry_index].id;
             action_entry = &action_table[entry_index];
             if (action_entry->kind == SPELL_AIM_TARGET) {

@@ -45,7 +45,7 @@ void initialize_enabled_scene_object(void) {
             position->z.v = saved_position[2];
             position->z.w.i = query_lowered_transform_position(position);
 
-            if (position->z.v < -0x300000 || position->z.v > 0x100000) {
+            if (position->z.v < WORLD_UNITS(-48) || position->z.v > WORLD_UNITS(16)) {
                 default_position = bike_default_position;
                 coordinate = default_position[0];
                 bike_saved_position[0] = coordinate;
@@ -92,17 +92,17 @@ void update_entity_sprite_and_effects(TownObjectRecord *entity, ObjectPosition *
                    /* The sprite flags are stored before the next call is set up, to match the original. */
         advance_sprite_animation_and_textures(sprite);
 
-        if (position->y.v <= 0x06500000 && entity->tail.bicycle.previous_y > 0x06500000) {
+        if (position->y.v <= WORLD_UNITS(0x650) && entity->tail.bicycle.previous_y > 0x06500000) {
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0xFF;
             effect_pos.x.v = position->x.v;
-            effect_pos.y.v = 0x06400000;
+            effect_pos.y.v = WORLD_UNITS(0x640);
             effect_pos.z.v = position->z.v - 0x00280000;
             create_colored_scaled_effect(&effect_pos);
-        } else if (position->y.v > 0x06500000 && entity->tail.bicycle.previous_y <= 0x06500000 &&
+        } else if (position->y.v > WORLD_UNITS(0x650) && entity->tail.bicycle.previous_y <= 0x06500000 &&
             entity->tail.bicycle.older_y <= 0x06500000) {
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0xFF;
             effect_pos.x.v = position->x.v;
-            effect_pos.y.v = 0x06600000;
+            effect_pos.y.v = WORLD_UNITS(0x660);
             effect_pos.z.v = position->z.v - 0x00280000;
             create_shrinking_white_fade_effect(&effect_pos);
         } else {

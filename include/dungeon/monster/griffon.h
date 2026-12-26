@@ -5,7 +5,7 @@
 #include "dungeon/system/get_tile_chebyshev_distance_api.h"
 #include "shared/dungeon_image_buffer.h"
 #include "engine/entity/effect_slots.h"
-struct SpriteAttachmentEntry;
+struct SpritePartCommand;
 struct ActorRecord;
 
 #include "dungeon/level/terrain_surface_height_api.h"
@@ -62,7 +62,7 @@ typedef struct PositionedSpriteEffectBody {
 
 
 
-extern s32 Control_CD(s32 event_code, void *event_data, void *payload);
+#include "modules/control_cd.h"
 #include "dungeon/actor/lifecycle.h"
 #include "engine/scene.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
@@ -135,7 +135,7 @@ void finish_griffon_effect_and_tint(MonsterTintTransition *task, ObjectPosition 
 void advance_griffon_replacement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_griffon_floor_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_griffon_action_flag(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-struct ActorRecord *spawn_griffon_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_griffon_slot_f(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 
 void advance_entity_movement_and_settle_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);

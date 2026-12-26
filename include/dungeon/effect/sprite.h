@@ -104,7 +104,8 @@ typedef struct JitteredPointSequenceBody {
 
 /* Body shared by the ramping-color updater and its four-quad draw callback. */
 typedef struct OffsetColorEffectBody {
-    /* PAD: Bytes 0x0F-0xC7 keep the body layout. Nothing uses them after the node is cleared. */
+    /* PAD: Bytes 0x0F-0xC7 keep the body layout. Nothing uses them after the node is cleared.
+     * One object was observed from creation to removal. */
     struct FacingTravelSpell *owner;
     s16 elapsed_ticks;
     s16 reserved_06; /* cleared at creation; never read */
@@ -241,7 +242,7 @@ typedef struct GridRing {
 
 /* Eight-segment grid body shared by its update and surface-render callbacks. */
 typedef struct DirectionalGridEffectBody {
-    void *unk_00;
+    void *spell; /* the spell that made the grid; stored, not read */
     SVECTOR origin;
     s32 color;
     GridRing entries[8];
@@ -331,9 +332,10 @@ void update_effect_countdown(AnchoredDirectionalObjectBody *body, ObjectPosition
 void advance_target_chasing_emitter(JitteredPointSequenceBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 typedef struct RadialSequenceBody RadialSequenceBody;
 void *create_object_ring_effect(RadialSequenceBody *controller, ObjectPosition *origin, s32 unused, ActorRecord *target);
-struct POLY_FT4;
+struct SpriteQuadPacket;
 struct SpritePartCommand;
-void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *render_state_addr, struct SpritePartCommand *placement, struct POLY_FT4 *packet_buf);
+void *draw_sprite_effect_quads(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *parent, struct SpritePartCommand *placement, struct SpriteQuadPacket *packet);
+#define BLOCK_SPRITES_HIDDEN 0x8000 /* BlockSpriteBody.flags: draw_sprite_effect_quads does not put the parts into the ordering table */
 /* Embedded sprite entries selected by the owning actor's animation. */
 typedef struct BlockSpriteBody {
     u8 pad_00[2];
@@ -400,8 +402,8 @@ typedef struct FallingFadingSpriteBody {
 void update_falling_fading_sprite(FallingFadingSpriteBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
 void create_quad_fragment_effects(void);
 void update_mesh_fade_color(void *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
-void run_jittered_point_sequence(struct AttackSequenceController *sequence, ObjectPosition *out_position);
-void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_thunder_wave_spell(struct AttackSequenceController *sequence, ObjectPosition *out_position);
+void update_demirror_spell(RadialSequenceBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_jittered_effect_points(SpriteTrailBody *effect);
 void update_pulsing_actor_color(FixedTileEffectIfAvailableBody *state_data, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void update_randomized_intermediate_points(SpriteTrailBody *self);
@@ -492,16 +494,16 @@ typedef struct TargetFragmentEmitterBody {
     Fixed1616 y;
     Fixed1616 z;
     u8 pad_28[0x18];
-    s16 tex_u;
-    s16 tex_v;
-    s16 size_a;
-    s16 size_b;
+    u16 tex_u;
+    u16 tex_v;
+    u16 tex_width;
+    u16 tex_height;
     s16 age;
     s16 timer;
     s16 phase;
-    s16 angle;
-    s16 tpage;
-    s16 clut;
+    s16 size; /* height of the square in the world; the quad is as wide on the screen as it is high */
+    u16 tpage;
+    u16 clut;
 } TargetFragmentEmitterBody;
 
 /* Animated child emitted by the target visual. */
@@ -517,8 +519,8 @@ extern u8 paired_random_effect_sprite_commands[12];
 extern u8 owner_positioned_sprite_ellipse_parameters[12];
 extern u8 owner_positioned_sprite_offset_ellipse_parameters[12];
 
-s16 has_active_dungeon_cell_key(s32 key_high, s32 key_low);
-s16 has_saved_entry_key(s32 key, s32 key_low);
+s16 has_active_dungeon_cell_key(s32 item_kind, s32 item_id);
+s16 has_saved_entry_key(s32 item_kind, s32 item_id);
 
 extern u8 paired_random_effect_sprite_commands[12];
 extern u8 owner_positioned_sprite_ellipse_parameters[12];

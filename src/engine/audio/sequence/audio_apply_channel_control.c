@@ -7,8 +7,10 @@
 /*
  * Applies channel controls to sequence state, refreshing voice pitch, volume, sustain or tone parameters.
  */
-void audio_apply_channel_control(u8 channel, u8 control, u32 value)
+void audio_apply_channel_control(s16 channel_number, s32 control_number, u32 value)
 {
+    u8 channel = channel_number;
+    u8 control = control_number;
     AudioChannelControl *settings = &audio_channel_controls[channel];
     s32 refresh_notes = 0;
     s32 stopped_voices = 0;
@@ -19,7 +21,7 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value)
     s32 pending_voices;
     control_value = value;
     switch (control) {
-    case 1:
+    case MIDI_CONTROL_MODULATION:
         if ((u32) settings->vibrato_mode < 0x40) {
             settings->vibrato_rate = control_value & 0xFF;
             settings->vibrato_limit = (u8) control_value << 1;
@@ -69,7 +71,7 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value)
         noop_channel_control_notification(4, channel, settings->vibrato_rate);
         break;
 
-    case 2:
+    case MIDI_CONTROL_VIBRATO_TIME:
         if ((u32) settings->vibrato_mode < 0x40) {
             settings->vibrato_divisor = (u8) control_value;
         }
@@ -78,19 +80,19 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value)
         }
         break;
 
-    case 3:
+    case MIDI_CONTROL_VIBRATO_MODE:
         settings->vibrato_mode = control_value & 0xFF;
         break;
 
-    case 4:
-        settings->f28 = control_value & 0xFF;
+    case MIDI_CONTROL_START_AT_PLAIN_PITCH:
+        settings->start_at_plain_pitch = control_value & 0xFF;
         break;
 
-    case 5:
+    case MIDI_CONTROL_PORTAMENTO_TIME:
         settings->portamento_time = control_value & 0xFF;
         break;
 
-    case 7:
+    case MIDI_CONTROL_VOLUME:
         {
             settings->volume = control_value & 0xFF;
             pending_voices = 1;
@@ -99,7 +101,7 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value)
             break;
         }
 
-    case 10:
+    case MIDI_CONTROL_PAN:
         {
             settings->pan = ((control_value & 0xFF) == 0) ? (1) : (control_value & 0xFF);
             pending_voices = 1;
@@ -108,7 +110,7 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value)
             break;
         }
 
-    case 11:
+    case MIDI_CONTROL_EXPRESSION:
         {
             settings->expression = control_value & 0xFF;
             pending_voices = 1;
@@ -117,7 +119,7 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value)
             break;
         }
 
-    case 12:
+    case MIDI_CONTROL_VOLUME_SQUARING:
         {
             settings->volume_squaring = control_value & 0xFF;
             pending_voices = 1;
@@ -125,62 +127,62 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value)
             break;
         }
 
-    case 20:
-        settings->f6C = control_value << 1;
+    case MIDI_CONTROL_NOTE_VIBRATO_DELAY:
+        settings->note_vibrato_delay = control_value << 1;
         break;
 
-    case 21:
-        settings->f6E = control_value;
+    case MIDI_CONTROL_NOTE_VIBRATO_RATE:
+        settings->note_vibrato_rate = control_value;
         break;
 
-    case 22:
-        settings->f68 = (control_value & 0xFF) << 4;
-        settings->f64 = (control_value & 0xFF) << 4;
-        settings->f6D = 0;
-        settings->f5D = 1;
+    case MIDI_CONTROL_NOTE_VIBRATO_DEPTH:
+        settings->note_vibrato_target_depth = (control_value & 0xFF) << 4;
+        settings->note_vibrato_depth = (control_value & 0xFF) << 4;
+        settings->note_vibrato_ramp_length = 0;
+        settings->note_vibrato_configured = 1;
         break;
 
-    case 23:
-        settings->f6D = control_value;
-        if (((control_value & 0xFF) != 0) && (settings->f68 != 0)) {
-            settings->f70 = settings->f68 / (control_value & 0xFF);
-            if (settings->f70 == 0) {
-                settings->f70 = 1;
+    case MIDI_CONTROL_NOTE_VIBRATO_RAMP:
+        settings->note_vibrato_ramp_length = control_value;
+        if (((control_value & 0xFF) != 0) && (settings->note_vibrato_target_depth != 0)) {
+            settings->note_vibrato_depth_step = settings->note_vibrato_target_depth / (control_value & 0xFF);
+            if (settings->note_vibrato_depth_step == 0) {
+                settings->note_vibrato_depth_step = 1;
             }
         }
         break;
 
-    case 25:
-        settings->f88 = control_value << 1;
+    case MIDI_CONTROL_NOTE_TREMOLO_DELAY:
+        settings->tremolo_delay = control_value << 1;
         break;
 
-    case 26:
-        settings->f8A = control_value;
+    case MIDI_CONTROL_NOTE_TREMOLO_RATE:
+        settings->tremolo_rate = control_value;
         break;
 
-    case 27:
-        settings->f84 = (control_value & 0xFF) << 7;
-        settings->f80 = (control_value & 0xFF) << 7;
-        settings->f89 = 0;
-        settings->f78 = 1;
+    case MIDI_CONTROL_NOTE_TREMOLO_DEPTH:
+        settings->tremolo_target_depth = (control_value & 0xFF) << 7;
+        settings->tremolo_depth = (control_value & 0xFF) << 7;
+        settings->tremolo_ramp_length = 0;
+        settings->tremolo_configured = 1;
         break;
 
-    case 28:
-        settings->f89 = control_value;
-        if (((control_value & 0xFF) != 0) && (settings->f84 != 0)) {
-            settings->f8C = settings->f84 / (control_value & 0xFF);
-            if (settings->f8C == 0) {
-                settings->f8C = 1;
+    case MIDI_CONTROL_NOTE_TREMOLO_RAMP:
+        settings->tremolo_ramp_length = control_value;
+        if (((control_value & 0xFF) != 0) && (settings->tremolo_target_depth != 0)) {
+            settings->tremolo_depth_step = settings->tremolo_target_depth / (control_value & 0xFF);
+            if (settings->tremolo_depth_step == 0) {
+                settings->tremolo_depth_step = 1;
             }
         }
         break;
 
-    case 30:
+    case MIDI_CONTROL_MASTER_LEVEL:
         audio_master_level = control_value & 0xFF;
         audio_refresh_sequence_voice_volumes();
         break;
 
-    case 64:
+    case MIDI_CONTROL_SUSTAIN:
         for (entry_idx = 0; entry_idx < audio_voice_count; entry_idx++) {
             if (channel == audio_voice_records[entry_idx].channel) {
                 if ((control_value & 0xFF) < 0x40) {
@@ -192,10 +194,10 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value)
                             pending_voices |= voice_status;
                             stopped_voices = pending_voices;
                             do {
-                                SpuSetKey(0, audio_voice_masks[voice_idx]);
+                                SpuSetKey(SPU_OFF, audio_voice_masks[voice_idx]);
                                 voice_status = SpuGetKeyStatus(audio_voice_masks[voice_idx]);
                             }
-                            while ((voice_status != 2) && (voice_status != 0));
+                            while ((voice_status != SPU_OFF_ENV_ON) && (voice_status != SPU_OFF));
                             audio_voice_records[voice_idx].sustain_hold = 0;
                             audio_voice_records[voice_idx].active = 0;
                         }
@@ -210,42 +212,42 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value)
         }
 
         if ((control_value & 0xFF) < 0x40) {
-            audio_channel_controls[channel].f18 = 0;
+            audio_channel_controls[channel].sustain_hold = 0;
         }
         else {
-            audio_channel_controls[channel].f18 = 1;
+            audio_channel_controls[channel].sustain_hold = 1;
         }
         break;
 
-    case 91:
-        settings->f30 = control_value & 0x7F;
+    case MIDI_CONTROL_REVERB:
+        settings->reverb = control_value & 0x7F;
         break;
 
-    case 6:
+    case MIDI_CONTROL_DATA:
         settings->tone_value = control_value;
-        if ((settings->tone_parameter != 0x14) && (settings->tone_parameter != 0x1E)) {
+        if ((settings->tone_parameter != SEQUENCE_LOOP_START) && (settings->tone_parameter != SEQUENCE_LOOP_END)) {
             apply_tone_parameter_command(settings);
         }
         break;
 
-    case 98:
+    case MIDI_CONTROL_NRPN_LOW:
         settings->tone_operation = control_value;
         break;
 
-    case 99:
+    case MIDI_CONTROL_NRPN_HIGH:
         settings->tone_parameter = control_value;
         break;
 
-    case 120:
+    case MIDI_CONTROL_ALL_SOUND_OFF:
 
-    case 121:
+    case MIDI_CONTROL_RESET:
 
-    case 123:
+    case MIDI_CONTROL_ALL_NOTES_OFF:
         audio_reset_sequence_tracks_and_channels();
         break;
 
-    case 126:
-        settings->f98 = control_value;
+    case MIDI_CONTROL_MONO:
+        settings->mono = control_value;
         break;
 
     default:
@@ -253,7 +255,7 @@ void audio_apply_channel_control(u8 channel, u8 control, u32 value)
     }
 
     if (stopped_voices) {
-        SpuSetKey(0, stopped_voices);
+        SpuSetKey(SPU_OFF, stopped_voices);
     }
     if (refresh_notes) {
         for (entry_idx = 0; entry_idx < audio_voice_count; entry_idx++) {

@@ -28,8 +28,6 @@ void update_actor_timed_visual(ActorRecord *body, ObjectPosition *motion, Sprite
     SVECTOR spawn_offset;
     Record10 effect_values_1c = zu_slot_f_timed_effect_scale_x_steps.values;
     Record10 effect_values_1e = zu_slot_f_timed_effect_scale_y_steps.values;
-    s32 active_state = 1;
-    s32 state;
     u16 animation_flags;
     s16 timer;
     ObjectNodeHeader *effect_object;
@@ -37,9 +35,8 @@ void update_actor_timed_visual(ActorRecord *body, ObjectPosition *motion, Sprite
     ActorRecord *effect_data;
 
     body->action_work.parts.ticks--;
-    state = body->action_phase;
 
-    switch (state) {
+    switch (body->action_phase) {
     case ZU_BARK_BEGIN:
         animation_flags = sprite->flags;
         if (animation_flags & SPRITE_OFFSCREEN) {
@@ -70,12 +67,11 @@ void update_actor_timed_visual(ActorRecord *body, ObjectPosition *motion, Sprite
             spawned_data->origin.vy = motion->y.w.i + spawn_offset.vy;
             spawned_data->origin.vz = motion->z.w.i + spawn_offset.vz;
             spawned_data->shade = 0x80;
-            spawned_data->timer = active_state;
+            spawned_data->timer = 1;
         }
         play_sound_if_enabled(0x815);
 
-        state = 0x1E;
-        body->action_timer = state; body->action_phase++;
+        body->action_timer = 0x1E; body->action_phase++;
         return;
     case ZU_BARK_HOLD:
         effect_data = actor->target;
@@ -116,7 +112,7 @@ void update_actor_timed_visual(ActorRecord *body, ObjectPosition *motion, Sprite
             advance_status_timers(actor);
             actor->pending_turn_updates = 0;
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-            body->action_callback.address = update_zu_behavior;
+            body->action_callback.handler = update_zu_behavior;
         }
         break;
     }

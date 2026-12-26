@@ -14,12 +14,12 @@ void stamp_sprite_part_chain_values(SpritePartList *entries) {
     volatile u16 *value_ptr;
     u32 masked_value;
 
-    for (entry = (AnimationFrameEntry *)(entries->list + entries->index); entry < entries->listEnd; entry++) {
+    for (entry = (AnimationFrameEntry *)(entries->list.groups + entries->index); entry < entries->listEnd.entry; entry++) {
         if (entry->kind == 2) {
-            node = entry->source;
+            node = entry->source.commands;
             masked_value = node->flags;
-            if (!(masked_value & 8)) {
-                node->flags = masked_value | 8;
+            if (!(masked_value & SPRITE_PART_CHANGED)) {
+                node->flags = masked_value | SPRITE_PART_CHANGED;
                 value_ptr = &node->tpage;
                 do {
                     masked_value = (*value_ptr) & ~0x3F;
@@ -27,7 +27,7 @@ void stamp_sprite_part_chain_values(SpritePartList *entries) {
                     do { *value_ptr = masked_value; } while (0);
                     *value_ptr = masked_value + 0xE;
                     value_ptr += sizeof(SpritePartCommand) / sizeof(*value_ptr);
-                } while (!((node++)->flags & 0x80));
+                } while (!((node++)->flags & SPRITE_PART_LAST));
             }
         }
     }

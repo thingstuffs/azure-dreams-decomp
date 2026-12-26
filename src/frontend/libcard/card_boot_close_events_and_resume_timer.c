@@ -16,10 +16,10 @@ void card_boot_close_events_and_resume_timer(void) {
     animation_tick_scale = 2;
     card_boot_close_events();
     open_timer_2_update_event();
-    if (runtime_dispatch_state.mode == 1) {
+    if (runtime_dispatch_state.mode == SCENE_CATEGORY_TOWN) {
         SD_Call(AUDIO_PLAY_SEQUENCE);
     } else {
         scene_music_hold = 0;
     }
-    runtime_dispatch_state.flags0F &= 0x7F;
+    runtime_dispatch_state.flags0F &= (0xFF & ~SCENE_RESET_LOCKED);
 }

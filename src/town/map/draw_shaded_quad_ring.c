@@ -34,7 +34,7 @@ void draw_shaded_quad_ring(SpriteFrameState *sprite, ObjectPosition *position)
         angle = angle_sum + ANGLE_FULL_TURN / ring_segment_count;
         angle_sum = angle;
         update_projected_effect_points(scratch, angle, position, sprite);
-        if ((u32)scratch->ordering_depth < 0x1E0U) {
+        if ((u32)scratch->ordering_depth < GPU_ORDER_DEPTH_LIMIT) {
             queue_adjacent_shaded_quads(scratch);
         }
         scratch->previous_ring_color.word = scratch->ring_color.word;
@@ -49,7 +49,7 @@ void draw_shaded_quad_ring(SpriteFrameState *sprite, ObjectPosition *position)
     scratch->screen[0].word = saved_inner_xy;
     scratch->screen[1].word = saved_middle_xy;
     scratch->outer.word = saved_outer_xy;
-    if ((u32)scratch->ordering_depth < 0x1E0U) {
+    if ((u32)scratch->ordering_depth < GPU_ORDER_DEPTH_LIMIT) {
         queue_adjacent_shaded_quads(scratch);
     }
 }

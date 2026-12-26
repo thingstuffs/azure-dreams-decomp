@@ -11,10 +11,10 @@
 #include "town/data.h"
 
 /* Runs the town interaction handler and returns its saved result. */
-void *select_response_starting_mia_bikou(TownObjectSet *set, s32 unused, s32 selection) {
+void *select_response_starting_mia_bikou(SceneObjectSet *set, s32 unused, s32 selection) {
     void *result;
 
-    result = apply_entry_position(&library_mia_bikou_position_entries, &library_lookup_context, set, selection);
+    result = apply_entry_position(&library_mia_bikou_position_entries, library_lookup_context, set, selection);
     if ((get_script_flag_mask(scene_request_flag_id) == 0) && (resolve_entry_flag(&library_mia_bikou_position_entries, set, selection) == 0)) {
         decrement_entry_counter_if_flag();
     }

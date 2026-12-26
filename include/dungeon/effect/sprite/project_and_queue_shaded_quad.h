@@ -81,7 +81,15 @@ typedef struct ResolvedItemEffect {
     struct ObjectPosition *motion;
 } ResolvedItemEffect;
 
-/* Directional sprite copy allocated by process_resolved_item_value and advanced by its update slot. */
+/* Directional sprite copy allocated by update_dark_wave_spell and advanced by its update slot. */
+/* ResolvedItemProjectile.phase */
+enum ItemProjectilePhase {
+    ITEM_PROJECTILE_BEGIN = 0,
+    ITEM_PROJECTILE_FLY = 1, /* to the target, or straight on when there is none */
+    ITEM_PROJECTILE_HIT = 2, /* at the target: shrinks, the sparks grow */
+    ITEM_PROJECTILE_BURST = 3, /* hidden, the last sparks */
+};
+
 typedef struct ResolvedItemProjectile {
     u8 pad_00[0x56];
     s16 burst_scale;

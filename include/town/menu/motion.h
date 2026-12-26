@@ -8,6 +8,11 @@
 struct ObjectPosition;
 struct SpriteFrameState;
 
+/* The start of every menu body that invoke_menu_motion_handler updates. */
+typedef struct MenuMotionBody {
+    void (*update)(); /* called with the body, position and sprite; the handlers declare what they use */
+} MenuMotionBody;
+
 /* The factory installs the initializer in the first body word. The initializer
  * installs the fade update there and seeds both radii and their per-frame increments. */
 typedef struct MenuRingAnimationState {
@@ -54,7 +59,7 @@ typedef struct MenuAnimationPhaseObject {
     /* 0x16 */ s16 value;
 } MenuAnimationPhaseObject;
 
-void invoke_menu_motion_handler(void *obj, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+void invoke_menu_motion_handler(MenuMotionBody *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void tick_menu_motion_fade(MenuRingAnimationState *obj, struct ObjectPosition *center);
 void advance_animation_phase_and_frame(MenuAnimationPhaseObject *anim, struct ObjectPosition *unused_position);
 

@@ -23,7 +23,7 @@
 /* Spawn this overlay's 0x112 object: put it at the given tile and height, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or, with all flags clear, put it to sleep half of the time unless it resists sleep), and run the two setup calls. */
 /* Creates Griffon with default frames at griffon_slot_f_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-ActorRecord *spawn_griffon_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_griffon_slot_f(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *obj;
@@ -71,7 +71,7 @@ ActorRecord *spawn_griffon_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_he
                 if (left & 1) {
                     work->flags1C |= ACTOR_ASLEEP;
                     set_or_clear_actor_status_slot(work, STATUS_SLEEP,
-                                  (generate_random_value() & 0x3F) | 0x20);
+                                  NEW_MONSTER_SLEEP_TIME());
                     part_b->frameTable = griffon_slot_f_sleep_direction_frames;
                 }
             }
@@ -79,7 +79,7 @@ ActorRecord *spawn_griffon_actor(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_he
         initialize_actor_sprite_and_animation(obj, part_a, part_b, flags);
         actor->action_id = ACTOR_STATE_NONE;
         actor->route_room = -1;
-        actor->action_callback.address = update_griffon_actor_behavior;
+        actor->action_callback.handler = update_griffon_actor_behavior;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;

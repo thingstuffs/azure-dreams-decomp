@@ -188,6 +188,18 @@
       "evidence": "r121w_ll34: fresh current-home native object, all relocation fields evaluated and exact retail bytes; docs/evidence/r121w_ll34/results.tsv"
     },
     {
+      "row": "town/func_8065CB30",
+      "tu": "src/town/scene/hooks/has_carried_item.c",
+      "home": "town/func_8048189C",
+      "foff": "0x5DCB30",
+      "vma": "0x80017330",
+      "size": 36,
+      "bindings": {
+        "0x80019ADC": "0x80017354"
+      },
+      "evidence": "placement: the routine has the bytes of has_carried_item but for the call; the call goes to find_carried_item_index of the same image"
+    },
+    {
       "row": "town/func_8065CBCC",
       "tu": "src/town/scene/apply_selected_entry_values.c",
       "home": "town/func_8032F354",

@@ -9,6 +9,6 @@
 
 /* Stores value masked to seven bits at index and calls the notifier with the low byte of value. */
 void set_channel_control_and_notify(u8 index, s32 unused, s32 value) {
-    audio_channel_controls[index].f1C = value & 0x7F;
+    audio_channel_controls[index].pitch_bend = value & 0x7F;
     noop_channel_control_notification(1, index, value & 0xFF);
 }

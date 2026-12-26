@@ -26,8 +26,8 @@ struct ActorRecord;
 void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_table, ActorActionHandler next_state) {
     ActorRecord *object;
     s32 special_action;
-    DefEntry *type_data;
-    DefEntry *type_table;
+    SpellDefinition *type_data;
+    SpellDefinition *type_table;
     u16 *slot_flags;
     u16 input_flags;
     s32 slot_offset;
@@ -81,7 +81,7 @@ void begin_actor_spell_action(ActorRecord *actor, ObjectPosition *position, Spri
                 slot_offset &= 0x3FFF;
                 type_index = slot_offset;
                 type_index--;
-                type_table = item_action_definitions;
+                type_table = spell_definitions;
                 type_index = object->abilities[type_index].id;
                 type_data = type_table + type_index;
                 if ((type_data->kind == SPELL_AIM_TARGET) && (object->target == 0)) {

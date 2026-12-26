@@ -8,7 +8,7 @@
 
 
 /* Allocates an object, copies the source coordinates, and increments the object counter. */
-void *create_egg_bomb_effect(ActorRecord *actor, s32 *init_value, s16 unused_dispatch_mode) {
+void *create_egg_bomb_effect(ActorRecord *actor, DungeonItemEntry *item, s16 unused_dispatch_mode) {
     s16 coord_z;
     ObjectPosition *src_coords;
     ObjectNodeHeader *object;
@@ -20,7 +20,7 @@ void *create_egg_bomb_effect(ActorRecord *actor, s32 *init_value, s16 unused_dis
 
         object->update_callback = &advance_egg_bomb_sequence;
         /* Preserve the single word copy of all four item fields. */
-        *(s32 *)&body->item = *init_value;
+        *(s32 *)&body->item = *(s32 *)item;
         src_coords = NODE_HEADER(actor)->position;
         dst_coords = object->position;
         dst_coords->x.w.i = src_coords->x.w.i;

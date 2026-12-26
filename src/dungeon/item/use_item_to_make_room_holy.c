@@ -25,7 +25,7 @@ struct DroppedObjectMotionBody;
 
 
 /* Handles an item action for a target and updates dungeon record flags. */
-s32 apply_room_holy_beam_item(ActorRecord *target, DungeonItemEntry *item, s16 action,
+s32 use_item_to_make_room_holy(ActorRecord *target, DungeonItemEntry *item, s16 action,
     struct DroppedObjectMotionBody *action_param)
 {
     SpriteFrameState *record_obj;
@@ -46,7 +46,7 @@ s32 apply_room_holy_beam_item(ActorRecord *target, DungeonItemEntry *item, s16 a
     if ((u32)target < KSEG1_BASE) {
         display_actor_item_status_message(target, item);
         if (feed_actor_restore_mp(target,
-                          entity_action_selectors[target->species] & 3,
+                          entity_action_selectors[target->species] & FEED_GAIN_MASK,
                           item) == 0) {
             place_actor_item(target, item);
             return 1;

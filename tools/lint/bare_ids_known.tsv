@@ -1,0 +1,3 @@
+# Bare numbers that stay; read by tools/lint/bare_ids.py, may only shrink.
+file	routine	text	count	reason
+src/dungeon/item/use_magic_ball.c	use_magic_ball	item->subtype < 16	1	bound of the balls that have a technique; no ball has the id 0xF or 0x10

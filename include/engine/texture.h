@@ -3,6 +3,7 @@
 /* Prototypes of the functions defined in src/engine/texture/. */
 
 #include "engine/texture/sprite_resources.h"
+#include "shared/sprite_part_command.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 
@@ -19,6 +20,7 @@ typedef struct SpriteResourceSlot {
 
 extern SpriteResourceSlot sprite_resource_slots[6];
 
+union CommandSlot;
 struct ItemMenuPart;
 union StorageVector;
 void set_menu_part_vectors(struct ItemMenuPart **entries, union StorageVector *value, s32 count);
@@ -86,7 +88,7 @@ void select_indirect_table_entry(SpriteFrameState *state_data, s16 table_index, 
 
 /* texture_build_a_byte_two_color_swapped_pattern_blocks_returns_base.c */
 struct RECT;
-void *build_panel_rectangle_packets(void *cursor, const struct RECT *rect);
+union CommandSlot *build_panel_rectangle_packets(union CommandSlot *slot, const struct RECT *rect);
 
 /* texture_handle_expands_six_bit_values_runs_one_four_bytes_until.c */
 void expand_six_bit_runs(u8 *source, u8 *output);
@@ -101,6 +103,6 @@ void stamp_sprite_part_chain_values(struct SpritePartList *entries);
 struct AnimationFrameEntry *init_slot_end_record(struct SpriteFrameState *sprite, s16 slot_index, s16 base_index, s16 entry_index);
 
 /* texture_set_the_active_entries_matching_id_in_type_table_slots.c */
-void set_animation_child_source(SpriteFrameState *sprite, void *source, s32 entry_id);
+void set_animation_child_source(SpriteFrameState *sprite, SpritePartCallback callback, s32 entry_id);
 
 #endif

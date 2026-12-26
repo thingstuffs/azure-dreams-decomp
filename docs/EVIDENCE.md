@@ -27,6 +27,8 @@ changing a name, type or compilation boundary.
 `tools/unreferenced_routines.py` writes the searched columns of `ledger/unreferenced_routines.tsv`, for all rows by the same
 rules. It needs a code map, an index of recorded play sessions and the table of town scene images, none of which is in the
 repository. It holds back a row when a search finds a reference, or when the strength of its evidence would change.
+A routine of an image that the disc keeps compressed (`config/decoded/`) has no place in the code map: the tool takes its
+address from that configuration, joins the unpacked image and searches it as the routine's own load unit.
 The totals searched (source files, bound calls, sessions) are those of the last run and are not renewed at every change of the tree.
 
 | Column | Meaning |

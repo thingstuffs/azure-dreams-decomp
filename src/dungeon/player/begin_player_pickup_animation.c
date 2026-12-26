@@ -15,6 +15,7 @@
 #include "shared/item_ids.h"
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "shared/audio_commands.h"
 
 /* Create an effect at the target and initialize its state and sound. */
 void begin_player_pickup_animation(PlayerRecord *player, ObjectPosition *target_position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -46,11 +47,11 @@ void begin_player_pickup_animation(PlayerRecord *player, ObjectPosition *target_
         effect_state->lifetime = 0x1E;
         effect_state->source_sprite = sprite;
         effect_state->target_position = target_position;
-        effect_state->item = (DungeonItemEntry *)&effect_state->item_copy;
+        effect_state->item = &effect_state->item_copy;
 
         sound_id = 0x505;
         if (player->held_item->kind == ITEM_KIND_COIN) {
-            sound_id = 0x516;
+            sound_id = AUDIO_COINS;
         }
         play_sound_if_enabled(sound_id);
 

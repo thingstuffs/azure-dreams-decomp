@@ -21,7 +21,7 @@
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
 /* Creates Tyrant with default frames at D_8016DFB8, applies spawn flags, and attempts valid tile
  * placement. */
-ActorRecord *spawn_tyrant_with_slot_f_action(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_tyrant_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ActorRecord *result;
     ObjectNodeHeader *object;
@@ -62,7 +62,7 @@ ActorRecord *spawn_tyrant_with_slot_f_action(s16 spawn_flags, s16 tile_x, s16 ti
                     !(result->flags14 & ACTOR_RESIST_SLEEP)) {
                     if (generate_random_value() & 1) {
                         result->flags1C |= ACTOR_ASLEEP;
-                        set_or_clear_actor_status_slot(result, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
+                        set_or_clear_actor_status_slot(result, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
                         part_data->frameTable = tyrant_slot_f_sleep_direction_frames;
                     }
                 }

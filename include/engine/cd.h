@@ -5,6 +5,7 @@
 #include "common.h"
 
 struct SpriteBundle;
+struct CdQueueEntry;
 
 struct ObjectNodeHeader;
 
@@ -18,7 +19,7 @@ void drain_cd_command_queue(void);
 void finish_cd_load_and_initialize_target(struct ObjectNodeHeader *owner);
 
 /* enqueue_cd_command_record.c */
-s32 enqueue_cd_command_record(s16 entry_type, void *entry_value, void *payload);
+struct CdQueueEntry *enqueue_cd_command_record(s16 entry_type, void *entry_value, void *payload);
 
 /* get_cd_command_queue_depth.c */
 s32 get_cd_command_queue_depth(void);

@@ -10,7 +10,7 @@
 
 /* Town scene entry: queue requests 0x5C2 and 0x5BF, run the init hook, then invoke the town dispatch table's 0x340 and 0x218 handlers. */
 void enter_scene(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
-    TownResourceContext **root = &D_80010000.scene_root;
+    TownResourceContext **root = &town_scene_root;
     TownServiceTable *dispatch;
 
     set_script_flag_bit(F_sbs11_pad31);
@@ -18,7 +18,7 @@ void enter_scene(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
     mirror_sbs11_pad32_flag();
 
     dispatch = (*root)->services;
-    dispatch->callback_340(0);
+    dispatch->town_sd_se_load_init(0);
 
     dispatch = (*root)->services;
     dispatch->change_map(&sbs11_pad29_service_record);

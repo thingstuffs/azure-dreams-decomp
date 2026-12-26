@@ -35,5 +35,5 @@ s32 card_dev_run_slot_operation(s32 slot_index)
         card_slot_header_cache[slot_index].marker = 0;
         dev_card_remaining_8k_blocks[channel != 0] += 3;
     }
-    return result == 1;
+    return result == CARD_EVENT_DONE;
 }

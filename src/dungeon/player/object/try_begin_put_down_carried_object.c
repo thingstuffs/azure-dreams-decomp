@@ -1,3 +1,4 @@
+#include "shared/item_ids.h"
 #include "dungeon/level/tile_flags.h"
 #include "shared/dungeon_height_query.h"
 #include "dungeon/player/held_item_kind_data.h"
@@ -27,7 +28,7 @@ void try_begin_put_down_carried_object(ActorRecord *state, ObjectPosition *posit
     s32 direction_index;
 
     can_put_down = 0;
-    if (held_item_kind_alias == 0x13) {
+    if (held_item_kind_alias == ITEM_KIND_FAMILIAR) {
         s32 animate_result = check_movement_clearance_and_height(actor->facing, sprite, actor, HEIGHT_STEP);
         animate_result <<= 0x10;
         can_put_down = animate_result > 0;

@@ -28,7 +28,7 @@ enum SpiralSpellPhase {
 };
 
 /* Moves to a target cell, runs child effects, and retires the controller. */
-void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPosition *motion, SpriteFrameState *sprite)
+void update_poison_spell(SpiralEffectController *ctrl, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     ActorRecord *root;
     ObjectNodeHeader *root_node;
@@ -83,7 +83,7 @@ void move_to_target_and_run_child_effects(SpiralEffectController *ctrl, ObjectPo
         } else {
             motion->z.w.i = origin_z - 64;
         }
-        if (!(*ctrl->spell.context & 0x80)) {
+        if (!(*ctrl->spell.context & ACTION_SPELL_RELEASED)) {
             break;
         }
 

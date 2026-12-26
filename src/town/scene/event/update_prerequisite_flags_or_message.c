@@ -29,7 +29,7 @@ s32 update_prerequisite_flags_or_message(void) {
     {
         TownResourceContext *context = town_scene_root;
         TownServiceTable *callback_table = context->services;
-        int (*fallback_fn)() = callback_table->callback_2F8;
+        int (*fallback_fn)() = callback_table->town_seq_reserve;
         fallback_fn(0xF, 0x200);
     }
     return 0;

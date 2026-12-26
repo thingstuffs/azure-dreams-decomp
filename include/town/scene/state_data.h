@@ -30,14 +30,14 @@ extern RestaurantDish restaurant_dishes[19]; /* row 0 is empty */
 extern s32 scene_update_state;
 
 /* Four-byte context passed to town scene entry dispatchers. */
-extern s32 scene_state_dispatch_context;
+extern s16 scene_state_dispatch_context[];
 
 void decrement_entry_counter_if_flag(void);
 
 TownSpawnEntry *copy_indexed_entry_to_state(s32 entry_index);
 
-struct TownObjectSet;
-extern struct TownObjectSet *scene_saved_choice_row;
+struct SceneObjectSet;
+extern struct SceneObjectSet *scene_saved_choice_row;
 extern s32 scene_saved_choice_index;
 
 /* The library scene names the middle halfword of its three dependency flag IDs here. */

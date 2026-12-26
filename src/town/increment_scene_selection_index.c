@@ -2,7 +2,7 @@
 #include "town/scene/state_data.h"
 #include "town.h"
 
-/* Increments the scene_selection_index halfword with 16-bit wrapping. */
-void increment_scene_selection_index(void) {
+/* Race tickets: goes to the next runner number. */
+void select_next_race_runner(void) {
     scene_selection_index++;
 }

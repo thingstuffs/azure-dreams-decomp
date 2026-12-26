@@ -4,6 +4,7 @@
 #include "town/scene/motion.h"
 #include "town/data.h"
 #include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
 
 /* Advance the three motion components and set completion flags when the countdown expires. */
 void old_tako_advance_particle_until_timeout(ScatteredSeedEffectBody *effect, ObjectPosition *motion) {
@@ -16,6 +17,6 @@ void old_tako_advance_particle_until_timeout(ScatteredSeedEffectBody *effect, Ob
     if ((ticks_left << 0x10) <= 0) {
         u16 *flags = &NODE_HEADER(effect)->flags;
         *flags |= NODE_REMOVE;
-        scene_object_flags |= 0x8000;
+        scene_object_flags |= OBJECT_REMOVE_PENDING;
     }
 }

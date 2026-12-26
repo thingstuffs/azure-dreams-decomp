@@ -5,7 +5,7 @@
 
 struct ObjectNodeHeader;
 struct ObjectPosition;
-struct CardDisplayNode;
+struct MenuDisplayNode;
 struct ActorRecord;
 
 /* The menu sorts and relinks these pool nodes. Their sprite slots refer to
@@ -14,7 +14,7 @@ typedef struct AnimatedSelectionEntry {
     struct ObjectNodeHeader *next;
     struct ObjectNodeHeader **pprev;
     struct ObjectPosition *position;
-    struct CardDisplayNode *display;
+    struct MenuDisplayNode *display;
 } AnimatedSelectionEntry;
 
 /* The destructor releases three entries. The constructor lists the actors at

@@ -10,7 +10,7 @@ s32 check_event_record_bytes(void) {
     if (town_event_records[1].kind != ITEM_KIND_TOWN_ITEM) {
         return 0;
     }
-    if (town_event_records[1].subtype == 4) {
+    if (town_event_records[1].subtype == ITEM_MUSIC_BOX) {
         if (town_event_records[1].flags & SHOP_ENTRY_SELECTED) {
             return 1;
         }

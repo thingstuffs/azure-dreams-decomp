@@ -10,7 +10,7 @@ struct MovingCollider;
 struct TownObjectRecord;
 int remove_object_if_item_found(struct TownObjectRecord *object, struct MovingCollider *unused_collider, struct ObjectPosition *motion,
                                 struct SpriteFrameState *sprite, int *work);
-DungeonItemEntry *find_item_by_kind_and_type(int item_kind, int item_type);
+DungeonItemEntry *find_carried_item(int item_id, int item_kind);
 s32 sarch_koyaw_free(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
 
 int find_slot_index_by_address(DungeonItemEntry *target, DungeonItemEntry *slots, int slot_count);

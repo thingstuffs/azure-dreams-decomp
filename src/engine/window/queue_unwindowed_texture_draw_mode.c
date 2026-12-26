@@ -19,6 +19,6 @@ void queue_unwindowed_texture_draw_mode(s32 ot_index)
     texture_window.y = 0;
     texture_window.w = 0;
     texture_window.h = 0;
-    SetDrawMode(draw_mode, 0, 0, GetTPage(0, 0, 0x1C0, 0x100), &texture_window);
+    SetDrawMode(draw_mode, 0, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0x1C0, 0x100), &texture_window);
     AddPrim(&g_game_work.draw_buffer->orderTag[ot_index], draw_mode);
 }

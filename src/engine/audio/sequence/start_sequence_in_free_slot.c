@@ -21,7 +21,7 @@ s16 start_sequence_in_free_slot(s16 bank, s16 program, s16 tone, s16 note, s16 f
     audio_update_guard = 1;
 
     slot = 0;
-    while (SpuGetKeyStatus(audio_voice_masks[slot]) != 0) {
+    while (SpuGetKeyStatus(audio_voice_masks[slot]) != SPU_OFF) {
         slot++;
         if (slot > audio_voice_count - 1) {
             slot = -1;

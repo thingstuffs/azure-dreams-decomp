@@ -283,3 +283,6 @@
 {"old":"src/slus/w_80050DA8_owned.c","new":"src/engine/menu/saved_menu_value.c"}
 {"old":"src/slus/konami_runtime_directory.c","new":"src/engine/resource/resource_directory.c"}
 {"old":"src/slus/cd_command_state_owned.c","new":"src/engine/cd/cd_command_queue.c"}
+{"old":"src/slus/konami_runtime_w_80038C40_const_owned.c","new":"src/engine/message/is_message_byte_in_lookup_set.c"}
+{"old":"src/slus/w_80054104_const_owned.c","new":"src/engine/audio/entry_test_sound_channel_availability.c"}
+{"old":"src/slus/w_800498A0_const_owned.c","new":"src/engine/texture/lookup_masked_byte_table.c"}

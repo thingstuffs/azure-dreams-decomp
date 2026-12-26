@@ -58,7 +58,7 @@ s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *effect_arg, s16
     }
     if ((u32)target < KSEG1_BASE) {
         display_actor_item_status_message(target, effect_arg);
-        if (feed_actor_restore_mp(target, entity_action_selectors[target->species] & 3, effect_arg) == 0) {
+        if (feed_actor_restore_mp(target, entity_action_selectors[target->species] & FEED_GAIN_MASK, effect_arg) == 0) {
             place_actor_item(target, effect_arg);
             return 1;
         }
@@ -91,7 +91,7 @@ s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *effect_arg, s16
             do {
                 if (cells[x + (y << grid_info->shiftX)].face_index >= 0xBU) {
                     cells[x + (y << grid_info->shiftX)].face_index = cleared_tile;
-                    cells[x + (y << grid_info->shiftX)].flags &= 0x7B32;
+                    cells[x + (y << grid_info->shiftX)].flags &= ~(TILE_BLOCKED | TILE_HOVER_ONLY | TILE_CHECK_HEIGHT | TILE_FADE_MASK | TILE_SHOWS_NEIGHBOR_SIDES);
                 }
                 cell_index = x + (y << grid_info->shiftX);
                 x += 1;
@@ -102,7 +102,7 @@ s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *effect_arg, s16
         refresh_packed_grid_nibbles();
         clear_mask = ~(FLOOR_NO_LANDING_SOUND | FLOOR_GROUND_LOWERED | FLOOR_GROUND_RAISED);
         dungeon_floor_flags &= clear_mask;
-        flag_nodes_with_callback_for_removal(update_long_lived_trap_effect);
+        flag_nodes_with_callback_for_removal(update_uneven_ground_trap);
     } else {
         display_formatted_context_message(&floor_flatten_fallback_message);
     }

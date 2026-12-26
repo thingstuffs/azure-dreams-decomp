@@ -41,7 +41,7 @@ void create_paired_offset_effects(TownObjectRecord *owner, TownObjectRecord *eff
     position.y.v = origin->y + bounds->offset_y + bounds->size_y;
     position.z.v = origin->z;
     first_object = create_preset_sprite_object(&position);
-    first_object->position->velocity_x.v = 0x10000;
+    first_object->position->velocity_x.v = WORLD_UNITS(1);
     first_y_data = first_object->position;
     y_component = first_y_data->velocity_y.v;
     first_y_data->velocity_y.v = (y_component / 4);
@@ -55,7 +55,7 @@ void create_paired_offset_effects(TownObjectRecord *owner, TownObjectRecord *eff
     position.x.v = origin->x - ((second_bounds->offset_y
         + second_bounds->size_y) / 3);
     first_object = create_preset_sprite_object(&position);
-    first_object->position->velocity_x.v = -0x8000;
+    first_object->position->velocity_x.v = WORLD_UNITS(-1) / 2;
     second_y_data = first_object->position;
     second_y_data->velocity_y.v = (second_y_data->velocity_y.v / 3);
     object_body = NODE_BODY(first_object);

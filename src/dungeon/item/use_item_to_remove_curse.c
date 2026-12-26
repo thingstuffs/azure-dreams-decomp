@@ -22,7 +22,7 @@ struct DroppedObjectMotionBody;
 #include "shared/dungeon_floor.h"
 
 /* Applies a curse-removal item effect and reports changes to equipped items. */
-s32 use_item_to_clear_equipment_flags(ActorRecord *target, DungeonItemEntry *item, s16 use_mode,
+s32 use_item_to_remove_curse(ActorRecord *target, DungeonItemEntry *item, s16 use_mode,
     struct DroppedObjectMotionBody *use_context)
 {
     DungeonItemEntry *equipment;
@@ -42,7 +42,7 @@ s32 use_item_to_clear_equipment_flags(ActorRecord *target, DungeonItemEntry *ite
     if ((u32)target < KSEG1_BASE) {
         display_actor_item_status_message(target, item);
         if (feed_actor_restore_mp(target,
-                          entity_action_selectors[target->species] & 3,
+                          entity_action_selectors[target->species] & FEED_GAIN_MASK,
                           item) == 0) {
             place_actor_item(target, item);
             return 1;

@@ -9,5 +9,5 @@ s32 get_table_value_by_callback_index(void)
     WordBlock12 valueTable = home_callback_values;
     TownServiceTable *callbackTable = town_scene_root->services;
 
-    return valueTable.words[callbackTable->callback_2D4(0)];
+    return valueTable.words[callbackTable->get_player_homerank(0)];
 }

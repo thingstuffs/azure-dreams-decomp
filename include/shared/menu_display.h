@@ -25,7 +25,7 @@ typedef union CardDisplayBlock {
         u8 unk_0E;
         u8 mode;
     } fields;
-    struct { u8 r, g, b, pad_03; } color;
+    SpriteColor color;
     struct { u8 pad_00[0xA]; u16 y; } unsigned_position;
 } MenuDisplayBlock;
 
@@ -36,11 +36,11 @@ extern DisplayPositionWords display_vector_defaults;
 /* Sixteen-byte display node walked by draw_tinted_node_sprites: a node body's header sprite slot holds the
  * head node, whose block and vector place the whole chain; each following node draws its command list with
  * its own block (tint, scale, position, ordering depth) and vector (rotation and offset). */
-typedef struct CardDisplayNode {
+typedef struct MenuDisplayNode {
     void *draw_commands; /* template or generated command list; null hides the node */
     MenuDisplayBlock *block;
     StorageVector *vector;
-    struct CardDisplayNode *next; /* next node of the chain, or zero (link_indexed_entry_chain, the card linkers) */
+    struct MenuDisplayNode *next; /* next node of the chain, or zero (link_indexed_entry_chain, the card linkers) */
 } MenuDisplayNode;
 
 /* Display head of a body whose chain links item-menu parts. The head places the whole chain.

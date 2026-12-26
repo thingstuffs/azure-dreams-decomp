@@ -17,7 +17,7 @@ void card_boot_format_card_with_retry(CardFormatOperationBody *operation) {
     ObjectNodeHeader *context;
 
     retry_count = 0;
-    retry_status = 5;
+    retry_status = CARD_STATUS_FAILED;
     do {
         status = card_boot_format_card_and_wait(operation->selected_channel);
         if (status != retry_status) {
@@ -27,12 +27,12 @@ void card_boot_format_card_with_retry(CardFormatOperationBody *operation) {
 
     operation->wait_notice_state = 0;
     card_boot_recheck_selected_channel();
-    if (status == 1) {
+    if (status == CARD_STATUS_READY) {
         context = NODE_HEADER(operation);
         operation->resume_input = card_boot_update_card_chooser_input;
         card_boot_show_format_success_notice(context);
         NODE_HEADER(operation)->update_callback = card_boot_poll_status_and_dismiss_dialog;
-    } else if (status == 4) {
+    } else if (status == CARD_STATUS_NO_CARD) {
         context = NODE_HEADER(operation);
         operation->resume_input = card_boot_update_card_chooser_input;
         card_boot_show_no_memory_card_notice(context);

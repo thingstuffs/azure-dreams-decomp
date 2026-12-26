@@ -8,7 +8,7 @@
 #include "town/scene.h"
 
 /* Applies the selected entry's position and returns its result. */
-void *apply_entry_position(ScenePositionEntry *entries, void *object, TownObjectSet *set, s32 selection)
+void *apply_entry_position(ScenePositionEntry *entries, s16 *required_flags, SceneObjectSet *set, s32 selection)
 {
     s32 entry_index;
     s32 selector;
@@ -17,7 +17,7 @@ void *apply_entry_position(ScenePositionEntry *entries, void *object, TownObject
     selector = entries[entry_index].selector;
     update_dependent_entry_ids(set->flag_dependencies[selector].source_flag, set->flag_dependencies[selector].clear_flag, set->flag_dependencies[selector].target_flag);
 
-    if (object != 0 && all_entries_pass_check(object) != 0) {
+    if (required_flags != NULL && all_entries_pass_check(required_flags) != 0) {
         set_script_flag_bit(set->entry_flag);
     }
 

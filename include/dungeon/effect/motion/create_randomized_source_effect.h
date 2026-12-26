@@ -79,5 +79,5 @@ void move_sprite_in_radial_direction(RandomizedSourceEffectBody *motion, ObjectP
 void *create_randomized_source_effect(TargetLiftSpellBody *parent);
 void advance_scaled_rotating_effect(ScaledRotatingEffectBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
 void * create_scaled_rotating_effect(TargetLiftSpellBody *parent, ObjectPosition *parent_position);
-void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 #endif

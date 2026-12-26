@@ -4,10 +4,10 @@
 #include "engine/resource.h"
 
 /* Fills the array with allocated buffers, flagging prior allocations and returning NULL on failure. */
-u16 **alloc_buffer_array(u16 **buffers, s32 buffer_count)
+void **alloc_buffer_array(void **buffers, s32 buffer_count)
 {
     s32 index;
-    u16 *buffer;
+    void *buffer;
 
     for (index = 0; index < buffer_count; index++) {
         buffer = allocate_node_body(0x82);

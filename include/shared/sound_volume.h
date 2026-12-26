@@ -16,6 +16,42 @@
  * 0x80084810 on belong to this array. */
 extern short g_volume_scale[8];
 
+/* The kinds of sound: the argument of read_sound_mode_blocking_status and of the volume routines
+ * set_volume_scale_by_selector and get_volume_scale_by_selector. The low bits of the stop, pause, resume and fade commands
+ * (AudioCommand 0x70 to 0xFF) are the same numbers. */
+enum SoundKind {
+    SOUND_KIND_SEQUENCE = 1, /* the music that the sequence player makes */
+    SOUND_KIND_EFFECTS = 2,  /* the voices of sound effects; read_sound_mode_blocking_status does not know them */
+    SOUND_KIND_STREAM = 4    /* music and voices read from the disc */
+};
+
+/* What read_sound_mode_blocking_status says about one kind. */
+enum SoundStatus {
+    SOUND_STATUS_IDLE = 0,
+    SOUND_STATUS_PLAYING = 1,
+    SOUND_STATUS_PAUSED = 2,
+    SOUND_STATUS_FADING_OUT = 3,
+    SOUND_STATUS_STARTING = 0x100 /* only the stream: the disc has been asked for it, nothing is heard yet */
+};
+
+/* SoundPlaybackState.flags00. */
+enum SoundPlaybackFlags {
+    SOUND_STEREO = 0x10, /* set_cd_audio_mix_mode sets one of these two */
+    SOUND_MONO = 0x20,
+    SOUND_SEQUENCE_PLAYING = 0x100,
+    SOUND_STREAM_PLAYING = 0x400,
+    SOUND_SEQUENCE_PAUSED = 0x1000, /* handle_sequence_control_code exchanges it with SOUND_SEQUENCE_PLAYING */
+    SOUND_STREAM_PAUSED = 0x4000,   /* paused_sector holds the place where the stream goes on, 0 when a new stream takes its place */
+    SOUND_BANK_LOADED = 0x10000     /* of bank slot 0; the bit of slot n is SOUND_BANK_LOADED << n */
+};
+
+/* SoundPlaybackState.flags04. */
+enum SoundPendingFlags {
+    SOUND_SEQUENCE_WAITS_FOR_BANK = 0x2, /* start_pending_selection runs again until bank slot 0 is loaded */
+    SOUND_STREAM_STARTING = 0x200,       /* from the seek to the first data of the stream */
+    SOUND_BANK_LOAD_PENDING = 0x01000000 /* of bank slot 0; the bit of slot n is SOUND_BANK_LOAD_PENDING << n */
+};
+
 /* Playback state at D_800847D0: the CD request/activation routines move the
  * pending words +10/+14 into +08/+0C and test/set the two leading flag words.
  * The byte tail has both signed and unsigned readers; minority reads retain
@@ -23,8 +59,8 @@ extern short g_volume_scale[8];
 /* Resident sound playback request/status block.
  * reset_audio_status clears flags and request words before playback service resumes. */
 typedef struct SoundPlaybackState {
-    /* 0x00 */ unsigned int flags00; /* primary playback status bits; audio reset initializes this word to 0x10 */
-    /* 0x04 */ unsigned int flags04; /* secondary playback status bits; audio reset clears this word */
+    /* 0x00 */ unsigned int flags00; /* enum SoundPlaybackFlags; reset_audio_status leaves SOUND_STEREO alone set */
+    /* 0x04 */ unsigned int flags04; /* enum SoundPendingFlags; reset_audio_status clears it */
     /* 0x08 */ int stream_start_sector;
     /* 0x0C */ unsigned int stream_end_sector;
     /* 0x10 */ unsigned int pending_start_sector;
@@ -59,14 +95,22 @@ typedef void (*sound_task_callback_fn)(void);
 #include "engine/audio/slots.h"
 void apply_scaled_cd_stream_volume(void);
 
+/* SoundTask.fade_mode and ramp_mode. */
+enum SoundFadeMode {
+    SOUND_FADE_NONE = 0,
+    SOUND_FADE_UP = 1,   /* a step up at each update */
+    SOUND_FADE_DOWN = 2, /* a step down at each update */
+    SOUND_FADE_DONE = 3  /* the target is reached */
+};
+
 /* Audio fade and parameter-ramp state for the sequence and CD stream tasks.
  * reset_audio_status calls initialize_audio_ramp_defaults, installs callbacks and sets task-specific limits. */
 typedef struct SoundTask {
     /* 0x00 */ sound_task_callback_fn callback; /* applies changed audio values; invoked after each active fade/ramp update */
-    /* 0x04 */ int fade_mode; /* primary fade mode: 1 increases, 2 decreases, 3 means upper target reached */
+    /* 0x04 */ int fade_mode; /* primary fade: enum SoundFadeMode */
     /* 0x08 */ short fade_level; /* current primary fade value */
     /* 0x0A */ short fade_target; /* upper target for the increasing primary fade */
-    /* 0x0C */ int ramp_mode; /* secondary ramp mode: 1 increases, 2 decreases, 3 means clamped */
+    /* 0x0C */ int ramp_mode; /* secondary ramp: enum SoundFadeMode */
     /* 0x10 */ short ramp_level; /* current secondary ramp value; increasing updates clamp it at 127 */
     /* 0x12 */ short ramp_target; /* lower target for the decreasing secondary ramp */
     /* 0x14 */ short ramp_step; /* secondary ramp step per active update */

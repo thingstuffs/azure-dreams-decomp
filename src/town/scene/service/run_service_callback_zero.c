@@ -3,7 +3,7 @@
 #include "shared/town_root.h"
 #include "town/scene/service.h"
 
-/* Runs town service callback_2DC with zero. */
+/* Runs town service chg_map_second_house_sel with zero. */
 void run_service_callback_zero(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3) {
-    town_scene_root->services->callback_2DC(0);
+    town_scene_root->services->chg_map_second_house_sel(0);
 }

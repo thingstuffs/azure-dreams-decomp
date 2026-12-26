@@ -24,7 +24,7 @@ s32 update_sbs32_flags_or_reserve_sequence(void) {
     if (get_script_flag_mask(F_sbs32_pad28) == 0) {
         set_script_flag_bit(F_sbs32_pad24);
         callback_owner = town_scene_root->services;
-        callback_owner->callback_2F8(0xE, 0x200);
+        callback_owner->town_seq_reserve(0xE, 0x200);
         status = 0;
     } else {
         status = 1;

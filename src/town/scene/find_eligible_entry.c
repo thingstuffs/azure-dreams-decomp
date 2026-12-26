@@ -5,7 +5,7 @@
 #include "town/scene/entry_requests.h"
 
 /* Return the first choice whose flag is clear and whose predicate returns zero. */
-s32 find_eligible_entry(TownObjectSet *set)
+s32 find_eligible_entry(SceneObjectSet *set)
 {
     s32 entry_index;
 
@@ -13,8 +13,8 @@ s32 find_eligible_entry(TownObjectSet *set)
     do {
         town_map_rescan_requested = 0;
         entry_index = 0;
-        while (get_script_flag_mask(set->choices[entry_index].script_flag) != 0 ||
-               set->choices[entry_index].predicate(set, entry_index) != 0) {
+        while (get_script_flag_mask(set->choices.rows[entry_index].script_flag) != 0 ||
+               set->choices.rows[entry_index].predicate(set, entry_index) != 0) {
             entry_index++;
         }
     } while (town_map_rescan_requested != 0);

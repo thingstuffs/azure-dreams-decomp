@@ -3,6 +3,10 @@
 
 #include "common.h"
 
+/* follow_brighten clears it with the counters below; no routine of these effects reads it. The rays of
+ * create_radial_effect_from_source keep their first color at the same address of another module. */
+extern u16 path_effect_active_count;
+
 /* One two-byte counter: the shade producers increment it, the transition
  * consumer tests it for zero, clears it and advances it from a widened copy. */
 extern s16 staged_fade_count;

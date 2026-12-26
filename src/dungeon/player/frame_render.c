@@ -93,7 +93,7 @@ void queue_framebuffer_strip_quads(void) {
     AddPrim(&g_game_work.draw_buffer->orderTag[496], packet);
     packet += 0xC;
     quad = packet;
-    cmd_value = 0x2A000000;
+    cmd_value = GPU_COLOR_WORD(GPU_POLY_F4 | GPU_CODE_SEMI_TRANS, 0);
     *(u32 *)&quad->red = cmd_value; /* BYTES: Channel stores change the quad setup. */
     cmd_value = 1;
     quad->x2 = cmd_value;
@@ -110,14 +110,14 @@ void queue_framebuffer_strip_quads(void) {
     }
     quad_5 = packet;
     strip_y = quad_5->y1;
-    setlen(quad_5, 5);
+    setlen(quad_5, GPU_POLY_F4_LENGTH);
     quad_5->y0 = strip_y;
     quad_5->y3 = strip_y + 0xE;
     quad_5->y2 = strip_y + 0xE;
     AddPrim(&work->draw_buffer->orderTag[496], packet);
     packet += sizeof(POLY_F4);
     quad_4 = packet;
-    cmd_value_2 = 0x2A000000;
+    cmd_value_2 = GPU_COLOR_WORD(GPU_POLY_F4 | GPU_CODE_SEMI_TRANS, 0);
     *(u32 *)&quad_4->red = cmd_value_2; /* BYTES: Channel stores change the quad setup. */
     cmd_value_2 = 1;
     quad_4->x2 = cmd_value_2;
@@ -133,7 +133,7 @@ void queue_framebuffer_strip_quads(void) {
     }
     quad_2 = packet;
     other_strip_y = quad_2->y1;
-    setlen(quad_2, 5);
+    setlen(quad_2, GPU_POLY_F4_LENGTH);
     quad_2->y0 = other_strip_y;
     quad_2->y3 = other_strip_y + 0xE;
     quad_2->y2 = other_strip_y + 0xE;
@@ -148,8 +148,8 @@ void queue_framebuffer_strip_quads(void) {
     SetDrawMode(packet, 0, 0, 0x20, 0);
     AddPrim(&work->draw_buffer->orderTag[496], packet);
     packet += 0xC;
-    draw_area.words[0] = 0x01C00000;
-    draw_area.words[1] = 0x100100;
+    draw_area.words[0] = RECT_WORD(0x0, 0x1C0);
+    draw_area.words[1] = RECT_WORD(0x100, 0x10);
     SetDrawArea(packet, &draw_area.rect);
     AddPrim(&work->draw_buffer->orderTag[464], packet);
     packet += 0xC;

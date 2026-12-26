@@ -16,7 +16,7 @@ void commit_save_and_refresh_slots(CardSaveOperationBody *menu) {
     ObjectNodeHeader *node_header;
 
     if (read_and_update_indexed_record(menu->saved_entry_index, save) != 0) {
-        save->words[0] = 0;
+        save->dungeon_save_marker = 0;
         selected = &menu->entry_index;
         if (card_dev_write_save_via_temporary_path(*selected, save) != 0) {
             card_dev_no_op_save(CARD_DEV_SAVE_WORK);

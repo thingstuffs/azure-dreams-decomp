@@ -23,6 +23,14 @@ typedef struct LinkedPathEffectBody LinkedPathEffectBody;
 #include "dungeon/level.h"
 #include "dungeon/system.h"
 #include "sdk/abs.h"
+/* CoordinateSpriteObjectBody.phase */
+enum SpiralTrailPhase {
+    SPIRAL_TRAIL_RISE = 0,
+    SPIRAL_TRAIL_WIDEN = 1, /* turns faster and faster */
+    SPIRAL_TRAIL_DARKEN = 2,
+    SPIRAL_TRAIL_END = 3,
+};
+
 /* Stage, spiral parameters, source owner, and grayscale intensity for the expanding effect. */
 typedef struct CoordinateSpriteObjectBody {
     s16 phase;
@@ -70,5 +78,5 @@ void create_coordinate_sprite_object(LinkedPathEffectBody *owner, ObjectPosition
 void shrink_and_brighten_effect(DelayAndFadeParticleBody *state_ref, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void create_shrinking_brightening_gray_sprite(LinkedPathEffectBody *owner, ObjectPosition *origin);
 s32 interpolate_shade_and_queue_line(LinkedPathEffectBody *line_data, SpriteFrameState *unused_sprite);
-void move_linked_effect_along_path(LinkedPathEffectBody *input_ctrl, ObjectPosition *input_motion, SpriteFrameState *sprite);
+void update_noapoison_spell(LinkedPathEffectBody *input_ctrl, ObjectPosition *input_motion, SpriteFrameState *sprite);
 #endif

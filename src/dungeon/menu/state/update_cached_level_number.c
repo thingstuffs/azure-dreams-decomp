@@ -6,7 +6,7 @@
 
 
 /* Processes a change in the global state value and updates the cached value. */
-void update_cached_level_number(DungeonMenuSetupBody *cachedState) {
+void update_cached_level_number(DungeonMenuSetupBody *cachedState, MenuDisplayNode *unused_node) {
     u8 currentValue;
     ActorRecord **globalStateSlot;
 

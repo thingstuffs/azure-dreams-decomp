@@ -6,7 +6,7 @@
 #include "town/scene.h"
 
 /* Selects an object's response from a lookup table, its checked status, and its stored flag ID. */
-void *select_object_response_by_status(TownObjectSet *set, s32 check_mode, s32 selection) {
+void *select_object_response_by_status(SceneObjectSet *set, s32 check_mode, s32 selection) {
     s32 *data_table;
     void *result;
     s32 status_or_base;
@@ -19,7 +19,7 @@ void *select_object_response_by_status(TownObjectSet *set, s32 check_mode, s32 s
     }
 
     data_table = &fur_shop_entry_flag_response_entries;
-    result = apply_entry_position(data_table, &scene_override_context, set, selection);
+    result = apply_entry_position(data_table, scene_override_context, set, selection);
     if (resolve_entry_flag(data_table, set, selection) != 0) {
         status_or_base = get_script_flag_mask(set->entry_flag);
         if (status_or_base == 0) {

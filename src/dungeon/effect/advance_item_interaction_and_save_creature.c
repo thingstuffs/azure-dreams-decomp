@@ -55,6 +55,7 @@
 #include "dungeon/level/floor_flags.h"
 #include "shared/action_log_codes.h"
 #include "shared/audio_commands.h"
+#include "shared/pad_state.h"
 
 
 
@@ -128,7 +129,7 @@ void advance_item_interaction_and_save_creature(
     switch (action->actor.action_phase) {
     case PLAYER_HATCH_TURN:
         view_base = &g_game_work;
-        if (NEAREST_DIRECTION(view_base->view.camera_rotation.parts.viewAngle + actor->facing) == 2) {
+        if (NEAREST_DIRECTION(view_base->view.camera_rotation.parts.viewAngle + actor->facing) == VIEW_DIRECTION_FRONT) {
             sprite->frameTable = item_interaction_start_direction_frames;
             set_sprite_animation_frame(sprite, item_interaction_start_direction_frames[NEAREST_DIRECTION(view_base->view.camera_rotation.parts.viewAngle + actor->facing)], 0, 1);
             action->actor.action_timer = 0x12;
@@ -192,7 +193,7 @@ void advance_item_interaction_and_save_creature(
                 return;
             }
             use_item = 1;
-        } else if (work->buttons & 0x40) {
+        } else if (work->buttons & PAD_CROSS) {
             use_item = 1;
         }
         use_item_test = use_item;
@@ -221,7 +222,7 @@ void advance_item_interaction_and_save_creature(
         if (cancel_test) {
             return;
         }
-        cancel_test = work->pressed_buttons & 0x20;
+        cancel_test = work->pressed_buttons & PAD_CIRCLE;
         if (cancel_test == 0) {
             return;
         }
@@ -279,7 +280,7 @@ void advance_item_interaction_and_save_creature(
     case PLAYER_HATCH_CREATE_MONSTER:
         spawn_item = action->saved_summoning_item;
         entity_spawn_variant_code = 1;
-        creature_variant = find_or_retain_sprite_resource_slot(spawn_item->subtype, 2);
+        creature_variant = find_or_retain_sprite_resource_slot(spawn_item->subtype, MONSTER_SLOT_SUMMONED);
         creature = load_monster_code_module(action->saved_summoning_item->subtype, creature_variant, 1)(2, sprite->tile_x, sprite->tile_y,
             actor->ground_height - 0x20);
         if (creature == NULL) {
@@ -302,7 +303,7 @@ void advance_item_interaction_and_save_creature(
         actor->target = creature;
         init_monster_from_stats(creature, creature->species);
         apply_actor_template_and_class(creature, creature->species, 0);
-        creature->town_monster_slot = 0xFF;
+        creature->town_monster_slot = TOWN_MONSTER_NONE;
         creature->target = actor;
         creature->flags1C |= ACTOR_LIFTED;
         creature->flags14 |= ACTOR_MOTION_HELD | ACTOR_PARTY_MEMBER;
@@ -330,9 +331,9 @@ void advance_item_interaction_and_save_creature(
         message_start = get_unused_text_buffer();
         message_end = expand_text_control_codes(creature_summon_suffix_text, append_entity_display_text(creature, expand_text_control_codes(creature_summon_infix_text,
             expand_text_control_codes(monster_species_table[0][creature->species].text_04,
-            write_text_byte_and_advance(8, message_start)))));
+            write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, message_start)))));
         if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK)) {
-            message_end = copy_four_text_bytes(familiar_defeat_text, write_text_byte_and_advance(0x4C, write_text_byte_and_advance(0x11, message_end)));
+            message_end = copy_four_text_bytes(clear_counted_action_address, write_text_byte_and_advance(SCRIPT_OP_CALL_NATIVE, write_text_byte_and_advance(SCRIPT_OP_WAIT_BUTTON, message_end)));
         }
         clear_byte_and_advance(message_end);
         display_text_with_fullwidth_adjustment(message_start);

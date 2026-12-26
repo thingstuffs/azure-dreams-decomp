@@ -113,6 +113,6 @@ void update_griffon_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFram
         if (tracked_entity == (s32)NODE_HEADER(entity)) {
             g_dungeon_status.pending_display_owner = tracked_entity & ~DISPLAY_OWNER_BUSY;
         }
-        body->action_callback.address = update_griffon_actor_behavior;
+        body->action_callback.handler = update_griffon_actor_behavior;
     }
 }

@@ -23,9 +23,10 @@
 #include "dungeon/data.h"
 #include "dungeon/effect/sprite/directional_entries.h"
 #include "shared/dungeon_status.h"
+#include "shared/actor_property_flags.h"
 #include "shared/dir_step.h"
 
-void (*const dungeon_18ee800_entry)(ChasingStarSpellBody *, ObjectPosition *, SpriteFrameState *) = follow_entity_effect_and_cleanup;
+void (*const dungeon_18ee800_entry)(ChasingStarSpellBody *, ObjectPosition *, SpriteFrameState *) = update_leblind_spell;
 const SpriteDirectionSteps sprite_route_direction_offsets = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,65504},{0,65504},{32,65504}}};
 /* Project each
  * node in
@@ -72,11 +73,11 @@ s32 project_linked_shaded_points(PointRecord *start_node, ObjectPosition *start_
         scratch->position.vz = coords->z.w.i;
         scratch->packet_cursor = packet + 1;
 
-        depth_index = RotTransPers(&scratch->position, &packet->data, &scratch->depth_cue,
+        depth_index = RotTransPers(&scratch->position, &packet->xy, &scratch->depth_cue,
                              &scratch->gte_flag);
         scratch->sort_depth = depth_index;
 
-        if (depth_index < 0x1E0) {
+        if (depth_index < GPU_ORDER_DEPTH_COUNT) {
             s32 color_or_tpage;
             s32 texture_depth;
             s32 blend_mode;
@@ -84,24 +85,24 @@ s32 project_linked_shaded_points(PointRecord *start_node, ObjectPosition *start_
             s32 opcode;
             DR_MODE *mode_packet;
 
-            *(u32 *)&packet->r = node->color; /* BYTES: Channel stores change brightness scaling. */
-            packet->r = packet->r * node->brightness / 256;
+            packet->color.word = node->color;
+            packet->color.c.r = packet->color.c.r * node->brightness / 256;
 
-            packet->g = packet->g * node->brightness / 256;
+            packet->color.c.g = packet->color.c.g * node->brightness / 256;
 
-            color_or_tpage = packet->b * node->brightness;
+            color_or_tpage = packet->color.c.b * node->brightness;
             if (color_or_tpage < 0) {
                 color_or_tpage += 0xFF;
                 texture_depth = 0;
             } else {
                 texture_depth = 0;
             }
-            blend_mode = 1;
-            packet->b = color_or_tpage >> 8;
-            setlen(packet, 2);
-            opcode = 0x6A;
+            blend_mode = BLEND_RATE_ADD;
+            packet->color.c.b = color_or_tpage >> 8;
+            setlen(packet, GPU_TILE_1_LENGTH);
+            opcode = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
             page_x = texture_depth;
-            packet->code = opcode;
+            packet->color.c.code = opcode;
 
 
             addPrim(&scratch->ordering_table[scratch->sort_depth], packet);
@@ -546,7 +547,7 @@ void update_chasing_star_effect(ChasingStarMotionBody *star_body, ObjectPosition
         if (star_body->counter >= 0x29) {
             star_body->counter = 0;
             star_body->phase++;
-            if (try_trigger_target_record_effect(caster->target, 2, caster) == 0) {
+            if (try_trigger_target_record_effect(caster->target, ACTOR_ELEMENT_WATER, caster) == 0) {
                 s16 random_bonus = (generate_random_value() & 3) + 2;
                 s32 value = (star_body->spell_variant >> 2) + random_bonus;
 
@@ -625,7 +626,7 @@ enum ChasingStarSpellPhase {
 };
 
 /* Spawns and follows an entity effect, then completes its delayed cleanup. */
-void follow_entity_effect_and_cleanup(ChasingStarSpellBody *body, ObjectPosition *position, SpriteFrameState *sprite)
+void update_leblind_spell(ChasingStarSpellBody *body, ObjectPosition *position, SpriteFrameState *sprite)
 {
     SVECTOR delta;
     SpriteDirectionSteps offsets;
@@ -679,7 +680,7 @@ void follow_entity_effect_and_cleanup(ChasingStarSpellBody *body, ObjectPosition
             position->z.w.i = source_z - 64;
         }
 
-        advance = *body->spell.context & 0x80;
+        advance = *body->spell.context & ACTION_SPELL_RELEASED;
         if (advance != 0) {
             body->cleanup_ticks = 0;
             body->spell.phase++;

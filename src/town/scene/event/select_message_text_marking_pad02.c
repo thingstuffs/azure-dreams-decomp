@@ -1,3 +1,4 @@
+#include "shared/town_person_ids.h"
 #include "town/data.h"
 #include "slus/data.h"
 #include "town/scene/event/bar_messages.h"
@@ -11,12 +12,12 @@
 
 
 /* Select event response data and set flags when using fallback responses. */
-void *select_message_text_marking_pad02(struct TownObjectSet *handler_arg_a, s32 handler_arg_b, s32 selector)
+void *select_message_text_marking_pad02(struct SceneObjectSet *handler_arg_a, s32 handler_arg_b, s32 person_id)
 {
     void *response;
 
-    switch (selector) {
-    case 19:
+    switch (person_id) {
+    case TOWN_PERSON_BARTEN:
         /* BYTES: without the loop that runs once, two of the values end up in swapped registers and do not match. */
         do {
             response = select_address_based_input(handler_arg_a, handler_arg_b);
@@ -30,7 +31,7 @@ void *select_message_text_marking_pad02(struct TownObjectSet *handler_arg_a, s32
             return bar_address_input_first_fallback;
         }
         return bar_address_input_fallback_message;
-    case 18:
+    case TOWN_PERSON_OKAMI:
         response = select_response_and_set_sbs32_flags();
         scene_event_results[0] = response;
         if (response != 0) {
@@ -41,11 +42,11 @@ void *select_message_text_marking_pad02(struct TownObjectSet *handler_arg_a, s32
         }
         set_script_flag_bit(F_sbs32_pad25);
         return bar_okami_talk_fallback_message;
-    case 52:
-    case 53:
-    case 54:
-        return award_next_unearned_milestone(selector);
-    case 12:
+    case TOWN_PERSON_HUNTER_52:
+    case TOWN_PERSON_HUNTER_53:
+    case TOWN_PERSON_HUNTER_54:
+        return award_next_unearned_milestone(person_id);
+    case TOWN_PERSON_VIVIAN:
         return event_string_fallback;
     default:
         return scene_string_fallback;

@@ -38,7 +38,7 @@ void baken_uriba(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
 
     screen.label.x = 0x14;
     screen.label.y = 0x14;
-    screen.label.blend_mode = 3;
+    screen.label.blend_mode = BLEND_RATE_ADD_QUARTER;
     screen.label.clut = CLUT_ID(0, 498);
     screen.label.flags = 0;
     screen.label.color = COLOR_NEUTRAL;
@@ -66,8 +66,8 @@ void baken_uriba(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
     screen.box.panel.y = 0x10;
     screen.box.panel.width = 0xA0;
     screen.box.panel.height = 0x40;
-    screen.box.panel.blend_mode = 2;
-    screen.box.panel.flags = 1;
+    screen.box.panel.blend_mode = BLEND_RATE_SUBTRACT;
+    screen.box.panel.flags = MENU_LINE_SEMI_TRANS;
     screen.box.panel.color = 0x00606060;
     screen.box.state = 0;
     screen.box.owner = menu;
@@ -76,8 +76,8 @@ void baken_uriba(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
     screen.box.panel.y = 0x12;
     screen.box.panel.width = 1;
     screen.box.panel.height = 0x3C;
-    screen.box.panel.blend_mode = 0;
-    screen.box.panel.flags = 1;
+    screen.box.panel.blend_mode = BLEND_RATE_HALF;
+    screen.box.panel.flags = MENU_LINE_SEMI_TRANS;
     screen.box.panel.color = COLOR_NEUTRAL;
     screen.box.state = 0;
     screen.box.owner = menu;
@@ -89,8 +89,8 @@ void baken_uriba(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
     screen.box.panel.x = 0x12;
     screen.box.panel.width = 0x9C;
     screen.box.panel.height = 1;
-    screen.box.panel.blend_mode = 0;
-    screen.box.panel.flags = 1;
+    screen.box.panel.blend_mode = BLEND_RATE_HALF;
+    screen.box.panel.flags = MENU_LINE_SEMI_TRANS;
     screen.box.panel.color = COLOR_NEUTRAL;
     screen.box.state = 0;
     screen.box.owner = menu;
@@ -102,8 +102,8 @@ void baken_uriba(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3)
     screen.box.panel.x = 0x8C;
     screen.box.panel.width = 0x20;
     screen.box.panel.height = 1;
-    screen.box.panel.blend_mode = 0;
-    screen.box.panel.flags = 1;
+    screen.box.panel.blend_mode = BLEND_RATE_HALF;
+    screen.box.panel.flags = MENU_LINE_SEMI_TRANS;
     screen.box.panel.color = 0x00C0C0C0;
     screen.box.state = 0;
     screen.box.owner = menu;

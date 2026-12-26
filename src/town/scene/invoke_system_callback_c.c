@@ -11,5 +11,5 @@
 
 /* Pass scene_service_map_change_input to the callback at offset 0x21C. */
 void invoke_system_callback_21_c(void) {
-    town_scene_root->services->callback_21C(&scene_service_map_change_input);
+    town_scene_root->services->door_open_demo_set(&scene_service_map_change_input);
 }

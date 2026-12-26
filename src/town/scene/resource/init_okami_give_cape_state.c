@@ -1,3 +1,4 @@
+#include "shared/item_ids.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
@@ -17,7 +18,7 @@
 void init_okami_give_cape_state(void) {
     s32 resource_id;
 
-    resource_id = find_entry_index_by_grid_bytes(0xD, 6);
+    resource_id = find_carried_item_index(ITEM_KIND_TOWN_ITEM, ITEM_BLUE_CAPE);
     if (resource_id != -1) {
         select_handler_by_state_code_0x798(resource_id);
         set_script_flag_bit(F_sbs32_pad02);

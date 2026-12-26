@@ -4,6 +4,9 @@
 #include "common.h"
 #include "shared/sprite_source.h"
 
-void advance_sprite_animation_and_textures(void *entity);
+/* One caller passes a DungeonFloorObjectPosition: the trap on a floor tile has only the first 0x18 bytes of a
+ * SpriteFrameState. */
+struct SpriteFrameState;
+void advance_sprite_animation_and_textures(struct SpriteFrameState *sprite);
 
 #endif

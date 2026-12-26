@@ -2,7 +2,7 @@
 #include "town/player/fallback_handler_position_g00541.h"
 #include "town/player.h"
 #include "engine/graphics.h"
-#include "engine/graphics/sprite_attachments.h"
+#include "shared/sprite_part_command.h"
 #include "town/player/record.h"
 #include "shared/sprite_frame_state.h"
 #include "engine/texture/sprite_part_list.h"
@@ -56,7 +56,7 @@ void clear_town_overlap_origin(void) {
  * published pointer when no record is found.
  */
 void compute_fallback_position_offset(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
-    SpriteAttachmentEntry *attachment;
+    SpritePartCommand *attachment;
     s32 angle;
     s32 x;
     s32 y;
@@ -87,8 +87,8 @@ void *lookup_entry_by_byte_index(SpriteFrameState *sprite, u8 *direction_frames,
 /* Return the source of the indexed frame entry of a frame group in the sprite's bundle. */
 void *get_nested_table_entry_data(SpriteFrameState *sprite, s32 row_index, s32 entry_index, s32 unused) {
     SpriteBundle **bundle = sprite->animation_resource;
-    AnimationFrameEntry **rows = (*bundle)->parts.list;
-    AnimationFrameEntry *entries = rows[(s16)row_index];
+    SpriteFrameGroup *rows = (*bundle)->parts.list.groups;
+    AnimationFrameEntry *entries = rows[(s16)row_index].entries;
     entries += (s16)entry_index;
-    return entries->source;
+    return entries->source.commands;
 }

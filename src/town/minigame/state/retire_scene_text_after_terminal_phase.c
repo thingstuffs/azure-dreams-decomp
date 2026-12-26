@@ -15,8 +15,8 @@ void retire_scene_text_after_terminal_phase(TextGlyphBody *text) {
     entity = text->owner;
     switch (state) {
     case 0:
-        if (entity->state == 0xFF) {
-            text->flags &= 0xFFFD;
+        if (entity->state == SNOWBALL_END) {
+            text->flags &= ~TEXT_HIDDEN;
             text->state++;
         }
         break;

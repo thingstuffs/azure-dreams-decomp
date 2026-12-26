@@ -5,36 +5,37 @@
 #include "dungeon/effect/particle.h"
 #include "shared/dungeon_effect_source.h"
 #include "shared/dungeon_moving_views.h"
+#include "shared/object_node.h"
 
 
 /* Create a colored effect at its source position. */
-void create_colored_source_effect(ColorEffectSource *source, s32 color)
+void create_colored_source_effect(ObjectNodeHeader *source, u32 color)
 {
-    SourceColorEffect *effect;
+    TimedEmitterNode *effect;
     SpriteFrameState *render;
     ObjectPosition *position;
     u32 packed_color;
 
-    effect = func_7003CF18(18);
+    effect = func_7003CF18(NODE_WITH_SPRITE);
     if (effect != 0) {
-        render = effect->render;
-        effect->update_callback = D_8010AC34;
-        effect->source = source;
-        effect->lifetime = 0x3C;
+        render = effect->header.sprite;
+        effect->header.update_callback = D_8010AC34;
+        effect->body.anchor = source;
+        effect->body.lifetime = 0x3C;
         render->tpage_abr = BLEND_ADD;
         render->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
 
-        position = effect->position;
+        position = effect->header.position;
         position->x.w.i = source->position->x.w.i;
         position->y.w.i = source->position->y.w.i;
         position->z.w.i = source->position->z.w.i;
 
-        render = effect->render;
+        render = effect->header.sprite;
         render->color.c.r = render->color.c.g = render->color.c.b = COLOR_NEUTRAL_LEVEL;
         packed_color = *&color;
         render->scale_x = render->scale_y = ONE;
         render->color.word = packed_color;
-        effect->color = packed_color;
+        effect->body.color = packed_color;
         render->clut = CLUT_ID(224, 503);
         render->flags |= SPRITE_OWN_CLUT;
         func_7003A7C4(render, positioned_effect_source, 0);

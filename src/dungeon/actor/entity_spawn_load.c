@@ -38,7 +38,7 @@ s16 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out)
             x += dungeon_rooms[areaIndex].x;
             y += dungeon_rooms[areaIndex].y;
             if (get_offset_map_cell_value_and_flags(x - 1, y, 0, &tile) != 0) {
-                if ((tile & 0xF720) == 0) {
+                if ((tile & TILE_NO_SPAWN_MASK) == 0) {
                     result = areaIndex;
                     *x_out = x;
                     *y_out = y;
@@ -52,7 +52,7 @@ s16 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out)
     for (y = 1; y < 0x3F; y++) {
         for (x = 1; x < 0x3F; x++) {
             if (get_offset_map_cell_value_and_flags(x - 1, y, 0, &tile) != 0) {
-                if ((tile & 0xF720) == 0) {
+                if ((tile & TILE_NO_SPAWN_MASK) == 0) {
                     result = 0;
                     *x_out = x;
                     *y_out = y;
@@ -109,10 +109,10 @@ ActorRecord *advance_staged_entity_load(SpriteFrameState *unused_sprite, ActorRe
         switch (actor_action_reset_value) {
         case 0:
 
-            if (read_sound_mode_blocking_status(4) != 0) {
+            if (read_sound_mode_blocking_status(SOUND_KIND_STREAM) != SOUND_STATUS_IDLE) {
                 return 0;
             }
-            resource_slot = find_or_retain_sprite_resource_slot(entity->species, 2);
+            resource_slot = find_or_retain_sprite_resource_slot(entity->species, MONSTER_SLOT_SUMMONED);
             if (resource_slot == NULL) {
                 return 0;
             }
@@ -133,7 +133,7 @@ ActorRecord *advance_staged_entity_load(SpriteFrameState *unused_sprite, ActorRe
             return 0;
 
         case 2:
-            resource_slot = find_or_retain_sprite_resource_slot(entity->species, 2);
+            resource_slot = find_or_retain_sprite_resource_slot(entity->species, MONSTER_SLOT_SUMMONED);
             if (resource_slot == NULL) {
                 return 0;
             }
@@ -180,7 +180,7 @@ ActorRecord *advance_staged_entity_load(SpriteFrameState *unused_sprite, ActorRe
             unlink_entity_node(spawned);
             shifted = NODE_HEADER(spawned);
             unlink_node(shifted);
-            *(u32 *)&shifted->update_callback |= 0x80000000;
+            *(u32 *)&shifted->update_callback |= NODE_CALLBACK_RUNS;
             NODE_HEADER(entity)->flags |= NODE_REMOVE;
             actor_action_reset_value = 0;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
@@ -192,7 +192,7 @@ ActorRecord *advance_staged_entity_load(SpriteFrameState *unused_sprite, ActorRe
         switch (actor_action_reset_value) {
         case 0:
 
-            load_kind = 3;
+            load_kind = MONSTER_SLOT_FAMILIAR;
             resource_slot = find_or_retain_sprite_resource_slot(entity->species - 1,
                                           load_kind);
             if (resource_slot != NULL) {
@@ -221,7 +221,7 @@ ActorRecord *advance_staged_entity_load(SpriteFrameState *unused_sprite, ActorRe
             break;
 
         case 2:
-            resource_slot = find_or_retain_sprite_resource_slot(entity->species, 3);
+            resource_slot = find_or_retain_sprite_resource_slot(entity->species, MONSTER_SLOT_FAMILIAR);
             if (resource_slot == NULL) {
                 return 0;
             }
@@ -255,7 +255,7 @@ ActorRecord *advance_staged_entity_load(SpriteFrameState *unused_sprite, ActorRe
                     GAME_STATE->town_monsters[table_index].species = table_value;
                     GAME_STATE->town_monster_entries[table_index].subtype = table_value;
                 }
-                retain_spawn_resource(replacement->species, 3);
+                retain_spawn_resource(replacement->species, MONSTER_SLOT_FAMILIAR);
                 replay_actor_status_slots(replacement);
                 replacement->facing = entity->facing;
                 offset = VIEW_DIRECTION(replacement->facing);

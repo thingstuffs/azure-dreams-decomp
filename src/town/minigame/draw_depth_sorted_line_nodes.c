@@ -35,14 +35,14 @@ s32 draw_depth_sorted_line_nodes(PairedIndicators *indicators)
                                   &coords[0], second_coord);
             avg_depth = (first_depth + RotTransPers(&indicators->second_x, &line_prim->second_xy,
                                              &coords[0], second_coord)) >> 1;
-            if ((u16)avg_depth < 0x1E0U) {
+            if ((u16)avg_depth < GPU_ORDER_DEPTH_LIMIT) {
                 addPrim(&town_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + avg_depth], line_prim);
 
                 render_state = town_state->draw_buffer;
                 draw_mode_prim = render_state->packetCursor;
                 render_state->packetCursor = draw_mode_prim + 1;
                 SetDrawMode(draw_mode_prim, 0, 0,
-                    GetTPage(0, 0, 0, 0) & 0xFFFF, 0);
+                    GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0, 0) & 0xFFFF, 0);
                 addPrim(&town_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + avg_depth], draw_mode_prim);
             }
         }

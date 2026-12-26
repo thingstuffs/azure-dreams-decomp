@@ -20,6 +20,7 @@
 
 #include "shared/dungeon_floor.h"
 #include "shared/monster_ids.h"
+#include "shared/audio_commands.h"
 
 /* Processes an entity action, preserves its state flag, and updates the shared counter. */
 s32 apply_familiar_magic_drain_item(ActorRecord *entity, DungeonItemEntry *action, s16 action_param) {
@@ -34,7 +35,7 @@ s32 apply_familiar_magic_drain_item(ActorRecord *entity, DungeonItemEntry *actio
     if (entity->species >= 1 && entity->species <= MONSTER_FROG && (u32)entity < KSEG1_BASE) {
         display_item_status_message(entity, action, action_param);
         saved_flag = (entity->flags1C >> 3) & 1;
-        if (feed_actor_restore_mp(entity, (entity_action_selectors[entity->species] >> 6) & 3, 0) == 0) {
+        if (feed_actor_restore_mp(entity, (entity_action_selectors[entity->species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
             place_actor_item(entity, action);
             return 1;
         }
@@ -57,7 +58,7 @@ s32 apply_familiar_magic_drain_item(ActorRecord *entity, DungeonItemEntry *actio
         clear_item_slot(action);
     } else if (entity->species == 0) {
         display_formatted_context_message(familiar_magic_drain_player_message);
-        play_sound_if_enabled(0x506);
+        play_sound_if_enabled(AUDIO_REFUSED);
     } else {
         clear_item_slot(action);
         display_formatted_context_message(familiar_magic_drain_fallback_message);

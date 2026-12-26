@@ -1,3 +1,4 @@
+#include "shared/actor_status_ids.h"
 #include "dungeon/system/random.h"
 #include "dungeon/monster/golem.h"
 #include "shared/monster_ids.h"
@@ -22,7 +23,7 @@
 
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
 /* Creates Golem with default frames at golem_direction_frames, applies spawn flags, and attempts valid tile placement. */
-ActorRecord *create_golem_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_golem(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ActorRecord *result = 0;
     ObjectNodeHeader *object;
@@ -60,7 +61,7 @@ ActorRecord *create_golem_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spa
         } else if ((spawn_flags & -4) == 0 &&
                    (result->flags14 & ACTOR_RESIST_SLEEP) == 0) {
             if ((generate_random_value() & 1) != 0) {
-                set_or_clear_actor_status_slot(result, 1, (generate_random_value() & 0x3F) | 0x20);
+                set_or_clear_actor_status_slot(result, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
                 part1->frameTable = golem_alt_direction_frames;
             }
         }

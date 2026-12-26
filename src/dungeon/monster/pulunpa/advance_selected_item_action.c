@@ -94,7 +94,7 @@ void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, Spr
                 u8 item_id;
 
                 item_id = *selection;
-                if (item_action_definitions[item_id].kind == SPELL_AIM_TARGET) {
+                if (spell_definitions[item_id].kind == SPELL_AIM_TARGET) {
                     active = actor->target;
                     if (active != 0) {
                         target_sprite = NODE_HEADER(active)->sprite;

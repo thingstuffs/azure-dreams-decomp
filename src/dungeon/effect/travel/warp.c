@@ -36,10 +36,11 @@
 #include "sdk/memory.h"
 #include "dungeon/effect/screen/transform_shade_and_queue_model_quads.h"
 #include "dungeon/effect/travel/waving_segment_body.h"
+#include "shared/actor_property_flags.h"
 #include "engine/resource.h"
 /* Warp sequencing, camera effects, linked sprite pieces, particle trails, and color fades. */
 
-void (*const dungeon_19cc800_entry)(struct EventState *event) = run_warp_effect_sequence;
+void (*const dungeon_19cc800_entry)(struct EventState *event) = update_gaia_shoot_spell;
 
 
 /* The module entry occupies the
@@ -57,7 +58,7 @@ enum WarpSpellPhase {
 };
 
 /* Advances a dungeon event through setup, activation, timed color fades, and cleanup. */
-void run_warp_effect_sequence(EventState *event) {
+void update_gaia_shoot_spell(EventState *event) {
     GpuRectBuffer setup;
     GameWork *colors;
 
@@ -68,10 +69,10 @@ void run_warp_effect_sequence(EventState *event) {
         ActorRecord *object;
         u8 event_option;
 
-        setup.words[0] = 0x010003A0;
-        setup.words[1] = 0x00400020;
+        setup.words[0] = RECT_WORD(0x3A0, 0x100);
+        setup.words[1] = RECT_WORD(0x20, 0x40);
         decode_and_upload_image(warp_effect_texture_image, &setup.rect);
-        upload_vram_row_and_cache(warp_effect_palette_row, 0x7AC0, 1, 2);
+        upload_vram_row_and_cache(warp_effect_palette_row, CLUT_ID(0, 491), 1, PALETTES_NOT_KEPT);
         object = primary_actor_record;
         warp_effect_active_flag = 1;
         event_option = event->spell.variant;
@@ -85,7 +86,7 @@ void run_warp_effect_sequence(EventState *event) {
     }
     /* fallthrough */
     case WARP_SPELL_WAIT_RELEASE:
-        if ((*event->spell.context & 0x80) == 0) {
+        if ((*event->spell.context & ACTION_SPELL_RELEASED) == 0) {
             break;
         }
         event->result = create_warp_phase_effect(NODE_HEADER(event->spell.caster)->position, event->spell.caster);
@@ -216,8 +217,8 @@ void *create_warp_phase_effect(ObjectPosition *source_pos, ActorRecord *caster) 
 
     object = allocate_flagged_object_node(NODE_WITH_SPRITE);
     if (object != NULL) {
-        init_data.words[0] = 0x01000340;
-        init_data.words[1] = 0x00200020;
+        init_data.words[0] = RECT_WORD(0x340, 0x100);
+        init_data.words[1] = RECT_WORD(0x20, 0x20);
         draw_textured_ellipse(warp_phase_ellipse_parameters, &init_data, 1, 0);
 
         pos = object->position;
@@ -228,7 +229,7 @@ void *create_warp_phase_effect(ObjectPosition *source_pos, ActorRecord *caster) 
 
         sprite = object->sprite;
         sprite->source = warp_sprite_entries;
-        sprite->scale_x = sprite->scale_y = 0xC00;
+        sprite->scale_x = sprite->scale_y = ONE * 3 / 4;
         record = NODE_BODY(object);
         record->source_node = NODE_HEADER(caster);
     }
@@ -396,7 +397,7 @@ void *spawn_nine_warp_trail_sprites(ObjectPosition *origin)
             render = obj->sprite;
             render->source = sub_handler;
             if (i != last_index) {
-                render->scale_y = 0x200;
+                render->scale_y = ONE / 8;
             } else {
                 render->scale_y = ONE / 2;
             }
@@ -541,15 +542,15 @@ void create_warp_follower_sprite(ObjectNodeHeader *owner, s16 angle) {
         spawned->position->z.w.i = owner->position->z.w.i;
         sprite = spawned->sprite;
         sprite->source = warp_follower_sprite_source;
-        sprite->scale_x = sprite->scale_y = 0x2800;
+        sprite->scale_x = sprite->scale_y = ONE * 5 / 2;
         sprite->depth_bias = 8;
         sprite->angle_z = angle + ANGLE_QUARTER_TURN;
         record = NODE_BODY(spawned);
         sprite->color.word = COLOR_NEUTRAL;
         record->owner = owner;
         record->angle = angle;
-        rect.words[0] = 0x01400340;
-        rect.words[1] = 0x200020;
+        rect.words[0] = RECT_WORD(0x340, 0x140);
+        rect.words[1] = RECT_WORD(0x20, 0x20);
         draw_textured_ellipse(warp_follower_ellipse_first_pass_parameters, &rect, 0, 0);
         draw_textured_ellipse(warp_follower_ellipse_second_pass_parameters, &rect, 1, 0);
     }
@@ -687,7 +688,7 @@ void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosi
                                      * Found and documented by the Azure Dreams community
                                      * (adrando.com/guide/bugs.html).
                                      */
-                                    apply_attack_power_and_element_effects(node, 0xC, warp_attack_option, 0xA,
+                                    apply_attack_power_and_element_effects(node, 0xC, warp_attack_option, ACTOR_ELEMENT_WATER | HIT_NOT_REFLECTED,
                                         entity->damage_power << 9, warp_attack_event, 2);
                                 }
                             }
@@ -1113,7 +1114,7 @@ void *create_positioned_linked_mesh_effect(s16 x, s16 y, s16 z, s16 effect_param
         position->velocity_z.w.i = z;
         position->z.w.i = z;
         render_state = effect->sprite;
-        render_state->scale_x = render_state->scale_y = 0x200;
+        render_state->scale_x = render_state->scale_y = ONE / 8;
         render_state->color.c.g = 0x20;
         render_state->flags = SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render_state->source = &warp_sprite_entries;
@@ -1179,7 +1180,7 @@ void *spawn_warp_trail_sprites(s16 x, s16 y, s16 z, s16 angle, s16 spawn_actor) 
             coord->y.w.i = y;
             coord->z.w.i = z;
             prim = actor->sprite;
-            prim->scale_x = prim->scale_y = 1024;
+            prim->scale_x = prim->scale_y = ONE / 4;
             prim->source = warp_sprite_entries;
             prim->color.word = COLOR_NEUTRAL;
             prim->tpage_abr = BLEND_ADD;

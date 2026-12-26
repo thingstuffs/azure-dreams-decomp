@@ -65,7 +65,7 @@ void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth)
     SetTransMatrix(&scratch->matrix_50);
 
     for (;; parts++) {
-        if (!(parts->flags & 0x20)) {
+        if (!(parts->flags & SPRITE_PART_CALLBACK)) {
             u8 prim_code;
             s16 flipped_offset;
             uv_start = parts->data.texture.u0;
@@ -84,7 +84,7 @@ void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth)
                 scratch->uv_v_extent = uv_size - 1;
             }
 
-            if ((parts->flags ^ scratch->sprite_flags) & 1) {
+            if ((parts->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_X) {
                 flipped_offset = sprite->flags & SPRITE_DOUBLE_OFFSETS ? -(parts->offset_x << 1) : -parts->offset_x;
                 scratch->vertices[0].vx = scratch->vertices[2].vx = flipped_offset;
                 corner_x = flipped_offset - scratch->uv_u_extent;
@@ -98,7 +98,7 @@ void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth)
             }
             scratch->vertices[1].vx = scratch->vertices[3].vx = corner_x;
 
-            if ((parts->flags ^ scratch->sprite_flags) & 2) {
+            if ((parts->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_Y) {
                 flipped_offset = sprite->flags & SPRITE_DOUBLE_OFFSETS ? -(parts->offset_y << 1) : -parts->offset_y;
                 scratch->vertices[0].vy = scratch->vertices[1].vy = flipped_offset;
                 corner_y = flipped_offset - scratch->uv_v_extent;
@@ -128,14 +128,14 @@ void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth)
             gte_rtv0tr();
             gte_stsv(&prim->x3);
 
-            prim->tag.len = 9;
+            prim->tag.len = GPU_POLY_FT4_LENGTH;
             sprite->flags &= ~SPRITE_OFFSCREEN;
             scratch->uv_u_extent += scratch->uv_u_start;
             scratch->uv_v_extent += scratch->uv_v_start;
             scratch->uv_v_extent <<= 8;
             scratch->uv_v_start <<= 8;
 
-            if (scratch->sprite_flags & 0x100) {
+            if (scratch->sprite_flags & SPRITE_OWN_CLUT) {
                 prim->tex0.halves.attr = sprite->clut;
             } else {
                 prim->tex0.halves.attr = sprite->clut + parts->clut;
@@ -144,7 +144,7 @@ void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth)
             prim->tex1.halves.uv = scratch->uv_v_start + scratch->uv_u_extent;
 
             if (sprite->tpage_abr != 0) {
-                prim->tex1.halves.attr = sprite->tpage_abr + (parts->tpage & 0xFF9F);
+                prim->tex1.halves.attr = sprite->tpage_abr + (parts->tpage & ~BLEND_MASK);
             } else {
                 prim->tex1.halves.attr = parts->tpage;
             }
@@ -174,12 +174,12 @@ void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth)
 
             prim_code = parts->code;
             sprite->color.c.code = prim_code;
-            if (scratch->sprite_flags & 8) {
+            if (scratch->sprite_flags & SPRITE_SET_SEMI_TRANS) {
                 u8 blend_code;
-                if (scratch->sprite_flags & 4) {
-                    blend_code = prim_code | 2;
+                if (scratch->sprite_flags & SPRITE_SEMI_TRANS) {
+                    blend_code = prim_code | GPU_CODE_SEMI_TRANS;
                 } else {
-                    blend_code = prim_code & 0xFD;
+                    blend_code = prim_code & ~GPU_CODE_SEMI_TRANS;
                 }
                 sprite->color.c.code = blend_code;
             }

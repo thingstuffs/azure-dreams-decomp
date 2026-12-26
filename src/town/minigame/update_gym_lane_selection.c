@@ -38,12 +38,12 @@ void update_gym_lane_selection(struct TownPlayerRecord *unused, ObjectPosition *
         record_base->x.w.i = choice_id;
         if ((buttons & PAD_LEFT) && choice_index != 0) {
             gym_lane--;
-            record_base->velocity_x.v = -0x300000;
+            record_base->velocity_x.v = WORLD_UNITS(-48);
             gym_lane_delay = 3;
             apply_global_scene_value(landing_direction_frames);
         } else if ((button_base->pressed_buttons & PAD_RIGHT) && gym_lane < 2) {
             gym_lane++;
-            view_reference_entity.velocity_x.v = 0x300000;
+            view_reference_entity.velocity_x.v = WORLD_UNITS(48);
             gym_lane_delay = 3;
             apply_global_scene_value(landing_direction_frames);
         } else if (reference_tile_object.flags & SPRITE_ANIM_DONE) {

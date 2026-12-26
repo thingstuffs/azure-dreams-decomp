@@ -37,7 +37,7 @@ void handle_item_move_menu_input(ItemMenuInputObject *menu) {
                 SD_Call(AUDIO_MENU_CONFIRM);
                 decrement_entry_and_notify_handlers(menu);
             } else if (select_result == 3) {
-                SD_Call(0x506);
+                SD_Call(AUDIO_REFUSED);
             }
         } else if (pressed_buttons & PAD_SQUARE) {
             SD_Call(AUDIO_MENU_CONFIRM);
@@ -49,7 +49,7 @@ void handle_item_move_menu_input(ItemMenuInputObject *menu) {
             store_shop_display_preset(menu, 0);
         } else if (pressed_buttons & PAD_L2) {
             store_shop_display_preset(menu, 1);
-        } else if ((held_buttons & 0xF000) != 0) {
+        } else if ((held_buttons & PAD_DIRECTIONS) != 0) {
             if (pressed_buttons & PAD_DIRECTIONS) {
                 menu->input_repeat_ticks = 0;
                 pressed_buttons = pad_state->pressed_buttons;
@@ -65,9 +65,9 @@ void handle_item_move_menu_input(ItemMenuInputObject *menu) {
             } else {
                 repeat_ticks = menu->input_repeat_ticks;
                 if (repeat_ticks >= 5) {
-                    if (held_buttons & 0x8000) {
+                    if (held_buttons & PAD_LEFT) {
                         cursor_step = -5;
-                    } else if (held_buttons & 0x2000) {
+                    } else if (held_buttons & PAD_RIGHT) {
                         cursor_step = 5;
                     } else {
                         held_directions = pad_state->buttons;

@@ -23,11 +23,11 @@ void confirm_selected_entry(GridMenuObject *grid) {
                 apply_shop_object_slot_colors(grid->subrecord);
                 return;
             }
-            SD_Call(0x506);
+            SD_Call(AUDIO_REFUSED);
             submit_script_with_registered_context(shop_confirm_limit_reject_script);
             return;
         }
-        SD_Call(0x506);
+        SD_Call(AUDIO_REFUSED);
         if (grid->price_mode == 1) {
             submit_script_with_registered_context(shop_confirm_locked_item_script);
             return;

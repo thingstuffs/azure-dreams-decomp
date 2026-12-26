@@ -5,7 +5,7 @@
 #include "town/map/variant_data.h"
 
 
-extern void install_object_handler_and_clear_slot_flag(); /* K&R: retail passes three arguments to this one-parameter function */
+#include "town/person/state.h"
 
 
 /* Update the sprite position using frame offsets, save the object position, and apply the update. */
@@ -19,7 +19,7 @@ void update_sprite_offset_and_position(TownObjectRecord *object, ObjectPosition 
 
     object_index_slots[object->slot].motion_id = 0;
     spawn_entry = object->spawn_entry;
-    if (spawn_entry != NULL && ((flags = spawn_entry->creation_argument) & 0xC0000000) == 0xC0000000) {
+    if (spawn_entry != NULL && ((flags = spawn_entry->creation_argument.value) & 0xC0000000) == 0xC0000000) {
         u32 table_select = (flags >> 23) & 1;
         u32 frame_index = (flags >> 24) & 0x3F;
 

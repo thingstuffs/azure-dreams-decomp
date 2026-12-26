@@ -93,8 +93,8 @@ void old_wheel_update_spin(CollectionCenterControlBody *ctrl, ObjectPosition *po
                 }
             }
         } else {
-            ctrl->saved_position.x.v = 0x03600000;
-            ctrl->saved_position.y.v = 0x03600000;
+            ctrl->saved_position.x.v = WORLD_UNITS(0x360);
+            ctrl->saved_position.y.v = WORLD_UNITS(0x360);
         }
 
     }
@@ -111,36 +111,36 @@ void old_wheel_update_spin(CollectionCenterControlBody *ctrl, ObjectPosition *po
 
     switch (ctrl->phase) {
 
-    case 0:
+    case WHEEL_SPIN_STANDS:
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b += (COLOR_NEUTRAL_LEVEL - sprite->color.c.b) >> 1;
-        ctrl->saved_position.velocity_z.v = 0x00080000;
+        ctrl->saved_position.velocity_z.v = WORLD_UNITS(8);
         break;
 
-    case 1:
+    case WHEEL_SPIN_SPEEDS_UP:
         phase_step = (s16)ctrl->phase_value;
         phase_step += (phase_step + 0x10) >> 4;
         ctrl->phase_value = phase_step;
         if (step < (s16)phase_step) {
             ctrl->phase_value = step;
-            ctrl->phase = 2;
+            ctrl->phase = WHEEL_SPIN_EVEN;
         }
         sprite->angle_z += ctrl->phase_value;
         break;
 
-    case 2:
+    case WHEEL_SPIN_EVEN:
         angle = sprite->angle_z;
         angle += step;
         sprite->angle_z = angle;
         step_copy = step;
         if (distance >= 0xA1 && collection_target_y > 0x03600000 &&
-            work->state == 5) {
+            work->state == WHEEL_RUN_UP) {
             ctrl->phase_value = step_copy;
-            ctrl->phase = 3;
+            ctrl->phase = WHEEL_SPIN_PICK_SECTOR;
             break;
         }
         break;
 
-    case 3:
+    case WHEEL_SPIN_PICK_SECTOR:
         dx = sprite->angle_z & 0x7FF;
         dy = 0x155;
         if (dx >= 0x6AB) {
@@ -162,7 +162,7 @@ void old_wheel_update_spin(CollectionCenterControlBody *ctrl, ObjectPosition *po
         }
         work->timer = 0;
     /* fallthrough */
-    case 4:
+    case WHEEL_SPIN_SLOWS_DOWN:
         dx = work->selection == 2 ? 6 : 5;
         value = (s16)ctrl->phase_value;
         value -= value >> dx;
@@ -171,12 +171,12 @@ void old_wheel_update_spin(CollectionCenterControlBody *ctrl, ObjectPosition *po
         work->timer += ctrl->phase_value;
         if ((s16)ctrl->phase_value < (1 << dx)) {
             ctrl->stop_ticks = 0;
-            ctrl->phase = 5;
+            ctrl->phase = WHEEL_SPIN_RUNS_OUT;
             break;
         }
         break;
 
-    case 5:
+    case WHEEL_SPIN_RUNS_OUT:
         sprite->angle_z += ctrl->phase_value;
         work->timer += ctrl->phase_value;
         ctrl->stop_ticks++;
@@ -184,16 +184,16 @@ void old_wheel_update_spin(CollectionCenterControlBody *ctrl, ObjectPosition *po
             ctrl->phase_value -= 2;
         }
         if ((s16)ctrl->phase_value < 4) {
-            ctrl->phase = 0;
+            ctrl->phase = WHEEL_SPIN_STANDS;
             break;
         }
         break;
 
-    case 6:
-        ctrl->phase = 7;
+    case WHEEL_SPIN_WON_BEGIN:
+        ctrl->phase = WHEEL_SPIN_WON_LIGHTS;
         ctrl->phase_value = 0;
     /* fallthrough */
-    case 7:
+    case WHEEL_SPIN_WON_LIGHTS:
         for (dx = 0; dx < 3; dx++) {
             local.rect.x = 0x7A + dx * 0x10;
             local.rect.w = 6;
@@ -203,7 +203,7 @@ void old_wheel_update_spin(CollectionCenterControlBody *ctrl, ObjectPosition *po
         case5_old = ctrl->phase_value;
         ctrl->phase_value = case5_old + 1;
         if (case5_old >= 0xC6) {
-            ctrl->phase = 0;
+            ctrl->phase = WHEEL_SPIN_STANDS;
         }
     }
 

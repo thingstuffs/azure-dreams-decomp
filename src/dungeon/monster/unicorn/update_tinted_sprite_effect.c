@@ -10,7 +10,7 @@
 
 /* Advance state and decrement the record count, setting record and global flags at completion. */
 void update_tinted_sprite_effect(TintedSpriteEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
-    position->z.v += 0x10000;
+    position->z.v += WORLD_UNITS(1);
     advance_sprite_animation_and_textures(sprite);
     effect->remaining_ticks--;
     if (effect->remaining_ticks <= 0) {
@@ -63,7 +63,7 @@ void update_orbit_height_and_fade_effect(AngularOffsetEffectBody *effect, Object
     effect->angle = angle;
     position->x.v = effect->center_x + (rcos(angle) * 0x280);
     position->y.v = effect->center_y + (rsin(effect->angle) * 0x280);
-    position->z.v += -0xA0000;
+    position->z.v += WORLD_UNITS(-10);
     advance_sprite_animation_and_textures(sprite);
     if ((effect->remaining_ticks < 0x11) && (effect->pulse_state == 0) && !(rand() & 0xF)) {
         create_tinted_sprite_effect_at(effect, position, sprite);
@@ -117,7 +117,7 @@ void create_orbiting_tinted_sprite(ActorRecord *unused_body, ObjectPosition *ori
         position->z.w.i = origin->z.w.i + height_offset;
 
         sprite = effect->sprite;
-        sprite->scale_x = sprite->scale_y = 0x400;
+        sprite->scale_x = sprite->scale_y = ONE / 4;
         sprite->color.c.b = 0x60;
         sprite->color.c.g = 0xFF;
         sprite->color.c.r = 0xFF;

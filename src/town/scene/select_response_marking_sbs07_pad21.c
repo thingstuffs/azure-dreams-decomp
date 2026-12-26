@@ -10,7 +10,7 @@
 
 
 /* Prepare request state and select a result buffer based on status checks. */
-const u8 *select_response_marking_sbs07_pad21(TownObjectSet *request_id, s32 unused, s32 request_value)
+const u8 *select_response_marking_sbs07_pad21(SceneObjectSet *request_id, s32 unused, s32 request_value)
 {
     ScenePositionEntry *request_state = library_request_flag_response_entries;
 

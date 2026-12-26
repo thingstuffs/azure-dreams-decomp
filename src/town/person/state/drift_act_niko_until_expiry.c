@@ -11,7 +11,7 @@
 /* Adjust the state values and trigger completion when the object's countdown expires. */
 void drift_act_nico_until_expiry(TownObjectRecord *object, ObjectPosition *position) {
     position->x.v -= 0x3333;
-    position->y.v += 0x40000;
+    position->y.v += WORLD_UNITS(4);
     object->timer--;
     if (object->timer <= 0) {
         set_resident_bitmap_bit(F_act_niko);

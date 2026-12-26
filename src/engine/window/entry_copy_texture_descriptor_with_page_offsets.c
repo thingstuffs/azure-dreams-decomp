@@ -10,16 +10,16 @@
 void update_blinking_cursor_with_dark_idle(WindowCursorBody *cursor, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     u8 entry;
 
-    if (unlink_cursor_when_finished(&cursor->render) != 0) {
+    if (unlink_cursor_when_finished(&cursor->head) != 0) {
         return;
     }
 
-    copy_texture_descriptor_with_page_offsets(&cursor->overlay->draw.textured, &blinking_cursor_texture_template_0, &blinking_cursor_texture_descriptor_0.part);
-    copy_texture_descriptor_with_page_offsets(&cursor->overlay->draw.textured, &blinking_cursor_texture_template_1, &blinking_cursor_texture_descriptor_1.part);
-    copy_texture_descriptor_with_page_offsets(&cursor->overlay->draw.textured, &blinking_cursor_texture_template_2, &blinking_cursor_texture_descriptor_2.part);
+    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, &blinking_cursor_texture_template_0, &blinking_cursor_texture_descriptor_0.part);
+    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, &blinking_cursor_texture_template_1, &blinking_cursor_texture_descriptor_1.part);
+    copy_texture_descriptor_with_page_offsets(&cursor->head.parent->draw.textured, &blinking_cursor_texture_template_2, &blinking_cursor_texture_descriptor_2.part);
 
-    entry = cursor->overlay->cursor_state[cursor->cursor_offset];
-    if (entry & 0x80) {
+    entry = cursor->head.parent->child_state[cursor->head.index];
+    if (entry & WINDOW_CURSOR_CONFIRMED) {
         s32 count;
 
         cursor->blink_frame++;
@@ -33,5 +33,5 @@ void update_blinking_cursor_with_dark_idle(WindowCursorBody *cursor, ObjectPosit
         sprite->color.word = 0;
     }
 
-    sprite->source = texture_descriptor_variant_values[((entry & 0x7F) + cursor->variant_offset)];
+    sprite->source = texture_descriptor_variant_values[((entry & WINDOW_CURSOR_SELECTION_MASK) + cursor->variant_offset)];
 }

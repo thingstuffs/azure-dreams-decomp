@@ -45,7 +45,7 @@ s32 apply_genus_change_item(ActorRecord *target, DungeonItemEntry *event, s16 mo
         s32 event_type;
 
         display_item_status_message(target, event, mode);
-        if (feed_actor_restore_mp(target, (entity_action_selectors[target->species] >> 6) & 3, 0) == 0) {
+        if (feed_actor_restore_mp(target, (entity_action_selectors[target->species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
             place_actor_item(target, event);
             return 1;
         }
@@ -83,7 +83,7 @@ s32 apply_genus_change_item(ActorRecord *target, DungeonItemEntry *event, s16 mo
                 s32 item = slot->id;
                 s32 flags = target->flags14;
 
-                if (((item_action_definitions[item].element_flags & ACTOR_ELEMENT_MASK) & flags) == 0) {
+                if (((spell_definitions[item].element_flags & ACTOR_ELEMENT_MASK) & flags) == 0) {
                     if (flags & ACTOR_ELEMENT_FIRE) {
                         slot->id = ((item - 1) / 3) * 3 + 1;
                     } else if (flags & ACTOR_ELEMENT_WATER) {

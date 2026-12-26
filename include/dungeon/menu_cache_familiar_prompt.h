@@ -31,13 +31,13 @@ typedef struct CachedFamiliarPrompt {
     ItemMenuDisplayLinks links;
     ItemMenuPart *draw_chain;
     ItemMenuPart **parts;
-    u16 *resources[9];
+    void *resources[9];
     void (*previous_update)();
 } CachedFamiliarPrompt;
 
 typedef struct CachedFamiliarPromptFlow {
     CachedMenuOwnerLink owner_link;
-    ObjectNodeHeader *actor_status;
+    struct AnimatedSelectionEntry *actor_status;
     ObjectNodeHeader *prompt;
 } CachedFamiliarPromptFlow;
 
@@ -56,7 +56,7 @@ void schedule_familiar_prompt_close(ObjectNodeHeader *node);
 ObjectNodeHeader *release_familiar_prompt_owner(ObjectNodeHeader *header);
 void finish_familiar_prompt_close(CachedFamiliarPromptFlow *flow);
 void schedule_familiar_prompt_cleanup(ObjectNodeHeader *node);
-ObjectNodeHeader *get_familiar_prompt_actor_status(ObjectNodeHeader *node);
+struct AnimatedSelectionEntry *get_familiar_prompt_actor_status(ObjectNodeHeader *node);
 void enable_familiar_prompt_flow_input(ObjectNodeHeader *node);
 void disable_familiar_prompt_flow_input(ObjectNodeHeader *node);
 

@@ -67,7 +67,7 @@ void update_viper_egg_grab(ActorRecord *entity, ObjectPosition *motion, SpriteFr
             if (spawned != 0) {
                 spawned->update_callback = update_timed_effect_size_and_position;
                 body = NODE_BODY(spawned);
-                body->state = 0;
+                body->state = VIPER_SWALLOW_BEGIN;
             }
             record->subtype = 0;
             record->kind = ITEM_KIND_NONE;

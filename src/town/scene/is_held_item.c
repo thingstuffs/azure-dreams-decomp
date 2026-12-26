@@ -4,15 +4,15 @@
 #include "town/scene.h"
 
 
-/* Checks the carried item's kind and subtype. */
-s32 check_callback_record_bytes(s32 expected_second, s32 expected_first) {
+/* Whether the item in the hands of the player has this kind and id. */
+s32 is_held_item(s32 item_kind, s32 item_id) {
     const u8 *item_key;
 
-    item_key = town_scene_root->services->callback_074(0);
+    item_key = town_scene_root->services->plt_carry_on_chk_ext(0);
     if (item_key == NULL) {
         return 0;
     } else {
-        return item_key[1] == expected_second &&
-               item_key[0] == expected_first;
+        return item_key[1] == item_kind &&
+               item_key[0] == item_id;
     }
 }

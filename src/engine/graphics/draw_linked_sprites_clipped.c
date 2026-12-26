@@ -10,23 +10,23 @@
 /* Of g_game_work only the packet cursor of its draw buffer is read here. */
 
 /* Processes unflagged list entries until the list ends or a stop is requested; returns zero. */
-s32 draw_linked_sprites_clipped(u8 *first_data, struct ObjectPosition *position, SpriteFrameState *sprite)
+s32 draw_linked_sprites_clipped(void *first_body, struct ObjectPosition *position, SpriteFrameState *sprite)
 {
-    u8 *link_data = first_data;
+    void *body = first_body;
     ObjectNodeHeader *next_link;
 
     do {
         if (!(sprite->flags & SPRITE_HIDDEN)) {
-            draw_sprite_clipped(link_data, position, sprite, sprite->depth_bias);
+            draw_sprite_clipped(body, position, sprite, sprite->depth_bias);
             if (is_frame_packet_arena_overflowed(g_game_work.draw_buffer->packetCursor)) {
                 return 0;
             }
         }
-        next_link = NODE_HEADER(link_data)->chain_next;
+        next_link = NODE_HEADER(body)->chain_next;
         if (next_link == 0) {
             return 0;
         }
-        link_data = NODE_BODY(next_link);
+        body = NODE_BODY(next_link);
         position = next_link->position;
         sprite = next_link->sprite;
     } while (1);

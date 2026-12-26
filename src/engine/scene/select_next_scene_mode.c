@@ -22,16 +22,16 @@ void select_next_scene_mode(void)
     gpu_scratch_write_pointer = buffer_base;
     flags = state_ptr->current_entry;
     if (flags != 0) {
-        next_mode = 3;
+        next_mode = SCENE_TITLE;
     } else {
         gpu_scratch_buffer_base = gpu_scratch_ring_buffer;
         load_dispatch_entry_files(0);
         queue_mode_selected_resource_table();
         next_mode = read_combined_controller_buttons(0);
         if (next_mode != 0) {
-            next_mode = 3;
+            next_mode = SCENE_TITLE;
         } else {
-            next_mode = 1;
+            next_mode = SCENE_BOOT_MOVIE;
         }
     }
     state_ptr->current_entry = next_mode;
@@ -41,6 +41,6 @@ void select_next_scene_mode(void)
     reset_state->field_D = 0;
     reset_state->field_C = 0;
     reset_state->previous_entry = 0;
-    reset_state->flags0F = flags & 0x7E;
+    reset_state->flags0F = flags & (0xFF & ~(SCENE_RESET_LOCKED | SCENE_LOOP_ENDS));
     load_scene_resource_group(buffer_size);
 }

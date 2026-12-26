@@ -100,7 +100,7 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
             target_sprite = NODE_HEADER(target)->sprite;
             actor->target_tile_x = target_sprite->tile_x;
             actor->target_tile_y = target_sprite->tile_y;
-        } else if (item_action_definitions[*item_addr].kind == SPELL_AIM_TARGET) {
+        } else if (spell_definitions[*item_addr].kind == SPELL_AIM_TARGET) {
             target = actor->target;
             if (target != 0) {
                 target_sprite = NODE_HEADER(target)->sprite;
@@ -147,7 +147,7 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
             }
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
 
-            slot = resolve_alternate_spell_id(kewne_item_action_choice & 0x7F);
+            slot = get_weapon_spell_id(kewne_item_action_choice & 0x7F);
             body->action_timer = kewne_spell_duration_table[slot] - 0x10;
             body->action_phase++;
             return;
@@ -165,7 +165,7 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
         }
         item_id = kewne_item_action_choice & 0x7F;
         audio_base = alternate_spell_audio_cues;
-        audio_index = resolve_alternate_spell_id(item_id);
+        audio_index = get_weapon_spell_id(item_id);
         sound_id = 0x1300;
         play_sound_if_enabled(sound_id);
         sound_set_cd_cue_parameters(0, cd_cue_base,

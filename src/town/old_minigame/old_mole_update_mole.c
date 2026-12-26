@@ -9,6 +9,7 @@
 #define AZ_FOREIGN_LOCAL_RAND_80071494
 #include "town/devkit/old_minigame_imports.h"
 #include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
 #undef AZ_FOREIGN_LOCAL_RAND_80071494
 
 extern s32 rand_80071494(); /* rand_80071494 is rand(). It is declared without a prototype because the extra arguments some calls pass are needed to match. */
@@ -20,7 +21,6 @@ void old_mole_update_mole(TownObjectRecord *obj, ObjectPosition *motion, SpriteF
     u16 scale_y[6];
     s32 a0;
     s32 a1;
-    s32 value;
     s16 flag;
     s16 phase_u16;
     s16 mode;
@@ -33,10 +33,10 @@ void old_mole_update_mole(TownObjectRecord *obj, ObjectPosition *motion, SpriteF
     motion->y.v += motion->velocity_y.v;
     motion->z.v += motion->velocity_z.v;
     obj->tail.falling.timer--;
-    aux->flags |= 1;
+    aux->flags |= MOLE_GAME_MOLE_ALIVE;
 
     switch (obj->phase) {
-    case 0:
+    case MOLE_BEGIN:
     {
         s32 state0_flag;
         a1 = rand_80071494() & 0xF;
@@ -79,11 +79,11 @@ state0_finish:
             sprite->depth_bias = -64;
             select_record_entry_and_value_80034A1C(sprite, falling_timed_object_vertical_frames, 0);
         }
-        obj->phase = 1;
+        obj->phase = MOLE_TUNNEL_1;
         break;
     }
 
-    case 1:
+    case MOLE_TUNNEL_1:
     {
         s32 case1_value;
         if ((s16)obj->tail.falling.timer <= 0) {
@@ -95,41 +95,38 @@ state0_finish:
             if (obj->tail.falling.path < 2)
                 motion->velocity_x.v = -case1_value;
             select_record_entry_and_value_80034A1C(sprite, falling_timed_object_horizontal_frames, 0);
-            obj->phase = 2;
+            obj->phase = MOLE_TUNNEL_2;
             break;
         }
         break;
     }
 
-    case 2:
+    case MOLE_TUNNEL_2:
     {
-        u16 duration_or_timer;
         if ((s16)obj->tail.falling.timer <= 0) {
-            duration_or_timer = obj->tail.falling.step_duration;
-            obj->tail.falling.timer = duration_or_timer;
+            obj->tail.falling.timer = obj->tail.falling.step_duration;
             mode = obj->tail.falling.path;
-            value = -0x400000 / (s16)duration_or_timer;
+            a1 = -0x400000 / (s16)obj->tail.falling.timer;
             if (mode & 1) {
-                if (mode == 1)
-                    a0 = value;
-                else
-                    a0 = -value;
+                a0 = a1;
+                if (mode != 1)
+                    a0 = -a1;
                 motion->velocity_x.v = a0;
                 motion->velocity_y.v = 0;
             } else {
                 motion->velocity_x.v = 0;
-                motion->velocity_y.v = value;
+                motion->velocity_y.v = a1;
             }
-            obj->phase = 3;
+            obj->phase = MOLE_TUNNEL_3;
             break;
         }
         break;
     }
 
-    case 3:
+    case MOLE_TUNNEL_3:
         if ((s16)obj->tail.falling.timer <= 0) {
             motion->velocity_x.v = motion->velocity_y.v = 0;
-            motion->y.v -= 0x40000;
+            motion->y.v -= WORLD_UNITS(4);
             sprite->frame_entry = falling_timed_object_frames;
             sprite->source = falling_timed_object_sprite_source[0];
             sprite->frame_index = 0;
@@ -139,7 +136,7 @@ state0_finish:
                 obj->tail.falling.timer = 16;
                 obj->tail.falling.timer = obj->tail.falling.step_duration;
                 motion->velocity_z.v = (-0x700000 - motion->z.v) / (s16)obj->tail.falling.timer;
-                obj->phase = 4;
+                obj->phase = MOLE_RISE;
             } else {
                 s32 pos;
                 s32 acceleration;
@@ -150,18 +147,18 @@ state0_finish:
                 acceleration -= pos;
                 acceleration /= (s16)obj->tail.falling.timer;
                 motion->velocity_z.v = acceleration;
-                obj->phase = 5;
+                obj->phase = MOLE_PEEP;
             }
             break;
         }
         break;
 
-    case 4:
-        if (motion->z.v <= -0x580000 &&
-            !(obj->tail.falling.flags & 2)) {
+    case MOLE_RISE:
+        if (motion->z.v <= WORLD_UNITS(-88) &&
+            !(obj->tail.falling.flags & MOLE_CAN_BE_HIT)) {
             sprite->depth_bias = 0;
-            obj->creation_argument = (s32)D_805266D8;
-            obj->tail.falling.flags |= 2;
+            obj->creation_argument.script = devkit_mole_empty_interaction_script;
+            obj->tail.falling.flags |= MOLE_CAN_BE_HIT;
             func_8023FA58(obj, motion, falling_timed_object_collision_bounds);
             aux->level++;
         }
@@ -173,43 +170,40 @@ state0_finish:
         }
         if ((s16)obj->tail.falling.timer <= 0) {
             motion->velocity_z.v = 0;
-            obj->phase = 7;
+            obj->phase = MOLE_UP;
             obj->tail.falling.timer = (s16)obj->tail.falling.step_duration * 2 + 20;
         }
         break;
 
-    case 5:
+    case MOLE_PEEP:
         if ((s16)obj->tail.falling.timer <= 0) {
             obj->tail.falling.timer = 6;
             motion->velocity_z.v = (-0x280000 - motion->z.v) /
                 obj->tail.falling.timer;
-            obj->phase = 6;
+            obj->phase = MOLE_PEEP_BACK;
         }
         break;
 
-    case 6:
+    case MOLE_PEEP_BACK:
         if ((s16)obj->tail.falling.timer <= 0) {
             obj->tail.falling.timer = 8;
             motion->velocity_z.v = (-0x700000 - motion->z.v) / obj->tail.falling.timer;
-            obj->phase = 4;
+            obj->phase = MOLE_RISE;
             break;
         }
         break;
 
-    case 7:
+    case MOLE_UP:
     {
-        SpriteFrameState *call_out;
         if ((s16)obj->tail.falling.timer <= 0) {
-            call_out = sprite;
             if (obj->tail.falling.path & 1) {
-                value = (s32)falling_timed_object_horizontal_frames;
+                select_record_entry_and_value_80034A1C(sprite, falling_timed_object_horizontal_frames, 0);
             } else {
                 sprite->depth_bias = 64;
-                value = (s32)falling_timed_object_vertical_frames;
+                select_record_entry_and_value_80034A1C(sprite, falling_timed_object_vertical_frames, 0);
             }
-            select_record_entry_and_value_80034A1C(call_out, (void *)value, 0);
-            obj->tail.falling.flags &= 0xFFFD;
-            aux->flags &= 0xFFFB;
+            obj->tail.falling.flags &= 0xFFFF & ~MOLE_CAN_BE_HIT;
+            aux->flags &= 0xFFFF & ~MOLE_GAME_NONE_MISSED;
             flag = (u16)obj->tail.falling.path;
             obj->tail.falling.timer = 8;
             a1 = -0x80000;
@@ -223,12 +217,12 @@ state0_finish:
                 motion->velocity_x.v = 0;
                 motion->velocity_y.v = a1;
             }
-            obj->phase = 8;
+            obj->phase = MOLE_LEAVE;
         }
         break;
     }
 
-    case 8:
+    case MOLE_LEAVE:
         if ((s16)obj->tail.falling.timer <= 0) {
             unlink_scene_list_node_8023FB18(obj);
             if (obj->spawn_entry != 0)
@@ -238,11 +232,11 @@ state0_finish:
                 u16 *flags = &NODE_HEADER(obj)->flags;
                 *flags |= NODE_REMOVE;
             }
-            scene_object_flags |= 0x8000;
+            scene_object_flags |= OBJECT_REMOVE_PENDING;
         }
         break;
 
-    case 9:
+    case MOLE_HIT:
     {
         s32 duration_or_timer;
         duration_or_timer = (s16)obj->tail.falling.timer;
@@ -255,7 +249,7 @@ state0_finish:
             sprite->scale_y = scale_y[(s16)obj->tail.falling.timer];
         }
         if ((s16)obj->tail.falling.timer <= 0)
-            obj->phase = 8;
+            obj->phase = MOLE_LEAVE;
         break;
     }
     default:
@@ -263,15 +257,15 @@ state0_finish:
     }
 
     advance_sprite_animation_and_textures_8003EA54(sprite);
-    if ((obj->tail.falling.flags & 2) && test_three_axis_box_overlap_80252550(falling_timed_object_collision_bounds, motion) != 0) {
+    if ((obj->tail.falling.flags & MOLE_CAN_BE_HIT) && test_three_axis_box_overlap_80252550(falling_timed_object_collision_bounds, motion) != 0) {
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         obj->tail.falling.owner->value++;
-        obj->tail.falling.flags &= 0xFFFD;
+        obj->tail.falling.flags &= 0xFFFF & ~MOLE_CAN_BE_HIT;
         sprite->frame_entry = falling_timed_object_frames;
         sprite->source = falling_timed_object_sprite_source[0];
         sprite->frame_index = 0;
         sprite->frame_ticks = 0;
         obj->tail.falling.timer = 14;
-        obj->phase = 9;
+        obj->phase = MOLE_HIT;
     }
 }

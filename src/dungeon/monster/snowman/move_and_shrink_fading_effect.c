@@ -42,6 +42,7 @@
 #include "engine/cd_commands.h"
 #include "dungeon/level/tile.h"
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "shared/disc_layout.h"
 #include "shared/direction.h"
 
 ActorRecord *(*const resource10_slot0_entry0)(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height) = spawn_snowman;
@@ -53,8 +54,8 @@ s32 draw_snowman_point_chain(PointRecord *item_data, ObjectPosition *coords)
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     GameWork *globals = &g_game_work;
     GpuContext *render_state = globals->draw_buffer;
-    ProjectedPointPacket *first_packet = render_state->packetCursor;
-    ProjectedPointPacket *packet;
+    PointPacket *first_packet = render_state->packetCursor;
+    PointPacket *packet;
     s32 ot_index;
 
     scratch->ordering_table = &render_state->orderTag[GPU_ORDER_DEPTH_BASE];
@@ -72,27 +73,27 @@ s32 draw_snowman_point_chain(PointRecord *item_data, ObjectPosition *coords)
                                  &scratch->depth_cue, &scratch->gte_flag);
         scratch->ot_index = ot_index;
 
-        if ((u32)ot_index < 480U) {
+        if ((u32)ot_index < GPU_ORDER_DEPTH_LIMIT) {
             DR_MODE *mode_packet;
             u8 r;
             u8 g;
             u8 b;
 
             packet->color.word = item_data->color;
-            setlen(packet, 2);
+            setlen(packet, GPU_TILE_1_LENGTH);
             r = packet->color.c.r;
             g = packet->color.c.g;
             b = packet->color.c.b;
             packet->color.c.r = r;
             packet->color.c.g = g;
             packet->color.c.b = b;
-            packet->color.c.code = 106;
+            packet->color.c.code = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
 
             addPrim(&scratch->ordering_table[scratch->ot_index], packet);
 
             mode_packet = scratch->packet_cursor;
             scratch->packet_cursor = mode_packet + 1;
-            SetDrawMode(mode_packet, 0, 0, GetTPage(0, 1, 0, 0), 0);
+            SetDrawMode(mode_packet, 0, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
 
             addPrim(&scratch->ordering_table[scratch->ot_index], mode_packet);
         }
@@ -251,7 +252,7 @@ ActorRecord *spawn_snowman(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         } else if ((flags & -4) == 0 &&
                    (result->flags14 & ACTOR_RESIST_SLEEP) == 0 &&
                    (generate_random_value() & 1) != 0) {
-            set_or_clear_actor_status_slot(result, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
+            set_or_clear_actor_status_slot(result, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
             part1->frameTable = snowman_alt_direction_frames;
         }
 
@@ -728,7 +729,7 @@ void choose_snowman_move(ActorRecord *body, ObjectPosition *position, SpriteFram
     ActorRecord *blocker;
 
     if ((dungeon_flags & TURN_ACTORS_DONE) || (s8)actor_data->movement_queue_state >= 0) {
-        if (actor_data->ai_mode >= 2 ||
+        if (actor_data->ai_mode >= FAMILIAR_SUPPORTS ||
             try_snowman_attack(body, position, sprite, actor_data) == 0) {
             update_actor_status_and_mp(actor_data);
             return;
@@ -1177,7 +1178,7 @@ void hop_snowman_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
  */
 void update_snowman_linked_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if ((update_linked_actor_motion(body, position, sprite, actor) != 0) && (check_actor_floor_trap(sprite, actor) > 0)) {
-        body->action_callback.address = &update_snowman_behavior;
+        body->action_callback.handler = update_snowman_behavior;
     }
 }
 
@@ -1245,23 +1246,23 @@ void advance_snowman_spell_action(ActorRecord *body, ObjectPosition *motion, Spr
                 /* fallthrough */
     case ACTOR_HELD_SPELL_CAST:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            switch ((actor->action_flags & ACTOR_ACTION_CODE_MASK) - 1) {
-            case TURN_ACTION_COMBINED_3 - 1:
+            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+            case TURN_ACTION_COMBINED_3:
                 effect_flags = 1;
             /* fallthrough */
-            case TURN_ACTION_ABILITY_3 - 1:
+            case TURN_ACTION_ABILITY_3:
                 kind_data = &actor->abilities[2].id;
                 break;
-            case TURN_ACTION_COMBINED_2 - 1:
+            case TURN_ACTION_COMBINED_2:
                 effect_flags = 1;
             /* fallthrough */
-            case TURN_ACTION_ABILITY_2 - 1:
+            case TURN_ACTION_ABILITY_2:
                 kind_data = &actor->abilities[1].id;
                 break;
-            case TURN_ACTION_COMBINED_1 - 1:
+            case TURN_ACTION_COMBINED_1:
                 effect_flags = 1;
             /* fallthrough */
-            case TURN_ACTION_ABILITY_1 - 1:
+            case TURN_ACTION_ABILITY_1:
                 kind_data = &actor->abilities[0].id;
                 break;
             default:
@@ -1291,7 +1292,7 @@ void advance_snowman_spell_action(ActorRecord *body, ObjectPosition *motion, Spr
                 target_sprite = NODE_HEADER(actor->target)->sprite;
                 actor->target_tile_x = target_sprite->tile_x;
                 actor->target_tile_y = target_sprite->tile_y;
-            } else if (item_action_definitions[*kind_data].kind == SPELL_AIM_TARGET) {
+            } else if (spell_definitions[*kind_data].kind == SPELL_AIM_TARGET) {
                 if (actor->target != NULL) {
                     target_sprite = NODE_HEADER(actor->target)->sprite;
                     actor->target_tile_x = target_sprite->tile_x;
@@ -1923,7 +1924,7 @@ void update_snowman_break_obstacles(ActorRecord *body, ObjectPosition *position,
         if ((body->action_timer == 0x0A) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
             sprite->flags &= ~SPRITE_ANIM_PAUSED;
-            play_sound_if_enabled(0x606);
+            play_sound_if_enabled(AUDIO_SWING_FIST);
         }
         if ((body->action_timer == 9) ||
             (sprite->flags & SPRITE_OFFSCREEN)) {
@@ -2155,7 +2156,7 @@ void spawn_randomized_oscillating_effect(ActorRecord *body, ObjectPosition *orig
     if (object != 0) {
         state->age = 0;
         for (angle = 0; angle < ANGLE_FULL_TURN; angle += ANGLE_STEP) {
-            if (VIEW_DIRECTION(angle) == 2) {
+            if (VIEW_DIRECTION(angle) == VIEW_DIRECTION_FRONT) {
                 state->heading = angle;
             }
         }
@@ -2192,7 +2193,7 @@ void spawn_randomized_oscillating_effect(ActorRecord *body, ObjectPosition *orig
         transform->y.v += transform->velocity_y.v;
 
         display = object->sprite;
-        display->scale_x = display->scale_y = 0x200;
+        display->scale_x = display->scale_y = ONE / 8;
         display->color.c.r = display->color.c.g = display->color.c.b = 0x20;
         display->clut = CLUT_ID(240, 503);
         display->flags |= SPRITE_OWN_CLUT;
@@ -2276,8 +2277,8 @@ void advance_snowman_cd_image_sequence(ActorRecord *body, ObjectPosition *positi
     /* fallthrough */
     case ACTOR_REPLACE_TURN_AND_WAIT:
         direction = VIEW_DIRECTION(actor->facing);
-        if (snowman_image_load_done[0] == 0 || direction != 2) {
-            if (direction == 2) {
+        if (snowman_image_load_done[0] == 0 || direction != VIEW_DIRECTION_FRONT) {
+            if (direction == VIEW_DIRECTION_FRONT) {
                 return;
             }
             actor->facing += ANGLE_STEP;
@@ -2285,7 +2286,7 @@ void advance_snowman_cd_image_sequence(ActorRecord *body, ObjectPosition *positi
         }
 
         run_cd_image_commands(snowman_image_commands, snowman_image_load_done, 1);
-        sound_set_cd_cue_parameters(0, cd_cue_base, 0x04000AD4, 0x05000CC4);
+        sound_set_cd_cue_parameters(0, cd_cue_base, TOWER_SOUND_REPLACE_FROM, TOWER_SOUND_REPLACE_TO);
         Control_CD(CdlSeekL, (void *)read_stream_cue_start_offset(), NULL);
         snowman_effect_load_done[0] = 0;
         Control_CD(CD_QUEUE_CALLBACK, set_byte_one, snowman_effect_load_done);
@@ -2365,12 +2366,12 @@ void advance_snowman_cd_image_sequence(ActorRecord *body, ObjectPosition *positi
         }
         body->action_timer = 0x10;
         body->action_phase++;
-        decrement_monster_entry_count(actor->species, 3);
+        decrement_monster_entry_count(actor->species, MONSTER_SLOT_FAMILIAR);
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
         unlink_entity_node(actor);
         node = NODE_HEADER(actor);
         /* Active node dispatch tests the sign bit of this callback word. */
-        *(u32 *)&node->update_callback |= 0x80000000;
+        *(u32 *)&node->update_callback |= NODE_CALLBACK_RUNS;
         return;
     case ACTOR_REPLACE_LOAD_NEW:
         actor->target = advance_staged_entity_load(sprite, actor);

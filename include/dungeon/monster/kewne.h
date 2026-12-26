@@ -61,7 +61,7 @@ void update_ellipse_ring_effect(KewneEllipseEffect *effect, ObjectPosition *posi
 void create_ellipse_ring_effect(struct ObjectNodeHeader *parent, s16 *source_facing, u8 *source_phase);
 void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
 
-struct ActorRecord *spawn_kewne_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_kewne(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 void update_kewne_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 

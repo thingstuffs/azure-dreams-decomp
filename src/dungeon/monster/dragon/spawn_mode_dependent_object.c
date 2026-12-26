@@ -78,7 +78,7 @@ ActorRecord *spawn_dragon_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spa
                 if (generate_random_value() & 1) {
                     work->flags1C |= ACTOR_ASLEEP;
                     set_or_clear_actor_status_slot(work, STATUS_SLEEP,
-                                  (generate_random_value() & 0x3F) | 0x20);
+                                  NEW_MONSTER_SLEEP_TIME());
                     part_b->frameTable = dragon_alt_direction_frames;
                 }
             }
@@ -498,7 +498,7 @@ void choose_dragon_move(ActorRecord *body, ObjectPosition *position, SpriteFrame
     ActorRecord *blocker;
 
     if ((dungeon_flags & TURN_ACTORS_DONE) || (s8)actor_data->movement_queue_state >= 0) {
-        if (actor_data->ai_mode >= 2 ||
+        if (actor_data->ai_mode >= FAMILIAR_SUPPORTS ||
             try_monster_attack(body, position, sprite, actor_data) == 0) {
             update_actor_status_and_mp(actor_data);
             return;
@@ -846,7 +846,7 @@ void complete_dragon_jump_to_destination(ActorRecord *body, ObjectPosition *moti
         }
         SELECT_VIEW_FRAMES(sprite, dragon_frame_set_2, actor->facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
-        motion->velocity_z.v = -0xE0000;
+        motion->velocity_z.v = WORLD_UNITS(-14);
         actor->flags1C &= ~ACTOR_GROUNDED;
         body->action_work.height = 0;
         body->action_phase++;
@@ -871,7 +871,7 @@ void complete_dragon_jump_to_destination(ActorRecord *body, ObjectPosition *moti
             motion->velocity_y.v = ((target_y - current_y) << 16) /
                 body->action_timer;
             body->action_work.height += motion->velocity_z.v;
-            motion->velocity_z.v += 0x38000;
+            motion->velocity_z.v += WORLD_UNITS(7) / 2;
         }
         body->height_offset.value += body->action_work.height;
         if (body->action_timer < 2) {
@@ -940,7 +940,7 @@ finish:
  */
 void finish_dragon_linked_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if ((update_linked_actor_motion(body, position, sprite, actor) != 0) && (check_actor_floor_trap(sprite, actor) > 0)) {
-        body->action_callback.address = &dispatch_monster_actions_without_special;
+        body->action_callback.handler = dispatch_monster_actions_without_special;
     }
 }
 
@@ -1133,7 +1133,7 @@ void cast_dragon_targeted_spell(ActorRecord *body, ObjectPosition *transform, Sp
                 target_sprite = NODE_HEADER(target)->sprite;
                 actor->target_tile_x = target_sprite->tile_x;
                 actor->target_tile_y = target_sprite->tile_y;
-            } else if (item_action_definitions[*motion].kind == SPELL_AIM_TARGET) {
+            } else if (spell_definitions[*motion].kind == SPELL_AIM_TARGET) {
                 target = actor->target;
                 if (target != 0) {
                     target_sprite = NODE_HEADER(target)->sprite;
@@ -1621,7 +1621,7 @@ void update_dragon_parent_motion(ActorRecord *body, ObjectPosition *motion, Spri
  */
 void finish_dragon_thrown_travel(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     if ((update_thrown_actor_travel(body, position, sprite, actor) != 0) && (check_actor_floor_trap(sprite, actor) > 0)) {
-        body->action_callback.address = &dispatch_monster_actions_without_special;
+        body->action_callback.handler = dispatch_monster_actions_without_special;
     }
 }
 

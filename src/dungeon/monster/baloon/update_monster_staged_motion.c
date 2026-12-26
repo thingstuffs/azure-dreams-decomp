@@ -74,7 +74,7 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
         }
 
         for (facing_angle = 0; facing_angle < ANGLE_FULL_TURN; facing_angle += ANGLE_STEP) {
-            if (VIEW_DIRECTION(facing_angle) == 2) {
+            if (VIEW_DIRECTION(facing_angle) == VIEW_DIRECTION_FRONT) {
                 actor->facing = facing_angle;
             }
         }
@@ -184,10 +184,10 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
         motion->x.w.i = tile_center(sprite->tile_x);
         motion->y.w.i = tile_center(sprite->tile_y);
         motion->z.w.i = body->tail.scratch.baloon.height;
-        motion->velocity_z.v = 0x280000;
+        motion->velocity_z.v = WORLD_UNITS(40);
         body->action_work.height = 0;
         body->height_offset.parts.high = body->tail.scratch.baloon.height - 0x12C;
-        sprite->scale_x = 0x600;
+        sprite->scale_x = ONE * 3 / 8;
 
         for (attempt = 0; attempt < 0xA; attempt++) {
             u16 landing_x;

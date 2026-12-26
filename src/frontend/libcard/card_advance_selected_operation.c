@@ -9,10 +9,10 @@ s32 card_advance_selected_operation(void)
     s32 result;
 
     state = card_operation_state[0];
-    result = 0;
-    if (state != 0) {
+    result = CARD_STATUS_PENDING;
+    if (state != CARD_OPERATION_NONE) {
         switch (state) {
-        case 1:
+        case CARD_OPERATION_INFO:
             {
                 s32 *completion_flag;
 
@@ -21,22 +21,22 @@ s32 card_advance_selected_operation(void)
                     completion_flag = &card_slot_completion_flags[1];
                 }
                 if (*completion_flag != 0) {
-                    result = 1;
-                    card_operation_state[0] = 0;
+                    result = CARD_STATUS_READY;
+                    card_operation_state[0] = CARD_OPERATION_NONE;
                 } else if ((func_80069C18(0) & 1) != 0 ||
                            (func_80069C18(1) & 1) != 0) {
                     card_boot_drain_software_events();
                     do {
                         state = func_80069C08(card_selected_channel_alias[0]);
                     } while (state == 0);
-                    card_event_backend_mode[0] = 0;
-                    card_operation_state[0] = 3;
+                    card_event_backend_mode[0] = CARD_EVENTS_SOFTWARE;
+                    card_operation_state[0] = CARD_OPERATION_LOAD;
                 }
                 return result;
             }
-        case 2:
+        case CARD_OPERATION_CLEAR:
             break;
-        case 3:
+        case CARD_OPERATION_LOAD:
             {
                 s32 *completion_flag;
 
@@ -44,13 +44,13 @@ s32 card_advance_selected_operation(void)
                 if (card_selected_channel_alias[0] != 0) {
                     completion_flag = &card_slot_completion_flags[1];
                 }
-                result = 2;
+                result = CARD_STATUS_CHANGED;
                 *completion_flag = 1;
-                card_operation_state[0] = 0;
+                card_operation_state[0] = CARD_OPERATION_NONE;
             }
             break;
         default:
-            result = 5;
+            result = CARD_STATUS_FAILED;
             break;
         }
     }

@@ -87,8 +87,8 @@ void card_boot_handle_slot_selection_input(CardSlotMenuState *menu)
 
     update_status = card_boot_debounce_card_status_events();
     no_op_card_stub();
-    if (update_status != 0) {
-        if (update_status != 1) {
+    if (update_status != CARD_STATUS_PENDING) {
+        if (update_status != CARD_STATUS_READY) {
             card_boot_destroy_slot_selection_menu(NODE_HEADER(menu));
             init_card_boot_request_object(menu->request, 0);
         }

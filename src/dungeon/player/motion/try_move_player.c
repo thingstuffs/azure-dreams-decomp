@@ -37,23 +37,23 @@ void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameSt
     s16 blocked_ticks;
 
     move_result = classify_adjacent_tile_height(actor->facing, motion, sprite,
-                                actor->ground_height, 0x20);
-    if (move_result > 0) {
+                                actor->ground_height, HEIGHT_STEP);
+    if (move_result > STEP_NONE) {
         u8 x;
 
         player->actor.action_phase = 0;
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
-        direction_index = (actor->facing >> 8) & 0xE;
+        direction_index = FACING_DIRECTION(actor->facing);
         x = sprite->tile_x;
-        x += dir_step_x[direction_index >> 1];
+        x += dir_step_x[direction_index];
         sprite->tile_x = x;
         sprite->tile_y =
-            (sprite->tile_y + dir_step_y[direction_index >> 1]);
+            (sprite->tile_y + dir_step_y[direction_index]);
         cycle_map_cell_flags(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
         g_dungeon_status.flags |= TURN_PLAYER_STEP;
         player->actor.action_callback.handler = 0;
 
-        if (move_result != 4) {
+        if (move_result != STEP_DROP) {
             /* BYTES: the flag word keeps its own name; read as GAME_STATE->log.head.flags it changes the registers of the whole routine. */
             if ((system_update_flags & LOG_RESTORE) ||
                 (((dungeon_state->buttons & PAD_CIRCLE) != 0) &&
@@ -70,7 +70,7 @@ void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameSt
             }
         }
 
-        if ((g_dungeon_status.flags & TURN_FAST) || (move_result == 1)) {
+        if ((g_dungeon_status.flags & TURN_FAST) || (move_result == STEP_LEVEL)) {
             process_unflagged_linked_entries_alt(actor->next_actor_header);
             process_unflagged_linked_entries(actor->next_actor_header);
             if (!(g_dungeon_status.flags & TURN_FAST) &&
@@ -91,9 +91,9 @@ void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameSt
             ActorRecord *flag_actor;
 
             player->actor.action_state_flags |= ACTION_NO_GRAVITY | ACTION_NO_LANDING;
-            if (move_result < 4) {
+            if (move_result < STEP_DROP) {
                 player->actor.action_work.player.input_flags |= PLAYER_LANDING_DUE;
-            } else if ((move_result == 2) || (move_result == 4)) {
+            } else if ((move_result == STEP_DOWN) || (move_result == STEP_DROP)) {
                 player->actor.action_phase = PLAYER_HOP_LOW_BEGIN;
             }
             check_tile_entry_at_adjusted_height(player, motion, sprite, actor);
@@ -119,7 +119,7 @@ void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameSt
     } else {
         SpriteFrameState *idle_sprite;
 
-        if (move_result < 0) {
+        if (move_result < STEP_NONE) {
             if ((system_update_flags & LOG_PLAYBACK) ||
                 (blocked_ticks = player->actor.action_timer + 1,
                  player->actor.action_timer = blocked_ticks,
@@ -192,9 +192,9 @@ void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameSt
             player_damage_frames[VIEW_DIRECTION(actor->facing)],
             1, 1);
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
-        direction_index = (actor->facing >> 8) & 0xE;
-        sprite->tile_x -= dir_step_x[direction_index / 2] * 2;
-        sprite->tile_y -= dir_step_y[direction_index / 2] * 2;
+        direction_index = FACING_DIRECTION(actor->facing);
+        sprite->tile_x -= dir_step_x[direction_index] * 2;
+        sprite->tile_y -= dir_step_y[direction_index] * 2;
         cycle_map_cell_flags(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
         g_dungeon_status.movement_frames_left >>= 1;
         return;
@@ -209,11 +209,11 @@ void try_move_player(PlayerRecord *player, ObjectPosition *motion, SpriteFrameSt
             player_put_down_frames[VIEW_DIRECTION(actor->facing)],
             1, 1);
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
-        direction_index = (actor->facing >> 8) & 0xE;
+        direction_index = FACING_DIRECTION(actor->facing);
         x = sprite->tile_x;
-        x -= dir_step_x[direction_index >> 1];
+        x -= dir_step_x[direction_index];
         sprite->tile_x = x;
-        sprite->tile_y -= dir_step_y[direction_index >> 1];
+        sprite->tile_y -= dir_step_y[direction_index];
         cycle_map_cell_flags(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
     }
 }

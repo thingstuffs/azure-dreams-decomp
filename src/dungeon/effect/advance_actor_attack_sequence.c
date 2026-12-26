@@ -23,6 +23,7 @@ struct ObjectPosition;
 #include "dungeon/effect/camera_follow.h"
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "shared/audio_commands.h"
 
 /* ActorRecord.action_phase of ACTOR_STATE_ATTACK for the player. */
 enum PlayerAttackPhase {
@@ -47,13 +48,11 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
     u8 *mix_animations;
     s32 sound_id;
     s32 vertical_velocity;
-    s32 launch_direction_offset;
-    s32 resume_direction_offset;
+    s32 launch_direction;
+    s32 resume_direction;
     s16 mix_delay;
     u8 jt_index;
 
-#define motion motion
-#define animation animation
     jt_index = player->actor.action_phase;
     switch (jt_index) {
     case PLAYER_ATTACK_BEGIN:
@@ -91,10 +90,10 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
         if (animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             u8 *next_animations;
 
-            launch_direction_offset = (actor->facing >> 8) & 0xE;
-            motion->velocity_x.v = (dir_step_x[launch_direction_offset >> 1] << 0x11);
-            motion->velocity_y.v = (dir_step_y[launch_direction_offset >> 1] << 0x11);
-            motion->velocity_z.v = -0x144000;
+            launch_direction = FACING_DIRECTION(actor->facing);
+            motion->velocity_x.v = (dir_step_x[launch_direction] << 0x11);
+            motion->velocity_y.v = (dir_step_y[launch_direction] << 0x11);
+            motion->velocity_z.v = WORLD_UNITS(-81) / 4;
             animation->frameTable = player_attack_leap_direction_frames;
             set_sprite_animation_frame(animation, player_attack_leap_direction_frames[VIEW_DIRECTION(actor->facing)], 0,
                 1);
@@ -143,9 +142,9 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
     case PLAYER_ATTACK_DELAY:
         player->actor.action_timer--;
         if ((player->actor.action_timer <= 0) || (animation->flags & SPRITE_OFFSCREEN)) {
-            sound_id = 0x606;
+            sound_id = AUDIO_SWING_FIST;
             if (actor->weapon != 0) {
-                sound_id = 0x605;
+                sound_id = AUDIO_SWING_WEAPON;
             }
             play_sound_if_enabled(sound_id);
             attack_animations = player->action_frames;
@@ -167,9 +166,9 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
         mix_delay = --player->actor.action_timer;
         attack_saved_velocity_z[0] = vertical_velocity;
         if (mix_delay < 0) {
-            resume_direction_offset = (actor->facing >> 8) & 0xE;
-            motion->velocity_x.v = (dir_step_x[resume_direction_offset >> 1] << 0x11);
-            motion->velocity_y.v = (dir_step_y[resume_direction_offset >> 1] << 0x11);
+            resume_direction = FACING_DIRECTION(actor->facing);
+            motion->velocity_x.v = (dir_step_x[resume_direction] << 0x11);
+            motion->velocity_y.v = (dir_step_y[resume_direction] << 0x11);
             motion->velocity_z.v = vertical_velocity;
             animation->flags &= ~SPRITE_ANIM_PAUSED;
             player->actor.action_timer = 4;
@@ -297,5 +296,3 @@ bump_state_9b:
         break;
     }
 }
-#undef motion
-#undef animation

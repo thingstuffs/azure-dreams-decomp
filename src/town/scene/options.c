@@ -24,7 +24,7 @@ void update_enabled_event_cells(void) {
     } else {
         variant = 2;
     }
-    town_scene_root->services->callback_2D0(4, 4, 0);
+    town_scene_root->services->town_map_mod_yorozu_item(4, 4, 0);
     for (group = 0; group < 16; group++) {
         for (index = 0; index < grandpa_house_event_cell_group_slots[group][variant].flag; index++) {
             if (state->goods_history[group][index] == 0) {
@@ -34,7 +34,7 @@ void update_enabled_event_cells(void) {
             if (group == 0) {
                 for (x = 0; x < 2; x++) {
                     for (y = 0; y < 2; y++) {
-                        town_scene_root->services->callback_2D0(position->vx + x, position->vy + y, x + y);
+                        town_scene_root->services->town_map_mod_yorozu_item(position->vx + x, position->vy + y, x + y);
                     }
                 }
             }

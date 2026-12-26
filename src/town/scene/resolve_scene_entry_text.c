@@ -1,3 +1,4 @@
+#include "shared/town_person_ids.h"
 #include "town/data.h"
 #include "town/scene/position_entries.h"
 #include "common.h"
@@ -8,24 +9,24 @@
 
 
 /* Resolve the scene entry, using its alternate text when its flag is set. */
-char *resolve_scene_entry_text(TownObjectSet *set, s32 unused, s32 selection)
+char *resolve_scene_entry_text(SceneObjectSet *set, s32 unused, s32 person_id)
 {
     char *result;
     ScenePositionEntry *entries = gym_entry_response_entries;
 
-    result = apply_entry_position(entries, gym_required_entry_flags, set, selection);
-    if (resolve_entry_flag(entries, set, selection)) {
-        switch (selection) {
-        case 52:
+    result = apply_entry_position(entries, gym_required_entry_flags, set, person_id);
+    if (resolve_entry_flag(entries, set, person_id)) {
+        switch (person_id) {
+        case TOWN_PERSON_HUNTER_52:
             return gym_selection_52_override_response;
-        case 41:
-        case 42:
+        case TOWN_PERSON_BIG_BROTHER_KM:
+        case TOWN_PERSON_LITTLE_BROTHER_KM:
             return gym_selection_41_42_override_response;
-        case 16:
+        case TOWN_PERSON_BARRY:
             return gym_selection_16_override_response;
-        case 45:
+        case TOWN_PERSON_AUNT:
             return gym_selection_45_override_response;
-        case 69:
+        case TOWN_PERSON_MAN:
             return gym_selection_69_override_response;
         }
     }

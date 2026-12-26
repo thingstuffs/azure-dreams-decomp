@@ -1,12 +1,8 @@
 #include "common.h"
-
-struct TimedSpellBody;
-struct ObjectPosition;
-struct SpriteFrameState;
-extern void update_spiraling_paralysis_spell(struct TimedSpellBody *, struct ObjectPosition *, struct SpriteFrameState *);
+#include "dungeon/effect/directional_actor.h"
 
 /* Callback entry for the directional actor effect. */
-void (*const timed_directional_effect_entry_pointer[1])(struct TimedSpellBody *, struct ObjectPosition *, struct SpriteFrameState *)
+void (*const timed_directional_effect_entry_pointer[1])(TimedSpellBody *, ObjectPosition *, SpriteFrameState *)
     __attribute__((aligned(4))) = {
-    update_spiraling_paralysis_spell
+    update_lebind_spell
 };

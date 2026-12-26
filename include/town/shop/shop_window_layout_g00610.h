@@ -24,6 +24,10 @@ typedef struct ShopWindowWidgets {
     /* 0x78 */ ItemMenuPart *right_child;
 } ShopWindowWidgets;
 
+/* ShopWindow.page_edge_flags: the arrow of a side fades to grey */
+#define SHOP_PAGE_IS_LAST 1
+#define SHOP_PAGE_IS_FIRST 2
+
 /* Shop window state passed by the setup routine to its positioning and row
  * population helpers. Only fields used by those helpers are described here. */
 typedef struct ShopWindow {
@@ -34,7 +38,7 @@ typedef struct ShopWindow {
     /* 0x10 */ s32 page;
     /* 0x14 */ s32 page_limit; /* upper page bound used by update_shop_page_edge_flags */
     /* 0x18 */ s32 price_mode;
-    /* 0x1C */ s32 page_edge_flags; /* low two bits mark the page bounds */
+    /* 0x1C */ s32 page_edge_flags; /* SHOP_PAGE_IS_ bits */
     /* 0x20 */ ObjectNodeHeader *owner;
     /* 0x24 */ DungeonItemEntry *items; /* five four-byte entries per displayed page */
     /* 0x28 */ FrameState cursor_record; /* cursor stream initialize_shop_window_layout starts on the cursor widget */
@@ -45,7 +49,7 @@ typedef struct ShopWindow {
     /* 0xBC */ ItemMenuDisplayLinks links; /* the node's sprite part: points at display and position */
     /* 0xC8 */ ItemMenuPart *chain; /* the part chain link_shop_nodes_in_configured_order builds */
     /* 0xCC */ ShopWindowWidgets *widgets; /* the part table: the pool handle load_menu_display_resource stores */
-    /* 0xD0 */ u16 *part_buffers[6]; /* part table, two buffers in each bank and the terminator */
+    /* 0xD0 */ void *part_buffers[6]; /* part table, two buffers in each bank and the terminator */
 } ShopWindow;
 
 extern SpritePartTexture shop_window_sprite_commands[];

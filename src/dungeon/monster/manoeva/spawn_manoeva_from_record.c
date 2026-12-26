@@ -32,11 +32,11 @@ ObjectNodeHeader *spawn_manoeva_from_record(ActorRecord *body, ObjectPosition *u
 
     /* The positive encoding selects a floor item. Only the other branch uses the actor pointer. */
     source_ref = actor->target;
-    if (*(s32 *)&actor->target > 0) {
+    if ((s32)actor->target > 0) {
         entity = create_actor_node_at_tile((actor->flags1C >> 0xD) & 1,
                                sprite->tile_x, sprite->tile_y,
                                actor->ground_height,
-                               get_item_sprite_source(&dungeon_ground_items[(s16)(*(u16 *)&actor->target - 1)]));
+                               get_item_sprite_source(&dungeon_ground_items[(s16)((s32)actor->target - 1)]));
         if (entity != NULL) {
             entity->flags14 = 0;
             entity->flags1C = 0;
@@ -49,10 +49,10 @@ ObjectNodeHeader *spawn_manoeva_from_record(ActorRecord *body, ObjectPosition *u
         entity_spawn_variant_code = 1;
         source_entity = source_ref;
 
-        slot = find_or_retain_sprite_resource_slot(source_entity->species, 1);
+        slot = find_or_retain_sprite_resource_slot(source_entity->species, MONSTER_SLOT_FLOOR);
         type_data = slot;
         if (!((type_data != NULL) && (type_data->resource_id != 0))) {
-            slot = find_or_retain_sprite_resource_slot(source_entity->species, 3);
+            slot = find_or_retain_sprite_resource_slot(source_entity->species, MONSTER_SLOT_FAMILIAR);
             type_data = slot;
             result = NULL;
             if (type_data == NULL) {

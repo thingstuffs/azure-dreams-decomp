@@ -12,4 +12,8 @@
 #define NODE_TASK_DONE 0x2000 /* scene and menu tasks: a linked task tells its parent that it finished */
 #define NODE_EFFECT_STRUCK 0x2000 /* dungeon actor node: already hit by the running area effect */
 
+/* The top bit of ObjectNodeHeader.update_callback. A routine's address has it, so a callback that was just stored runs.
+ * run_active_node_callbacks leaves out a node whose callback lacks it: new and changed actors wait like that until they are ready. */
+#define NODE_CALLBACK_RUNS 0x80000000
+
 #endif

@@ -6,6 +6,6 @@
 
 
 /* Queries the sn_open_sekkyo_end script flag. */
-s32 run_event_14(struct TownObjectSet *unused_0, s32 unused_1) {
+s32 run_event_14(struct SceneObjectSet *unused_0, s32 unused_1) {
     return get_script_flag_mask(sn_open_sekkyo_end);
 }

@@ -23,6 +23,6 @@ s32 check_town_entries_or_start_message(void) {
     }
 
     callback_object = town_scene_root->services;
-    callback_object->callback_2F8(0xF, 0x200);
+    callback_object->town_seq_reserve(0xF, 0x200);
     return 0;
 }

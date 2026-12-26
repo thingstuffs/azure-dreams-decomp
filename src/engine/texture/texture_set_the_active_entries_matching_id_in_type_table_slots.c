@@ -8,19 +8,19 @@
  * Walks type-two table slots and their 12-byte nodes through flag 0x80, replacing the value only
  * for nodes with flag 0x20 and the requested ID.
  */
-void set_animation_child_source(SpriteFrameState *sprite, void *source, s32 entry_id) {
+void set_animation_child_source(SpriteFrameState *sprite, SpritePartCallback callback, s32 entry_id) {
     SpriteBundle **resource = sprite->animation_resource;
-    AnimationFrameEntry *entry = (AnimationFrameEntry *)&(*resource)->parts.list[(*resource)->parts.index];
+    AnimationFrameEntry *entry = (AnimationFrameEntry *)&(*resource)->parts.list.groups[(*resource)->parts.index];
     SpritePartCommand *part;
 
-    for (; entry < (*resource)->parts.listEnd; entry++) {
+    for (; entry < (*resource)->parts.listEnd.entry; entry++) {
         if (entry->kind == 2) {
-            part = entry->source;
+            part = entry->source.commands;
             do {
-                if ((part->flags & 0x20) && (s16)part->clut == entry_id) {
-                    part->data.callback = source;
+                if ((part->flags & SPRITE_PART_CALLBACK) && (s16)part->clut == entry_id) {
+                    part->data.callback = callback;
                 }
-            } while (!((part++)->flags & 0x80));
+            } while (!((part++)->flags & SPRITE_PART_LAST));
         }
         resource = sprite->animation_resource;
     }

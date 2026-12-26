@@ -1,3 +1,4 @@
+#include "shared/town_building_ids.h"
 #include "town/map/building_grid_g00638.h"
 #include "common.h"
 #include "town/map.h"
@@ -15,16 +16,16 @@ s32 check_required_building_slots(void)
     s32 i;
     s32 j;
 
-    if (GAME_STATE->building_slots[11][0] != 3 && GAME_STATE->building_slots[11][1] != 3) {
+    if (GAME_STATE->building_slots[TOWN_LOT_PLAYER_HOME][0] != TOWN_BUILDING_PLAYER_HOME_EXPANDED_2 && GAME_STATE->building_slots[TOWN_LOT_PLAYER_HOME][1] != TOWN_BUILDING_PLAYER_HOME_EXPANDED_2) {
         return 0;
     }
-    if (GAME_STATE->building_slots[33][0] != 0x29 && GAME_STATE->building_slots[33][1] != 0x29) {
+    if (GAME_STATE->building_slots[TOWN_LOT_MONSTER_HUT][0] != TOWN_BUILDING_HUT_4 && GAME_STATE->building_slots[TOWN_LOT_MONSTER_HUT][1] != TOWN_BUILDING_HUT_4) {
         return 0;
     }
-    if (GAME_STATE->building_slots[18][0] != 7 && GAME_STATE->building_slots[18][1] != 7) {
+    if (GAME_STATE->building_slots[TOWN_LOT_LIBRARY][0] != TOWN_BUILDING_LIBRARY && GAME_STATE->building_slots[TOWN_LOT_LIBRARY][1] != TOWN_BUILDING_LIBRARY) {
         return 0;
     }
-    if (GAME_STATE->building_slots[1][0] != 10 && GAME_STATE->building_slots[1][1] != 10) {
+    if (GAME_STATE->building_slots[TOWN_LOT_CIRCUIT][0] != TOWN_BUILDING_CIRCUIT && GAME_STATE->building_slots[TOWN_LOT_CIRCUIT][1] != TOWN_BUILDING_CIRCUIT) {
         return 0;
     }
     for (i = 0; i < 4; i++) {

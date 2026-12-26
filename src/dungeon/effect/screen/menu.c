@@ -1,3 +1,4 @@
+#include "shared/item_ids.h"
 #include "engine/scene.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
 #include "dungeon/effect/mesh.h"
@@ -8,6 +9,7 @@
 #include "dungeon/data.h"
 #include "shared/object_node.h"
 #include "engine/graphics/sprite_scratch.h"
+#include "engine/graphics/sprite_packet.h"
 #include "engine/node/allocation.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/system.h"
@@ -111,30 +113,13 @@ void draw_textured_ellipse(void *draw_value, GpuRectBuffer *rect, u16 fill_rect,
     AddPrim(draw_list, command_cursor);
 }
 
-typedef struct
-{
-    u8 pad0[8];
-    s32 tex_u;
-    s32 tex_v;
-    s32 tex_w;
-    s32 tex_h;
-    u8 pad18[0x58];
-    s32 prev;
-    u16 prev_z;
-    u16 pad76;
-    /* UNION: draw_textured_ellipse_segments sets cur.v.x and cur.v.y in its scratchpad and copies cur.xy to
-     * prev there. */
-    union { s32 xy; struct { u16 x; u16 y; } v; } cur;
-    u16 cur_z;
-}
-EllipseWork;
 extern s32 rcos(s32);
 extern void AddPrim(void *, void *, ...);
 extern void SetPolyGT4(void *);
 /* Emit textured ellipse segments around the given position. */
 void draw_textured_ellipse_segments(struct StripScreenPoint *position, DungeonParameters *parameters, s32 draw_order, s32 blend_mode)
 {
-    EllipseWork *work;
+    SpriteQuadScratch *scratch;
     POLY_GT4 *quad;
     s32 segment;
     s32 blend;
@@ -142,32 +127,33 @@ void draw_textured_ellipse_segments(struct StripScreenPoint *position, DungeonPa
     s32 texture_page;
 
     quad = state->draw_buffer->packetCursor;
-    work = (EllipseWork *)0x1F800000;
-    work->prev_z = 0;
-    work->cur_z = 0;
-    work->cur.v.x = position->x + parameters->x2;
-    work->cur.v.y = position->y;
-    work->tex_u = parameters->x0;
-    work->tex_v = parameters->y0;
-    work->tex_w = parameters->x1;
-    work->tex_h = parameters->y1;
+    scratch = SPRITE_SCRATCH;
+    scratch->vertices[0].vz = 0;
+    scratch->vertices[1].vz = 0;
+    scratch->vertices[1].vx = position->x + parameters->x2;
+    scratch->vertices[1].vy = position->y;
+    scratch->uv_u_start = parameters->x0;
+    scratch->uv_v_start = parameters->y0;
+    scratch->uv_u_extent = parameters->x1;
+    scratch->uv_v_extent = parameters->y1;
     for (segment = 0; segment < parameters->count;) {
-        work->prev = work->cur.xy;
-        quad->u0 = quad->u1 = work->tex_u + (work->tex_w >> 1);
-        quad->v0 = quad->v1 = work->tex_v + (work->tex_h >> 1);
-        quad->u3 = quad->u0 + ((work->tex_w * rcos(segment * 0x1000 / parameters->count)) >> 13);
-        quad->v3 = quad->v0 + ((work->tex_h * rsin(segment * 0x1000 / parameters->count)) >> 13);
+        /* BYTES: Copying the point by member changes the compiled unit. */
+        *(s32 *)&scratch->vertices[0].vx = *(s32 *)&scratch->vertices[1].vx;
+        quad->u0 = quad->u1 = scratch->uv_u_start + (scratch->uv_u_extent >> 1);
+        quad->v0 = quad->v1 = scratch->uv_v_start + (scratch->uv_v_extent >> 1);
+        quad->u3 = quad->u0 + ((scratch->uv_u_extent * rcos(segment * 0x1000 / parameters->count)) >> 13);
+        quad->v3 = quad->v0 + ((scratch->uv_v_extent * rsin(segment * 0x1000 / parameters->count)) >> 13);
         segment++;
-        work->cur.v.x = position->x + ((parameters->x2 * rcos(segment * 0x1000 / parameters->count)) >> 12);
-        work->cur.v.y = position->y + ((parameters->y2 * rsin(segment * 0x1000 / parameters->count)) >> 12);
+        scratch->vertices[1].vx = position->x + ((parameters->x2 * rcos(segment * 0x1000 / parameters->count)) >> 12);
+        scratch->vertices[1].vy = position->y + ((parameters->y2 * rsin(segment * 0x1000 / parameters->count)) >> 12);
         /* BYTES: Storing the point by member changes the compiled unit. */
         *(s32 *)&quad->x0 = *(s32 *)&quad->x1 = *(s32 *)position;
         /* BYTES: Storing the point by member changes the compiled unit. */
-        *(s32 *)&quad->x2 = work->cur.xy;
+        *(s32 *)&quad->x2 = *(s32 *)&scratch->vertices[1].vx;
         /* BYTES: Storing the point by member changes the compiled unit. */
-        *(s32 *)&quad->x3 = work->prev;
-        quad->u2 = quad->u0 + ((work->tex_w * rcos(segment * 0x1000 / parameters->count)) >> 13);
-        quad->v2 = quad->v0 + ((work->tex_h * rsin(segment * 0x1000 / parameters->count)) >> 13);
+        *(s32 *)&quad->x3 = *(s32 *)&scratch->vertices[0].vx;
+        quad->u2 = quad->u0 + ((scratch->uv_u_extent * rcos(segment * 0x1000 / parameters->count)) >> 13);
+        quad->v2 = quad->v0 + ((scratch->uv_v_extent * rsin(segment * 0x1000 / parameters->count)) >> 13);
         quad->clut = parameters->texture;
         blend = blend_mode & 0xFFFF;
         texture_page = parameters->flags;
@@ -269,7 +255,7 @@ void update_arcing_effect(ArcingEffectBody *motion, ObjectPosition *coords, Spri
         object_flag_block.flags = object_flags | OBJECT_REMOVE_PENDING;
         return;
     }
-    motion->unk_28++;
+    motion->elapsed_ticks++;
 }
 
 /* Create an object with default child and tail data when none are supplied. */
@@ -491,12 +477,6 @@ extern void func_80065320(SVECTOR *, SVECTOR *, s32 *);
 extern void AddPrim(void *, void *, ...);
 extern void SetPriority(void *, s32, s32);
 
-/* A priority change and the packet place behind it. */
-typedef struct PriorityAndPartQuad {
-    DR_PRIO priority;
-    SpritePartQuad quad;
-} PriorityAndPartQuad;
-
 /* Build transformed textured quads from sprite parts and append them to the draw list. */
 void draw_transformed_sprite_parts(struct StripScreenPoint *position, void *context, u32 *ordering_table, s16 draw_mode)
 {
@@ -512,8 +492,8 @@ void draw_transformed_sprite_parts(struct StripScreenPoint *position, void *cont
     GpuContext *root = g_game_work.draw_buffer;
     SpritePartCommand *part = sprite->source;
     GpuContext **global_slot = &g_game_work.draw_buffer;
-    SpritePartQuad *packet;
-    PriorityAndPartQuad *change;
+    SpriteQuadPacket *packet;
+    PriorityAndSpriteQuad *change;
     s32 value;
     s32 y_component;
 
@@ -608,18 +588,17 @@ void draw_transformed_sprite_parts(struct StripScreenPoint *position, void *cont
                 scratch->vertices[2].vy = scratch->vertices[3].vy = y_edge;
             }
 
-            func_80065320(&scratch->vertices[0], &scratch->rotated[0], &scratch->gte_flag);
-            func_80065320(&scratch->vertices[1], &scratch->rotated[1], &scratch->gte_flag);
-            func_80065320(&scratch->vertices[2], &scratch->rotated[2], &scratch->gte_flag);
-            func_80065320(&scratch->vertices[3], &scratch->rotated[3], &scratch->gte_flag);
+            func_80065320(&scratch->vertices[0], &scratch->rotated[0].vector, &scratch->gte_flag);
+            func_80065320(&scratch->vertices[1], &scratch->rotated[1].vector, &scratch->gte_flag);
+            func_80065320(&scratch->vertices[2], &scratch->rotated[2].vector, &scratch->gte_flag);
+            func_80065320(&scratch->vertices[3], &scratch->rotated[3].vector, &scratch->gte_flag);
 
             /* BYTES: Transfer each transformed XY pair as one word. */
-            packet->vertex[0].xy = *(s32 *)&scratch->rotated[0].vx;
-            packet->vertex[1].xy = *(s32 *)&scratch->rotated[1].vx;
-            packet->vertex[2].xy = *(s32 *)&scratch->rotated[2].vx;
-            value = *(s32 *)&scratch->rotated[3].vx;
-            packet->tag.length = 9;
-            packet->vertex[3].xy = value;
+            *(s32 *)&packet->x0 = scratch->rotated[0].packed.xy;
+            *(s32 *)&packet->x1 = scratch->rotated[1].packed.xy;
+            *(s32 *)&packet->x2 = scratch->rotated[2].packed.xy;
+            *(s32 *)&packet->x3 = scratch->rotated[3].packed.xy;
+            packet->tag.len = 9;
 
             u_extent = scratch->uv_u_extent;
             y_component = scratch->uv_u_start;
@@ -647,50 +626,50 @@ void draw_transformed_sprite_parts(struct StripScreenPoint *position, void *cont
             clut_offset = sprite->clut;
             if (clut_offset != 0) {
                 if (scratch->sprite_flags & 0x100) {
-                    packet->vertex[0].uv.bytes.attr = clut_offset;
+                    packet->tex0.halves.attr = clut_offset;
                 } else {
                     clut = part->clut;
-                    packet->vertex[0].uv.bytes.attr = clut_offset + clut;
+                    packet->tex0.halves.attr = clut_offset + clut;
                 }
             } else {
                 clut = part->clut;
-                packet->vertex[0].uv.bytes.attr = clut;
+                packet->tex0.halves.attr = clut;
             }
 
-            packet->vertex[0].uv.pair = scratch->uv_v_start + scratch->uv_u_start;
-            packet->vertex[1].uv.pair = scratch->uv_v_start + scratch->uv_u_extent;
+            packet->tex0.halves.uv = scratch->uv_v_start + scratch->uv_u_start;
+            packet->tex1.halves.uv = scratch->uv_v_start + scratch->uv_u_extent;
 
             page_offset = sprite->tpage_abr;
             if (page_offset != 0) {
-                packet->vertex[1].uv.bytes.attr = page_offset + (part->tpage & 0xFF9F);
+                packet->tex1.halves.attr = page_offset + (part->tpage & 0xFF9F);
             } else {
-                packet->vertex[1].uv.bytes.attr = part->tpage;
+                packet->tex1.halves.attr = part->tpage;
             }
 
             edge_work = scratch->uv_v_extent;
             uv_work = (u16)scratch->uv_u_start;
-            left_x = (s16)packet->vertex[0].xy;
+            left_x = packet->x0;
             edge_work |= uv_work;
-            packet->vertex[2].uv.pair = edge_work;
+            packet->tex2.halves.uv = edge_work;
             uv_work_2 = (u16)scratch->uv_v_extent;
             right_u = scratch->uv_u_extent;
-            edge_work = packet->vertex[3].xy;
+            edge_work = packet->x3;
             uv_work_2 |= right_u;
             edge_work = edge_work < left_x;
-            packet->vertex[3].uv.pair = uv_work_2;
+            packet->tex3.halves.uv = uv_work_2;
             if (edge_work != 0) {
-                uv_work = packet->vertex[3].uv.bytes.u;
+                uv_work = packet->tex3.bytes.u;
                 edge_work = uv_work + 0xFF;
-                packet->vertex[3].uv.bytes.u = edge_work;
-                packet->vertex[1].uv.bytes.u = uv_work;
+                packet->tex3.bytes.u = edge_work;
+                packet->tex1.bytes.u = uv_work;
             }
-            top_y = (packet->vertex[0].xy >> 16);
-            bottom_y = (packet->vertex[3].xy >> 16);
+            top_y = packet->y0;
+            bottom_y = packet->y3;
             if (bottom_y < top_y) {
-                top_y = packet->vertex[3].uv.bytes.v;
+                top_y = packet->tex3.bytes.v;
                 bottom_y = top_y + 0xFF;
-                packet->vertex[3].uv.bytes.v = bottom_y;
-                packet->vertex[2].uv.bytes.v = top_y;
+                packet->tex3.bytes.v = bottom_y;
+                packet->tex2.bytes.v = top_y;
             }
 
             part_code = part->code;
@@ -704,14 +683,14 @@ void draw_transformed_sprite_parts(struct StripScreenPoint *position, void *cont
                 }
             }
 
-            packet->color = sprite->color.word;
+            packet->color.word = sprite->color.word;
             AddPrim(scratch->ordering_table, packet);
             packet++;
 
         } else {
             callback = part->data.callback;
             if (callback != 0) {
-                SpritePartQuad *result;
+                SpriteQuadPacket *result;
                 result = callback(context, callback_arg, sprite, part, packet);
                 if ((s32)result > 0) {
                     part = (SpritePartCommand *)((u32)result | 0x80000000);
@@ -726,7 +705,7 @@ void draw_transformed_sprite_parts(struct StripScreenPoint *position, void *cont
         }
     } while (1);
     if (draw_mode != 0) {
-        change = (PriorityAndPartQuad *)packet;
+        change = (PriorityAndSpriteQuad *)packet;
         SetPriority(&change->priority, 0, 1);
         AddPrim(scratch->ordering_table, &change->priority);
         packet = &change->quad;
@@ -1152,7 +1131,7 @@ extern void SetDrawMode(struct DR_MODE *, s32, s32, s32, RECT *);
 
 /* A quad and the draw mode behind it. */
 typedef struct QuadWithDrawMode {
-    POLY_F4 quad;
+    DisplayFlatPacket quad;
     DR_MODE mode;
 } QuadWithDrawMode;
 
@@ -1173,7 +1152,7 @@ void draw_projected_quad_with_depth_bias(PulsingTileSpriteBody *unused, ObjectPo
     s32 *transform_flags;
     s32 *depth_cue;
     GpuContext *state;
-    POLY_F4 *quad;
+    DisplayFlatPacket *quad;
     DR_MODE *draw_mode;
     u32 ot_index;
 
@@ -1212,23 +1191,23 @@ void draw_projected_quad_with_depth_bias(PulsingTileSpriteBody *unused, ObjectPo
     vertex_2 = &scratch->vertices[2];
     vertex_3 = &scratch->vertices[3];
     ot_index = (RotAverage4(vertex_0, vertex_1, vertex_2, vertex_3,
-                              (s32 *)&packets->quad.x0, (s32 *)&packets->quad.x1,
-                              (s32 *)&packets->quad.x2, (s32 *)&packets->quad.x3,
+                              &packets->quad.xy0.word, &packets->quad.xy1.word,
+                              &packets->quad.xy2.word, &packets->quad.xy3.word,
                               depth_cue, transform_flags) -
                 depth_bias) - 8;
     scratch->sort_depth = ot_index;
 
     if (ot_index < 0x1E0U) {
-        if (SPRITE_ON_SCREEN(packets->quad.x0, packets->quad.y0)
-            | SPRITE_ON_SCREEN(packets->quad.x1, packets->quad.y1)
-            | SPRITE_ON_SCREEN(packets->quad.x2, packets->quad.y2)
-            | SPRITE_ON_SCREEN(packets->quad.x3, packets->quad.y3)) {
+        if (SPRITE_ON_SCREEN(packets->quad.xy0.parts.x, packets->quad.xy0.parts.y)
+            | SPRITE_ON_SCREEN(packets->quad.xy1.parts.x, packets->quad.xy1.parts.y)
+            | SPRITE_ON_SCREEN(packets->quad.xy2.parts.x, packets->quad.xy2.parts.y)
+            | SPRITE_ON_SCREEN(packets->quad.xy3.parts.x, packets->quad.xy3.parts.y)) {
             /* The command and colors share one GPU word. */
-            *(s32 *)&packets->quad.red = sprite->color.word;
-            SetPolyF4(&packets->quad);
+            packets->quad.color.word = sprite->color.word;
+            SetPolyF4((POLY_F4 *)&packets->quad);
             quad = &packets->quad;
             draw_mode = &packets->mode;
-            packets->quad.code |= 2;
+            packets->quad.color.c.code |= 2;
             packets++;
             AddPrim(scratch->ordering_table + scratch->sort_depth, quad);
             SetDrawMode(draw_mode, 0, 0, 0x20, 0);
@@ -1326,7 +1305,7 @@ void update_selection_tile_markers(ActorRecord *entity, s32 selection) {
         mode_index = mode;
         if (mode_index == 8) {
             forward_steps = 1;
-            if ((entity->species == MONSTER_TROLL) && (entity->carried_item.subtype == 0xF)) {
+            if ((entity->species == MONSTER_TROLL) && (entity->carried_item.subtype == ITEM_BOW_GUN)) {
                 forward_steps = 0xA;
             }
             if (forward_steps > 0) {
@@ -1371,8 +1350,8 @@ void update_selection_tile_markers(ActorRecord *entity, s32 selection) {
             return;
         }
         entry_id = entity->abilities[mode_index - 1].id;
-        entry_type = item_action_definitions[entry_id].kind;
-        if (entry_type == 1) {
+        entry_type = spell_definitions[entry_id].kind;
+        if (entry_type == SPELL_AIM_LINE) {
             forward_steps = action_forward_tile_ranges[entry_id] & 0x1F;
             if (forward_steps > 0) {
                 do {
@@ -1582,7 +1561,7 @@ void update_pulsing_color_fade(CentralChildEffectState *effect, ObjectPosition *
         u16 amount = sprite->scale_y + (phase * 0x10);
         sprite->scale_y = amount;
         if (amount < 0x4001U) {
-            sprite->scale_y = 0x4000;
+            sprite->scale_y = ONE * 4;
             effect->state++;
         }
     }
@@ -1737,8 +1716,8 @@ void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *posit
     u8 blue;
     SpriteColor *color;
 
-    draw_params.words[0] = 0x01000340;
-    draw_params.words[1] = 0x460044;
+    draw_params.words[0] = RECT_WORD(0x340, 0x100);
+    draw_params.words[1] = RECT_WORD(0x44, 0x46);
     animated_sprite = (SpriteFrameState *)effect->animation_header;
     advance_sprite_animation_and_textures(animated_sprite);
     saved_sprite = sprite;
@@ -1838,14 +1817,14 @@ void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *posit
 
 
 /* Render the linked menu nodes starting at this body, position and sprite. */
-s32 draw_linked_menu_sprites(u8 *buffer, ObjectPosition *position, SpriteFrameState *sprite) {
-    draw_linked_sprites_clipped(buffer, position, sprite);
+s32 draw_linked_menu_sprites(FivePointEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
+    draw_linked_sprites_clipped(effect, position, sprite);
     return 0;
 }
 
 
 /* Creates an effect at the tile center and initializes its rendering and five angles. */
-void *create_five_point_effect(s16 tile_x, s16 tile_y, s16 pos_z, void *transform_data, s16 scale, s32 setup_word_5c,
+void *create_five_point_effect(s16 tile_x, s16 tile_y, s16 pos_z, SpriteSourceEntry *sprite_sources, s16 scale, s32 setup_word_5c,
     s32 (*completion_routine)(void)) {
     GpuRectBuffer call_data;
     s16 angle;
@@ -1854,8 +1833,8 @@ void *create_five_point_effect(s16 tile_x, s16 tile_y, s16 pos_z, void *transfor
     SpriteFrameState *render_data;
     FivePointEffectBody *setup_base;
 
-    call_data.words[0] = 0x01000340;
-    call_data.words[1] = 0x01000080;
+    call_data.words[0] = RECT_WORD(0x340, 0x100);
+    call_data.words[1] = RECT_WORD(0x80, 0x100);
     draw_sprite_or_fill_rect(0, 0, &call_data, 1, 0);
     effect = allocate_list_node(NODE_WITH_SPRITE, &scene_object_list_anchor.next);
     if (effect != NULL) {
@@ -1874,7 +1853,7 @@ void *create_five_point_effect(s16 tile_x, s16 tile_y, s16 pos_z, void *transfor
         render_data->color.word = COLOR_NEUTRAL;
         render_data->depth_bias = 8;
         setup_base = NODE_BODY(effect);
-        select_record_entry_and_value(setup_base->animation_header, transform_data, 0);
+        select_record_entry_and_value((SpriteFrameState *)setup_base->animation_header, sprite_sources, 0);
         setup_base->scale_x = setup_base->scale_y = scale;
         setup_base->initial_color.word = COLOR_NEUTRAL;
         angle = -ANGLE_QUARTER_TURN;
@@ -1886,7 +1865,7 @@ void *create_five_point_effect(s16 tile_x, s16 tile_y, s16 pos_z, void *transfor
             angle += 0x999;
             angle_index += 1;
         } while (angle_index < 5);
-        select_nearby_target_and_initialize_slot(&scene_object_list_anchor.next, &view_reference_entity, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
+        select_nearby_target_and_initialize_slot(&scene_object_list_anchor, &view_reference_entity, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     }
     return effect;
 }

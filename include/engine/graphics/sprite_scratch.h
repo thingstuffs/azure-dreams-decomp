@@ -15,6 +15,15 @@ typedef struct PackedQuadVertex {
 
 typedef UnsignedPair16 SpriteScratchScreenPoint;
 
+/* A corner as a GTE vector, with x and y also as one word.
+ * UNION: update_rotating_effect_fade adds the three halfwords to a position; draw_transformed_sprite_parts moves x and y
+ * into its packet as one word; build_elliptical_triangle_fan writes x and y and copies them as one word;
+ * transform_shade_and_queue_model_quads copies x and y of a model's vertex as one word and gives RotAverage4 the vector. */
+typedef union RotatedCorner {
+    SVECTOR vector;
+    PackedQuadVertex packed;
+} RotatedCorner;
+
 /* Quad renderers share these UV, matrix, vertex, depth and GTE output slots.
  * The three input words at +0x30 hold camera angles before they are reused
  * for scale. The matrix translation is also the temporary sprite offset.
@@ -22,10 +31,10 @@ typedef UnsignedPair16 SpriteScratchScreenPoint;
  * transform_mesh_and_append_draw_packets, set_effect_gte_matrix and draw_lit_mesh. */
 typedef struct SpriteQuadScratch {
     /* 0x000 */ SVECTOR position; /* RotTransPers input: the sprite's world position; draw_sprite_parts reads vx/vy set by its callers */
-    /* 0x008 */ u32 uv_u_start;
-    /* 0x00C */ u32 uv_v_start;
-    /* 0x010 */ u32 uv_u_extent;
-    /* 0x014 */ u32 uv_v_extent;
+    /* 0x008 */ s32 uv_u_start;
+    /* 0x00C */ s32 uv_v_start;
+    /* 0x010 */ s32 uv_u_extent;
+    /* 0x014 */ s32 uv_v_extent;
     /* 0x018 */ void *packet_cursor; /* draw-context packet cursor copied here for the walk */
     /* 0x01C */ u8 pad_1C[4];
     /* 0x020 */ u32 *ordering_table;
@@ -38,7 +47,7 @@ typedef struct SpriteQuadScratch {
     /* 0x070 */ SVECTOR vertices[4]; /* RotTransPers4/RotAverage4 inputs */
     /* 0x090 */ s32 depth_cue;
     /* 0x094 */ s32 gte_flag;
-    /* 0x098 */ SVECTOR rotated[4]; /* rotated corners of the rotating quads; projected parts in draw_transformed_sprite_parts; [0] holds RotMatrix angles in the sprite quad builders */
+    /* 0x098 */ RotatedCorner rotated[4]; /* rotated corners of the rotating quads; projected parts in draw_transformed_sprite_parts; [0] holds RotMatrix angles in the sprite quad builders */
     /* 0x0B8 */ SpriteScratchScreenPoint screen_origin;
     /* 0x0BC */ u8 pad_BC[4];
     /* 0x0C0 */ s32 sort_depth;
@@ -58,17 +67,21 @@ typedef struct SpriteQuadScratch {
 } SpriteQuadScratch;
 #define SPRITE_SCRATCH ((SpriteQuadScratch *)0x1F800000)
 
-/* The linked renderer stores the PS1 matrix as five packed rotation words
- * followed by three translation words, then copies those words to its nodes. */
-typedef struct SpriteLinkedMatrix {
-    s32 rotation_row0_xy;
-    s32 rotation_row0_z_row1_x;
-    s32 rotation_row1_yz;
-    s32 rotation_row2_xy;
-    s32 rotation_row2_z_pad;
-    s32 translation_x;
-    s32 translation_y;
-    s32 translation_z;
+/* The linked renderer's matrix: five packed rotation words followed by three translation words.
+ * UNION: draw_linked_sprite_nodes copies the eight words one by one between the scratch and its nodes and composes the same
+ * storage as a matrix; draw_sprites_with_dimmed_copies uses it as a matrix only. */
+typedef union SpriteLinkedMatrix {
+    struct {
+        s32 rotation_row0_xy;
+        s32 rotation_row0_z_row1_x;
+        s32 rotation_row1_yz;
+        s32 rotation_row2_xy;
+        s32 rotation_row2_z_pad;
+        s32 translation_x;
+        s32 translation_y;
+        s32 translation_z;
+    } words;
+    MATRIX transform;
 } SpriteLinkedMatrix;
 
 typedef struct SpriteLinkedScreenPoint {

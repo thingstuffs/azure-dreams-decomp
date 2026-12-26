@@ -135,7 +135,7 @@ void update_actor_action_and_animation(ActorRecord *body, ObjectPosition *motion
         body->action_timer--;
         if (body->action_timer <= 0) {
             body->action_state_flags |= 0x4000; /* set and cleared, nothing reads it */
-            motion->velocity_z.v = -0x140000;
+            motion->velocity_z.v = WORLD_UNITS(-20);
         }
         if (!(sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
             return;

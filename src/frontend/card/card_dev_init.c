@@ -26,5 +26,5 @@ void card_dev_init(void) {
     card_stable_slot_state[1] = 0;
     card_debounced_channel_flags[0] = 0;
     card_debounced_channel_flags[1] = 0;
-    card_ui_operation_state = 0;
+    card_ui_operation_state = CARD_OPERATION_NONE;
 }

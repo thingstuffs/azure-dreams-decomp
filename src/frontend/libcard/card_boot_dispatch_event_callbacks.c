@@ -24,12 +24,12 @@ s32 card_boot_dispatch_event_callbacks(void)
     result = 0;
     mode = card_event_backend_mode[0];
     first_callbacks = callback_sets.first.value;
-    if (mode == 0) {
+    if (mode == CARD_EVENTS_SOFTWARE) {
         result = card_boot_poll_software_events();
         if (result != 0) {
             result = first_callbacks[result]();
         }
-    } else if (mode == 1) {
+    } else if (mode == CARD_EVENTS_HARDWARE) {
         result = card_boot_take_hardware_status();
         if (result != 0) {
             result = callback_sets.second.value[result]();

@@ -84,7 +84,7 @@ s32 render_rotated_grid_surface(DirectionalGridEffectBody *body) {
                 quad->colorCode = grid->color;
                 SetPolyFT4((struct POLY_FT4 *)quad);
                 SetSemiTrans(quad, 1);
-                quad->tpage = GetTPage(0, 3, 0x300, 0x100);
+                quad->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD_QUARTER, 0x300, 0x100);
                 quad->clut = GetClut(0x10, 0x1F8);
                 quad->xy0 = screen[i][side];
                 quad->xy1 = screen[i][side + 1];

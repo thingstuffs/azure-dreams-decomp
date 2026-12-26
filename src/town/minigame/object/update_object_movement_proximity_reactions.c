@@ -36,7 +36,7 @@ void update_object_movement_proximity_reactions(TakoProjectileBody *projectile, 
     SpriteFrameState *color_state;
 
     object = projectile->target;
-    object->flags |= 1;
+    object->flags |= TAKO_TARGET_SHOT_ALIVE;
     owner = object->parent;
 
     if (object->deflect_count == 9 && projectile->phase == TAKO_SHOT_FLIGHT && position->x.v <= 0x4DFFFFF) {
@@ -57,7 +57,7 @@ loop_0:
             }
             break;
         case 2:
-            sprite->scale_y += 0x200;
+            sprite->scale_y += ONE / 8;
             sprite->scale_x = sprite->scale_y;
             break;
         }
@@ -66,9 +66,9 @@ loop_0:
     switch (projectile->phase) {
     case TAKO_SHOT_WIND_UP:
         if (projectile->timer == 0x10) {
-            object->flags |= 4;
+            object->flags |= TAKO_TARGET_THROWING;
         } else {
-            object->flags &= 0xFFFB;
+            object->flags &= 0xFFFF & ~TAKO_TARGET_THROWING;
         }
         projectile->timer--;
         if (projectile->timer > 0) {
@@ -91,13 +91,13 @@ loop_0:
                 color_state->color.word -= 0x80808;
             }
             sprite->flags |= SPRITE_HIDDEN;
-            SD_Call(0x506);
+            SD_Call(AUDIO_REFUSED);
             projectile->phase = TAKO_SHOT_BURST;
             break;
         }
         y_distance = view_reference_entity.y.v - position->y.v;
         y_distance = abs(y_distance);
-        if (y_distance > 0x200000 || next_x > 0x43FFFFF || (projectile->flags & 4)) {
+        if (y_distance > 0x200000 || next_x > 0x43FFFFF || (projectile->flags & TAKO_SHOT_ANSWERED)) {
             break;
         }
         type_index = owner->counter - 3;
@@ -105,7 +105,7 @@ loop_0:
             SD_Call(0x513);
             projectile->velocity_x = 0x180000;
             projectile->phase = TAKO_SHOT_DEFLECTED;
-            projectile->flags |= 4;
+            projectile->flags |= TAKO_SHOT_ANSWERED;
             object->deflect_count++;
             object->parent->threshold += 2;
             if (object->deflect_count == 10) {
@@ -119,7 +119,7 @@ loop_0:
 
         SD_Call(0x510);
         remaining = 1;
-        projectile->flags |= 4;
+        projectile->flags |= TAKO_SHOT_ANSWERED;
         object->parent->threshold++;
         do {
             effect = allocate_flagged_object_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
@@ -137,10 +137,10 @@ loop_0:
                 effect_sprite->scale_x = effect_sprite->scale_y = ONE;
                 if (remaining != 0) {
                     effect_sprite->source = proximity_reaction_positive_y_sprite_source;
-                    effect_position->velocity_y.v = 0x80000;
+                    effect_position->velocity_y.v = WORLD_UNITS(8);
                 } else {
                     effect_sprite->source = proximity_reaction_negative_y_sprite_source;
-                    effect_position->velocity_y.v = -0x80000;
+                    effect_position->velocity_y.v = WORLD_UNITS(-8);
                 }
                 effect_sprite->frame_index = 0;
                 effect_sprite->frame_ticks = 0;
@@ -161,18 +161,18 @@ loop_0:
         goto common_countdown;
 
     case TAKO_SHOT_DEFLECTED:
-        object->flags |= 2;
+        object->flags |= TAKO_TARGET_DARKEN;
         rebound_x = position->x.v + projectile->velocity_x;
         position->x.v = rebound_x;
         if (rebound_x > 0x55FFFFF) {
             projectile->timer = 5;
-            SD_Call(0x50C);
+            SD_Call(AUDIO_PUT_DOWN);
             projectile->phase = TAKO_SHOT_DEFLECTED_BURST;
         }
         break;
 
     case TAKO_SHOT_DEFLECTED_BURST:
-        object->flags |= 2;
+        object->flags |= TAKO_TARGET_DARKEN;
         for (remaining = 7; remaining >= 0; remaining--) {
             burst_x = (((rand() & 0xFF) - 0x80) << 14) + 0x5600000;
             burst_velocity = ((rand() & 0x3F) << 16) - (64 << 16);
@@ -186,7 +186,7 @@ common_countdown:
         break;
 
     case TAKO_SHOT_REMOVE:
-        object->flags &= 0xFFFE;
+        object->flags &= 0xFFFF & ~TAKO_TARGET_SHOT_ALIVE;
         NODE_MARK_REMOVE(projectile);
         break;
     }

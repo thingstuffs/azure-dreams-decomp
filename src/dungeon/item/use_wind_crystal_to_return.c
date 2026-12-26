@@ -1,3 +1,4 @@
+#include "script_symbols.h"
 #include "shared/entity_action_selectors.h"
 #include "shared/game_state.h"
 #include "shared/entity.h"
@@ -24,9 +25,10 @@
 struct DroppedObjectMotionBody;
 #include "dungeon/player/state.h"
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
+#include "script_symbols.h"
 
 /* Apply an event to the target and update the event count on completion. */
-s32 apply_return_magic_item(ActorRecord *entity, DungeonItemEntry *event, s16 target_type,
+s32 use_wind_crystal_to_return(ActorRecord *entity, DungeonItemEntry *event, s16 target_type,
     struct DroppedObjectMotionBody *target_record) {
     SpriteFrameState *entity_info;
 
@@ -40,13 +42,13 @@ s32 apply_return_magic_item(ActorRecord *entity, DungeonItemEntry *event, s16 ta
     }
     if ((u32)entity < KSEG1_BASE) {
         display_actor_item_status_message(entity, event);
-        if (feed_actor_restore_mp(entity, entity_action_selectors[entity->species] & 3, event) == 0) {
+        if (feed_actor_restore_mp(entity, entity_action_selectors[entity->species] & FEED_GAIN_MASK, event) == 0) {
             place_actor_item(entity, event);
             return 1;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
     } else {
-        if (GAME_STATE->dungeon_mode_state == 0 && current_dungeon_floor == 0x28 && test_resident_bit(0xA2) == 0) {
+        if (GAME_STATE->dungeon_mode_state == DUNGEON_MODE_STORY && current_dungeon_floor == DUNGEON_TOP_FLOOR && test_resident_bit(F_end_ending) == 0) {
             display_formatted_context_message(return_magic_floor_restriction_message);
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             clear_item_slot(event);

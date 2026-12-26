@@ -6,28 +6,28 @@
 /* Scene object callbacks that register fixed scene slots. */
 struct SpriteFrameState;
 
-void initialize_scene_slot_1_context(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void init_newborn_koh_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void init_fon_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
-void initialize_scene_slot_3(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
-void initialize_scene_slot_60_context(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
-void initialize_scene_slot_27(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
-void init_mother_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
-void initialize_scene_slot_59_context(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
-void initialize_scene_slot_31(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
-void initialize_scene_slot_68(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void init_guy_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void init_hear_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void init_coppe_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void init_wreath_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void init_see_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void init_jacof_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void init_cat_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void init_mia_pool_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void init_vivian_pool_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
-void initialize_scene_slot_11_context(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void init_nico_pool_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void init_patty_pool_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void init_fur_pool_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
-void initialize_scene_slot_13(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
-void init_ghosh_sibling_pool_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void init_cherrl_pool_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void init_selfi_pool_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void init_ghosh_pool_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
-void init_cellist_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void init_chero_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 #include "town/scene/motion.h"
 
-void initialize_scene_slot_16(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
+void init_barry_pool_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 
 
 

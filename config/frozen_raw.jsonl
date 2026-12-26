@@ -6345,7 +6345,7 @@
 {"defs":["func_800389B4","func_80053DA8","func_80053EF0"],"path":"raw/slus/konami_runtime_w_800389B4.c","sha256":"fc200eb8d35ed6250cc0942b78328adc014db3a07d8af9c4b9323cd2786ebcf0","size":1956}
 {"canonical":["func_80038A10"],"defs":["func_80038A10","func_80038AB8"],"path":"raw/slus/konami_runtime_w_80038A10.c","sha256":"e99b1cbe4b09b39df6358099bc6b018c81c02d92ce1c7d418b6b1248ffa611bf","size":1104}
 {"canonical":["func_80038AB8"],"defs":["func_80034EF8","func_80034F58","func_80034FD0","func_800381D0","func_80038A10","func_80038AB8","func_80038C40","func_80038CB8","func_80039AE8","func_8003ADB4"],"path":"raw/slus/konami_runtime_w_80038AB8.c","sha256":"efe7f9e9b59b66ec91fbabc892d7578097d40925734cce69c6a6a1429fae5a7a","size":1985}
-{"defs":["func_80038C40"],"path":"raw/slus/konami_runtime_w_80038C40.c","sha256":"1740b59fcfd68c4ef68661f921331b7028a9248aeb90859021eabc9416487a50","size":402}
+{"canonical":["func_80038C40"],"defs":["func_80038C40"],"path":"raw/slus/konami_runtime_w_80038C40.c","sha256":"1740b59fcfd68c4ef68661f921331b7028a9248aeb90859021eabc9416487a50","size":402}
 {"defs":["func_80038128","func_80038CB8","func_80038F48","func_80039148","func_8003AB44"],"path":"raw/slus/konami_runtime_w_80038CB8.c","sha256":"427c0813f3afe5be63f53a1147cc7f0f001fe24e09e56057c7167af2f2125a82","size":3929}
 {"defs":["func_80038F48","func_80039640","func_8003AD08"],"path":"raw/slus/konami_runtime_w_80038F48.c","sha256":"515004e4140fd5b65e78185fae21c4bddb7ca382256a823cc0e7a5c2ab21dfcf","size":1748}
 {"defs":["func_800390D0","func_80053DA8","func_80053EF0"],"path":"raw/slus/konami_runtime_w_800390D0.c","sha256":"89e4bab16fde2b994d8b155f192ded433561e1269654806b7482f75a53718a38","size":2201}
@@ -6713,7 +6713,7 @@
 {"defs":["func_80042A80","func_800438E4","func_800492B0","func_8004951C","func_8004E298","func_8004E5A0","func_8004E69C"],"path":"raw/slus/w_8004951C.c","sha256":"760f0ed114dcdaab66136cb4ad7405723bec21ae43fffa5216ff70f4bf67d7c5","size":2292}
 {"defs":["func_8004951C","func_80049790","func_8004B1A4","func_8004B404"],"path":"raw/slus/w_80049790.c","sha256":"daec2671bd26f3819fdb4a3a3d657d8a3e5de13004e6908ce98cd25b84547231","size":1401}
 {"defs":[],"path":"raw/slus/w_800497F4.c","sha256":"f13dbcd97886c4253d4c2c3fccf48a2fbf778b0f7db2ec0d050b85a68de74117","size":1522}
-{"defs":["func_800498A0"],"path":"raw/slus/w_800498A0.c","sha256":"6a93648f10eae4741327ab56a246bd761e7dfa2d7642f698dd85f8eedb62113d","size":477}
+{"canonical":["func_800498A0"],"defs":["func_800498A0"],"path":"raw/slus/w_800498A0.c","sha256":"6a93648f10eae4741327ab56a246bd761e7dfa2d7642f698dd85f8eedb62113d","size":477}
 {"defs":["func_800499E8"],"path":"raw/slus/w_800499E8.c","sha256":"72ef1e3a467350fd869c03a919abea549ce6a94227754874a654beeda55cd676","size":1667}
 {"defs":["func_80049CF4"],"path":"raw/slus/w_80049CF4.c","sha256":"f488f8113aaa84aa88449992146d3534f3bcacc6b5558ad49d6a90e578b23da2","size":1067}
 {"defs":["func_800499E8","func_80049CF4"],"path":"raw/slus/w_80049D80.c","sha256":"e06a2cde47061ac4cfe4d55ee4144a6c2cf328bc78637c7a05a349c4b5bd6fff","size":587}
@@ -6912,7 +6912,7 @@
 {"defs":["func_80053F98","func_800557BC","func_80055864","func_800559B4","func_80055B44","func_8005A2FC","func_8005A37C","func_8005A39C","func_8005A3F0","func_8005A420","func_8005A4E8","func_8005A56C","func_8005A5C8","func_8005ACD0","func_8005B320","func_8005B378","func_8005B3D8","func_8005E7E0"],"path":"raw/slus/w_80053F98.c","sha256":"a4845013ad4ecad710eb1de2182599470c85b287b9bc9e19aef518f63ffede62","size":1313}
 {"defs":["func_8005405C"],"path":"raw/slus/w_8005405C.c","sha256":"541106befaedc22ff19297a874a4673cfb64a6d5fdd551fd81c3ae16dfc194bb","size":543}
 {"defs":["func_800540A8","func_80055990","func_8005A4E8"],"path":"raw/slus/w_800540A8.c","sha256":"ae6dc3a7521ee5ac2e7ce74944d82b5409341a9fdd25ffb01df5d5a4b609f518","size":1826}
-{"defs":["func_8005405C","func_80054104","func_80055730"],"path":"raw/slus/w_80054104.c","sha256":"8769d59e0b1488a1cefffb5e58871514e9416b48fc59492876b776e4c1603713","size":1059}
+{"canonical":["func_80054104"],"defs":["func_8005405C","func_80054104","func_80055730"],"path":"raw/slus/w_80054104.c","sha256":"8769d59e0b1488a1cefffb5e58871514e9416b48fc59492876b776e4c1603713","size":1059}
 {"defs":["func_800541E8","func_8005B300","func_8005B320","func_8005B348","func_8005B418","func_8005E7E0"],"path":"raw/slus/w_800541E8.c","sha256":"8f4065eb2c58581d17edbca31630d2b90791b941c1cf9bb8d53fcda1959dc2cb","size":406}
 {"defs":["func_80054228","func_800553D4","func_80055C50","func_8005A428","func_8005A4B8","func_8005B418"],"path":"raw/slus/w_80054228.c","sha256":"395f5286caba518ce8b93c6c5ae4fa1982d1dfede47acaa2604b7e4860588353","size":898}
 {"defs":["func_800542BC","func_800543C8","func_80054788","func_80054B08","func_8005500C","func_8005552C","func_800557BC","func_800557C8"],"path":"raw/slus/w_800542BC.c","sha256":"da515d105b12ae9bb9eea442a967bee54afcdc5e03bbf5381ee0dcd549be0e9e","size":1235}
@@ -11033,3 +11033,5 @@
 {"path":"raw/town/func_808B31F8.c","sha256":"da4b7cba39a1028380efef4575761421a0be02b639eb5a4d741b72153e372e3b","size":248}
 {"path":"raw/town/func_808B3468.c","sha256":"b9b12e398af98a8c3c1c9394d23b54e71fd7ae6e60de8ab288c4e32b8da58a12","size":248}
 {"path":"raw/town/func_808784FC.c","sha256":"16dc350cba1d8fe3d8eb5f2b4712d9be04e1bfa865044b57fcef469454ed8334","size":417}
+{"path":"raw/dungeon/D_80AC5000.c","sha256":"7ae2257abddd35d49cefec4f3cc4874352ed833471a5a27aad8eca6ffcc60066","size":268}
+{"path":"raw/dungeon/D_80AC5084.c","sha256":"70053b9f84c77c3213f1410453aeb2215bd274f9e7e69f9ce27ba3af217cc648","size":251}

@@ -10,7 +10,7 @@
 s32 initialize_storage_window_resources(StorageMenuObject *menu, s32 entry_count)
 {
     DisplayPositionWords *defaults;
-    u16 **state_data;
+    void **state_data;
     ItemMenuPart **setup_result;
     void *init_result;
     s32 success;

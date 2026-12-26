@@ -63,13 +63,13 @@ void update_rotating_effect_fade(RotatingFadeQuadBody *effect, ObjectPosition *m
     SetTransMatrix(matrix);
     SetRotMatrix(matrix);
 
-    RotTransSV(&scratch->vertices[0], &scratch->rotated[0],
+    RotTransSV(&scratch->vertices[0], &scratch->rotated[0].vector,
                   &scratch->gte_flag);
-    RotTransSV(&scratch->vertices[1], &scratch->rotated[1],
+    RotTransSV(&scratch->vertices[1], &scratch->rotated[1].vector,
                   &scratch->gte_flag);
-    RotTransSV(&scratch->vertices[2], &scratch->rotated[2],
+    RotTransSV(&scratch->vertices[2], &scratch->rotated[2].vector,
                   &scratch->gte_flag);
-    RotTransSV(&scratch->vertices[3], &scratch->rotated[3],
+    RotTransSV(&scratch->vertices[3], &scratch->rotated[3].vector,
                   &scratch->gte_flag);
     PopMatrix();
 
@@ -77,19 +77,19 @@ void update_rotating_effect_fade(RotatingFadeQuadBody *effect, ObjectPosition *m
     motion->y.v = motion->y.v + motion->velocity_y.v;
     motion->z.v = motion->z.v + motion->velocity_z.v;
 
-    effect->vertices[0].xy.parts.x = scratch->rotated[0].vx + motion->x.w.i;
-    effect->vertices[1].xy.parts.x = scratch->rotated[1].vx + motion->x.w.i;
-    effect->vertices[2].xy.parts.x = scratch->rotated[2].vx + motion->x.w.i;
-    effect->vertices[3].xy.parts.x = scratch->rotated[3].vx + motion->x.w.i;
-    effect->vertices[0].xy.parts.y = scratch->rotated[0].vy + motion->y.w.i;
-    effect->vertices[1].xy.parts.y = scratch->rotated[1].vy + motion->y.w.i;
-    effect->vertices[2].xy.parts.y = scratch->rotated[2].vy + motion->y.w.i;
-    effect->vertices[3].xy.parts.y = scratch->rotated[3].vy + motion->y.w.i;
-    effect->vertices[0].z = scratch->rotated[0].vz + motion->z.w.i;
+    effect->vertices[0].xy.parts.x = scratch->rotated[0].vector.vx + motion->x.w.i;
+    effect->vertices[1].xy.parts.x = scratch->rotated[1].vector.vx + motion->x.w.i;
+    effect->vertices[2].xy.parts.x = scratch->rotated[2].vector.vx + motion->x.w.i;
+    effect->vertices[3].xy.parts.x = scratch->rotated[3].vector.vx + motion->x.w.i;
+    effect->vertices[0].xy.parts.y = scratch->rotated[0].vector.vy + motion->y.w.i;
+    effect->vertices[1].xy.parts.y = scratch->rotated[1].vector.vy + motion->y.w.i;
+    effect->vertices[2].xy.parts.y = scratch->rotated[2].vector.vy + motion->y.w.i;
+    effect->vertices[3].xy.parts.y = scratch->rotated[3].vector.vy + motion->y.w.i;
+    effect->vertices[0].z = scratch->rotated[0].vector.vz + motion->z.w.i;
 
-    effect->vertices[1].z = scratch->rotated[1].vz + motion->z.w.i;
-    effect->vertices[2].z = scratch->rotated[2].vz + motion->z.w.i;
-    effect->vertices[3].z = scratch->rotated[3].vz + motion->z.w.i;
+    effect->vertices[1].z = scratch->rotated[1].vector.vz + motion->z.w.i;
+    effect->vertices[2].z = scratch->rotated[2].vector.vz + motion->z.w.i;
+    effect->vertices[3].z = scratch->rotated[3].vector.vz + motion->z.w.i;
     effect->colors[0].c.r -= effect->colors[0].c.r / effect->frames_left;
     effect->colors[0].c.g -= effect->colors[0].c.g / effect->frames_left;
     effect->colors[0].c.b -= effect->colors[0].c.b / effect->frames_left;

@@ -7,25 +7,24 @@
 #include "town/shop.h"
 
 /* Builds a formatted marker string for the object's value, including an odd remainder. */
-void *format_gauge_text(void *output, ActorRecord *actor)
+char *format_gauge_text(char *text, ActorRecord *actor)
 {
     s16 fill;
     u8 format_buf[64];
     s32 i;
-    Text5 *prefix = output;
 
-    *prefix = stat_gauge_text_prefix;
-    strcat(output, uint_to_dec_str(1, format_buf));
+    memcpy(text, stat_gauge_text_prefix, sizeof(stat_gauge_text_prefix));
+    strcat(text, uint_to_dec_str(1, format_buf));
     fill = calc_gauge_fill(actor);
     for (i = 0; i < fill / 2; i++) {
-        strcat(output, stat_gauge_full_unit_marker);
+        strcat(text, stat_gauge_full_unit_marker);
     }
     if (fill & 1) {
-        strcat(output, stat_gauge_half_unit_marker);
+        strcat(text, stat_gauge_half_unit_marker);
     }
-    strcat(output, stat_gauge_text_suffix);
-    strcat(output, uint_to_dec_str(0, format_buf));
-    return output;
+    strcat(text, stat_gauge_text_suffix);
+    strcat(text, uint_to_dec_str(0, format_buf));
+    return text;
 }
 
 /* Return 0 if equal, 3 if left is greater, or 4 if left is less. */
@@ -43,13 +42,12 @@ s32 compare_values_to_display_code(s32 left, s32 right) {
 }
 
 /* Formats two pairs of stat values with comparison indicators. */
-void *format_compared_stat_pairs(void *text, ActorRecord *actor) {
+char *format_compared_stat_pairs(char *text, ActorRecord *actor) {
     char format_buf[12];
     s32 first_indicator;
     s32 second_indicator;
-    Text3 *prefix = text;
 
-    *prefix = compared_stats_text_prefix;
+    memcpy(text, compared_stats_text_prefix, sizeof(compared_stats_text_prefix));
     first_indicator = compare_values_to_display_code(actor->base_attack, actor->current_attack);
     if (first_indicator != 0) {
         strcat(text, stat_text_format_separator);
@@ -125,8 +123,8 @@ void collect_selected_record_values(DungeonItemEntry **output, ActorRecord *acto
         write_ptr[0] = second_value;
         write_ptr += 1;
     }
-    if (actor == &primary_actor_record->actor) {
-        extra_value = primary_actor_record->additional_display_item;
+    if (actor == primary_actor_record) {
+        extra_value = ((PlayerRecord *)primary_actor_record)->additional_display_item;
         if (extra_value != 0) {
             write_ptr[0] = extra_value;
         }

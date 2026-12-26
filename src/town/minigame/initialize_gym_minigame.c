@@ -38,22 +38,22 @@ s32 initialize_gym_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s
         node->update_callback = &update_gym_minigame;
     }
 
-    position.x.v = 0x03800000;
-    position.y.v = 0x02600000;
-    position.z.v = 0xFFA00000;
+    position.x.v = WORLD_UNITS(0x380);
+    position.y.v = WORLD_UNITS(0x260);
+    position.z.v = WORLD_UNITS(-96);
     create_gym_mesh_object(&position, 0x34, rotate_gym_mesh_y, parent_link);
 
-    position.z.v = 0xFFE00000;
+    position.z.v = WORLD_UNITS(-32);
     for (slot = 3; slot >= 0; slot--) {
         if ((slot >> 1) != 0) {
-            position.x.v = 0x02700000;
+            position.x.v = WORLD_UNITS(0x270);
         } else {
-            position.x.v = 0x04900000;
+            position.x.v = WORLD_UNITS(0x490);
         }
         if (slot & 1) {
-            position.y.v = 0x02E00000;
+            position.y.v = WORLD_UNITS(0x2E0);
         } else {
-            position.y.v = 0x03E00000;
+            position.y.v = WORLD_UNITS(0x3E0);
         }
         create_gym_mesh_object(&position, 0x35, rotate_gym_mesh_x, parent_link);
     }
@@ -76,8 +76,8 @@ s32 initialize_gym_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s
                       node->position,
                       &gym_phase_sprite_collision_bounds);
 
-        node->position->x.v = 0x03800000;
-        node->position->y.v = 0x03C00000;
+        node->position->x.v = WORLD_UNITS(0x380);
+        node->position->y.v = WORLD_UNITS(0x3C0);
         node->position->z.v = 0;
         object_data->controller = parent_link;
     }

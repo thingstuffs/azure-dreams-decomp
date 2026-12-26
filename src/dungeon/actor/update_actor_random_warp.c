@@ -34,7 +34,7 @@ s32 update_actor_random_warp(ActorRecord *body, ObjectPosition *position, Sprite
                 /* fall through */
     case ACTOR_RANDOM_WARP_RISE:
         actor->facing += ANGLE_STEP;
-        position->velocity_z.v -= 0x10000;
+        position->velocity_z.v -= WORLD_UNITS(1);
 
         body->action_timer--;
         if (body->action_timer > 0) {

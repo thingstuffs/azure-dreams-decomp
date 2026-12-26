@@ -19,7 +19,7 @@ s32 read_map_cell_at_tile(s16 tile_x, s16 tile_y) {
     cell_index = (map_layout->maskX & tile_x)
         + ((map_layout->maskY & tile_y) << map_layout->shiftX);
     cells = map_state->map.cells;
-    return cells[cell_index] & 0x3FFF;
+    return cells[cell_index] & TOWN_CELL_MODEL_MASK;
 }
 
 /* Read the map entry value at world coordinates converted to tiles. */
@@ -61,10 +61,10 @@ void pack_map_row_into_table(s32 entry_index) {
 }
 
 /*
- * Uploads the 32-by-128 pixel block at town_map_packed_pixels to VRAM (0x360, 0x100) only for scene 12, map 19.
+ * Uploads the 32-by-128 pixel block at town_map_packed_pixels to VRAM (0x360, 0x100) only for SCENE_PLACE, map 19.
  */
 void upload_town_movie_pixels(void) {
-    if (map_runtime_state.scene_selector == 12 && map_runtime_state.map_index == 19) {
+    if (map_runtime_state.scene_selector == SCENE_PLACE && map_runtime_state.map_index == 19) {
         upload_pixel_rectangle(0x360, 0x100, 0x20, 0x80, town_map_packed_pixels);
     }
 }

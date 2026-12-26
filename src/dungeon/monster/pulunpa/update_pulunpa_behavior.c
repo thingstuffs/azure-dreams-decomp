@@ -85,7 +85,7 @@ void update_pulunpa_behavior(ActorRecord *actor, ObjectPosition *position, Sprit
         }
         actor->action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
         if (creature->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(actor, position, sprite, &pulunpa_hurt_direction_frames) != 0) {
+            if (begin_ready_actor_directional_action(actor, position, sprite, pulunpa_hurt_direction_frames) != 0) {
                 return;
             }
         }

@@ -1,6 +1,6 @@
 #include "common.h"
 #include "town.h"
 
-/* Returns without performing any operation. */
-void func_8001CECC(void) {
+/* Does nothing. No reference to it was found. */
+void home_scene_no_op(void) {
 }

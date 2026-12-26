@@ -14,6 +14,7 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/effect/sprite.h"
 #include "dungeon/actor/state_ids.h"
+#include "shared/spell_ids.h"
 
 /* Update a staged particle effect, ramping emission and brightness before fading out. */
 /* Brightens the player sprite while ramping particle emission, then emits projectile bursts, restores
@@ -54,7 +55,7 @@ void update_beldo_particle_burst(EncounterBurstBody *effect) {
         actor->action_timer += 0x3C;
         effect->ticks = 0;
         effect->phase++;
-        actor->tail.player.attack_spell_id = 1;
+        actor->tail.player.attack_spell_id = SPELL_BREATH;
         beldo = NODE_BODY(beldo_actor_nodes);
         beldo->current_defense = 0;
         return;

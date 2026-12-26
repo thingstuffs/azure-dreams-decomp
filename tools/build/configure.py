@@ -1027,6 +1027,9 @@ CC_VER = {
     "src/w_80057D20_jtbl_owned.c": ("2.7.2-cdk", "-G0"),  # SLUS physical TU recipe alignment
     "src/w_80041588_jtbl_owned.c": ("2.7.2-cdk", ""),  # SLUS switch-table owner
     "src/w_800595C0_jtbl_owned.c": ("2.7.2-cdk", "-G0"),  # SLUS switch-table owner
+    "src/konami_runtime_w_80038C40_const_owned.c": ("2.7.2-cdk", ""),  # owner of a local's initialiser
+    "src/w_800498A0_const_owned.c": ("2.7.2-cdk", ""),  # owner of a local's initialiser
+    "src/w_80054104_const_owned.c": ("2.7.2-cdk", "-G0"),  # owner of a local's initialiser
     "src/code.c": ("2.7.2-cdk", ""),  # SLUS physical TU recipe alignment
 }
 CC_VER["src/main.c"] = ("2.7.2-cdk", "")
@@ -1147,6 +1150,7 @@ AS_FLAGS = {
     "src/w_8005947C.c": "-G0",
     "src/w_800595C0.c": "-G0",
     "src/w_800595C0_jtbl_owned.c": "-G0",
+    "src/w_80054104_const_owned.c": "-G0",
     "src/w_800597A8.c": "-G0",
     "src/w_80059814.c": "-G0",
     "src/w_800599B0.c": "-G0",

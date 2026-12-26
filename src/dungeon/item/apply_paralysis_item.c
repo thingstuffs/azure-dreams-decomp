@@ -14,6 +14,7 @@
 #include "dungeon/actor/effect.h"
 #include "dungeon/item.h"
 #include "dungeon/data.h"
+#include "shared/audio_commands.h"
 
 /* Handle item use on a target, deferring the player action or consuming the item. */
 s32 apply_paralysis_item(ActorRecord *target, DungeonItemEntry *item, s16 use_type) {
@@ -25,14 +26,14 @@ s32 apply_paralysis_item(ActorRecord *target, DungeonItemEntry *item, s16 use_ty
     if ((u32)target < KSEG1_BASE) {
         display_item_status_message(target, item, use_type);
         if (feed_actor_restore_mp(target,
-                          (entity_action_selectors[target->species] >> 6) & 3,
+                          (entity_action_selectors[target->species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK,
                           0) == 0) {
             place_actor_item(target, item);
             return 1;
         }
     }
     if (try_apply_paralysis_effect(target, 0x400, 8) != 0) {
-        play_sound_if_enabled(0x612);
+        play_sound_if_enabled(AUDIO_STATUS_GIVEN);
     }
     clear_item_slot(item);
     g_dungeon_status.activity_counts.parts.pending_action_count--;

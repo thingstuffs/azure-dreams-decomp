@@ -3,7 +3,7 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/system/get_tile_chebyshev_distance_api.h"
 #include "engine/entity/effect_slots.h"
-struct SpriteAttachmentEntry;
+struct SpritePartCommand;
 struct ActorRecord;
 #include "dungeon/level/terrain_surface_height_api.h"
 #include "dungeon/actor/spend_actor_mp_api.h"

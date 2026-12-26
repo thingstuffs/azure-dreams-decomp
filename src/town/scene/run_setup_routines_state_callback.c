@@ -12,6 +12,6 @@
 s32 run_setup_routines_state_callback(void) {
     set_script_flag_sbs32_pad34();
     init_okami_give_cape_state();
-    town_scene_root->services->callback_2F8(0xE, 0x200);
+    town_scene_root->services->town_seq_reserve(0xE, 0x200);
     return 0;
 }

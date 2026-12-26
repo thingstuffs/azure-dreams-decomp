@@ -3,26 +3,61 @@
 #include "common.h"
 #include "shared/object_node.h"
 #include "shared/transition_slots.h"
-struct SettingsControllerBody;
-/* The sliding sprites and the two selection markers share the controller
- * link and state. The controller keeps their headers in both slot arrays. */
-typedef struct SettingsEffectObjectBody {
-    /* 0x00 */ struct SettingsControllerBody *owner;
+struct TitleMenuBody;
+/* TitleMenuSpriteBody.state of the three entries (update_title_menu_item) and of the two marks beside the
+ * selected one (update_title_menu_cursor). */
+enum TitleEntryState {
+    TITLE_ENTRY_WAITS = 0,
+    TITLE_ENTRY_SLIDES = 1,
+    TITLE_ENTRY_CENTERS = 2,
+    TITLE_ENTRY_STANDS = 16,
+    TITLE_ENTRY_BLINKS = 32, /* the chosen one */
+    TITLE_ENTRY_LEAVES = 33, /* the others */
+    TITLE_ENTRY_REMOVED = 255
+};
+enum TitleMarkState {
+    TITLE_MARK_WAITS = 0,
+    TITLE_MARK_FLIES_IN = 1,
+    TITLE_MARK_AT_ENTRY = 2,
+    TITLE_MARK_FLIES_OUT = 3, /* an entry was chosen */
+    TITLE_MARK_REMOVED = 255
+};
+
+/* Body of the three items of the title menu and of the two cursors beside the chosen one. */
+typedef struct TitleMenuSpriteBody {
+    /* 0x00 */ struct TitleMenuBody *owner;
     /* 0x04 */ u8 pad_04[4];
-    /* 0x08 */ s16 state;
+    /* 0x08 */ s16 state; /* enum TitleEntryState or enum TitleMarkState */
     /* 0x0A */ s16 ticks;
     /* 0x0C */ s16 index;
-} SettingsEffectObjectBody;
+} TitleMenuSpriteBody;
 
-/* Created and dispatched by create_settings_controller. */
-typedef struct SettingsControllerBody {
+/* TitleMenuBody.state: the title screen from its first fade to the choice. */
+enum TitleState {
+    TITLE_FADE_IN = 0,
+    TITLE_PICTURE_SLIDES = 1,
+    TITLE_PICTURE_WAITS = 2,
+    TITLE_ENTRIES_SLIDE = 3,
+    TITLE_CHOOSE = 4,
+    TITLE_SKIP_BEGIN = 16,   /* a button during the first two: fades out and in again with the picture in place */
+    TITLE_SKIP_FADE_OUT = 17,
+    TITLE_SKIP_FADE_IN = 18,
+    TITLE_SHOW_ENTRIES = 19, /* puts the entries in place at once */
+    TITLE_CHOSEN = 32,       /* the chosen entry blinks, then it is done */
+    TITLE_CLOSE = 253,
+    TITLE_START_DEMO = 254,  /* nobody chose for 1800 ticks */
+    TITLE_DONE = 255         /* the next scene is asked for */
+};
+
+/* The title screen with its menu of three items. After 1,800 ticks without input it starts a demo. */
+typedef struct TitleMenuBody {
     unsigned char pad_00[4];
-    ObjectNodeHeader *slotsA[3];
-    ObjectNodeHeader *slotsB[2];
+    ObjectNodeHeader *items[3];
+    ObjectNodeHeader *cursors[2];
     TransitionSlot fade;
-    short state;
+    short state; /* enum TitleState */
     unsigned short counter;
     short selected_item;
     unsigned short flags;
-} SettingsMenuBody;
+} TitleMenuBody;
 #endif

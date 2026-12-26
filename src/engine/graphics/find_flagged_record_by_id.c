@@ -2,12 +2,12 @@
 #include "engine/graphics.h"
 
 /* Returns the first active record with the requested ID, or NULL at the end of the array. */
-SpriteAttachmentEntry *find_flagged_record_by_id(SpriteAttachmentEntry *entry, u32 target_id) {
+SpritePartCommand *find_flagged_record_by_id(SpritePartCommand *entry, u32 target_id) {
     for (;;) {
-        if ((entry->flags & 0x20) && entry->id == target_id) {
+        if ((entry->flags & SPRITE_PART_CALLBACK) && entry->clut == target_id) {
             return entry;
         }
-        if (entry->flags & 0x80) {
+        if (entry->flags & SPRITE_PART_LAST) {
             break;
         }
         entry++;

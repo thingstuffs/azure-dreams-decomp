@@ -11,6 +11,7 @@
 #include "shared/actor_status_flags.h"
 #include "shared/object_node_flags.h"
 #include "shared/monster_ids.h"
+#include "dungeon/item/monster_slot_types.h"
 #include "dungeon/level.h"
 
 /* Copies linked object data and transfers or releases its state. */
@@ -25,8 +26,7 @@ void transfer_linked_object_state(ActorRecord *body, ObjectPosition *position, S
     s16 call_result;
     u8 kind_unlisted;
     u8 can_release;
-    s32 state_kind;
-    u8 kind_byte;
+    s16 state_kind;
 
     linked_object = body->action_data.address;
     linked_state = NODE_BODY(linked_object);
@@ -91,19 +91,18 @@ void transfer_linked_object_state(ActorRecord *body, ObjectPosition *position, S
 
     current_state = NODE_BODY(linked_object);
     state_kind = current_state->species;
-    kind_byte = state_kind;
-    kind_entry = find_monster_entry_by_type_and_id(kind_byte, 1);
+    kind_entry = find_monster_entry_by_type_and_id(state_kind, MONSTER_SLOT_FLOOR);
     if (kind_entry == 0) {
         kind_unlisted = 1;
     } else {
-        kind_unlisted = kind_entry->resource_id != kind_byte;
+        kind_unlisted = kind_entry->resource_id != state_kind;
     }
     can_release = kind_unlisted;
     if (can_release == 0) {
         return;
     }
 
-    kind_entry = find_monster_entry_by_type_and_id(state_kind, 3);
+    kind_entry = find_monster_entry_by_type_and_id(state_kind, MONSTER_SLOT_FAMILIAR);
     if ((kind_entry != 0) && (kind_entry->resource_id == state_kind)) {
         kind_unlisted = 0;
     }

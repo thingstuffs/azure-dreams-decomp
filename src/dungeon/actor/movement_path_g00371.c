@@ -97,28 +97,28 @@ void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *moti
         hop_timer = (--entity->action_work.parts.ticks);
         if (hop_timer == 2) {
             s32 hop_direction;
-            entity->action_state_flags |= 1;
+            entity->action_state_flags |= ACTION_ABILITY_ALLOWED;
             sprite->frameTable = actor_movement_frames;
             hop_direction = VIEW_DIRECTION(actor->facing);
             select_record_entry_and_value(sprite, actor_movement_frames[hop_direction], 0);
         }
 
         if (entity->action_work.parts.ticks == 0) {
-            motion->velocity_z.v = -0x200000;
+            motion->velocity_z.v = WORLD_UNITS(-32);
         }
 
         if (entity->action_work.parts.ticks >= -7 && entity->action_work.parts.ticks <= 0) {
-            motion->velocity_z.v += 0x40000;
+            motion->velocity_z.v += WORLD_UNITS(4);
         } else {
             motion->velocity_z.v = 0;
         }
 
         if (entity->action_work.parts.ticks < -7) {
-            entity->action_state_flags &= 0xFFFE;
+            entity->action_state_flags &= (0xFFFF & ~ACTION_ABILITY_ALLOWED);
             entity->action_work.parts.ticks = (rand() & 0x3F) | 0x40;
         }
     } else {
-        entity->action_state_flags &= 0xFFFE;
+        entity->action_state_flags &= (0xFFFF & ~ACTION_ABILITY_ALLOWED);
     }
 
     if (entity->action_state_flags & ACTION_NO_GRAVITY) {
@@ -231,7 +231,7 @@ void update_actor_facing_animation(ActorRecord *body, ObjectPosition *motion, Sp
 
             if (actor->flags1C & ACTOR_LIFTED) {
                 body->height_offset.value = 0;
-                body->action_state_flags &= 0xFFFE;
+                body->action_state_flags &= (0xFFFF & ~ACTION_ABILITY_ALLOWED);
                 motion->velocity_z.v = 0;
                 /*
                  * BUG: Tumna leaves an already lifted familiar on Koh's tile. Restarting lift setup here

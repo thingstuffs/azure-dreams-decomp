@@ -1,3 +1,4 @@
+#include "shared/town_building_ids.h"
 #include "town/shop/home_rank.h"
 #include "common.h"
 #include "shared/game_state.h"
@@ -10,7 +11,7 @@ s32 get_player_homerank(void) {
     s32 home_rank;
     s32 home_value;
 
-    home_value = GAME_STATE->building_slots[11][0];
+    home_value = GAME_STATE->building_slots[TOWN_LOT_PLAYER_HOME][0];
     home_rank = 0;
     while (home_values[home_rank] != 0) {
         if (home_values[home_rank] == home_value) {

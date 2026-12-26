@@ -47,7 +47,7 @@ typedef struct MovingColorWork {
     u8 next_tile_y;
 } MovingColorWork;
 
-void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, ObjectPosition *effect_pos, SpriteFrameState *effect_display);
+void update_deawall_spell(MovingColorWork *effect_data, ObjectPosition *effect_pos, SpriteFrameState *effect_display);
 void advance_rotating_fading_effect(RotatingFadeBody *anim, ObjectPosition *position, SpriteFrameState *sprite);
 void lift_attached_particle_above_terrain_and_age(PointRecord *point, ObjectPosition *position);
 void try_apply_fire_protect_status(ActorRecord *entity, s32 effect_param, ActorRecord *actor);

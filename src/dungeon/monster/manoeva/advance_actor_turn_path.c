@@ -45,7 +45,7 @@ void advance_actor_turn_path(ActorRecord *body, ObjectPosition *position, Sprite
     ActorRecord *blocker;
 
     if ((dungeon_flags & TURN_ACTORS_DONE) || (s8)actor->movement_queue_state >= 0) {
-        if (actor->ai_mode >= 2 ||
+        if (actor->ai_mode >= FAMILIAR_SUPPORTS ||
             try_monster_attack(body, position, sprite, actor) == 0) {
             update_actor_status_and_mp(actor);
             return;

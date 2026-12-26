@@ -4,6 +4,8 @@
 #include "dungeon/effect/head_bank_imports.h"
 #include "dungeon/globals.h"
 #include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
+#include "shared/object_node.h"
 
 
 /* Spawn effects on early odd ticks and retire the emitter when its timer expires. */
@@ -13,14 +15,14 @@ void spawn_odd_tick_emitter_effects(TimedParticleEmitter *emitter, ObjectPositio
     SpriteFrameState *effect_config;
 
     if (++emitter->age < 23 && (emitter->age & 1)) {
-        effect = func_7003CF18(0x212);
+        effect = func_7003CF18(NODE_WITH_SPRITE | NODE_EVICTABLE);
         if (effect != NULL) {
             func_7010C274(effect, emitter, origin, sprite);
             effect->body.remaining_ticks = 0x1E;
             effect->body.initial_ticks = 0x1E;
             effect->header.update_callback = D_8010BF40;
             effect_state = effect->header.position;
-            effect_state->z.w.i -= emitter_height_offsets[emitter->source->height_index] >> 1;
+            effect_state->z.w.i -= emitter_height_offsets[emitter->source->species] >> 1;
             effect_config = effect->header.sprite;
             effect->body.command = odd_tick_emitter_sprite_command;
             effect_config->source = &effect->body.command;
@@ -32,7 +34,7 @@ void spawn_odd_tick_emitter_effects(TimedParticleEmitter *emitter, ObjectPositio
         u16 *flag_word = &NODE_HEADER(emitter)->flags;
 
         *flag_word |= NODE_REMOVE;
-        particle_object_flags |= 0x8000;
+        particle_object_flags |= OBJECT_REMOVE_PENDING;
         emitted_effect_counter[0]--;
     }
 }

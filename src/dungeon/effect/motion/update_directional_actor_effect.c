@@ -21,7 +21,7 @@
 /* The module's entry pointer, the first word of its read-only data. The switch table of the switch below
  * follows it, and then the code. */
 
-void (*const dungeon_1972800_entry)(TimedModelTintSpellBody *, ObjectPosition *) = update_spiral_darkening_spell;
+void (*const dungeon_1972800_entry)(TimedModelTintSpellBody *, ObjectPosition *) = update_burning_blade_spell;
 
 /* spell.phase of the spell. */
 enum SpiralDarkeningPhase {
@@ -35,7 +35,7 @@ enum SpiralDarkeningPhase {
 /* Advances a timed effect sequence, fading model colors and marking completion. */
 /* Loads effect textures, launches a model effect, darkens and restores its target, and waits for
    completion. */
-void update_spiral_darkening_spell(TimedModelTintSpellBody *effect, ObjectPosition *unused_position) {
+void update_burning_blade_spell(TimedModelTintSpellBody *effect, ObjectPosition *unused_position) {
     GpuRectBuffer upload_rect;
     s32 stage;
     ActorRecord *model;
@@ -50,10 +50,10 @@ void update_spiral_darkening_spell(TimedModelTintSpellBody *effect, ObjectPositi
     effect->timer++;
     switch (stage) {
     case SPIRAL_DARKENING_BEGIN:
-        upload_rect.words[0] = 0x01000340;
-        upload_rect.words[1] = 0x200020;
+        upload_rect.words[0] = RECT_WORD(0x340, 0x100);
+        upload_rect.words[1] = RECT_WORD(0x20, 0x20);
         draw_textured_ellipse(&shared_effect_ellipse_parameters, &upload_rect, 1, 0);
-        upload_rect.words[0] = 0x01000360;
+        upload_rect.words[0] = RECT_WORD(0x360, 0x100);
         draw_textured_ellipse(directional_actor_effect_ellipse_parameters, &upload_rect, 1, 0);
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = directional_effect_sprite_data;
         create_timed_model_effect(NODE_HEADER(effect->spell.caster), effect->spell.context, 0, 0);
@@ -61,7 +61,7 @@ void update_spiral_darkening_spell(TimedModelTintSpellBody *effect, ObjectPositi
     /* fallthrough */
     case SPIRAL_DARKENING_WAIT_RELEASE:
         actor_slot = &primary_actor_record;
-        if (!(*effect->spell.context & 0x80)) {
+        if (!(*effect->spell.context & ACTION_SPELL_RELEASED)) {
             break;
         }
         actor_counters = *actor_slot;
@@ -236,7 +236,7 @@ void spawn_spiral_effect(ObjectNodeHeader *anchor, s16 angle, s16 unused, ActorR
     s32 coordinate;
     s32 coordinate_y;
     SpriteFrameState *origin;
-    s32 offset;
+    s32 direction;
 
     if (spiral_effect_stop_flag != 0) return;
     node = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &anchor->next);
@@ -254,11 +254,11 @@ void spawn_spiral_effect(ObjectNodeHeader *anchor, s16 angle, s16 unused, ActorR
     state->orbit_angle = ANGLE_FULL_TURN - state->start_angle;
     if (target == 0) {
         origin = &reference_tile_object;
-        offset = (angle >> 9) & 7;
-        coordinate = tile_center(origin->tile_x + dir_step_x[offset]);
+        direction = FACING_DIRECTION(angle);
+        coordinate = tile_center(origin->tile_x + dir_step_x[direction]);
         position->x.w.i = coordinate;
         state->center_x = coordinate;
-        coordinate_y = tile_center(origin->tile_y + dir_step_y[offset]);
+        coordinate_y = tile_center(origin->tile_y + dir_step_y[direction]);
         position->y.w.i = coordinate_y;
         state->center_y = coordinate_y;
         state->center_z = position->z.w.i = primary_actor_record->ground_height;

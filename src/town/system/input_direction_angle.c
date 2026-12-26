@@ -1,19 +1,20 @@
 /* Input direction angle and its file-private helper. */
 #include "common.h"
 #include "shared/game_work.h"
+#include "shared/pad_state.h"
 #include "town/player/action_object.h"
 
 /* Converts directional button bits to an eight-way angle, returning -1 when no direction is held. */
 static s32 directional_buttons_to_angle(s32 buttons) {
-    if (buttons & 0x1000) {
+    if (buttons & PAD_UP) {
         s32 left_flag;
         s32 right_flag;
 
-        left_flag = buttons & 0x8000;
+        left_flag = buttons & PAD_LEFT;
         if (left_flag != 0) {
             return 0xA00;
         }
-        right_flag = buttons & 0x2000;
+        right_flag = buttons & PAD_RIGHT;
         if (right_flag != 0) {
             return 0x600;
         }
@@ -21,21 +22,21 @@ static s32 directional_buttons_to_angle(s32 buttons) {
     } else {
         s32 direction_flag;
 
-        direction_flag = buttons & 0x4000;
+        direction_flag = buttons & PAD_DOWN;
         if (direction_flag != 0) {
-            direction_flag = buttons & 0x8000;
+            direction_flag = buttons & PAD_LEFT;
             if (direction_flag != 0) {
                 return 0xE00;
             }
-            direction_flag = buttons & 0x2000;
+            direction_flag = buttons & PAD_RIGHT;
             direction_flag = direction_flag != 0;
             return direction_flag << DIRECTION_SHIFT;
         } else {
-            direction_flag = buttons & 0x8000;
+            direction_flag = buttons & PAD_LEFT;
             if (direction_flag != 0) {
                 return 3 * ANGLE_QUARTER_TURN;
             }
-            if (buttons & 0x2000) {
+            if (buttons & PAD_RIGHT) {
                 return ANGLE_QUARTER_TURN;
             }
             return -1;

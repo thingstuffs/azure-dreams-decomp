@@ -15,12 +15,12 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/system.h"
 
-void (*const dungeon_ovl_18d0850_entry)(RadialTargetSpellBody *state_arg, ObjectPosition *motion_arg, SpriteFrameState *draw_info) = update_radial_effect_toward_target;
+void (*const dungeon_ovl_18d0850_entry)(RadialTargetSpellBody *state_arg, ObjectPosition *motion_arg, SpriteFrameState *draw_info) = update_deoheal_spell;
 
 /* Adds a random actor value delta with an optional quarter bonus, clamps it, displays a popup, and
    applies it. */
 void apply_random_actor_value_gain(ActorRecord *entity, s32 value_id, ActorRecord *source) {
-    if (try_trigger_target_record_effect(entity, 4, source) == 0) {
+    if (try_trigger_target_record_effect(entity, ACTOR_ELEMENT_WIND, source) == 0) {
         s32 base_gain;
         s16 bonus;
         s32 gain;
@@ -190,8 +190,8 @@ s32 queue_shaded_line_segments(RadialTargetSpellBody *unused_0, ObjectPosition *
     for (i = 15; i >= 0; i--) {
         line = work->draw_buffer->packetCursor;
         work->draw_buffer->packetCursor = line + 1;
-        setlen(line, 4);
-        line->code = 0x52;
+        setlen(line, GPU_LINE_G2_LENGTH);
+        line->code = GPU_LINE_G2 | GPU_CODE_SEMI_TRANS;
         color = intensity << 16;
         color /= 255;
         brightness = color;
@@ -219,11 +219,11 @@ s32 queue_shaded_line_segments(RadialTargetSpellBody *unused_0, ObjectPosition *
         line->x1 = scratch->screen[1].parts.x;
         line->y1 = scratch->screen[1].parts.y;
         scratch->ot_index = (scratch->start_depth + scratch->end_depth) / 2;
-        if (scratch->ot_index < 0x1E0) {
+        if (scratch->ot_index < GPU_ORDER_DEPTH_COUNT) {
             addPrim(&scratch->ordering_table[scratch->ot_index], line);
             mode = work->draw_buffer->packetCursor;
             work->draw_buffer->packetCursor = mode + 1;
-            SetDrawMode(mode, 0, 0, GetTPage(0, 1, 0, 0), 0);
+            SetDrawMode(mode, 0, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
             addPrim(&scratch->ordering_table[scratch->ot_index], mode);
         }
     }
@@ -297,33 +297,6 @@ s32 draw_remaining_shaded_rings(RadialTargetSpellBody *effect, ObjectPosition *p
     return 0;
 }
 
-/*
- * Dispatches effect states 4 and 5 to their ring builders and state 6, the fade-out phase, to the
- * remaining-ring drawer; other states do nothing, and the result is always zero.
- */
-s32 dispatch_effect_state_handler(RadialTargetSpellBody *state_ptr, ObjectPosition *position, SpriteFrameState *sprite)
-{
-    switch (state_ptr->spell.phase) {
-    case 0:
-    case 1:
-    case 2:
-    case 3:
-    case 7:
-    default:
-        break;
-    case 4:
-        queue_height_offset_rings(state_ptr, position, sprite);
-        break;
-    case 5:
-        queue_phase_shifted_rings(state_ptr, position, sprite);
-        break;
-    case 6:
-        draw_remaining_shaded_rings(state_ptr, position, sprite);
-        break;
-    }
-    return 0;
-}
-
 /* spell.phase of the spell. */
 enum RadialTargetSpellPhase {
     RADIAL_TARGET_BEGIN = 0, /* set up */
@@ -338,31 +311,52 @@ enum RadialTargetSpellPhase {
     RADIAL_TARGET_WAIT_ASTRAY = 9, /* wait eight ticks, then go to the end */
 };
 
+/*
+ * Dispatches effect states 4 and 5 to their ring builders and state 6, the fade-out phase, to the
+ * remaining-ring drawer; other states do nothing, and the result is always zero.
+ */
+s32 dispatch_effect_state_handler(RadialTargetSpellBody *state_ptr, ObjectPosition *position, SpriteFrameState *sprite)
+{
+    switch (state_ptr->spell.phase) {
+    case RADIAL_TARGET_BEGIN:
+    case RADIAL_TARGET_AT_CASTER:
+    case RADIAL_TARGET_FLY:
+    case RADIAL_TARGET_ARRIVE:
+    case RADIAL_TARGET_WAIT_PARTS:
+    default:
+        break;
+    case RADIAL_TARGET_BRIGHTEN:
+        queue_height_offset_rings(state_ptr, position, sprite);
+        break;
+    case RADIAL_TARGET_HOLD:
+        queue_phase_shifted_rings(state_ptr, position, sprite);
+        break;
+    case RADIAL_TARGET_DIM:
+        draw_remaining_shaded_rings(state_ptr, position, sprite);
+        break;
+    }
+    return 0;
+}
+
 /* Moves toward an actor or terrain target, brightens and fades linked radial effects, then removes them. */
-void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, ObjectPosition *motion, SpriteFrameState *draw_info)
+void update_deoheal_spell(RadialTargetSpellBody *state_arg, ObjectPosition *motion, SpriteFrameState *draw_info)
 {
     FollowTargetWork work;
     s16 saved_y;
     ActorRecord *entity;
     ObjectNodeHeader *header;
     s32 raised_z;
-    /* Position and direction entries occupy this register at different times. */
-    void *binding;
     ObjectPosition *source_position;
-    s16 *step_x;
     s32 index;
     s32 next_state;
     s32 angle;
     s16 terrain_height;
     s32 target_x;
     s32 target_y;
-    /* The terrain probe height and the address of the local target share this temporary. */
-    s32 target;
-    ObjectPosition *destination;
     s16 tile_x;
     s16 tile_y;
     s16 final_x;
-    ObjectPosition *cleanup_base;
+    ObjectPosition *destination;
 
     entity = state_arg->spell.caster;
     for (index = 7; index >= 0; index--) {
@@ -397,8 +391,7 @@ void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, Object
             break;
         }
 
-        binding = header->position;
-        source_position = binding;
+        source_position = header->position;
         motion->x.w.i = source_position->x.w.i;
         motion->y.w.i = source_position->y.w.i;
         motion->z.w.i = source_position->z.w.i;
@@ -414,21 +407,21 @@ void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, Object
             register_node(NODE_HEADER(state_arg), dispatch_effect_state_handler);
             state_arg->flags |= 1;
         }
-        if (!(*state_arg->spell.context & 0x80)) {
+        if (!(*state_arg->spell.context & ACTION_SPELL_RELEASED)) {
             break;
         }
 
         index = 0;
         if (entity->target != 0) {
-            cleanup_base = NODE_HEADER(entity->target)->position;
+            destination = NODE_HEADER(entity->target)->position;
 
-            work.distance.vx = abs(cleanup_base->x.w.i - motion->x.w.i);
-            work.distance.vy = abs(cleanup_base->y.w.i - motion->y.w.i);
+            work.distance.vx = abs(destination->x.w.i - motion->x.w.i);
+            work.distance.vy = abs(destination->y.w.i - motion->y.w.i);
             if (entity->target->flags1C & ACTOR_HOVERING) {
                 raised_z = motion->z.w.i - 16;
-                work.distance.vz = abs(cleanup_base->z.w.i - raised_z);
+                work.distance.vz = abs(destination->z.w.i - raised_z);
             } else {
-                work.distance.vz = abs(cleanup_base->z.w.i - motion->z.w.i);
+                work.distance.vz = abs(destination->z.w.i - motion->z.w.i);
             }
             state_arg->duration = work.distance.vx;
             for (index = 1; index < 3; index++) {
@@ -442,18 +435,18 @@ void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, Object
             }
 
             motion->velocity_x.w.i =
-                (cleanup_base->x.w.i - motion->x.w.i) / state_arg->duration;
+                (destination->x.w.i - motion->x.w.i) / state_arg->duration;
             motion->velocity_y.w.i =
-                (cleanup_base->y.w.i - motion->y.w.i) / state_arg->duration;
+                (destination->y.w.i - motion->y.w.i) / state_arg->duration;
             if (entity->target->flags1C & ACTOR_HOVERING) {
                 s32 coord;
                 coord = motion->z.w.i;
                 coord -= 16;
                 motion->velocity_z.w.i =
-                    (cleanup_base->z.w.i - coord) / state_arg->duration;
+                    (destination->z.w.i - coord) / state_arg->duration;
             } else {
                 motion->velocity_z.w.i =
-                    (cleanup_base->z.w.i - motion->z.w.i) /
+                    (destination->z.w.i - motion->z.w.i) /
                     state_arg->duration;
             }
             next_state = (u16)state_arg->spell.phase + 1;
@@ -470,15 +463,9 @@ void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, Object
                     state_arg->direction << DIRECTION_SHIFT) != 0) {
                 break;
             }
-            binding = &dir_step_x[state_arg->direction];
-            step_x = binding;
-            target = (u16)entity->ground_height;
-            target -= 32;
-            target <<= 16;
-            target >>= 16;
-            terrain_height = sample_terrain_surface_height(tile_center(tile_x + *step_x),
+            terrain_height = sample_terrain_surface_height(tile_center(tile_x + dir_step_x[state_arg->direction]),
                 tile_center(tile_y + dir_step_y[state_arg->direction]),
-                target);
+                entity->ground_height - 32);
             if (terrain_height > TERRAIN_NO_FLOOR ||
                 (s16)(terrain_height - entity->ground_height) < -63) {
                 break;
@@ -490,11 +477,10 @@ void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, Object
             index++;
         }
 
-        target = (s32)(&work.target);
+        destination = &work.target;
         target_x = (final_x << TILE_SHIFT) + ((dir_step_x[state_arg->direction] + 1) << 5);
-        ((ObjectPosition *)target)->x.w.i = target_x;
+        destination->x.w.i = target_x;
         target_y = (saved_y << TILE_SHIFT) + ((dir_step_y[state_arg->direction] + 1) << 5);
-        destination = (ObjectPosition *)target;
         destination->y.w.i = target_y;
         destination->z.w.i = motion->z.w.i + 32;
         work.distance.vx = abs(destination->x.w.i - motion->x.w.i);
@@ -540,13 +526,13 @@ void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, Object
         state_arg->timer = 0;
         state_arg->timer2 = 0;
         state_arg->spell.phase++;
-        cleanup_base = NODE_HEADER(entity->target)->position;
-        motion->x.w.i = cleanup_base->x.w.i;
-        motion->y.w.i = cleanup_base->y.w.i;
+        destination = NODE_HEADER(entity->target)->position;
+        motion->x.w.i = destination->x.w.i;
+        motion->y.w.i = destination->y.w.i;
         if (entity->target->flags1C & ACTOR_HOVERING) {
-            motion->z.w.i = cleanup_base->z.w.i + 16;
+            motion->z.w.i = destination->z.w.i + 16;
         } else {
-            motion->z.w.i = cleanup_base->z.w.i;
+            motion->z.w.i = destination->z.w.i;
         }
 
         index = 7;
@@ -585,8 +571,6 @@ void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, Object
     case RADIAL_TARGET_DIM:
     {
         ObjectNodeHeader *cleanup_effect;
-        s32 cleanup_flags;
-        s32 global_flags;
 
         for (index = 9; index >= 0; index--) {
             state_arg->effects[index]->sprite->color.word -= 0x40404;
@@ -596,19 +580,13 @@ void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, Object
         }
         apply_random_actor_value_gain(entity->target, state_arg->spell.variant, entity);
         index = 9;
-        /* BYTES: The shared flag word of the object flag block is reached through the page base; naming it as the flag block member changes the compiled unit. */
-        cleanup_base = (void *)0x80080000;
         state_arg->timer2 = 0;
         state_arg->spell.phase++;
         do {
             cleanup_effect = state_arg->effects[index];
             if (cleanup_effect != 0) {
-                cleanup_flags = cleanup_effect->flags;
-                global_flags = *(s32 *)((u8 *)cleanup_base + 0x14A0);
-                cleanup_flags |= NODE_REMOVE;
-                global_flags |= 0x8000;
-                cleanup_effect->flags = cleanup_flags;
-                *(s32 *)((u8 *)cleanup_base + 0x14A0) = global_flags;
+                cleanup_effect->flags |= NODE_REMOVE;
+                object_removal_flags |= OBJECT_REMOVE_PENDING;
                 state_arg->effects[index] = 0;
             }
             index--;

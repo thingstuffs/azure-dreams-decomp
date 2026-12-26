@@ -24,8 +24,8 @@ void announce_familiar_defeat(ActorRecord *actor) {
     initial_result = get_unused_text_buffer();
     result = expand_text_control_codes(familiar_defeated_message, append_entity_display_text(saved_input, initial_result));
     if (!(GAME_STATE->log.head.flags & LOG_PLAYBACK)) {
-        result = copy_four_text_bytes(familiar_defeat_text,
-            write_text_byte_and_advance(0x4C, write_text_byte_and_advance(0x11, result)));
+        result = copy_four_text_bytes(clear_counted_action_address,
+            write_text_byte_and_advance(SCRIPT_OP_CALL_NATIVE, write_text_byte_and_advance(SCRIPT_OP_WAIT_BUTTON, result)));
     }
     clear_byte_and_advance(result);
     display_text_with_fullwidth_adjustment(initial_result);

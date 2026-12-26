@@ -10,7 +10,7 @@
 
 
 /* Selects context data and overrides it when both event flags are set. */
-u8 *select_context_data_with_flag_override(TownObjectSet *set, s32 unused, s32 selector) {
+u8 *select_context_data_with_flag_override(SceneObjectSet *set, s32 unused, s32 selector) {
     u8 *selected_data;
 
     selected_data = apply_entry_position(town_map_theater_build_response_entries, scene_dispatch_context, set, selector);

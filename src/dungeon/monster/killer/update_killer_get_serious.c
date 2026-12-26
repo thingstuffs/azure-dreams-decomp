@@ -54,7 +54,7 @@ void update_killer_get_serious(ActorRecord *body, ObjectPosition *motion_data, S
         select_sprite_entry(sprite, killer_get_serious_leap_direction_frames[index & DIRECTION_MASK], 0);
         body->height_offset.value = 0;
         body->action_state_flags |= ACTION_NO_GRAVITY;
-        motion_data->velocity_z.v = -0x100000;
+        motion_data->velocity_z.v = WORLD_UNITS(-16);
         body->action_phase++;
         break;
     case ACTOR_STAGED_ATTACK_START:

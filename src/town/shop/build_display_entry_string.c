@@ -17,6 +17,7 @@ void build_display_entry_string(struct ActorRecord *actor, ItemMenuPart **parts)
     strcat(text, player_name_title_separator);
     strcat(text, town_monster_tamer_title_label_message);
     strcat(text, stat_text_newline);
+    /* linked against the dungeon program; no path to it found in the town */
     strcat(text, select_status_text(actor));
     set_display_entry_text_and_position(parts[3], text, 0, 0x47, 0x88);
 }

@@ -12,8 +12,8 @@ void init_sixteen_packed_templates(void)
     record = shaded_line_render_templates;
     record_index = 0;
     while (record_index < 16) {
-        record->flags = 0xC0;
-        record->code = 0x2C;
+        record->flags = (SPRITE_PART_LAST | SPRITE_PART_OTHER_PAGE);
+        record->code = GPU_POLY_FT4;
         record->offset_x = 0;
         record->offset_y = 0;
         record->tpage = 0xE;

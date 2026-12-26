@@ -20,7 +20,7 @@ void init_default_sprite_object(TownObjectRecord *actor, ObjectPosition *positio
     sprite->flags |= SPRITE_SHADE_TEXTURE | SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
     NODE_HEADER(actor)->update_callback = cycle_prop_animation_until_done;
     actor->state_callback = 0;
-    actor->creation_argument = (s32)default_prop_interaction_script;
+    actor->creation_argument.script = default_prop_interaction_script;
     register_node(NODE_HEADER(actor), project_sprite_chain);
 
     actor->tail.sprite_prop.sources[0] = town_object_defaults[0];

@@ -2,18 +2,19 @@
 #define SHARED_GAME_WORK_H
 
 #include "sdk/libgte_matrix.h"
+#include "engine/camera/interpolation.h"
 
 struct ObjectNodeHeader;
 
 /* ViewSlot: one of four 0x44-byte records at GameView+0xB4 (gameWork+0xCC/0x110/0x154/0x198).  One record type:
  * slus/w_8004D7A8 / w_8004D7E8 move whole records between slot 0 <-> 1 and 2 <-> 3 through func_8004D75C(dst, src);
  * slus/w_80040BB4 clears all four `callback` words.  `callback` (+0x00): code2 func_8004D0C8 / func_8004D110 store a
- * function there together with the record's data (+0x24 / +0x04); w_8004D294 hands &slot[0].work (position) and
- * &slot[2].work (rotation) to func_8004D1EC as transition targets.  Field widths are slot 0's retail accesses
+ * function there together with the record's data (+0x24 / +0x04); w_8004D294 hands &slot[0].work.interpolation (position) and
+ * &slot[2].work.interpolation (rotation) to func_8004D1EC as transition targets.  Field widths are slot 0's retail accesses
  * (slots 1..3 are reached only at +0x00).  Other fields stay unk_. */
 /* Embedded camera callback work: slots 0/2 run position/rotation, slots 1/3 hold queued records.
  * move_view_record transfers all 0x44 bytes and clears the source callback; no separate allocation. */
-/* Work words of one view callback. The interpolation callback keeps a CameraInterpolationBody in the same words. */
+/* Work words of the view callbacks that follow a target or copy a position. */
 typedef struct ViewSlotWork {
     /* 0x000 */ void *output; /* vector of the callback: the view vector it writes, the target coordinates that follow, or the source copy_view_source_position reads */
     /* 0x004 */ short target_x;
@@ -35,8 +36,14 @@ typedef struct ViewSlotWork {
 } ViewSlotWork;
 
 typedef struct ViewSlot {
-    /* 0x000 */ void * callback; /* active view callback, called with the address of work; null when idle */
-    /* 0x004 */ ViewSlotWork work; /* work words of the callback */
+    /* 0x000 */ void (*callback)(); /* active view callback, called with the address of work; null when idle */
+    /* UNION: the callback of the slot says which record the words hold: advance_camera_interpolation, installed by
+     * initialize_three_component_interpolation, steps interpolation; every other callback works on tracking.
+     * The tracking setters compare the old target and mode whatever the callback was. */
+    /* 0x004 */ union {
+        ViewSlotWork tracking;
+        CameraInterpolationBody interpolation;
+    } work;
 } ViewSlot;
 
 /* GameView: g_game_work+0x018..0x1DB (0x1C4 bytes). It is a real sub-object: the original keeps its address
@@ -87,7 +94,8 @@ typedef struct GameView {
     /* 0x0A4 */ SVECTOR camera_position; /* camera target, in integer world units; vz is the height */
     /* UNION: reset_camera_transition_fields stores both words of g_game_work.view.camera_rotation from the
      * default pair, and set_camera_targets stores the three angle halfwords (parts) of the same view one by
-     * one; project_vector_by_view_angle reads the view angle halfword. */
+     * one; project_vector_by_view_angle reads the view angle halfword. sync_saved_view_vectors copies the
+     * whole vector into the saved view. */
     /* 0x0AC */ union {
         unsigned int words[2];
         struct {
@@ -96,6 +104,7 @@ typedef struct GameView {
             short viewAngle; /* camera azimuth used for eight-way sprite selection; 0x1000 units per turn */
             unsigned char pad_0B2[0x2];
         } parts;
+        SVECTOR vector;
     } camera_rotation;
     /* 0x0B4 */ ViewSlot slot[4]; /* position active/queued pair [0,1] and rotation active/queued pair [2,3]; runner restores queued work when active is idle */
 } GameView;

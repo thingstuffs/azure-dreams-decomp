@@ -86,7 +86,7 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
         SELECT_VIEW_FRAMES(sprite, viper_staged_leap_frames, actor->facing);
         body->height_offset.value = 0;
         body->action_state_flags |= ACTION_NO_GRAVITY;
-        motion->velocity_z.v = -0xC0000;
+        motion->velocity_z.v = WORLD_UNITS(-12);
         body->action_phase++;
         return;
     case VIPER_ATTACK_LEAP:
@@ -153,7 +153,7 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
                 effect_data->color_step = (fade_steps * 0x30303) + base_gray;
                 effect_data->vertical = effect_vectors_a[sprite->frame_index - 3];
                 effect_data->horizontal = effect_vectors_b[sprite->frame_index - 3];
-                effect_data->tpage = GetTPage(0, 1, 0x2C0, 0x100);
+                effect_data->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x2C0, 0x100);
                 effect_data->clut = GetClut(0, 0x1F8);
             }
         }

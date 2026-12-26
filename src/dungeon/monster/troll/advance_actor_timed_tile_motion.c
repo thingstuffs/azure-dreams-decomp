@@ -1,3 +1,4 @@
+#include "shared/item_ids.h"
 #include "dungeon/monster/troll/advance_actor_timed_tile_motion.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
@@ -23,13 +24,13 @@ void advance_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *transfor
             transform->velocity_x.v = transform->velocity_y.v = transform->velocity_z.v = 0;
             actor_kind = actor->carried_item.subtype;
             switch (actor_kind) {
-            case TROLL_SWORD_THIRD:
+            case ITEM_TROLL_SWORD:
                 begin_actor_display_action(body, transform, sprite, troll_frame_set_5);
                 break;
-            case TROLL_SWORD_FIRST:
+            case ITEM_HAMMER:
                 begin_actor_display_action(body, transform, sprite, troll_frame_set_6);
                 break;
-            case TROLL_SWORD_SECOND:
+            case ITEM_BOW_GUN:
                 begin_actor_display_action(body, transform, sprite, troll_frame_set_7);
                 break;
             }
@@ -62,13 +63,13 @@ void advance_actor_timed_tile_motion(ActorRecord *body, ObjectPosition *transfor
             transform->velocity_x.v = transform->velocity_y.v = transform->velocity_z.v = 0;
             actor_kind = actor->carried_item.subtype;
             switch (actor_kind) {
-            case TROLL_SWORD_THIRD:
+            case ITEM_TROLL_SWORD:
                 begin_actor_display_action(body, transform, sprite, troll_frame_set_5);
                 break;
-            case TROLL_SWORD_FIRST:
+            case ITEM_HAMMER:
                 begin_actor_display_action(body, transform, sprite, troll_frame_set_6);
                 break;
-            case TROLL_SWORD_SECOND:
+            case ITEM_BOW_GUN:
                 begin_actor_display_action(body, transform, sprite, troll_frame_set_7);
                 break;
             }

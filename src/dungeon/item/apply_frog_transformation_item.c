@@ -1,4 +1,5 @@
 #include "shared/actor_status_ids.h"
+#include "shared/audio_commands.h"
 #include "shared/entity.h"
 #include "shared/dungeon_item_entries.h"
 #include "dungeon/actor/status.h"
@@ -39,7 +40,7 @@ s32 apply_frog_transformation_item(ActorRecord *entity, DungeonItemEntry *action
 
         if ((u32)entity < KSEG1_BASE) {
             display_item_status_message(entity, action_id, mode);
-            if (feed_actor_restore_mp(entity, (entity_action_selectors[entity->species] >> 6) & 3, 0) == 0) {
+            if (feed_actor_restore_mp(entity, (entity_action_selectors[entity->species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
                 place_actor_item(entity, action_id);
                 return 1;
             }
@@ -87,7 +88,7 @@ s32 apply_frog_transformation_item(ActorRecord *entity, DungeonItemEntry *action
             }
             clear_byte_and_advance(text);
             display_text_with_fullwidth_adjustment(message);
-            create_colored_effect_with_event(NODE_HEADER(entity), 0x20A0A0, 0x613);
+            create_colored_effect_with_event(NODE_HEADER(entity), 0x20A0A0, AUDIO_FROG);
         } else {
             blocked = 1;
         }

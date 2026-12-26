@@ -12,7 +12,7 @@ void update_fading_drift_effect(DimmedCopyBody *body, ObjectPosition *position, 
     body->owner->active_child_count += 1;
     body->elapsed_ticks += 1;
     visual->angle_z += 0x480;
-    position->z.v += -0xA0000;
+    position->z.v += WORLD_UNITS(-10);
     advance_sprite_animation_and_textures(visual);
 
     if (body->elapsed_ticks < 0x11) {

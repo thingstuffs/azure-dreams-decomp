@@ -1,3 +1,4 @@
+#include "shared/town_person_ids.h"
 #include "slus/data.h"
 #include "slus/event_string_fallback_data.h"
 #include "common.h"
@@ -9,19 +10,19 @@
 
 
 /* Selects a data pointer by ID, using default data for unhandled IDs. */
-void *select_scene_text_by_id(struct TownObjectSet *unused_set, s32 entry_index, s32 data_id)
+void *select_scene_text_by_id(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id)
 {
-    switch (data_id) {
-    case 19:
+    switch (person_id) {
+    case TOWN_PERSON_BARTEN:
         return scene_choice_text;
-    case 18:
+    case TOWN_PERSON_OKAMI:
         return bar_choice_eighteen_message;
-    case 12:
+    case TOWN_PERSON_VIVIAN:
         return event_string_fallback;
-    case 52:
-    case 53:
-    case 54:
-        return award_next_unearned_milestone(data_id);
+    case TOWN_PERSON_HUNTER_52:
+    case TOWN_PERSON_HUNTER_53:
+    case TOWN_PERSON_HUNTER_54:
+        return award_next_unearned_milestone(person_id);
     default:
         return scene_string_fallback;
     }

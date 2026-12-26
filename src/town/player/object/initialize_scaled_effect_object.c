@@ -15,6 +15,6 @@ void initialize_scaled_effect_object(TownObjectRecord *object, ObjectPosition *p
     initialize_sprite_defaults(object, sprite, 0x48);
     init_scene_node_mode_3(&object->collider.head, position, &scaled_effect_object_bounds);
     sprite->offset_x = 0xC00;
-    sprite->scale_y = 0xC00;
-    sprite->scale_x = 0xC00;
+    sprite->scale_y = ONE * 3 / 4;
+    sprite->scale_x = ONE * 3 / 4;
 }

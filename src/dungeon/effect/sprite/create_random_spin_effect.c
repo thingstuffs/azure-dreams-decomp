@@ -47,7 +47,7 @@ ObjectNodeHeader *create_random_spin_effect(FacingTravelSpell *spell, ObjectPosi
         random_value = rand();
 
         part->angle_z = random_value % 0x1000;
-        part->scale_x = part->scale_y = 0x400;
+        part->scale_x = part->scale_y = ONE / 4;
         register_node(object, project_sprite_chain);
 
         *object->position = *origin;

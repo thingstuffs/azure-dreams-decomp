@@ -53,7 +53,7 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
     matrix->t[2] = depth * 4;
     scratch->sort_depth = sort_depth;
 
-    if (scratch->sort_depth < 0x1E0U) {
+    if (scratch->sort_depth < GPU_ORDER_DEPTH_LIMIT) {
         PushMatrix();
         scratch->screen_origin.x -= 0xA0;
         scratch->screen_origin.y -= 0x78;
@@ -197,8 +197,8 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *effect, ObjectP
                 /* BYTES: The sprite color and command are written together. Separate members generate four byte stores. */
                 *(u32 *)&packet->r0 = sprite->color.word;
                 SetPolyFT4(packet);
-                if (scratch->sprite_flags & 8) {
-                    packet->code |= 2;
+                if (scratch->sprite_flags & SPRITE_SET_SEMI_TRANS) {
+                    packet->code |= GPU_CODE_SEMI_TRANS;
                 }
 
                 AddPrim(scratch->ordering_table + scratch->sort_depth,

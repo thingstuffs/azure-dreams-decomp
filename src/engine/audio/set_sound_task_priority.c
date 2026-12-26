@@ -8,9 +8,9 @@
 void set_sound_task_priority(s32 pad_event, SoundTask *task) {
     s32 priority;
 
-    if (task->fade_mode != 2) {
+    if (task->fade_mode != SOUND_FADE_DOWN) {
         task->fade_target = task->fade_level;
-        task->fade_mode = 2;
+        task->fade_mode = SOUND_FADE_DOWN;
     }
 
     switch (pad_event & 0xFF) {

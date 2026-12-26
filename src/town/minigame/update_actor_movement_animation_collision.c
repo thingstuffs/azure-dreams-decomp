@@ -23,10 +23,10 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
     motion->y.v += motion->velocity_y.v;
     motion->z.v += motion->velocity_z.v;
     actor->ticks--;
-    owner->flags |= 1;
+    owner->flags |= MOLE_GAME_MOLE_ALIVE;
 
     switch (actor->phase) {
-    case 0:
+    case MOLE_BEGIN:
     {
         s32 duration;
         duration_roll = rand() & 0xF;
@@ -63,11 +63,11 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
             anim->depth_bias = -0x40;
             select_record_entry_and_value(anim, mogura_vertical_frames, 0);
         }
-        actor->phase = 1;
+        actor->phase = MOLE_TUNNEL_1;
         break;
     }
 
-    case 1:
+    case MOLE_TUNNEL_1:
     {
         s32 initial_duration;
         if (actor->ticks <= 0) {
@@ -79,12 +79,12 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
                 motion->velocity_x.v = -motion->velocity_x.v;
             }
             select_record_entry_and_value(anim, mogura_horizontal_frames, 0);
-            actor->phase = 2;
+            actor->phase = MOLE_TUNNEL_2;
         }
         break;
     }
 
-    case 2:
+    case MOLE_TUNNEL_2:
     {
         if (actor->ticks <= 0) {
             s32 initial_duration;
@@ -106,15 +106,15 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
                 motion->velocity_x.v = 0;
                 motion->velocity_y.v = duration_roll;
             }
-            actor->phase = 3;
+            actor->phase = MOLE_TUNNEL_3;
         }
         break;
     }
 
-    case 3:
+    case MOLE_TUNNEL_3:
         if (actor->ticks <= 0) {
             motion->velocity_x.v = motion->velocity_y.v = 0;
-            motion->y.v += -0x40000;
+            motion->y.v += WORLD_UNITS(-4);
             anim->frame_entry = minigame_sprite_entries;
             anim->source = minigame_sprite_entries[0].source;
             anim->frame_index = 0;
@@ -123,7 +123,7 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
                 actor->ticks = 16;
                 actor->ticks = actor->duration;
                 motion->velocity_z.v = (-0x700000 - motion->z.v) / actor->ticks;
-                actor->phase = 4;
+                actor->phase = MOLE_RISE;
             } else {
                 s32 height_offset;
                 s32 height_delta;
@@ -131,16 +131,16 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
                 height_offset = (rand() & 0xFF) << 12;
                 height_delta = motion->z.v + 0x580000;
                 motion->velocity_z.v = (height_offset - height_delta) / actor->ticks;
-                actor->phase = 5;
+                actor->phase = MOLE_PEEP;
             }
         }
         break;
 
-    case 4:
-        if (motion->z.v <= -0x580000 && !(actor->flags & 2)) {
+    case MOLE_RISE:
+        if (motion->z.v <= WORLD_UNITS(-88) && !(actor->flags & MOLE_CAN_BE_HIT)) {
             anim->depth_bias = 0;
             actor->interaction_script = "\x01";
-            actor->flags |= 2;
+            actor->flags |= MOLE_CAN_BE_HIT;
             init_scene_node_mode_1(&actor->scene, motion, minigame_actor_bounds);
             owner->rate++;
         }
@@ -152,28 +152,28 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
         }
         if (actor->ticks <= 0) {
             motion->velocity_z.v = 0;
-            actor->phase = 7;
+            actor->phase = MOLE_UP;
             actor->ticks = actor->duration * 2 + 20;
         }
         break;
 
-    case 5:
+    case MOLE_PEEP:
         if (actor->ticks <= 0) {
             actor->ticks = 6;
             motion->velocity_z.v = (-0x280000 - motion->z.v) / actor->ticks;
-            actor->phase = 6;
+            actor->phase = MOLE_PEEP_BACK;
         }
         break;
 
-    case 6:
+    case MOLE_PEEP_BACK:
         if (actor->ticks <= 0) {
             actor->ticks = 8;
             motion->velocity_z.v = (-0x700000 - motion->z.v) / actor->ticks;
-            actor->phase = 4;
+            actor->phase = MOLE_RISE;
         }
         break;
 
-    case 7:
+    case MOLE_UP:
         if (actor->ticks <= 0) {
             u16 actor_type;
 
@@ -183,8 +183,8 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
                 anim->depth_bias = 0x40;
                 select_record_entry_and_value(anim, mogura_vertical_frames, 0);
             }
-            actor->flags &= ~2;
-            owner->flags &= ~4;
+            actor->flags &= ~MOLE_CAN_BE_HIT;
+            owner->flags &= ~MOLE_GAME_NONE_MISSED;
             actor->ticks = 8;
             actor_type = actor->hole;
             duration_roll = -0x80000;
@@ -201,11 +201,11 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
                 motion->velocity_x.v = 0;
                 motion->velocity_y.v = duration_roll;
             }
-            actor->phase = 8;
+            actor->phase = MOLE_LEAVE;
         }
         break;
 
-    case 8:
+    case MOLE_LEAVE:
         if (actor->ticks <= 0) {
             unlink_scene_list_node(actor);
             if (actor->spawn_entry != 0) {
@@ -216,7 +216,7 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
         }
         break;
 
-    case 9:
+    case MOLE_HIT:
         if (actor->ticks == 1) {
             SD_Call(0x511);
         }
@@ -225,21 +225,21 @@ void update_actor_movement_animation_collision(MoleActorBody *actor, ObjectPosit
             anim->scale_y = scale_y[actor->ticks];
         }
         if (actor->ticks <= 0) {
-            actor->phase = 8;
+            actor->phase = MOLE_LEAVE;
         }
         break;
 
     }
     advance_sprite_animation_and_textures(anim);
-    if ((actor->flags & 2) && test_three_axis_box_overlap(minigame_actor_bounds, motion)) {
+    if ((actor->flags & MOLE_CAN_BE_HIT) && test_three_axis_box_overlap(minigame_actor_bounds, motion)) {
         motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         actor->controller->score++;
-        actor->flags &= ~2;
+        actor->flags &= ~MOLE_CAN_BE_HIT;
         anim->frame_entry = minigame_sprite_entries;
         anim->source = minigame_sprite_entries[0].source;
         anim->frame_index = 0;
         anim->frame_ticks = 0;
         actor->ticks = 14;
-        actor->phase = 9;
+        actor->phase = MOLE_HIT;
     }
 }

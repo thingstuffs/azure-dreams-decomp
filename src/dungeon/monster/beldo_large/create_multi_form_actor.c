@@ -13,24 +13,19 @@
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/actor/state_ids.h"
+#include "shared/monster_ids.h"
 
 /* Creates Beldo's multi-form actor when the center-tile check allows it, then initializes its hidden
  * sprite and state. */
-ActorRecord *create_multi_form_actor(s16 init_flags, s32 value24, s32 value25, s32 value0A) {
+ActorRecord *create_multi_form_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     ActorRecord *result;
     s32 mode;
     ObjectNodeHeader *obj;
     ActorRecord *child;
     ObjectPosition *first;
     SpriteFrameState *second;
-    s16 tile_x;
-    s16 tile_y;
-    s16 saved_value0A;
 
     result = NULL;
-    saved_value0A = value0A;
-    tile_x = value24;
-    tile_y = value25;
     if (clear_center_tile_flags_when_enabled() == 0) {
         obj = allocate_list_node(NODE_WITH_ANIMATION, &scene_object_list_anchor.next);
         if (obj != NULL) {
@@ -38,12 +33,12 @@ ActorRecord *create_multi_form_actor(s16 init_flags, s32 value24, s32 value25, s
             beldo_actor_nodes = obj;
             obj->update_callback = &update_actor_callbacks_and_motion;
             child = NODE_BODY(obj);
-            child->species = 0x38;
+            child->species = MONSTER_BELDO_LARGE;
             register_node(obj, project_sprite_chain);
             first = obj->position;
-            first->z.w.i = saved_value0A;
+            first->z.w.i = spawn_height;
             second = obj->sprite;
-            mode = init_flags & 3;
+            mode = spawn_flags & 3;
             second->tile_x = tile_x;
             second->frameTable = beldo_initial_direction_frames;
             second->tile_y = tile_y;
@@ -56,7 +51,7 @@ ActorRecord *create_multi_form_actor(s16 init_flags, s32 value24, s32 value25, s
             }
             child->tail.scratch.beldo_large.pose = BELDO_FORM_FIRST;
             second->flags |= SPRITE_DOUBLE_OFFSETS;
-            initialize_actor_sprite_and_animation(obj, first, second, init_flags);
+            initialize_actor_sprite_and_animation(obj, first, second, spawn_flags);
             child->action_id = ACTOR_STATE_NONE;
             child->route_room = -1;
             child->action_callback.handler = update_multi_form_actor_control;

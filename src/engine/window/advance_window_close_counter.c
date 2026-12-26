@@ -8,11 +8,11 @@
 void advance_window_close_counter(WindowObjectBody *window) {
     WindowModel *counter_state;
 
-    counter_state = window->render.model;
+    counter_state = window->head.draw.render.model;
     counter_state->rotation_x += 0x40;
-    if (window->render.model->rotation_x > ANGLE_QUARTER_TURN) {
-        window->child_state[0] = 0xFF;
-        window->child_state[1] = 0xFF;
+    if (window->head.draw.render.model->rotation_x > ANGLE_QUARTER_TURN) {
+        window->head.child_state[0] = WINDOW_PART_REMOVE;
+        window->head.child_state[1] = WINDOW_PART_REMOVE;
         window->handler = &cleanup_window_object;
     }
 }

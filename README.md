@@ -17,7 +17,7 @@ own code is C. The rest is Sony's library and a few bytes of hand-written assemb
 and casts.
 
 <!-- generated:status -->
-As of landing 290, from [STATUS.md](STATUS.md):
+As of landing 291, from [STATUS.md](STATUS.md):
 
 | Measurement | Result |
 | --- | --- |
@@ -34,7 +34,7 @@ they are counted apart: every byte of the five game files has a class or is list
 
 | Where the bytes belong | Bytes |
 | --- | --- |
-| Disc census, 50,952,192 bytes | **7,970,063** with C, **42,697,650** in checked classes, including **94,567** in bounded reads with opaque contents, **97,624** in declared classes, **186,855** unclassed |
+| Disc census, 50,952,192 bytes | **7,970,084** with C, **42,697,629** in checked classes, including **94,571** in bounded reads with opaque contents, **97,624** in declared classes, **186,855** unclassed |
 
 [What the check proves](docs/BUILD.md#what-the-check-proves), [the quality levels](docs/PLAN.md) and the
 [disc census](docs/evidence/physical_coverage.md) explain these figures.
@@ -93,7 +93,7 @@ generation, monsters and the town, with links to each function. There are pages 
 Look up the file of an old address name without a disc:
 
 ```sh
-python3 tools/source_layout.py path town/func_8008D54C
+python3 tools/source_layout.py path town/func_800A201C
 ```
 
 [Known game bugs](docs/BUGS.md) maps player reports to code and retains credit
@@ -102,7 +102,7 @@ to the adrando randomizer guide and the Azure Dreams community.
 ## Remaining work
 
 <!-- generated:remaining-work -->
-As of landing 290, from [its account](docs/landings/accuracy_290.md):
+As of landing 291, from [its account](docs/landings/accuracy_291.md):
 
 | What is open | Count |
 | --- | ---: |

@@ -3,11 +3,11 @@
 #include "shared/town_root.h"
 #include "town/scene.h"
 
-/* Check whether the group of the object set equals the town state value. */
-s32 match_input_low_bits_to_state(TownObjectSet *set)
+/* Whether the object set stands in the building that choose_event_building stored; six bits of its flags are the building. */
+s32 is_object_set_in_chosen_building(SceneObjectSet *set)
 {
     GameState *state = town_scene_root->town_state;
-    s32 group = (set->flags >> 24) & 0x3F;
+    s32 building_number = (set->flags >> 24) & 0x3F;
 
-    return state->town_progress[0].progress.value == group;
+    return state->town_progress[0].progress.value == building_number;
 }

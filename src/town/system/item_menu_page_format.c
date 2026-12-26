@@ -30,7 +30,7 @@ void release_item_menu_list_object(ObjectNodeHeader *object) {
 
     if (object != 0) {
         display = NODE_BODY(object);
-        remove_item_menu_entry_objects(display->parts, display->entry_count);
+        remove_item_menu_entry_objects(display->parts, display->motion.entry_count);
         release_null_terminated_entries(display->allocations);
         NODE_MARK_REMOVE(display);
     }

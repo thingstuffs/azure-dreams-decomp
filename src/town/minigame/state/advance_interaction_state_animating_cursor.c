@@ -50,7 +50,7 @@ void advance_interaction_state_animating_cursor(FixedInteractionEffectBody *self
 
     case 1:
         if (view_reference_entity.y.v < position->y.v + 0x800000) {
-            view_reference_entity.y.v += 0x40000;
+            view_reference_entity.y.v += WORLD_UNITS(4);
         }
         {
             s32 cursor = (u16)cursor_data->rotation[2];

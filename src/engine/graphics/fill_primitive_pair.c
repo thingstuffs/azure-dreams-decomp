@@ -12,7 +12,7 @@ s32 primitive_pair_primary_color = 0x00586868;
 void *fill_primitive_pair(ColorCommand *line, const RECT *rect)
 {
     line->color = primitive_pair_primary_color;
-    line->code = 0x48;
+    line->code = GPU_LINE_F3;
     line->x = rect->x;
     line->y = rect->y;
     line->width = rect->w;
@@ -20,12 +20,12 @@ void *fill_primitive_pair(ColorCommand *line, const RECT *rect)
 
     line++;
     line->color = primitive_pair_secondary_color;
-    line->code = 0x48;
+    line->code = GPU_LINE_F3;
     line->x = rect->x;
     line->y = rect->y;
     line->width = rect->w;
     line->height = rect->h;
-    line->flags = 3;
+    line->flags = DISPLAY_MIRROR_X | DISPLAY_MIRROR_Y;
 
     return line + 1;
 }

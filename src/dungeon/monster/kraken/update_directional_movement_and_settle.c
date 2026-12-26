@@ -79,7 +79,7 @@ void update_directional_movement_and_settle(ActorRecord *body, ObjectPosition *m
             actor->flags1C |= ACTOR_HOVERING;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             spend_actor_mp(actor, MP_POINTS(1));
-            body->action_callback.address = update_actor_animation_and_dispatch;
+            body->action_callback.handler = update_actor_animation_and_dispatch;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(actor);
             if (actor->pending_turn_updates == 0) {

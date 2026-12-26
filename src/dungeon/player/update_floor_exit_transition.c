@@ -72,7 +72,7 @@ void update_floor_exit_transition(PlayerRecord *player, ObjectPosition *unused_p
                 break;
             }
             dungeon_button_latch = 1;
-            request_scene_dispatch_state(3U);
+            request_scene_dispatch_state(SCENE_TITLE);
             break;
         }
         snapshot_inventory_and_familiars(player);
@@ -84,11 +84,11 @@ void update_floor_exit_transition(PlayerRecord *player, ObjectPosition *unused_p
         GAME_STATE->log.head.repeat = 0;
         GAME_STATE->log.head.cursor = 0;
         check_action_boundary_and_set_flag();
-        if (GAME_STATE->dungeon_mode_state != 0) {
-            if (GAME_STATE->dungeon_mode_state == 1) {
+        if (GAME_STATE->dungeon_mode_state != DUNGEON_MODE_STORY) {
+            if (GAME_STATE->dungeon_mode_state == DUNGEON_MODE_FIRST_VISIT) {
                 GAME_STATE->dungeon_floor++;
                 reset_tagged_entry_states();
-                GAME_STATE->dungeon_mode_state = 0;
+                GAME_STATE->dungeon_mode_state = DUNGEON_MODE_STORY;
             } else {
                 GAME_STATE->dungeon_floor++;
             }
@@ -135,18 +135,18 @@ void update_floor_exit_transition(PlayerRecord *player, ObjectPosition *unused_p
                 break;
             }
             dungeon_button_latch = 1;
-            request_scene_dispatch_state(3U);
+            request_scene_dispatch_state(SCENE_TITLE);
             break;
         }
         snapshot_inventory_and_familiars(player);
         snapshot_inventory_familiar_records();
 
-        command = 6;
+        command = SCENE_TOWN_ENTRY;
         zero_arg_1 = 0;
         zero_arg_2 = zero_arg_1;
         zero_arg_3 = zero_arg_1;
-        (&runtime_dispatch_state)->flags16 = 0x8000;
-        request_scene_state_with_parameters(command, zero_arg_1, zero_arg_2, zero_arg_3, 0x8000);
+        (&runtime_dispatch_state)->flags16 = TOWN_ENTRY_FROM_DUNGEON;
+        request_scene_state_with_parameters(command, zero_arg_1, zero_arg_2, zero_arg_3, TOWN_ENTRY_FROM_DUNGEON);
         player->actor.action_phase++;
     /* fallthrough */
     case FLOOR_EXIT_DONE:

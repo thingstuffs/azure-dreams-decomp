@@ -34,7 +34,7 @@ struct RenderData;
 /* Node +0x10 member: body, separate motion tail, separate render record. */
 typedef void (*follower_position_update_fn)(FollowerRecord *, ObjectPosition *, struct RenderData *);
 
-void run_warp_effect_sequence(struct EventState *event);
+void update_gaia_shoot_spell(struct EventState *event);
 struct WarpPhaseEffectBody;
 void advance_effect_phases(struct WarpPhaseEffectBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 void *create_warp_phase_effect(ObjectPosition *source_pos, ActorRecord *caster);

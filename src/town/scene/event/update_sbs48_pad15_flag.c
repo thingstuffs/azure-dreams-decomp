@@ -10,7 +10,7 @@
 
 /* Ask the scene object for its mode and raise the matching 0xBE9 event, then arm the next handler. */
 void update_sbs48_pad15_flag(void) {
-    if (town_scene_root->services->callback_334(0) != 5) {
+    if (town_scene_root->services->event_fountain_chk(0) != 5) {
         set_script_flag_bit(F_sbs48_pad15);
     } else {
         clear_script_flag_bit(F_sbs48_pad15);

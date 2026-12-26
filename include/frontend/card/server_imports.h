@@ -22,12 +22,11 @@ struct CardDevDialogDisplay;
 struct ColorCommand;
 struct CardDevMenu10;
 struct CardDevMenuEntry;
-struct CardDisplayNode;
+struct MenuDisplayNode;
 union CardDisplayBlock;
 union StorageVector;
 struct CardBackgroundBody;
 struct EllipseFanCommand;
-struct MainPacket12;
 struct ObjectNodeHeader;
 
 typedef struct CardSlotScreenEffect CardSlotScreenEffect;
@@ -55,7 +54,7 @@ struct CardDevDialogDisplay;
 /* server addresses 0x80402CD4 and 0x80402BB8, called by the dialog object's initializer */
 void card_dev_initialize_command_panel(struct CardDevCommandPanel *panel, struct ObjectNodeHeader *owner);
 void func_80404708(void *templates, void *primary, void *secondary);
-void func_80402974(struct CardDisplayNode *templates, union CardDisplayBlock *primary, union StorageVector *secondary);   /* card_dev_init_view_defaults */
+void func_80402974(struct MenuDisplayNode *templates, union CardDisplayBlock *primary, union StorageVector *secondary);   /* card_dev_init_view_defaults */
 void func_80403DA0(struct CardDevMenuEntry *entry, union CardDisplayBlock *placement, s32 *settings, s32 slot_index);   /* card_dev_init_row_view */
 void func_80404254(struct CardDevMenu10 *record, s32 entry_count);
 void card_dev_set_slot_index_and_owner(struct CardDevMenu10 *record, struct ObjectNodeHeader *owner, s32 slot_index);   /* the server copy of card_boot_set_slot_index_and_owner */
@@ -71,7 +70,7 @@ void func_80040560(void *, void *);
 /* Links the entries in the order of the index table and returns the head display node; every caller stores it
  * in a display node's next link. */
 extern u8 card_info_panel_draw_order[21];
-struct CardDisplayNode *build_reverse_indexed_chain_80047358(void *entries, void *template_data, s32 entry_count);
+struct MenuDisplayNode *build_reverse_indexed_chain_80047358(void *entries, void *template_data, s32 entry_count);
 s32 func_80047938(void *, s32, s32);
 s32 find_active_list_node_80047FD8(void *);
 s32 func_800484A4(s32, s32 *);
@@ -79,7 +78,7 @@ s16 draw_tinted_node_sprites_scratch_8004DBDC(void);
 struct CardDevMenu4;
 struct CardDevLoadNode;
 /* Its result is stored in the SME frame entry's next link, like the build_reverse_indexed_chain_80047358 linkers' results. */
-struct CardDisplayNode *card_dev_bind_info_template(struct CardDevMenuEntry **entries);
+struct MenuDisplayNode *card_dev_bind_info_template(struct CardDevMenuEntry **entries);
 struct CardDevSlotMenu;
 void func_80407688(struct CardDevSlotMenu *panel, struct ObjectNodeHeader *owner);
 struct FrameState;

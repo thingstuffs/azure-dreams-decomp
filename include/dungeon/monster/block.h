@@ -237,7 +237,7 @@ extern void *memcpy(void *, const void *, u32);
 
 
 
-s32 Control_CD(s32 event_code, void *event_data, void *payload);
+#include "modules/control_cd.h"
 
 
 
@@ -301,7 +301,7 @@ struct ObjectNodeHeader;
  * is the existing certified fa7000 contract, not a per-function flag. */
 
 void initialize_block_sprite_copy(ObjectNodeHeader *object, ActorRecord *owner, ObjectPosition *source_coords);
-struct ActorRecord *spawn_block_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_block_slot_g(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 void update_block_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite);
 void dispatch_actor_turn_and_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_actor_stored_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);

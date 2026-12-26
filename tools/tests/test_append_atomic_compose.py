@@ -19,7 +19,7 @@ class Compose(unittest.TestCase):
 
     def test_appends_and_replaces_interleaved_stay_parseable(self):
         with tempfile.TemporaryDirectory() as d:
-            p = Path(d) / "j.jsonl"; p.write_text("")
+            p = Path(d) / "j.jsonl"; first = '{"a":"first"}\n'; p.write_text(first)
             stop = []
             def appender(tag):
                 for i in range(150): common.append_jsonl(p, {"a": tag, "i": i})
@@ -28,8 +28,8 @@ class Compose(unittest.TestCase):
             ts = [threading.Thread(target=appender, args=(k,)) for k in range(3)]; r = threading.Thread(target=replacer)
             r.start(); [t.start() for t in ts]; [t.join() for t in ts]; stop.append(1); r.join()
             rows = [json.loads(l) for l in p.read_text().splitlines()]   # no torn line
-            self.assertLessEqual(len(rows), 450)   # a read-modify-write replace may drop rows appended meanwhile (inherent)
-            self.assertGreater(len(rows), 0)
+            self.assertLessEqual(len(rows), 451)   # a read-modify-write replace may drop rows appended meanwhile (inherent)
+            self.assertEqual(rows[0], json.loads(first))   # stands in every version, however late a replace comes
             self.assertEqual(list(Path(d).glob(".*.tmp")), [])
 
 

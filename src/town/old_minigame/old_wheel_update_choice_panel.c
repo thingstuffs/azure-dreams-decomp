@@ -14,8 +14,8 @@ void old_wheel_update_choice_panel(BettingPanel *control_data, ObjectPosition *p
     game = control_data->game;
     hit = 0;
 
-    if (game->state == 0) {
-        control_data->state = 0;
+    if (game->state == WHEEL_RESET) {
+        control_data->state = WHEEL_FIELD_COME;
     }
 
     if (scene_value_total >= 1000U) {
@@ -27,7 +27,7 @@ void old_wheel_update_choice_panel(BettingPanel *control_data, ObjectPosition *p
     }
 
     switch (control_data->state) {
-    case 0:
+    case WHEEL_FIELD_COME:
     {
         s32 value;
         value = position->z.v - 0x80000;
@@ -35,41 +35,41 @@ void old_wheel_update_choice_panel(BettingPanel *control_data, ObjectPosition *p
         if (value <= 0) {
             position->z.v = 0;
             output_data->color.word = COLOR_NEUTRAL;
-            control_data->state = 1;
+            control_data->state = WHEEL_FIELD_OPEN;
         }
         return;
     }
 
-    case 1:
+    case WHEEL_FIELD_OPEN:
     {
-        if (hit != 0 && control_data->game->selection == 3) {
-            game->flags |= 1;
+        if (hit != 0 && control_data->game->selection == WHEEL_NO_FIELD) {
+            game->flags |= WHEEL_CHOICE_MADE;
             output_data->mesh_index = item_panel_state_sprite_sources[control_data->index + 6];
             game->selection = control_data->index;
         }
-        if (game->selection != 3) {
+        if (game->selection != WHEEL_NO_FIELD) {
             if (control_data->game->selection ==
                 control_data->index) {
-                control_data->state = 3;
+                control_data->state = WHEEL_FIELD_CHOSEN;
                 return;
             }
-            control_data->state = 2;
+            control_data->state = WHEEL_FIELD_GO;
         }
         return;
     }
 
-    case 2:
+    case WHEEL_FIELD_GO:
     {
-        position->z.v += 0x80000;
+        position->z.v += WORLD_UNITS(8);
         if (position->z.v > 0x3FFFFF) {
-            position->z.v = 0x400000;
+            position->z.v = WORLD_UNITS(64);
         }
         return;
     }
 
-    case 3:
-        if (game->flags & 1) {
-            game->flags |= 1;
+    case WHEEL_FIELD_CHOSEN:
+        if (game->flags & WHEEL_CHOICE_MADE) {
+            game->flags |= WHEEL_CHOICE_MADE;
             output_data->mesh_index = item_panel_state_sprite_sources[control_data->index + 6];
         }
         return;

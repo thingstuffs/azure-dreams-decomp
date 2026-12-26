@@ -4,7 +4,7 @@
 #include "town/data.h"
 #include "slus/data.h"
 
-extern void install_object_handler_and_clear_slot_flag(void *, void *, void *, void *);
+#include "town/person/state.h"
 
 /* Deactivate the town slot, apply its variant to the object and its spawn entry, and update the object. */
 void deactivate_town_slot_and_apply_variant(TownObjectRecord *town_object, ObjectPosition *position, SpriteFrameState *sprite)
@@ -25,5 +25,5 @@ void deactivate_town_slot_and_apply_variant(TownObjectRecord *town_object, Objec
         spawn_entry->facing_index = slot;
     }
     town_object->origin_heading = town_facing_angles[slot];
-    install_object_handler_and_clear_slot_flag(town_object, position, sprite, spawn_entry);
+    install_object_handler_and_clear_slot_flag(town_object, position, sprite);
 }

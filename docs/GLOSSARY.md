@@ -17,7 +17,7 @@ Words that the pages, tables and comments of this project use in a fixed sense.
 
 | Word | Meaning |
 | --- | --- |
-| Row | A registered function or piece of data with a fixed ID, such as `town/func_8008D54C`. The ID never changes, even when the function gets a name or moves to another file. |
+| Row | A registered function or piece of data with a fixed ID, such as `town/func_800A201C`. The ID never changes, even when the function gets a name or moves to another file. |
 | Translation unit, TU | One C file as the compiler sees it, with all its headers. It can hold many rows. |
 | Home | The one C file that holds the source of a routine. |
 | Placement | The same compiled routine linked at a second address or into a second image. It has a row but no file. |

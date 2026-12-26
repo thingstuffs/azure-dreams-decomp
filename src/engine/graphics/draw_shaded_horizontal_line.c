@@ -28,8 +28,8 @@ void draw_shaded_horizontal_line(s16 x, s16 y, s16 width, s16 shade_step)
 
     center_line = draw_work->draw_buffer->packetCursor;
     draw_work->draw_buffer->packetCursor = center_line + 1;
-    center_line->tag.bytes.len = 3;
-    center_line->code = 0x40;
+    center_line->tag.bytes.len = GPU_LINE_F2_LENGTH;
+    center_line->code = GPU_LINE_F2;
     center_line->r0 = red_green;
     center_line->g0 = red_green;
     center_line->b0 = blue;
@@ -53,8 +53,8 @@ void draw_shaded_horizontal_line(s16 x, s16 y, s16 width, s16 shade_step)
 
     upper_line = draw_work->draw_buffer->packetCursor;
     draw_work->draw_buffer->packetCursor = upper_line + 1;
-    upper_line->tag.bytes.len = 3;
-    upper_line->code = 0x42;
+    upper_line->tag.bytes.len = GPU_LINE_F2_LENGTH;
+    upper_line->code = GPU_LINE_F2 | GPU_CODE_SEMI_TRANS;
     upper_line->r0 = red_green;
     upper_line->g0 = red_green;
     upper_line->b0 = blue;
@@ -73,8 +73,8 @@ void draw_shaded_horizontal_line(s16 x, s16 y, s16 width, s16 shade_step)
 
     lower_line = draw_work->draw_buffer->packetCursor;
     draw_work->draw_buffer->packetCursor = lower_line + 1;
-    lower_line->tag.bytes.len = 3;
-    lower_line->code = 0x42;
+    lower_line->tag.bytes.len = GPU_LINE_F2_LENGTH;
+    lower_line->code = GPU_LINE_F2 | GPU_CODE_SEMI_TRANS;
     lower_line->r0 = red_green;
     lower_line->g0 = red_green;
     lower_line->b0 = blue;

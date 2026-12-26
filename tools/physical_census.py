@@ -3239,7 +3239,7 @@ def town_carry_fields(data, *, structural=None):
 def town_storage_sequence(left, right):
     """Two headerless roster images continue a single enumeration of item keys.
 
-    src/town/shop/item/find_item_by_key_pair.c:14-19 compares subtype and kind.
+    src/town/shop/item/find_stored_item.c compares subtype and kind.
     The four-byte slots here have zero amount and flags and a cleared suffix.
     """
     subtype = kind = 0
@@ -3672,7 +3672,7 @@ def cache_object_payloads(retail, first_lba, image, table, buffer, room, buildin
         if not cache_spawn_choice(image, choices, limits[bisect.bisect_right(limits, choices)]):
             continue
         # find_masked_record_and_initialize.c:19-25 replaces the first word.
-        # resource_install_g00520.c:49-56,74-82 uses the installed byte count.
+        # resource.c:105-148 uses the installed byte count.
         zero, lba = struct.unpack_from('<II', image, header - base)
         size = end - buffer + 8
         start = (lba - first_lba) * scene_read_spans.SECTOR_BYTES
@@ -8925,7 +8925,7 @@ RECORD_CHECKS = {
         'also agree on a short cache record. Check its sector count against the '
         'installed length and count just that length, following the same masked-key '
         'installer as for the other object sets (`src/town/menu/window.c:435-440` and '
-        '`src/town/scene/resource/resource_install_g00520.c:135-151`).'),
+        '`src/dungeon/system/resource.c:205-219`).'),
     OBJECT_CACHE: (
         'Starting from the checked Town Square and door modules, the census follows each '
         'supported initializer to the object-set table and cache buffer '
@@ -8938,7 +8938,7 @@ RECORD_CHECKS = {
         'count from the end pointer and buffer origin. The sector address comes from the '
         'second descriptor word. The first payload word must match the descriptor ordinal '
         'starting at eight. The check follows the cache allocation '
-        '(`src/town/scene/resource/resource_install_g00520.c:49-81`) up to the installed '
+        '(`src/dungeon/system/resource.c:105-148`) up to the installed '
         'byte count, excluding extra bytes transferred by `src/engine/cd/start_cd_read.c:19-25`. '
         'Reject choices blocked by flag 1 (`src/town/player/state/get_script_flag_mask.c:14-29`). '
         'Which other choice is active depends on game state.'),

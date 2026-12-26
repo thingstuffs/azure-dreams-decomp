@@ -1,6 +1,6 @@
 #include "common.h"
 #include "town.h"
 
-/* Returns without performing any work. */
-void func_805D36F8(void) {
+/* Does nothing. No reference to it was found. */
+void restaurant_scene_no_op(void) {
 }

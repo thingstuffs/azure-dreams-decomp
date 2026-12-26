@@ -3,6 +3,6 @@
 
 #include "common.h"
 
-extern u8 uncle_house_required_entry_flags[];
+extern s16 uncle_house_required_entry_flags[];
 
 #endif

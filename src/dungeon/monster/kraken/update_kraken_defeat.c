@@ -22,6 +22,7 @@
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
 #include "shared/audio_commands.h"
+#include "shared/direction.h"
 
 
 /* Advance an entity through motion, fading, and removal. */
@@ -29,7 +30,7 @@ void update_kraken_defeat(ActorRecord *body, ObjectPosition *motion, SpriteFrame
     s32 sound_flags;
     s32 velocity_x;
     s32 velocity_y;
-    s32 direction_offset;
+    s32 direction;
     s32 status_flags;
     u32 phase;
     u32 sound_x;
@@ -37,9 +38,9 @@ void update_kraken_defeat(ActorRecord *body, ObjectPosition *motion, SpriteFrame
     u8 brightness;
 
     phase = body->action_phase;
-    direction_offset = (entity->movement_facing >> 8) & 0xE;
-    velocity_x = dir_step_x[direction_offset >> 1];
-    velocity_y = dir_step_y[direction_offset >> 1];
+    direction = FACING_DIRECTION(entity->movement_facing);
+    velocity_x = dir_step_x[direction];
+    velocity_y = dir_step_y[direction];
     switch (phase) {
     case ACTOR_HOP_DEFEAT_JUMP:
     {
@@ -53,12 +54,12 @@ void update_kraken_defeat(ActorRecord *body, ObjectPosition *motion, SpriteFrame
         entity_view->flags1C = entity_flags;
         motion->velocity_x.v = velocity_x << 0x10;
         motion->velocity_y.v = velocity_y << 0x10;
-        motion->velocity_z.v = -0xC0000;
+        motion->velocity_z.v = WORLD_UNITS(-12);
         body->action_phase++;
     }
     /* fallthrough */
     case ACTOR_HOP_DEFEAT_FALL:
-        motion->velocity_z.v += 0x1C000;
+        motion->velocity_z.v += WORLD_UNITS(7) / 4;
         if (sample_terrain_surface_height(motion->x.w.i, motion->y.w.i, motion->z.w.i) >= TERRAIN_NO_FLOOR) {
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
         }
@@ -81,7 +82,7 @@ void update_kraken_defeat(ActorRecord *body, ObjectPosition *motion, SpriteFrame
         body->action_phase++;
     /* fallthrough */
     case ACTOR_HOP_DEFEAT_PLAY_OUT:
-        motion->velocity_z.v += 0x1C000;
+        motion->velocity_z.v += WORLD_UNITS(7) / 4;
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             return;
         }

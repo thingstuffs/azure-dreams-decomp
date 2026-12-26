@@ -5,7 +5,7 @@
 #include "town/scene.h"
 
 /* Dispatches by status, converting the fallback handler result to a boolean. */
-s32 apply_entry_values_by_enabled_weight(TownObjectSet *row, s32 entry_index) {
+s32 apply_entry_values_by_enabled_weight(SceneObjectSet *row, s32 entry_index) {
     s32 result;
 
     if (sum_enabled_record_weights() >= 2) {

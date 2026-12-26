@@ -21,7 +21,7 @@
 
 
 /* The player's recoil from a hit: applies the damage, slides back to the tile, then returns to input or starts
- * the defeat when no HP is left. A set bit 0 of damage_reaction_flags starts the damage reaction again instead. */
+ * the defeat when no HP is left. PLAYER_DAMAGE_REACTION_DUE starts the damage reaction again instead. */
 void update_player_recoil(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     s16 frames_left;
     s32 pos_y;
@@ -37,7 +37,7 @@ void update_player_recoil(PlayerRecord *player, ObjectPosition *motion, SpriteFr
         motion->velocity_y.v = rsin(actor->movement_facing) << 9;
         player->actor.action_timer = 0xC;
     }
-    if (player->damage_reaction_flags & 1) {
+    if (player->damage_reaction_flags & PLAYER_DAMAGE_REACTION_DUE) {
         begin_player_damage_reaction(player, motion, sprite, actor);
         return;
     }

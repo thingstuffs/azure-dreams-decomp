@@ -31,9 +31,7 @@ void wait_for_hovering_monster_mp_and_restart_bob(ActorRecord *action, ObjectPos
     s32 direction;
 
     saved_context = context;
-#define action action
 #define context saved_context
-#define sprite sprite
 
     switch (action->action_phase) {
     case ACTOR_REST_BEGIN:

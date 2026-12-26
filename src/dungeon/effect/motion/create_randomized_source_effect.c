@@ -219,7 +219,7 @@ enum TargetLiftSpellPhase {
 };
 
 /* Moves an effect to its target, spins and lifts the target, restores its pose, and applies the attack. */
-void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
+void update_lograve_spell(TargetLiftSpellBody *effect, ObjectPosition *position, SpriteFrameState *sprite)
 {
     ActorRecord *actor;
     ActorRecord *owner;
@@ -265,7 +265,7 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
         } else {
             position->z.w.i -= 64;
         }
-        if ((*effect->spell.context & 0x80) == 0) {
+        if ((*effect->spell.context & ACTION_SPELL_RELEASED) == 0) {
             break;
         }
         index = 1;
@@ -408,7 +408,7 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
         break;
 
     case TARGET_LIFT_WAIT_CUE:
-        if (read_sound_mode_blocking_status(4) == 1) {
+        if (read_sound_mode_blocking_status(SOUND_KIND_STREAM) == SOUND_STATUS_PLAYING) {
             effect->spell.phase++;
             effect->timer = 0;
             break;
@@ -468,7 +468,7 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
             effect->target->flags14 &= ~ACTOR_MOTION_HELD;
         }
         effect->target_sprite->angle_z -= ANGLE_HALF_TURN;
-        apply_attack_power_and_element_effects(actor->target, 24, effect->spell.variant, 4,
+        apply_attack_power_and_element_effects(actor->target, 24, effect->spell.variant, ACTOR_ELEMENT_WIND,
                       (effect->direction << DIRECTION_SHIFT), actor, 1);
         effect->spell.phase++;
         effect->timer = 0;
@@ -507,7 +507,7 @@ void update_actor_effect_sequence(TargetLiftSpellBody *effect, ObjectPosition *p
         break;
 
     case TARGET_LIFT_WAIT_CUE_ASTRAY:
-        if (read_sound_mode_blocking_status(4) != 1) {
+        if (read_sound_mode_blocking_status(SOUND_KIND_STREAM) != SOUND_STATUS_PLAYING) {
             break;
         }
         effect->spell.phase++;

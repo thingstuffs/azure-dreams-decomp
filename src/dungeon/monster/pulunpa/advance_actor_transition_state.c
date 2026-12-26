@@ -86,7 +86,7 @@ void advance_actor_transition_state(ActorRecord *body, ObjectPosition *unused_po
 
             dungeon_actor_ring_anchor->tail.player.familiars[body->tail.scratch.pulunpa.slot] = 0;
             ((PlayerRecord *)dungeon_actor_ring_anchor)->familiar_items[body->tail.scratch.pulunpa.slot] = 0;
-            decrement_monster_entry_count(actor->species, 3);
+            decrement_monster_entry_count(actor->species, MONSTER_SLOT_FAMILIAR);
             tile = NODE_HEADER(actor)->sprite;
             x = tile->tile_x;
             y = tile->tile_y;
@@ -109,7 +109,7 @@ void advance_actor_transition_state(ActorRecord *body, ObjectPosition *unused_po
         work->flags1C |= ACTOR_PLAYER_SIDE;
         update_map_cell_flags_with_item_limit(entry->tile_x, entry->tile_y, TILE_OTHER_SIDE_COUNT_MASK);
         cycle_map_cell_flags(entry->tile_x, entry->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
-        work->ai_mode = 3;
+        work->ai_mode = FAMILIAR_FOLLOWS;
         display_record_name_message(work->target);
         work->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         body->action_callback.handler = update_pulunpa_behavior;

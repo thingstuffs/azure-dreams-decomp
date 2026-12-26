@@ -1,6 +1,4 @@
-typedef signed int s32;
-typedef unsigned int u32;
-
+#include "common.h"
 #include "town/player/coordinates.h"
 
 /* Tests whether the squared distance is below the squared threshold. */

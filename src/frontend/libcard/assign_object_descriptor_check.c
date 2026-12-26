@@ -6,11 +6,11 @@
 #include "frontend/card.h"
 
 /* Assigns the object descriptor when the object check succeeds. */
-void start_settings_after_transition(void *object_data_addr) {
+void start_title_menu_after_transition(void *object_data_addr) {
     ObjectNodeHeader *object;
 
     object = NODE_HEADER(object_data_addr);
     if (create_resource_transition_for_descriptor_check(object) != 0) {
-        object->update_callback = create_settings_controller_and_flag_removal;
+        object->update_callback = create_title_menu_when_task_done;
     }
 }

@@ -25,7 +25,7 @@ void show_delayed_scene_tile_until_complete(MenuLineBody *tile)
             return;
         }
         flags = tile->panel.flags;
-        flags &= 0xFFFD;
+        flags &= ~MENU_LINE_HIDDEN;
         tile->panel.flags = flags; tile->state++;
         break;
     case 1:

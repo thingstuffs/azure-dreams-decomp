@@ -169,13 +169,13 @@ void transform_and_queue_line_packets(ArachneLineSegmentBody *endpoints, ObjectP
 s32 queue_line_packets_for_node_chain(ArachneLineSegmentBody *initial_state, ObjectPosition *position, SpriteFrameState *sprite);
 void count_down_lifetime_and_flag_removal(ArachneLineSegmentBody *segment);
 void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosition *origin, SpriteFrameState *sprite);
-void create_wireframe_sphere_effect(void *source_arg, ObjectPosition *spawn_pos, struct SpriteFrameState *unused_sprite);
+void create_wireframe_sphere_effect(ActorRecord *source, ObjectPosition *spawn_pos, struct SpriteFrameState *unused_sprite);
 void wait_for_arachne_activity(ActorRecord *entity_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
 void fade_effect_to_neutral(MonsterTintTransition *entity, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void advance_effect_sequence_and_restore_actor(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_arachne_floor_trap(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_arachne_action_flag(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-struct ActorRecord *spawn_arachne(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_arachne_slot_e(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 
 /* ActorRecord.action_id of this monster; the values below 23 are in enum ActorState. */

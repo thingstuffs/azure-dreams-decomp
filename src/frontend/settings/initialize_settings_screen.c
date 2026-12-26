@@ -175,8 +175,8 @@ void initialize_settings_screen(void) {
     }
     frame.panel.panel.x = 0x1C;
     frame.panel.panel.width = 0x100;
-    frame.panel.panel.blend_mode = 2;
-    frame.panel.panel.flags = 1;
+    frame.panel.panel.blend_mode = BLEND_RATE_SUBTRACT;
+    frame.panel.panel.flags = MENU_LINE_SEMI_TRANS;
     descriptor_color = 0x202020;
     frame.panel.panel.color = descriptor_color;
     frame.panel.flags = 0;
@@ -208,7 +208,7 @@ void initialize_settings_screen(void) {
     } while (next_channel >= 0);
     frame.panel.panel.height = 8;
     frame.panel.panel.color = 0xFFFFFF;
-    frame.panel.panel.blend_mode = 0;
+    frame.panel.panel.blend_mode = BLEND_RATE_HALF;
     frame.panel.panel.flags = 0;
     frame.panel.index = 2;
     do {

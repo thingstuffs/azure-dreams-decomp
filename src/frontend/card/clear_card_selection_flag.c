@@ -5,6 +5,6 @@
 
 /* Clears the card UI operation state and drains pending events. */
 void clear_card_selection_flag(void) {
-    card_ui_operation_state = 0;
+    card_ui_operation_state = CARD_OPERATION_NONE;
     card_dev_drain_hw_events();
 }

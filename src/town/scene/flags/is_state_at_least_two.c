@@ -1,14 +1,16 @@
 #include "common.h"
+#include "shared/town_building_ids.h"
 #include "town/scene.h"
 #include "town/scene/flags.h"
 
-/* Returns 0 when the group of the object set equals the town state value and the state byte is below two, else 1. */
-s32 is_state_at_least_two(struct TownObjectSet *set, s32 choice_index) {
-    s32 below_two;
+/* Returns 0 when the object set stands in the chosen building and the home of the player has not been expanded
+ * yet, else 1. */
+s32 passes_home_level_two_check(struct SceneObjectSet *set, s32 choice_index) {
+    s32 too_small;
 
-    if (match_input_low_bits_to_state(set) != 0) {
-        below_two = get_state_record_byte() < 2;
-        if (below_two != 0) {
+    if (is_object_set_in_chosen_building(set) != 0) {
+        too_small = get_finished_player_home_id() < TOWN_BUILDING_PLAYER_HOME_EXPANDED;
+        if (too_small != 0) {
             return 0;
         }
     }

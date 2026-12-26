@@ -31,7 +31,7 @@ void configure_card_grid_entry(CardDevDialogDisplay *dialog, s32 column, s32 mod
 
     column_tripled = column * 3;
     record = dialog->entries[5];
-    position = &dialog->command_buffer[22];
+    position = &dialog->command_buffer[22].color;
     store_first_coord(record, dialog, column_tripled);
     store_second_coord(record, dialog, row);
     init_menu_row_entry(dialog, position, mode);

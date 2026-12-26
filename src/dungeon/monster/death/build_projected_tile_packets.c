@@ -14,8 +14,8 @@ s32 build_projected_tile_packets(PointRecord *item_data, ObjectPosition *coords)
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     GameWork *globals = &g_game_work;
     GpuContext *render_state = globals->draw_buffer;
-    ProjectedPointPacket *first_packet = render_state->packetCursor;
-    ProjectedPointPacket *packet;
+    PointPacket *first_packet = render_state->packetCursor;
+    PointPacket *packet;
     s32 ot_index;
 
     scratch->ordering_table = &render_state->orderTag[GPU_ORDER_DEPTH_BASE];
@@ -33,27 +33,27 @@ s32 build_projected_tile_packets(PointRecord *item_data, ObjectPosition *coords)
                                  &scratch->depth_cue, &scratch->gte_flag);
         scratch->ot_index = ot_index;
 
-        if ((u32)ot_index < 480U) {
+        if ((u32)ot_index < GPU_ORDER_DEPTH_LIMIT) {
             DR_MODE *mode_packet;
             u8 r;
             u8 g;
             u8 b;
 
             packet->color.word = item_data->color;
-            setlen(packet, 2);
+            setlen(packet, GPU_TILE_1_LENGTH);
             r = packet->color.c.r;
             g = packet->color.c.g;
             b = packet->color.c.b;
             packet->color.c.r = r;
             packet->color.c.g = g;
             packet->color.c.b = b;
-            packet->color.c.code = 106;
+            packet->color.c.code = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
 
             addPrim(&scratch->ordering_table[scratch->ot_index], packet);
 
             mode_packet = scratch->packet_cursor;
             scratch->packet_cursor = mode_packet + 1;
-            SetDrawMode(mode_packet, 0, 0, GetTPage(0, 1, 0, 0), 0);
+            SetDrawMode(mode_packet, 0, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0), 0);
 
             addPrim(&scratch->ordering_table[scratch->ot_index], mode_packet);
         }

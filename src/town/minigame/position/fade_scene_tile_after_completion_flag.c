@@ -16,7 +16,7 @@ void fade_scene_tile_after_completion_flag(MenuLineBody *tile, s32 unused_lower_
 
     switch (phase) {
     case 0:
-        if (trigger->flags & 2) {
+        if (trigger->flags & MOLE_GAME_OVER) {
             tile->state++;
         }
         break;

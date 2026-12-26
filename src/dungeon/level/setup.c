@@ -1,3 +1,4 @@
+#include "script_symbols.h"
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/item.h"
@@ -118,7 +119,7 @@ void initialize_floor_generation_state(void) {
     build_dungeon_floor();
     dungeon_music_restart_pending = 0;
     camera_transition_timer = 0;
-    set_continuation_value(text_glyph_pairs);
+    set_text_glyph_pair_table(text_glyph_pairs);
 }
 
 /* Clears floor items and dungeon activity state, records floor progress, and loads shared sprite assets. */
@@ -299,7 +300,7 @@ void initialize_dungeon_actor(void) {
 retry_position:
             do {
             } while (select_dungeon_spawn_tile(&pos_x, &pos_y) < 0);
-            if (dungeon_mode_state != 0 || test_resident_bit(0x1389) != 0) {
+            if (GAME_STATE->dungeon_mode_state != DUNGEON_MODE_STORY || test_resident_bit(F_veldil_dungeon_deatta) != 0) {
                 call_target = actor;
                 break;
             }
@@ -433,7 +434,7 @@ retry_position:
     bind_state->flags = final_flags;
     display_state->depth = lift_height;
     state->room_index =
-        find_active_rect_containing_point(tile_x, tile_y, bind_state, lift_height);
+        find_active_rect_containing_point(tile_x, tile_y);
     player->actor.route_room = -2;
     process_global_buffer_and_submit();
 
@@ -640,7 +641,7 @@ void clear_dungeon_state_bytes(void) {
 /* Clear x and y together and z separately, leaving each vector's pad intact. */
 void clear_shared_state_values(void) {
     SVECTOR *vectors = saved_view_vectors.v;
-    s32 *words = (s32 *)vectors;
+    s32 *words = (s32 *)vectors; /* BYTES: one word store clears x and y of a vector; two halfword stores compile differently */
 
     words[0] = 0;
     vectors[0].vz = 0;
@@ -713,7 +714,7 @@ void clear_dungeon_progress_state(void) {
 void initialize_random_effect_position(ObjectPosition *target_position, s16 base_offset) {
     GameView *view = &g_game_work.view;
     MapGrid *map = &g_game_work.map;
-    ViewSlotWork *camera = &view->slot[0].work;
+    ViewSlotWork *camera = &view->slot[0].work.tracking;
     s32 angle = (rand() & 0x1FFF) - 0x1000;
     s16 offset;
 

@@ -34,13 +34,14 @@
 #include "dungeon/effect/camera_follow.h"
 #include "dungeon/level/movement_limits.h"
 #include "engine/cd_commands.h"
+#include "shared/disc_layout.h"
 #include "dungeon/actor/animation.h"
 
 const struct {
     ActorRecord *(*spawn)(s16, s16, s16, s16);
     void (*update)(ActorRecord *, ObjectPosition *, SpriteFrameState *);
 } block_home_bank_header = {
-    spawn_block_actor,
+    spawn_block_slot_g,
     update_block_motion_and_facing,
 };
 
@@ -113,7 +114,7 @@ void expand_then_shrink_effect(ExpandShrinkEffectBody *effect,
 
 /* Creates a Block actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-ActorRecord *spawn_block_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_block_slot_g(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     s32 flags0;
@@ -162,7 +163,7 @@ ActorRecord *spawn_block_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spaw
         } else if ((spawn_flags & -4) == 0 &&
                    (result->flags14 & ACTOR_RESIST_SLEEP) == 0 &&
                    (generate_random_value() & 1) != 0) {
-            set_or_clear_actor_status_slot(result, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
+            set_or_clear_actor_status_slot(result, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
             part1->frameTable = block_frame_set_1;
         }
 
@@ -520,7 +521,7 @@ void choose_and_step_actor_path(ActorRecord *body, ObjectPosition *position, Spr
     ActorRecord *blocker;
 
     if ((dungeon_flags & TURN_ACTORS_DONE) || (s8)actor_data->movement_queue_state >= 0) {
-        if (actor_data->ai_mode >= 2 ||
+        if (actor_data->ai_mode >= FAMILIAR_SUPPORTS ||
             try_begin_adjacent_actor_attack(body, position, sprite, actor_data) == 0) {
             update_actor_status_and_mp(actor_data);
             return;
@@ -785,7 +786,7 @@ s16 try_begin_adjacent_actor_attack(ActorRecord *body, ObjectPosition *position,
  * state. */
 void begin_unchecked_directional_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity) {
     entity->movement_queue_state &= PATH_LENGTH_MASK;
-    if (!(dungeon_status_flags_alias & 0x2000) && (try_claim_dungeon_action_slot(entity) == 0)) {
+    if (!(dungeon_status_flags_alias & TURN_ACTORS_CHOOSE) && (try_claim_dungeon_action_slot(entity) == 0)) {
         apply_camera_offset_and_select_target(NODE_HEADER(entity), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
         if (try_claim_dungeon_action_slot(entity) == 0) {
             body->action_id = ACTOR_STATE_ATTACK;
@@ -1106,7 +1107,7 @@ void advance_actor_item_action_effect(ActorRecord *body, ObjectPosition *positio
                 target_entity = NODE_HEADER(target_actor)->sprite;
                 actor->target_tile_x = target_entity->tile_x;
                 actor->target_tile_y = target_entity->tile_y;
-            } else if (item_action_definitions[part->id].kind == SPELL_AIM_TARGET) {
+            } else if (spell_definitions[part->id].kind == SPELL_AIM_TARGET) {
                 if ((target_actor = actor->target) != 0) {
                     target_entity = NODE_HEADER(target_actor)->sprite;
                     actor->target_tile_x = target_entity->tile_x;
@@ -1641,7 +1642,7 @@ void project_visible_effect_quad(RadialBandSegment *body, ObjectPosition *positi
 
     PushMatrix();
 
-    scratch->scale.vx = scratch->scale.vy = scratch->scale.vz = 0x2000;
+    scratch->scale.vx = scratch->scale.vy = scratch->scale.vz = ONE * 2;
     scratch->angles.vx = sprite->angle_x;
     scratch->angles.vz = sprite->angle_z;
     scratch->angles.vy = sprite->angle_y;
@@ -1656,7 +1657,7 @@ void project_visible_effect_quad(RadialBandSegment *body, ObjectPosition *positi
     scratch->render_flags = sprite->flags;
     mode = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = mode + 1;
-    texture_page = GetTPage(0, 0, 0, 0);
+    texture_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0, 0);
     SetDrawMode(mode, 0, 0, texture_page, 0);
 
     addPrim(&g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], mode);
@@ -1685,7 +1686,7 @@ void project_visible_effect_quad(RadialBandSegment *body, ObjectPosition *positi
                              &scratch->depth_cue, &scratch->gte_flag) - depth_bias - 6;
     scratch->ot_index = ot_index;
 
-    if ((u32)ot_index < 0x1E0) {
+    if ((u32)ot_index < GPU_ORDER_DEPTH_COUNT) {
         if (SPRITE_ON_SCREEN(packet->x0, packet->y0) |
             SPRITE_ON_SCREEN(packet->x1, packet->y1) |
             SPRITE_ON_SCREEN(packet->x2, packet->y2) |
@@ -1694,8 +1695,8 @@ void project_visible_effect_quad(RadialBandSegment *body, ObjectPosition *positi
             texture_flags = texture[1];
             sprite->color.c.code = texture_flags;
             render_flags = scratch->render_flags;
-            if (render_flags & 8) {
-                sprite->color.c.code = (render_flags & 4) ?
+            if (render_flags & SPRITE_SET_SEMI_TRANS) {
+                sprite->color.c.code = (render_flags & SPRITE_SEMI_TRANS) ?
                     (texture_flags | 2) : (texture_flags & 0xFD);
             }
 
@@ -1708,13 +1709,13 @@ void project_visible_effect_quad(RadialBandSegment *body, ObjectPosition *positi
             /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
             *(u32 *)&packet->red3 = body->vertex_colors[3].word;
             SetPolyG4(packet);
-            packet->code |= 2;
+            packet->code |= GPU_CODE_SEMI_TRANS;
 
             addPrim(&scratch->ordering_table[scratch->ot_index], packet);
 
             mode = render_state_ptr->draw_buffer->packetCursor;
             render_state_ptr->draw_buffer->packetCursor = mode + 1;
-            texture_page = GetTPage(0, 1, 0, 0);
+            texture_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0);
             SetDrawMode(mode, 0, 0, texture_page, 0);
             addPrim(&scratch->ordering_table[scratch->ot_index], mode);
         }
@@ -2087,8 +2088,8 @@ void replace_actor_with_faded_effect(ActorRecord *body, ObjectPosition *position
     /* fallthrough */
     case ACTOR_REPLACE_TURN_AND_WAIT:
         direction = VIEW_DIRECTION(actor->facing);
-        if (block_image_load_done == 0 || direction != 2) {
-            if (direction == 2) {
+        if (block_image_load_done == 0 || direction != VIEW_DIRECTION_FRONT) {
+            if (direction == VIEW_DIRECTION_FRONT) {
                 return;
             }
             actor->facing += ANGLE_STEP;
@@ -2096,7 +2097,7 @@ void replace_actor_with_faded_effect(ActorRecord *body, ObjectPosition *position
         }
 
         run_cd_image_commands(&block_image_commands, &block_image_load_done, 1);
-        sound_set_cd_cue_parameters(0, cd_cue_base, 0x04000AD4, 0x05000CC4);
+        sound_set_cd_cue_parameters(0, cd_cue_base, TOWER_SOUND_REPLACE_FROM, TOWER_SOUND_REPLACE_TO);
         Control_CD(CdlSeekL, (void *)read_stream_cue_start_offset(), NULL);
         block_effect_load_done = 0;
         Control_CD(CD_QUEUE_CALLBACK, set_byte_one, &block_effect_load_done);
@@ -2169,12 +2170,12 @@ void replace_actor_with_faded_effect(ActorRecord *body, ObjectPosition *position
         }
         body->action_timer = 0x10;
         body->action_phase++;
-        decrement_monster_entry_count(actor->species, 3);
+        decrement_monster_entry_count(actor->species, MONSTER_SLOT_FAMILIAR);
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
         unlink_entity_node(actor);
         node = NODE_HEADER(actor);
         /* Active node dispatch tests the sign bit of this callback word. */
-        *(u32 *)&node->update_callback |= 0x80000000;
+        *(u32 *)&node->update_callback |= NODE_CALLBACK_RUNS;
         return;
     case ACTOR_REPLACE_LOAD_NEW:
         actor->target = advance_staged_entity_load(sprite, actor);

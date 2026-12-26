@@ -17,11 +17,11 @@
 extern u8 animation_tick_scale[];
 
 
-/* Updates menu animation, selection, and idle demo transitions. */
-void update_settings_menu_animation(SettingsMenuBody *obj, ObjectPosition *position) {
+/* Runs the title screen: scrolls the picture, takes the choice, starts a demo after 1,800 ticks without input. */
+void update_title_menu(TitleMenuBody *obj, ObjectPosition *position) {
     s16 frames_left;
     int slot;
-    SettingsEffectObjectBody *entry;
+    TitleMenuSpriteBody *entry;
     u16 next_state;
     ObjectNodeHeader *child;
     GameWork *input = &g_game_work;
@@ -31,63 +31,63 @@ void update_settings_menu_animation(SettingsMenuBody *obj, ObjectPosition *posit
     obj->counter = frames_left;
 
     switch (obj->state) {
-    case 0:
+    case TITLE_FADE_IN:
         if (input->pressed_buttons != 0) {
-            obj->state = 16;
+            obj->state = TITLE_SKIP_BEGIN;
             return;
         }
         if (render_screen_fade_decreasing_intensity(&obj->fade)) {
             obj->flags &= ~1;
-            obj->state = 1;
+            obj->state = TITLE_PICTURE_SLIDES;
         }
         return;
 
-    case 1:
+    case TITLE_PICTURE_SLIDES:
         if (input->buttons != 0) {
-            obj->state = 16;
+            obj->state = TITLE_SKIP_BEGIN;
             return;
         }
-        position->y.v += -0x14000;
+        position->y.v += WORLD_UNITS(-5) / 4;
         if (position->y.w.i >= 0) {
             return;
         }
         position->y.v = 0;
         obj->counter = 105;
-        obj->state = 2;
+        obj->state = TITLE_PICTURE_WAITS;
         return;
 
-    case 2:
+    case TITLE_PICTURE_WAITS:
         if (input->buttons != 0) {
-            obj->state = 19;
+            obj->state = TITLE_SHOW_ENTRIES;
             return;
         }
         if (frames_left > 0) {
             return;
         }
         for (slot = 2; slot >= 0; slot--) {
-            entry = NODE_BODY(obj->slotsA[slot]);
-            entry->state = 1;
+            entry = NODE_BODY(obj->items[slot]);
+            entry->state = TITLE_ENTRY_SLIDES;
         }
         for (slot = 1; slot >= 0; slot--) {
-            entry = NODE_BODY(obj->slotsB[slot]);
-            entry->state = 1;
+            entry = NODE_BODY(obj->cursors[slot]);
+            entry->state = TITLE_MARK_FLIES_IN;
         }
         obj->counter = 95;
-        obj->state = 3;
+        obj->state = TITLE_ENTRIES_SLIDE;
         return;
 
-    case 3:
+    case TITLE_ENTRIES_SLIDE:
         if (input->buttons != 0) {
-            obj->state = 19;
+            obj->state = TITLE_SHOW_ENTRIES;
         }
         if ((s16) obj->counter > 0) {
             return;
         }
         obj->counter = 1800;
-        obj->state = 4;
+        obj->state = TITLE_CHOOSE;
         return;
 
-    case 4:
+    case TITLE_CHOOSE:
         if (input->buttons != 0) {
             obj->counter = 1800;
         }
@@ -99,49 +99,49 @@ void update_settings_menu_animation(SettingsMenuBody *obj, ObjectPosition *posit
         if (input->pressed_buttons & (PAD_CROSS | PAD_START)) {
             SD_Call(obj->selected_item == 2 ? 1314 : 1306);
             obj->counter = 96;
-            obj->state = 32;
+            obj->state = TITLE_CHOSEN;
             return;
         }
         if ((s16) obj->counter > 0) {
             return;
         }
-        obj->state = 254;
+        obj->state = TITLE_START_DEMO;
         return;
 
-    case 16:
+    case TITLE_SKIP_BEGIN:
         obj->fade.elapsed_frames = 0;
         obj->fade.param = 8;
-        obj->state = 17;
+        obj->state = TITLE_SKIP_FADE_OUT;
                         /* fallthrough */
-    case 17:
+    case TITLE_SKIP_FADE_OUT:
         if (render_screen_fade_increasing_intensity(&obj->fade)) {
             position->y.v = 0;
             obj->fade.elapsed_frames = 0;
-            obj->state = 18;
+            obj->state = TITLE_SKIP_FADE_IN;
         }
         return;
 
-    case 18:
+    case TITLE_SKIP_FADE_IN:
         if (render_screen_fade_decreasing_intensity(&obj->fade)) {
             obj->fade.elapsed_frames = 0;
-            obj->state = 19;
+            obj->state = TITLE_SHOW_ENTRIES;
         }
         return;
 
-    case 19:
+    case TITLE_SHOW_ENTRIES:
         for (slot = 2; slot >= 0; slot--) {
-            entry = NODE_BODY(obj->slotsA[slot]);
-            entry->state = 16;
+            entry = NODE_BODY(obj->items[slot]);
+            entry->state = TITLE_ENTRY_STANDS;
         }
         for (slot = 1; slot >= 0; slot--) {
-            entry = NODE_BODY(obj->slotsB[slot]);
-            entry->state = 2;
+            entry = NODE_BODY(obj->cursors[slot]);
+            entry->state = TITLE_MARK_AT_ENTRY;
         }
         obj->counter = 1800;
-        obj->state = 4;
+        obj->state = TITLE_CHOOSE;
         return;
 
-    case 32:
+    case TITLE_CHOSEN:
         if (frames_left > 0) {
             return;
         }
@@ -152,12 +152,12 @@ void update_settings_menu_animation(SettingsMenuBody *obj, ObjectPosition *posit
         case 0:
             child = allocate_flagged_object_node(NODE_ANIMATION);
             if (child == NULL) {
-                next_state = 255;
+                next_state = TITLE_DONE;
                 obj->state = next_state;
                 break;
             }
-            child->update_callback = start_settings_after_transition;
-            obj->state = 253;
+            child->update_callback = start_title_menu_after_transition;
+            obj->state = TITLE_CLOSE;
             break;
         case 1:
         {
@@ -170,28 +170,28 @@ void update_settings_menu_animation(SettingsMenuBody *obj, ObjectPosition *posit
             gs->familiar_direction[0] = mode_value;
             gs->message_speed = 0;
             gs->familiar_ai_mode[0] = phase_value;
-            request_scene_dispatch_state(6);
-            next_state = 255;
+            request_scene_dispatch_state(SCENE_TOWN_ENTRY);
+            next_state = TITLE_DONE;
             obj->state = next_state;
             break;
         }
         case 2:
-            obj->state = 253;
+            obj->state = TITLE_CLOSE;
             func_80089c24();
             break;
         default:
-            next_state = 255;
+            next_state = TITLE_DONE;
             obj->state = next_state;
             break;
         }
         return;
 
-    case 253:
+    case TITLE_CLOSE:
         animation_tick_scale[0] = 2;
         NODE_MARK_REMOVE(obj);
         return;
 
-    case 254:
+    case TITLE_START_DEMO:
     {
         u8 next_demo;
         u16 flags;
@@ -201,28 +201,28 @@ void update_settings_menu_animation(SettingsMenuBody *obj, ObjectPosition *posit
         switch (demo_index & 7) {
         case 0:
         case 4:
-            request_scene_dispatch_state(30);
+            request_scene_dispatch_state(SCENE_ATTRACT_MOVIE_1);
             break;
         case 2:
         case 6:
-            request_scene_dispatch_state(32);
+            request_scene_dispatch_state(SCENE_ATTRACT_MOVIE_2);
             break;
         case 1:
-            request_scene_dispatch_state(18);
+            request_scene_dispatch_state(SCENE_DEMO_FLOOR_1);
             break;
         case 3:
-            request_scene_dispatch_state(19);
+            request_scene_dispatch_state(SCENE_DEMO_FLOOR_2);
             break;
         case 5:
-            request_scene_dispatch_state(20);
+            request_scene_dispatch_state(SCENE_DEMO_FLOOR_3);
             break;
         case 7:
-            request_scene_dispatch_state(21);
+            request_scene_dispatch_state(SCENE_DEMO_FLOOR_4);
             break;
         }
         next_demo = attract_scene_index[0];
         flags = obj->flags;
-        obj->state = 255;
+        obj->state = TITLE_DONE;
         next_demo = (next_demo + 1) & 7;
         flags |= 1;
         attract_scene_index[0] = next_demo;
@@ -230,7 +230,7 @@ void update_settings_menu_animation(SettingsMenuBody *obj, ObjectPosition *posit
         return;
     }
 
-    case 255:
+    case TITLE_DONE:
         break;
 
     default:

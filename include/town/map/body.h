@@ -10,11 +10,12 @@
 struct TownMapBody;
 struct ObjectPosition;
 struct SpriteFrameState;
-typedef void (*TownMapUpdate)(struct TownMapBody *, struct ObjectPosition *, struct SpriteFrameState *);
+/* An update of a map control. Its callers pass the body, the position and the sprite; some routines take the body alone. */
+typedef void (*TownMapUpdate)();
 
 typedef struct TownMapBody {
     /* 0x00 */ WindowModel *context;
-    /* 0x04 */ s32 unk_04;
+    /* 0x04 */ s32 image; /* cleared only: the window records hold an image here */
     /* 0x08 */ void (*window_callback)(DRAW_DESC *);
     /* copy_window_params fills both layers of the window draw descriptor. */
     /* 0x0C */ TEX_RECT textured;
@@ -24,8 +25,8 @@ typedef struct TownMapBody {
     /* 0x62 */ u8 pad_62[2];
     /* 0x64 */ s16 timer;
     /* 0x66 */ s16 type_id;
-    /* 0x68 */ void *update;
-    /* 0x6C */ void *next_update;
+    /* 0x68 */ TownMapUpdate update;
+    /* 0x6C */ TownMapUpdate next_update;
     /* 0x70 */ u8 pad_70[4];
     /* 0x74 */ s32 selection;
     /* 0x78 */ s32 entry_count;

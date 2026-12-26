@@ -5,14 +5,14 @@
 
 
 // Processes the selected entry if the object's handle passes its status check.
-s32 process_checked_entry(TownObjectSet *set, s32 entryIndex)
+s32 process_checked_entry(SceneObjectSet *set, s32 entryIndex)
 {
     s32 processed;
 
     if (get_script_flag_mask(set->entry_flag) == 0) {
         processed = 0;
     } else {
-        set_script_flag_bit(set->choices[entryIndex].script_flag);
+        set_script_flag_bit(set->choices.rows[entryIndex].script_flag);
         clear_script_flag_bit(set->entry_flag);
         processed = 1;
     }

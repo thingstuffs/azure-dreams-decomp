@@ -42,7 +42,7 @@ void copy_entity_record(ActorRecord *dst_record, ActorRecord *src_record)
         dst_record->name[index] = src_record->name[index];
     }
     dst_record->town_monster_slot = src_record->town_monster_slot;
-    dst_record->unk_44 = src_record->unk_44;
+    dst_record->taken_from_hut = src_record->taken_from_hut;
     if (dst_record->carried_item.kind == 0) {
         __builtin_memcpy(&dst_record->carried_item, &src_record->carried_item, sizeof(DungeonItemEntry));
     }

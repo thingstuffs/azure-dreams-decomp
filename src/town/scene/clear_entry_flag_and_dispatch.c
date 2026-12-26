@@ -10,7 +10,7 @@
 #include "town/scene/state_data.h"
 
 /* Clears flagged town status and dispatches the action when its conditions are met. */
-s32 clear_entry_flag_and_dispatch(TownObjectSet *entity, s32 action_arg)
+s32 clear_entry_flag_and_dispatch(SceneObjectSet *entity, s32 action_arg)
 {
     s32 flag_id;
 

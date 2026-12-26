@@ -10,6 +10,7 @@
 #include "dungeon/level/movement_limits.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "shared/audio_commands.h"
 
 /* Advances timed movement toward a destination and handles completion. */
 void advance_timed_destination_motion(PlayerRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -38,7 +39,7 @@ void advance_timed_destination_motion(PlayerRecord *action, ObjectPosition *moti
         g_dungeon_status.flags |= TURN_ACTORS_DUE | TURN_PLAYER_ACTED | TURN_COUNT_DUE;
         action->actor.action_state_flags &= ~(ACTION_NO_GRAVITY | ACTION_NO_LANDING);
         action->actor.action_phase++;
-        play_sound_if_enabled(0x50A);
+        play_sound_if_enabled(AUDIO_JUMP);
         return;
     case PLAYER_HOP_MOVE:
     case PLAYER_HOP_LOW_MOVE:

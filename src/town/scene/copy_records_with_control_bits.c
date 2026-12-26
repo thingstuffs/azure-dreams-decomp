@@ -12,13 +12,13 @@ TownSpawnEntry *copy_records_with_control_bits(TownSpawnEntry *dst, TownSpawnEnt
     do {
         copy_forward_word_span(dst, src, 5);
         if (control_bits != 0) {
-            dst->creation_argument = (control_bits & 0x3FFF0000) | 0xC0000010;
+            dst->creation_argument.value = (control_bits & OBJECT_SET_KEY_MASK) | 0xC0000010;
         }
         group_bits = ((control_bits >> 8) & 0x3F) << 24;
         callback_id = ((byte_value & 0xFF) << 16) | 0xC0000000;
         dst->callback_id = group_bits | callback_id | (u16)dst->callback_id;
         dst++;
         src++;
-    } while (src[-1].flags != 0x80);
+    } while (src[-1].flags != TOWN_SPAWN_LIST_END);
     return dst;
 }

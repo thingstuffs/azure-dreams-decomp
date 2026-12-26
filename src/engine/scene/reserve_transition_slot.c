@@ -10,7 +10,7 @@ s16 reserve_transition_slot(s16 slot_id, s16 slot_value)
 
     for (slot_index = 7; slot_index >= 0; slot_index--) {
         slot = &runtime_transition_slots[slot_index];
-        if (slot->type == 0) {
+        if (slot->type == SCREEN_FADE_FREE) {
             slot->type = slot_id;
             slot->elapsed_frames = 0;
             slot->param = slot_value;

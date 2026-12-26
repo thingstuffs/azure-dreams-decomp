@@ -62,8 +62,8 @@ void *create_linked_effect_segments(ObjectPosition *position) {
                 segment_state->target_z = coords->z.w.i - 0x40;
                 compute_direction_angles_between_points(coords->x.w.i, coords->y.w.i, coords->z.w.i, segment_state->target_x,
                     segment_state->target_y, segment_state->target_z, &segment_state->rotation.vx);
-                setup_params.words[0] = 0x01200340;
-                setup_params.words[1] = 0x200020;
+                setup_params.words[0] = RECT_WORD(0x340, 0x120);
+                setup_params.words[1] = RECT_WORD(0x20, 0x20);
                 draw_textured_ellipse(&shared_effect_ellipse_parameters, &setup_params, 1, 0);
             }
             segment_state->node = previous_segment;

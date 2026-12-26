@@ -769,9 +769,18 @@ and preprocessor include filenames.
 ## Scene slot numbers
 
 `python3 tools/lint/slot_names.py` compares the slot that each call of `register_object_slot_with_tables` registers
-with the number in the name of the routine, in the name of its file and in the comment above it, and exits 1 on a
+(a number or a name of `enum TownPersonId`) with the number in the name of the routine, in the name of its file and in the comment above it, and exits 1 on a
 difference. Digits in a name are decimal: a file init_actor_slot_30.c that registers slot 0x30 (48) is refused.
 The preflight runs it as `slot-names`; `test_slot_names.py` has passing and failing cases.
+
+## Bare numbers of items, people and buildings
+
+`python3 tools/lint/bare_ids.py` finds a number that stands where the source has a name: at a parameter called
+`item_kind`, `item_id`, `person_id`, `building_id` or `lot`, beside a local of such a name or in a `switch` over it, beside
+the members `subtype` and `kind` of an item, and in an item that is put together one byte at a time. The names are in
+`include/shared/item_ids.h`, `monster_ids.h`, `town_person_ids.h` and `town_building_ids.h`. A place that has to stay is a
+row of `bare_ids_known.tsv` with its reason; the check exits 1 on any other. `--write-known` only drops rows.
+The preflight runs it as `bare-ids`; `test_bare_ids.py` has passing and failing cases.
 
 ## Bare blocks
 

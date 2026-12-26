@@ -22,7 +22,7 @@
 
 /* The module's entry pointer, the first word of its read-only data. The state table of the switch below
  * follows it, and then the code. */
-void (*const dungeon_18ac800_entry)(FollowBrightenEffect *, ObjectPosition *, SpriteFrameState *) = follow_brighten;
+void (*const dungeon_18ac800_entry)(FollowBrightenEffect *, ObjectPosition *, SpriteFrameState *) = update_deomirror_spell;
 
 /* Scales the coordinate by 64, adds the cell-center offset 32, and masks the result with 0xFFE0. */
 static __inline__ s32 align_effect_coord(s32 coord)
@@ -31,7 +31,7 @@ static __inline__ s32 align_effect_coord(s32 coord)
 }
 
 /* Updates a moving effect through initialization, travel, impact, and fading. */
-void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteFrameState *part)
+void update_deomirror_spell(FollowBrightenEffect *self, ObjectPosition *motion, SpriteFrameState *part)
 {
     ActorRecord *owner;
     ObjectNodeHeader *base;
@@ -74,7 +74,7 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
         part->color.word = color;
         part->scale_x = part->scale_y = 0x555;
         part->source = glow_texture_sprite_commands;
-        *(u16 *)&radial_effect_colors = 0;
+        path_effect_active_count = 0;
         path_effect_release_flag = 0;
         particle_quad_count = 0;
         row_quad_top_color.word = 0;
@@ -108,7 +108,7 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
             motion->z.w.i = height;
             self->height.w.i = height;
         }
-        if (!(*self->spell.context & 0x80)) {
+        if (!(*self->spell.context & ACTION_SPELL_RELEASED)) {
             break;
         }
         if (!(self->flags & 4)) {

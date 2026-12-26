@@ -37,7 +37,7 @@ void hop_naplass_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         }
         SELECT_VIEW_FRAMES(sprite, naplass_frame_set_2, actor->facing);
         body->action_state_flags |= ACTION_NO_GRAVITY;
-        motion->velocity_z.v = -0x120000;
+        motion->velocity_z.v = WORLD_UNITS(-18);
         actor->flags1C &= ~ACTOR_GROUNDED;
         body->action_data.height = 0;
         body->action_phase++;
@@ -62,7 +62,7 @@ void hop_naplass_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             motion->velocity_y.v = ((target_y - current_y) << 16) /
                 body->action_timer;
             body->action_data.height += motion->velocity_z.v;
-            motion->velocity_z.v += 0x40000;
+            motion->velocity_z.v += WORLD_UNITS(4);
         }
         body->height_offset.value += body->action_data.height;
         if (body->action_timer < 2) {

@@ -9,24 +9,25 @@ s32 relocate_sprite_metadata_pointers(SpriteBundle *bundle)
 {
     s32 delta;
     s32 entry_index;
-    s32 *cursor;
+    SpriteFrameGroup *group;
+    AnimationFrameEntry *entry;
 
     delta = 0;
     if (bundle != bundle->anchor) {
         delta = (u8 *)bundle - (u8 *)bundle->anchor;
         bundle->anchor = bundle;
         /* These addresses can still be file offsets until they are adjusted here. */
-        bundle->parts.list = (AnimationFrameEntry **)((u8 *)bundle->parts.list + delta);
-        bundle->parts.listEnd = (AnimationFrameEntry *)((u8 *)bundle->parts.listEnd + delta);
+        bundle->parts.list.offset += delta;
+        bundle->parts.listEnd.offset += delta;
         bundle->image_data += delta;
         bundle->word_14 += delta;
         bundle->payload_offset += delta;
-        cursor = (s32 *)bundle->parts.list;
+        group = bundle->parts.list.groups;
         for (entry_index = 0; entry_index < bundle->parts.index; entry_index++) {
-            *cursor++ += delta;
+            (group++)->offset += delta;
         }
-        for (; cursor < (s32 *)bundle->parts.listEnd; cursor += 2) {
-            cursor[1] += delta;
+        for (entry = (AnimationFrameEntry *)group; entry < bundle->parts.listEnd.entry; entry++) {
+            entry->source.offset += delta;
         }
     }
     return delta;

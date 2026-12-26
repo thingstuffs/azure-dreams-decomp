@@ -13,9 +13,9 @@
 /* The module owns a typed entry pointer before this complete code member. */
 
 /* Advance a timed action, spawn its effect, and update completion flags. */
-ObjectNodeHeader *allocate_list_node(s32, void *);
+#include "engine/node/allocation.h"
 #include "slus.h"
 #include "dungeon/effect/attached_sprite_burst.h"
 typedef void (*TintedSpriteActionEntry)(TintedSpriteCopySpell *action, ObjectPosition *saved_position);
-void update_caster_sprite_copy_spell(TintedSpriteCopySpell *action, ObjectPosition *saved_position);
+void update_flame_sword_spell(TintedSpriteCopySpell *action, ObjectPosition *saved_position);
 #endif

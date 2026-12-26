@@ -4,22 +4,22 @@
 /* Initialize seven entries with layout values and pointers into the background. */
 void card_background_layout_entries(CardBackgroundBody *background) {
     CardDevMenuEntry *entry;
-    MainPacket12 *shared_data;
+    Prim12 *shared_data;
 
     entry = background->entry_table[0];
     entry->display.block->fields.x = 6;
     entry->display.block->fields.y = 0x10;
-    entry->display.draw_commands = &background->first_packets.commands;
+    entry->display.draw_commands = background->first_packets;
 
     entry = background->entry_table[5];
     entry->display.block->fields.x = 0;
     entry->display.block->fields.y = 0;
-    entry->display.draw_commands = &background->alternate_packets.commands;
+    entry->display.draw_commands = background->alternate_packets;
 
     entry = background->entry_table[6];
     entry->display.block->fields.x = 0x68;
     entry->display.block->fields.y = 0;
-    entry->display.draw_commands = &background->selected_packets.commands;
+    entry->display.draw_commands = background->selected_packets;
 
     entry = background->entry_table[1];
     entry->display.block->fields.x = 0xA0;

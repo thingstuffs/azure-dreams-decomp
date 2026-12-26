@@ -19,14 +19,14 @@ void update_falling_object(TownMapFallingObject *object)
     state = object->state;
     object->timer--;
     switch (state) {
-    case 0:
+    case TOWN_STREAK_BEGIN:
         object->timer = 3;
         object->motion.fixed.velocity_x.w.i = -4;
         object->motion.fixed.velocity_z.w.i = 0x14;
         object->state++;
 
     /* fallthrough */
-    case 1:
+    case TOWN_STREAK_GROW:
         object->motion.fixed.x.v += object->motion.fixed.velocity_x.v;
         object->motion.fixed.z.v += object->motion.fixed.velocity_z.v;
         if (object->timer > 0) {
@@ -35,7 +35,7 @@ void update_falling_object(TownMapFallingObject *object)
         object->state++;
         return;
 
-    case 2:
+    case TOWN_STREAK_FALL:
         object->tail.vx = (object->tail.vx
             + ((object->motion.fixed.velocity_x.w.i * 3) >> 2));
         object->tail.vz = (object->tail.vz
@@ -54,7 +54,7 @@ void update_falling_object(TownMapFallingObject *object)
             effect->position->x.v = object->motion.fixed.x.v;
             effect->position->y.v = object->motion.fixed.y.v;
             effect->position->z.v = object->motion.fixed.z.v;
-            effect_sprite->scale_x = effect_sprite->scale_y = 0xC00;
+            effect_sprite->scale_x = effect_sprite->scale_y = ONE * 3 / 4;
             effect_sprite->tpage_abr = BLEND_ADD_QUARTER;
             effect_sprite->color.word = 0xA0A0A0;
             effect_sprite->frame_entry = map_animation_sprite_entries;
@@ -67,7 +67,7 @@ void update_falling_object(TownMapFallingObject *object)
         object->state++;
         return;
 
-    case 3:
+    case TOWN_STREAK_LAND:
         object->tail.vx = (object->tail.vx
             + ((object->motion.fixed.velocity_x.w.i * 3) >> 2));
         object->tail.vz = (object->tail.vz
@@ -75,10 +75,10 @@ void update_falling_object(TownMapFallingObject *object)
         if (object->timer > 0) {
             return;
         }
-        object->state = 0xFF;
+        object->state = TOWN_STREAK_END;
         return;
 
-    case 0xFF:
+    case TOWN_STREAK_END:
         NODE_MARK_REMOVE(object);
 
         return;

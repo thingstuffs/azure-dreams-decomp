@@ -7,7 +7,7 @@
 
 
 /* Checks the entry and override flags before calling the handler. */
-s32 check_scene_entry_flags(TownObjectSet *set, s32 handler_arg) {
+s32 check_scene_entry_flags(SceneObjectSet *set, s32 handler_arg) {
     s32 result;
 
     if (get_script_flag_mask(F_sbs11_pad34) != 0) {

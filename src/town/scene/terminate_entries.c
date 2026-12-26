@@ -1,4 +1,5 @@
 /* Collects callback-approved IDs into four-byte entries and appends a zero terminator. */
+#include "shared/item_ids.h"
 #include "shared/town_root.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
@@ -23,9 +24,9 @@ SceneTaggedEntry *collect_enabled_tagged_entries(SceneTaggedEntry *entries_base)
     entry_count = 0;
     entry_id = 0;
     do {
-        if (town_scene_root->services->callback_070(entry_id) != 0) {
+        if (town_scene_root->services->CheckBuildBuildingLand(entry_id) != 0) {
             entries_base[entry_count].id = entry_id;
-            entries_base[entry_count].tag = 0x17;
+            entries_base[entry_count].tag = ITEM_KIND_BUILDING;
             entries_base[entry_count].trailing_bytes[0] =
                 entries_base[entry_count].trailing_bytes[1] = 0;
             entry_count += 1;

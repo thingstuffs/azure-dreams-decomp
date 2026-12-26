@@ -124,7 +124,7 @@ extern u8 linked_homing_part_parent_indices[];
 s32 draw_linked_model_chain(void *, s32, void *);
 extern ObjectNodeHeader *allocate_list_node(s32, void *);
 extern u8 launcher_camera_z_ease_pending_flag[16];
-void advance_image_tint_transition(ImageTintTransitionBody *transition);
+void update_snow_shoot_spell(ImageTintTransitionBody *transition);
 void update_nine_effect_launcher(EllipseEffectBody *entity, ObjectPosition *position, SpriteFrameState *sprite);
 EllipseEffectBody *create_double_ellipse_sprite_effect(ObjectPosition *source_position, ActorRecord *owner_body);
 void move_fade_and_expand_effect(HomingEffectBody *effect_data, ObjectPosition *motion, SpriteFrameState *sprite_data);

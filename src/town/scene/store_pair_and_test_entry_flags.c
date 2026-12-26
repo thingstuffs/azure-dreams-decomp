@@ -7,7 +7,7 @@
 #include "town/data.h"
 
 /* Processes an entry and applies updates based on its status and the global status. */
-s32 store_pair_and_test_entry_flags(TownObjectSet *set, s32 value) {
+s32 store_pair_and_test_entry_flags(SceneObjectSet *set, s32 value) {
     s32 status;
 
     store_scene_value_pair(set, value);

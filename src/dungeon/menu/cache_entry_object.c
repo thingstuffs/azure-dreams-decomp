@@ -8,9 +8,10 @@
 #include "dungeon/menu_cache.h"
 #include "engine/util.h"
 #include "engine/effect.h"
+#include "engine/menu/animated_selection_body.h"
 
 /* The decoded bank uses 25 entries; the existing town constructor uses 24. */
-ObjectNodeHeader *allocate_menu_entry_object(ActorRecord *actor, s32 slot_index, s32 x, s32 y, s32 z)
+AnimatedSelectionEntry *allocate_menu_entry_object(ActorRecord *actor, s32 slot_index, s32 x, s32 y, s32 z)
 {
     ShopFirstCallbackObject *state;
     ObjectNodeHeader *object;
@@ -26,23 +27,25 @@ ObjectNodeHeader *allocate_menu_entry_object(ActorRecord *actor, s32 slot_index,
             initialize_menu_entry(state, actor, slot_index, x, y, z);
             object->update_callback = &invoke_menu_callback;
             register_node(object, draw_tinted_node_sprites_scratch);
-            return object;
+        } else {
+            release_null_terminated_entries(state->allocations);
+            object->flags |= NODE_REMOVE;
+            object = 0;
+            object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
-        release_null_terminated_entries(state->allocations);
-        object->flags |= NODE_REMOVE;
-        object = 0;
-        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
-    return object;
+    return (AnimatedSelectionEntry *)object;
 }
 
-void release_menu_entry_object(ObjectNodeHeader *object)
+void release_menu_entry_object(AnimatedSelectionEntry *entry)
 {
     ShopFirstCallbackObject *state;
+    ObjectNodeHeader *object;
     s32 flags;
 
-    if (object != 0) {
-        state = NODE_BODY(object);
+    if (entry != 0) {
+        state = NODE_BODY(entry);
+        object = NODE_HEADER(state);
         release_null_terminated_entries(state->allocations);
         release_status_entries(state->parts);
         release_monster_status_request_handles(state);

@@ -6,7 +6,8 @@
 #include "dungeon/player/object.h"
 #include "shared/actor_status_flags.h"
 
-/* Selects the target's input handler from flags and clears global state when the update returns zero. */
+/* Gives control back to the player: at the end of the frames, or at once when off screen or carrying something. The
+ * turn has no active actor any more unless a level-up is due. */
 void finish_player_action_animation(ActorRecord *body, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
     PlayerActionHandler handler;
     if (!(actor->flags1C & ACTOR_CARRYING)) {

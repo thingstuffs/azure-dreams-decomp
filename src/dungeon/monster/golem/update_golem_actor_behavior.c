@@ -163,8 +163,8 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
             }
         }
 
-        switch ((actor->action_flags & ACTOR_ACTION_CODE_MASK) - 1) {
-        case TURN_ACTION_WAIT - 1:
+        switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+        case TURN_ACTION_WAIT:
             if (consume_pending_flag(body, actor) == 0) {
                 update_actor_status_and_mp(actor);
                 return;
@@ -173,12 +173,12 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
             update_actor_status_and_mp(actor);
             return;
 
-        case TURN_ACTION_MOVE - 1:
+        case TURN_ACTION_MOVE:
             update_actor_movement_and_tile_position(body, position, sprite, actor);
             consume_pending_flag(body, actor);
             return;
 
-        case TURN_ACTION_ATTACK - 1:
+        case TURN_ACTION_ATTACK:
             consume_pending_flag(body, actor);
             if (attempt_actor_action_and_display(body, position, sprite, actor) != 0) {
                 return;
@@ -186,7 +186,7 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
             begin_golem_attack(body, position, sprite, actor);
             return;
 
-        case TURN_ACTION_SPECIAL - 1:
+        case TURN_ACTION_SPECIAL:
             if (body->tail.scratch.golem.action.parts.effect_state != 0) {
                 if (actor->flags1C & ACTOR_CONFUSED) {
                     s32 turn_flags = actor->flags14;
@@ -202,9 +202,9 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
             begin_golem_charge(body, position, sprite, actor);
             return;
 
-        case TURN_ACTION_COMBINED_1 - 1:
-        case TURN_ACTION_COMBINED_2 - 1:
-        case TURN_ACTION_COMBINED_3 - 1:
+        case TURN_ACTION_COMBINED_1:
+        case TURN_ACTION_COMBINED_2:
+        case TURN_ACTION_COMBINED_3:
         {
             s16 heading;
             ActorRecord *leader;
@@ -221,9 +221,9 @@ void update_golem_actor_behavior(ActorRecord *body, ObjectPosition *position, Sp
         }
 
         /* fallthrough */
-        case TURN_ACTION_ABILITY_1 - 1:
-        case TURN_ACTION_ABILITY_2 - 1:
-        case TURN_ACTION_ABILITY_3 - 1:
+        case TURN_ACTION_ABILITY_1:
+        case TURN_ACTION_ABILITY_2:
+        case TURN_ACTION_ABILITY_3:
             consume_pending_flag(body, actor);
             begin_actor_spell_action(body, position, sprite, &golem_spell_direction_frames, update_golem_actor_behavior);
             return;

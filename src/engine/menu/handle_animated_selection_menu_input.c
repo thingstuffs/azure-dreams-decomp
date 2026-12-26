@@ -59,7 +59,7 @@ void handle_animated_selection_menu_input(AnimatedSelectionMenuBody *menu) {
             }
         }
         if (index_delta != 0) {
-            SD_Call(0x504);
+            SD_Call(AUDIO_PANEL_TURN);
             begin_selection_menu_index_change(menu, index_delta);
         }
     }

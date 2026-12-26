@@ -14,7 +14,7 @@ void fade_falling_particle_until_done(void *effect, ObjectPosition *motion, Spri
     velocity = motion->velocity_z.v;
     if (velocity != 0) {
         motion->z.v += velocity;
-        motion->velocity_z.v += 0x18000;
+        motion->velocity_z.v += WORLD_UNITS(3) / 2;
 
         shade = visual->color.c.b - 0x20;
         visual->color.c.r = visual->color.c.g = visual->color.c.b = shade;

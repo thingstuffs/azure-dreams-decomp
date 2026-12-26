@@ -49,7 +49,7 @@ void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, Spri
     ObjectPosition *object_position;
 
     state = body->action_phase;
-    resource_info = selected_item_record_alias.item;
+    resource_info = selected_item_record_alias.subject.item;
     switch (state) {
     case SUMMON_BEGIN:
         if (!(animation->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN))) {
@@ -64,7 +64,7 @@ void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, Spri
         body->action_phase = previous_state + 1;
         return;
     case SUMMON_REQUEST:
-        load_resource = find_or_retain_sprite_resource_slot(resource_info->subtype, 2);
+        load_resource = find_or_retain_sprite_resource_slot(resource_info->subtype, MONSTER_SLOT_SUMMONED);
         if (load_resource == 0) {
             previous_state = body->action_phase;
             body->action_phase = previous_state + 1;
@@ -86,11 +86,11 @@ void update_familiar_summoning(ActorRecord *body, ObjectPosition *position, Spri
         body->action_phase = previous_state + 1;
         return;
     case SUMMON_CREATE:
-        spawn_resource = find_or_retain_sprite_resource_slot(resource_info->subtype, 2);
+        spawn_resource = find_or_retain_sprite_resource_slot(resource_info->subtype, MONSTER_SLOT_SUMMONED);
         if (spawn_resource == 0) {
             return;
         }
-        map_familiar_spawn_variant_code(selected_item_record_alias.item);
+        map_familiar_spawn_variant_code(selected_item_record_alias.subject.item);
         object = load_monster_code_module(resource_info->subtype, spawn_resource, 1)(6,
             actor->target_tile_x, actor->target_tile_y,
             actor->ground_height - 0x20);

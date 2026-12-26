@@ -45,7 +45,7 @@ void init_orbit_motion_sprite(ObjectNodeHeader *object, struct Controller *slot)
     register_node(object, draw_linked_sprites);
 
     render_vector = object->position;
-    render_vector->x.v = 0x01A00000;
-    render_vector->y.v = 0x00600000;
-    render_vector->z.v = 0x00700000;
+    render_vector->x.v = WORLD_UNITS(0x1A0);
+    render_vector->y.v = WORLD_UNITS(96);
+    render_vector->z.v = WORLD_UNITS(112);
 }

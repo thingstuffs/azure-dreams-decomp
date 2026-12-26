@@ -28,7 +28,7 @@ void create_random_angle_sprite_effect(ObjectNodeHeader *object_value, u16 *spel
         child = object->sprite;
         child->source = random_angle_sprite_sources[0];
         child->color.c.r = child->color.c.g = child->color.c.b = 0x40;
-        child->scale_x = child->scale_y = 0x1800;
+        child->scale_x = child->scale_y = ONE * 3 / 2;
         random_value = rand();
         child->angle_z = random_value % 0x1000;
         child->clut = CLUT_ID(240, 503);

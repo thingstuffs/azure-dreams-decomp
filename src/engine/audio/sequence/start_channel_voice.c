@@ -62,13 +62,13 @@ s16 start_voice_on_channel(s16 channel_arg, s16 bank_arg, s16 program_arg, s16 t
             voice_ids = audio_voice_masks;
             voice_id = voice_ids + channel;
             do {
-                SpuSetKey(0, *voice_id);
+                SpuSetKey(SPU_OFF, *voice_id);
                 voice_state = SpuGetKeyStatus(*voice_id);
-                if (voice_state == 2) {
+                if (voice_state == SPU_OFF_ENV_ON) {
                     break;
                 }
             }
-            while (voice_state != 0);
+            while (voice_state != SPU_OFF);
             sample = 0;
             left_volume = sample;
             sample_index = tone_data->vag;
@@ -83,9 +83,11 @@ s16 start_voice_on_channel(s16 channel_arg, s16 bank_arg, s16 program_arg, s16 t
                 }
                 while (sample < sample_index);
             }
-            voice_request.mask = 0x701EF;
-            voice_request.volmode.left = 0;
-            voice_request.volmode.right = 0;
+            voice_request.mask = SPU_VOICE_VOLL | SPU_VOICE_VOLR | SPU_VOICE_VOLMODEL | SPU_VOICE_VOLMODER | SPU_VOICE_NOTE |
+                SPU_VOICE_SAMPLE_NOTE | SPU_VOICE_WDSA | SPU_VOICE_ADSR_AMODE | SPU_VOICE_LSAX |
+                SPU_VOICE_ADSR_ADSR1 | SPU_VOICE_ADSR_ADSR2;
+            voice_request.volmode.left = SPU_VOICE_DIRECT;
+            voice_request.volmode.right = SPU_VOICE_DIRECT;
             voice_request.voice = audio_voice_masks[channel];
             left_volume <<= 3;
             voice_request.addr = audio_bank_slots[bank].transfer.spu_address + left_volume;
@@ -96,10 +98,10 @@ s16 start_voice_on_channel(s16 channel_arg, s16 bank_arg, s16 program_arg, s16 t
             voice_request.adsr2 = adsr2;
             audio_voice_records[channel].adsr2 = adsr2;
             if (tone_data->adsr1 & 0x80) {
-                voice_request.a_mode = 5;
+                voice_request.a_mode = SPU_VOICE_EXPIncN;
             }
             else {
-                voice_request.a_mode = 1;
+                voice_request.a_mode = SPU_VOICE_LINEARIncN;
             }
             voice_request.loop_addr = voice_request.addr;
             audio_voice_records[channel].center_note = tone_data->center;
@@ -159,10 +161,10 @@ s16 start_voice_on_channel(s16 channel_arg, s16 bank_arg, s16 program_arg, s16 t
             }
             SpuSetKeyOnWithAttr(&voice_request);
             if (tone_data->mode & 4) {
-                SpuSetReverbVoice(1, audio_voice_masks[channel]);
+                SpuSetReverbVoice(SPU_ON, audio_voice_masks[channel]);
             }
             else {
-                SpuSetReverbVoice(0, audio_voice_masks[channel]);
+                SpuSetReverbVoice(SPU_OFF, audio_voice_masks[channel]);
             }
         }
         else {

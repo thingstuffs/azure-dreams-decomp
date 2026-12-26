@@ -24,14 +24,14 @@ typedef struct TownUserDataBody {
 void create_user_data_object(s32 user_data);
 
 /* flag_test_conditions.c */
-struct TownObjectSet;
-s32 apply_flag_test_entry(struct TownObjectSet *set, s32 choice_index);
+struct SceneObjectSet;
+s32 apply_flag_test_entry(struct SceneObjectSet *set, s32 choice_index);
 s32 check_all_flags_set(s16 *flag_ids);
 
 /* flag_test_pair_actions.c */
 struct ScenePositionEntry;
-struct TownObjectSet;
-void *process_flag_test_record(struct ScenePositionEntry *records, s16 *condition_ids, struct TownObjectSet *set, s32 record_selector);
+struct SceneObjectSet;
+void *process_flag_test_record(struct ScenePositionEntry *records, s16 *condition_ids, struct SceneObjectSet *set, s32 record_selector);
 void clear_listed_flag_pairs(const FlagTestTargetPair16 *pairs, s32 pair_count);
 
 /* person_idle_dispatch.c */
@@ -40,7 +40,7 @@ void clear_object_status_and_dispatch_target(TownObjectRecord *object, struct Sp
 
 /* person_timers.c */
 void run_setup_on_timer_expiry(TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void install_handler_on_timer_expiry(TownObjectRecord *object);
+void install_handler_on_timer_expiry(TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* randomize_race_track_payout_factors.c */
 s32 randomize_race_track_payout_factors(void);

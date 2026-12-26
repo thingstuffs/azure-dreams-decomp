@@ -37,7 +37,7 @@ void resume_multi_form_actor_control(ActorRecord *body, ObjectPosition *unused_p
         if (object != 0) {
             func_80164BA4(object);
             object_header = NODE_HEADER(dungeon_actor_ring_anchor->tail.player.familiars[object_index]);
-            *(u32 *)&object_header->update_callback |= 0x80000000;
+            *(u32 *)&object_header->update_callback |= NODE_CALLBACK_RUNS;
         }
     }
 }

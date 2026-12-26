@@ -1,7 +1,7 @@
 #ifndef ENGINE_WINDOW_ATTACHED_MESSAGE_WINDOW_H
 #define ENGINE_WINDOW_ATTACHED_MESSAGE_WINDOW_H
 #include "common.h"
-#include "engine/window/params.h"
+#include "engine/window/cursor_body.h"
 #include "engine/message/controller.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
@@ -12,13 +12,7 @@
  * install_speaker_name_plate_handler, display_speaker_name_plate and the grow and shrink handlers, which the
  * node update dispatch_window_fade_and_update_extents calls with the node position and sprite. */
 typedef struct AttachedMessageWindowBody {
-    DRAW_DESC draw;
-    WindowObjectBody *parent_window;
-    u8 active;
-    u8 pad_49;
-    s16 object_id;
-    u8 pad_4C[8];
-    RuntimeLinkedNode owner_link;
+    WindowNodeHead head;
     u8 pad_60[4];
     /* 0x64 */ s16 counter;
     /* 0x66 */ u8 pad_66[2];

@@ -52,7 +52,7 @@ void project_and_enqueue_shaded_quad(SVECTOR vertex_0, SVECTOR vertex_1, SVECTOR
     quad_packet->x3 = screen_3.first;
     quad_packet->y3 = screen_3.second;
 
-    if (depth_or_page >= 0x1E0) {
+    if (depth_or_page >= GPU_ORDER_DEPTH_COUNT) {
         depth_or_page = 0x1DF;
     }
     if (depth_or_page < 0) {
@@ -64,7 +64,7 @@ void project_and_enqueue_shaded_quad(SVECTOR vertex_0, SVECTOR vertex_1, SVECTOR
     draw_ctx = g_game_work.draw_buffer;
     draw_mode = draw_ctx->packetCursor;
     draw_ctx->packetCursor = draw_mode + 1;
-    depth_or_page = GetTPage(0, 1, 0x140, 0);
+    depth_or_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x140, 0);
     SetDrawMode(draw_mode, 0, 0, depth_or_page, 0);
 
     AddPrim(&g_game_work.draw_buffer->orderTag[26], draw_mode);

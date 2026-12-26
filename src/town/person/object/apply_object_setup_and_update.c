@@ -8,7 +8,7 @@
 #include "town/person/object/initialize_object_entries_api.h"
 #include "town/person/object_setup.h"
 #include "town/person/object.h"
-void install_object_handler_and_clear_slot_flag(void *object, void *update_context, void *setup_context);
+#include "town/person/state.h"
 
 
 /* Apply setup from the object descriptor and then run the object update. */

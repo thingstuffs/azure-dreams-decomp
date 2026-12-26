@@ -1,3 +1,4 @@
+#include "dungeon/menu/state.h"
 #include "dungeon/menu_cache_fusion.h"
 #include "dungeon/menu_cache_close.h"
 #include "dungeon/menu_cache_selection.h"
@@ -63,7 +64,7 @@ void poll_fusion_confirmation(CachedFusionMenu *menu)
 
     if (result != 0) {
         if (result == 1) {
-            selected_item_action_alias = 10;
+            selected_item_action_alias = MENU_REQUEST_FUSE;
             SD_Call(AUDIO_MENU_CONFIRM);
             schedule_fusion_cleanup(NODE_HEADER(menu));
         } else {

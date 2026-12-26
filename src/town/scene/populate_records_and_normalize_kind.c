@@ -16,14 +16,14 @@ TownSpawnEntry *populate_records_and_normalize_kind(void)
     TownSpawnOffset *source;
     u8 *values;
 
-    source = source_table[town_scene_root->services->callback_2D4(0)];
+    source = source_table[town_scene_root->services->get_player_homerank(0)];
     index = 0;
-    values = value_table[town_scene_root->services->callback_2D4(index)];
-    for (; (scene_record_list[index].flags & 0xC0) != 0x80; index++) {
+    values = value_table[town_scene_root->services->get_player_homerank(index)];
+    for (; (scene_record_list[index].flags & TOWN_SPAWN_END_MASK) != TOWN_SPAWN_LIST_END; index++) {
         copy_town_record_pair_fields(&scene_record_list[index], &source[index]);
         scene_record_list[index].facing_index = values[index];
     }
-    for (index = 0; (scene_record_list[index].flags & 0xC0) != 0x80; index++) {
+    for (index = 0; (scene_record_list[index].flags & TOWN_SPAWN_END_MASK) != TOWN_SPAWN_LIST_END; index++) {
         if (scene_record_list[index].callback_id == 11) {
             if (apply_stored_value_17974() == 0) {
                 scene_record_list[index].callback_id = 10;

@@ -37,8 +37,7 @@ extern MovieState *active_movie;
 extern MovieState movie_work_buffer[];
 extern s32 movie_volume;
 
-extern s32 Control_CD(s32, s32, s32);
-#include "engine/cd.h"
+#include "modules/control_cd.h"
 #include "engine/scene.h"
 #include "sdk/libetc.h"
 #include "sdk/libgpu.h"

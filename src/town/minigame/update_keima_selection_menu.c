@@ -1,3 +1,4 @@
+#include "script_symbols.h"
 #include "town/minigame/keima.h"
 #include "town/minigame/state.h"
 #include "shared/audio_commands.h"
@@ -18,6 +19,7 @@
 #include "town/minigame/position.h"
 #include "slus/utility_hooks.h"
 #include "shared/pad_state.h"
+#include "script_symbols.h"
 
 
 /* Updates the selection menu, quantity, payment, and closing state. */
@@ -34,21 +36,21 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
 
     input = &g_game_work;
 
-    if (test_resident_bit(0x590) != 0) {
-        menu->state = 0x100;
+    if (test_resident_bit(F_sbs10_pad24) != 0) {
+        menu->state = KEIMA_MENU_CLOSE;
     }
     return_zero_variadic(race_track_step_format, menu->state);
 
     switch (menu->state) {
-    case 0:
-        if (test_resident_bit(0x592) != 0)
+    case KEIMA_MENU_OPEN:
+        if (test_resident_bit(F_sbs10_pad26) != 0)
             return;
         panel_record.panel.x = 0xC8;
         panel_record.panel.y = 0x10;
         panel_record.panel.width = 0x38;
         panel_record.panel.height = 0x58;
-        panel_record.panel.blend_mode = 2;
-        panel_record.panel.flags = 1;
+        panel_record.panel.blend_mode = BLEND_RATE_SUBTRACT;
+        panel_record.panel.flags = MENU_LINE_SEMI_TRANS;
         panel_record.panel.color = 0x606060;
         panel_record.state = 0;
         panel_record.owner = menu;
@@ -58,8 +60,8 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
         panel_record.panel.y = 0x1E;
         panel_record.panel.width = 0x34;
         panel_record.panel.height = 0x0C;
-        panel_record.panel.blend_mode = 0;
-        panel_record.panel.flags = 1;
+        panel_record.panel.blend_mode = BLEND_RATE_HALF;
+        panel_record.panel.flags = MENU_LINE_SEMI_TRANS;
         panel_record.panel.color = 0xB0B0B0;
         panel_record.state = 0;
         panel_record.owner = menu;
@@ -68,7 +70,7 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
         text_record.x = 0xCC;
         text_record.y = 0x14;
         text_record.clut = CLUT_ID(0, 498);
-        text_record.blend_mode = 3;
+        text_record.blend_mode = BLEND_RATE_ADD_QUARTER;
         text_record.flags = 0;
         text_record.color = COLOR_NEUTRAL;
         text_record.text = race_track_ticket_label;
@@ -88,7 +90,7 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
         menu->state++;
         menu->timer = 0;
         return;
-    case 1:
+    case KEIMA_MENU_CHOOSE_BET:
         if ((input->pressed_buttons & PAD_UP) &&
             (menu->selection > 0)) {
             SD_Call(AUDIO_CURSOR_MOVE);
@@ -100,9 +102,9 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
         }
         if (input->pressed_buttons & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
-            set_resident_bit(0x592);
-            set_resident_bit(0x593);
-            menu->state = 0x100;
+            set_resident_bit(F_sbs10_pad26); /* the menu waits until this is cleared */
+            set_resident_bit(F_sbs10_pad27); /* the choice was given up */
+            menu->state = KEIMA_MENU_CLOSE;
             return;
         }
         if (input->pressed_buttons & PAD_CROSS) {
@@ -110,18 +112,18 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
             menu->quantity = 1;
             GAME_STATE->town_money -= 100;
             keima_selection_mask = option_ids[menu->selection];
-            set_resident_bit(0x592);
+            set_resident_bit(F_sbs10_pad26);
             keima_panel_object = create_floating_number_widget(0, -0x48, -0x28);
             menu->timer = -1;
             menu->state++;
             return;
         }
         return;
-    case 2:
+    case KEIMA_MENU_WAIT_SCRIPT:
         if (menu->timer > 0) {
             menu->timer--;
         }
-        if (test_resident_bit(0x592) != 0)
+        if (test_resident_bit(F_sbs10_pad26) != 0)
             return;
         if (menu->timer > 0)
             return;
@@ -130,7 +132,7 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
         }
         menu->state++;
         return;
-    case 3:
+    case KEIMA_MENU_CHOOSE_AMOUNT:
         if (menu->timer > 0) {
             menu->timer--;
             return;
@@ -139,8 +141,8 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
             (menu->quantity < 10) &&
             (GAME_STATE->town_money >= 100)) {
             SD_Call(AUDIO_CURSOR_MOVE);
-            set_resident_bit(0x592);
-            set_resident_bit(0x594);
+            set_resident_bit(F_sbs10_pad26);
+            set_resident_bit(F_sbs10_pad28); /* one ticket more */
             menu->quantity++;
             GAME_STATE->town_money -= 100;
             menu->timer = 0x10;
@@ -150,8 +152,8 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
         if ((input->buttons & PAD_LEFT) &&
             (menu->quantity >= 2)) {
             SD_Call(AUDIO_CURSOR_MOVE);
-            set_resident_bit(0x592);
-            set_resident_bit(0x595);
+            set_resident_bit(F_sbs10_pad26);
+            set_resident_bit(F_sbs10_pad29); /* one ticket less */
             menu->quantity--;
             GAME_STATE->town_money += 100;
             menu->timer = 0x10;
@@ -163,31 +165,31 @@ void update_race_track_selection_menu(KeimaSelectionMenu *menu)
             keima_payout_remaining = menu->quantity * keima_payout_factors[factor_pairs[menu->selection].first]
                 * keima_payout_factors[factor_pairs[menu->selection].second] * 100;
             keima_selection_mask = option_ids[menu->selection];
-            set_resident_bit(0x592);
+            set_resident_bit(F_sbs10_pad26);
             set_advance_inner_value_callback(keima_panel_object);
-            menu->state = 0x100;
+            menu->state = KEIMA_MENU_CLOSE;
         }
         if (input->pressed_buttons & PAD_CIRCLE) {
             SD_Call(AUDIO_CANCEL);
             GAME_STATE->town_money += menu->quantity * 100;
             set_advance_inner_value_callback(keima_panel_object);
-            set_resident_bit(0x592);
-            set_resident_bit(0x593);
-            menu->state = 0x200;
+            set_resident_bit(F_sbs10_pad26);
+            set_resident_bit(F_sbs10_pad27); /* the choice was given up */
+            menu->state = KEIMA_MENU_BACK;
             return;
         }
         return;
-    case 0x100:
+    case KEIMA_MENU_CLOSE:
         menu->flags |= 0x8000;
-        set_resident_bit(0x590);
+        set_resident_bit(F_sbs10_pad24); /* the menu is done */
         menu->state++;
         return;
-    case 0x101:
+    case KEIMA_MENU_REMOVE:
         NODE_MARK_REMOVE(menu);
         return;
-    case 0x200:
-        if (test_resident_bit(0x592) == 0) {
-            menu->state = 1;
+    case KEIMA_MENU_BACK:
+        if (test_resident_bit(F_sbs10_pad26) == 0) {
+            menu->state = KEIMA_MENU_CHOOSE_BET;
             return;
         }
         return;

@@ -8,7 +8,8 @@
 #include "town/player/initialize_record_with_handler_table_api.h"
 #include "shared/sprite_frame_state.h"
 
-/* Processes the object, clears its indexed flag, and invokes the next handler. */
+/* Registers the player for drawing with overlays if that is not done yet, sets the motion number of the slot to 0 and
+ * lets the player stand. */
 void process_player_motion_state(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     register_node_if_unregistered(player, draw_entry_overlays);
     object_index_slots[player->slot].motion_id = 0;

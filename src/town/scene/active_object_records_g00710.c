@@ -48,7 +48,7 @@ DungeonItemEntry *build_town_event_records(DungeonItemEntry *unused)
         record_count = 2;
         optional_record = records + 1;
         optional_record->kind = ITEM_KIND_TOWN_ITEM;
-        optional_record->subtype = 4;
+        optional_record->subtype = ITEM_MUSIC_BOX;
         optional_record->flags = 0;
         optional_record->amount = 0;
     }
@@ -68,7 +68,7 @@ DungeonItemEntry *build_town_event_records(DungeonItemEntry *unused)
     for (record_id = 1; record_id < 6; record_id++) {
         plain_count = record_count + record_id;
         town_event_records[plain_count - 1].subtype = record_id;
-        town_event_records[plain_count - 1].kind = 0xB;
+        town_event_records[plain_count - 1].kind = ITEM_KIND_GIFT;
     }
 
     record_count = plain_count;
@@ -77,7 +77,7 @@ DungeonItemEntry *build_town_event_records(DungeonItemEntry *unused)
     tail_base = town_event_records;
     end_record = last_record;
     end_record->kind = ITEM_KIND_FURNITURE;
-    end_record->subtype = 0x20;
+    end_record->subtype = ITEM_REMOVE_ALL_FURNITURE;
     end_record = record_count + tail_base;
     end_record->kind = 0;
     end_record->subtype = 0;

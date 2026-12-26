@@ -9,6 +9,7 @@
 #include "engine/sprite.h"
 #include "slus/data.h"
 #include "slus.h"
+#include "shared/object_flags.h"
 
 /*
  * Creates an owner and its companion object, flagging failed setup for cleanup.
@@ -46,7 +47,7 @@ void *create_gauge_with_selection_menu(s32 selection)
         }
         release_null_terminated_entries(state->buffers);
         object->flags |= NODE_REMOVE;
-        D_800814A0_abs |= 0x8000;
+        D_800814A0_abs |= OBJECT_REMOVE_PENDING;
     }
     return owner;
 }

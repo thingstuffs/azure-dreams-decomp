@@ -3,55 +3,46 @@
 #include "slus/display_commands.h"
 
 /* Builds the two-colour panel list for a rectangle (a PanelRectangleCommands: the halves' colours are
- * swapped) and returns its base. The callers place the list inside several kinds of menu record, so the
- * list arrives untyped; the builder walks it command by command, converting the cursor at each command. */
-void *build_panel_rectangle_packets(void *cursor, const RECT *rect)
+ * swapped) and returns its first slot. */
+CommandSlot *build_panel_rectangle_packets(CommandSlot *slot, const RECT *rect)
 {
-    DrawModeCommand *mode = cursor;
-    ShadedQuadCommand *half;
     s16 span;
     s32 half_span;
 
-    mode->opcode = 0x81;
-    mode->tpage = 0x10;
-    mode->dither = 0;
+    slot->mode.opcode = DISPLAY_DRAW_MODE;
+    slot->mode.tpage = 0x10;
+    slot->mode.dither = 0;
+    slot++;
 
-    cursor = mode + 1;
-    half = cursor;
-
-    half->command.code = 0x3A;
-    half->command.color = 0x201808;
-    half->colors.vertex1_color = 0x602820;
-    half->colors.vertex2_color = 0x201808;
-    half->colors.vertex3_color = 0x602820;
+    slot->color.code = GPU_POLY_G4 | GPU_CODE_SEMI_TRANS;
+    slot->color.color = 0x201808;
+    slot[1].colors.vertex1_color = 0x602820;
+    slot[1].colors.vertex2_color = 0x201808;
+    slot[1].colors.vertex3_color = 0x602820;
 
     span = rect->w;
     half_span = span / 2;
-    half->command.width = half_span;
-    half->command.height = rect->h;
-    half->command.x = rect->x;
-    half->command.y = rect->y;
+    slot->color.width = half_span;
+    slot->color.height = rect->h;
+    slot->color.x = rect->x;
+    slot->color.y = rect->y;
+    slot += 2;
 
-    cursor = half + 1;
-    half = cursor;
+    slot->color.code = 0x3A;
+    slot->color.color = 0x602820;
+    slot[1].colors.vertex1_color = 0x201808;
+    slot[1].colors.vertex2_color = 0x602820;
+    slot[1].colors.vertex3_color = 0x201808;
+    slot->color.width = half_span;
+    slot->color.height = rect->h;
+    slot->color.x = rect->x + half_span;
+    slot->color.y = rect->y;
+    slot += 2;
 
-    half->command.code = 0x3A;
-    half->command.color = 0x602820;
-    half->colors.vertex1_color = 0x201808;
-    half->colors.vertex2_color = 0x602820;
-    half->colors.vertex3_color = 0x201808;
-    half->command.width = half_span;
-    half->command.height = rect->h;
-    half->command.x = rect->x + half_span;
-    half->command.y = rect->y;
-
-    cursor = half + 1;
-    mode = cursor;
-
-    mode->dither = 1;
-    mode->opcode = 0x81;
-    mode->tpage = 0x10;
+    slot->mode.dither = 1;
+    slot->mode.opcode = DISPLAY_DRAW_MODE;
+    slot->mode.tpage = 0x10;
 
     /* back over the two halves (two slots each) and the opening draw mode */
-    return mode - 5;
+    return slot - 5;
 }

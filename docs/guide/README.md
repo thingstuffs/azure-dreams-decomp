@@ -37,8 +37,8 @@ Three pages for players, writers of save editors and modders:
 From the repository root, without a disc:
 
 ```sh
-python3 tools/source_layout.py path town/func_8008D54C
-python3 tools/source_layout.py ids src/town/scene/copy_words_backward_from_offset.c
+python3 tools/source_layout.py path town/func_800A201C
+python3 tools/source_layout.py ids src/town/shop/item/find_stored_item.c
 python3 tools/source_layout.py --root . check
 ```
 
@@ -85,8 +85,8 @@ A function counts as named when its name is not an address: names that match
 spelling, not recovered original names or reviewed gameplay meanings.
 
 <!-- generated:source-census -->
-Counted in the tree that follows landing 290: 5,795 C files and 2 local
-headers with 8,426 function definitions, of which 8,405 (99.8%) are named.
+Counted in the tree that follows landing 291: 5,717 C files and 2 local
+headers with 8,335 function definitions, of which 8,319 (99.8%) are named.
 <!-- /generated -->
 
 [Readability methodology](../READABILITY.md) describes the scanner and weighted

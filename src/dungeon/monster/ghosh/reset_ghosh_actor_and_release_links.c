@@ -1,5 +1,6 @@
 
 struct ObjectNodeHeader;
+#include "shared/actor_action_flags.h"
 #include "common.h"
 #include "dungeon/monster/ghosh.h"
 #include "shared/sprite_frame_state.h"
@@ -15,7 +16,7 @@ struct ObjectNodeHeader;
 
 /* Resets the Ghosh actor action and animation, updates system flags, and relinks up to two attached
  * objects. */
-void reset_ghosh_actor_and_release_links(ActorRecord *unused_body, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *unused_actor)
+void reset_ghosh_actor_and_release_links(void)
 {
     s32 i;
     void *object;
@@ -25,7 +26,7 @@ void reset_ghosh_actor_and_release_links(ActorRecord *unused_body, ObjectPositio
     create_fade_message_effect();
     base = NODE_BODY(ghosh_actor_node);
     linked = ghosh_actor_node->sprite;
-    base->action_flags &= 0x7FFF;
+    base->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     GAME_STATE->log.head.flags &= ~(LOG_SCRIPTED_SCENE | LOG_PLAYBACK);
     reset_timed_sequence_data();
     base->tail.scratch.ghosh.phase = 1;

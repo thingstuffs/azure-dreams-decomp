@@ -4,6 +4,7 @@
 #include "shared/game_work.h"
 #include "dungeon/player.h"
 #include "dungeon/player/action_handlers_data.h"
+#include "shared/dungeon_floor.h"
 
 /* ActorRecord.action_phase of the pause after a pickup. */
 enum PlayerPickupPhase {
@@ -27,7 +28,7 @@ void update_player_pickup_pause(PlayerRecord *player, ObjectPosition *unused_pos
             if (shared_data->pressed_buttons == 0) {
                 return;
             }
-            if (GAME_STATE->dungeon_mode_state == 1) {
+            if (GAME_STATE->dungeon_mode_state == DUNGEON_MODE_FIRST_VISIT) {
                 return;
             }
         }

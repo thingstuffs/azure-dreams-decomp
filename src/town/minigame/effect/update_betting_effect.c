@@ -29,6 +29,7 @@
 #include "town/minigame/effect.h"
 #include "town/player/state.h"
 #include "shared/pad_state.h"
+#include "town/scene/animation.h"
 
 /* Updates the betting effect, handling input, animation, payouts, and refunds. */
 void update_betting_effect(TownEffect *effect)
@@ -45,7 +46,7 @@ void update_betting_effect(TownEffect *effect)
     primitive = &scene_object_payload_alias;
     switch (state) {
 
-    case 0:
+    case WHEEL_RESET:
     {
         ObjectNodeHeader *object;
         SpriteFrameState *object_child;
@@ -56,15 +57,15 @@ void update_betting_effect(TownEffect *effect)
         minigame_pickup_source *message_ptr;
         flags = effect->flags;
         camera_height_mode[0] = 1;
-        effect->phase = 3;
+        effect->phase = WHEEL_NO_FIELD;
         effect->ticks = 0;
         effect->amount = 0;
-        flags &= ~2;
+        flags &= ~WHEEL_ROUND_OVER;
         effect->flags = flags;
         initialize_town_context_action();
         SD_Call(0x700);
-        effect->state = 1;
-        effect->flags &= ~8;
+        effect->state = WHEEL_CHOOSE;
+        effect->flags &= ~WHEEL_BET_COUNTED;
         grid_origin_x = 0x05200000;
 
         frame.message.kind = PICKUP_SHOW_COUNT;
@@ -101,8 +102,8 @@ void update_betting_effect(TownEffect *effect)
                 register_node(object, project_sprite_chain);
                 object->position->x.v =
                     (column << 23) + 0x04600000;
-                object->position->y.v = 0x03600000;
-                object->position->z.v = 0xFE000000;
+                object->position->y.v = WORLD_UNITS(0x360);
+                object->position->z.v = WORLD_UNITS(-0x200);
                 object_child->scale_x =
                     object_child->scale_y = ONE;
                 object_child->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
@@ -116,15 +117,15 @@ void update_betting_effect(TownEffect *effect)
         break;
     }
 
-    case 1:
+    case WHEEL_CHOOSE:
     {
         ObjectPosition *motion;
         ObjectNodeHeader *display_object;
         s32 payout_scale;
-        if (effect->phase == 3) {
+        if (effect->phase == WHEEL_NO_FIELD) {
             break;
         }
-        SD_Call(0x523);
+        SD_Call(AUDIO_PLACE_BET);
         display_object = create_floating_number_widget(0, -80, 64);
         payout_scale = 6 / (effect->phase + 1);
         betting_display_object = display_object;
@@ -139,15 +140,15 @@ void update_betting_effect(TownEffect *effect)
             primitive->action_callback = invoke_object_state_callback;
             primitive->sub_callback = fall_to_height_capped_at_zero;
         }
-        child->phase = 1;
+        child->phase = WHEEL_SPIN_SPEEDS_UP;
         child->phase_value = 16;
         child->stop_ticks = 20;
         effect->timer = 5;
-        effect->state = 2;
+        effect->state = WHEEL_BET;
         break;
     }
 
-    case 2:
+    case WHEEL_BET:
     {
         s32 pressed_buttons;
         if ((controls->buttons & (PAD_UP | PAD_DOWN)) != 0) {
@@ -179,9 +180,9 @@ void update_betting_effect(TownEffect *effect)
         }
         if ((pressed_buttons & PAD_CROSS) != 0) {
             if (effect->amount > 0) {
-                effect->state = 3;
+                effect->state = WHEEL_TWIRL;
                 effect->timer = 9;
-                view_reference_entity.velocity_z.v = -0x240000;
+                view_reference_entity.velocity_z.v = WORLD_UNITS(-36);
                 break;
             }
             break;
@@ -189,14 +190,14 @@ void update_betting_effect(TownEffect *effect)
         if ((pressed_buttons & PAD_CIRCLE) == 0) {
             break;
         }
-        if (child->phase != 0) {
-            child->phase = 3;
+        if (child->phase != WHEEL_SPIN_STANDS) {
+            child->phase = WHEEL_SPIN_PICK_SECTOR;
         }
-        effect->state = 10;
+        effect->state = WHEEL_GIVE_BACK;
         break;
     }
 
-    case 3:
+    case WHEEL_TWIRL:
     {
         ObjectPosition *motion;
         s16 *timer_ptr;
@@ -215,26 +216,26 @@ void update_betting_effect(TownEffect *effect)
             current_y = motion_words->y.v;
             motion_words->velocity_x.v = x_speed;
             motion_words->velocity_y.v = (target_y - current_y) / effect->timer;
-            effect->state = 11;
+            effect->state = WHEEL_TWIRL_ACROSS;
         }
         break;
     }
 
-    case 11:
+    case WHEEL_TWIRL_ACROSS:
     {
         primitive->facing = (primitive->facing + ANGLE_STEP) & ANGLE_MASK;
         effect->timer--;
         if (effect->timer <= 0) {
-            view_reference_entity.x.v = 0x03600000;
-            view_reference_entity.y.v = 0x02A00000;
+            view_reference_entity.x.v = WORLD_UNITS(0x360);
+            view_reference_entity.y.v = WORLD_UNITS(0x2A0);
             view_reference_entity.velocity_x.v = view_reference_entity.velocity_y.v = 0;
-            view_reference_entity.velocity_z.v = 0x00180000;
-            effect->state = 12;
+            view_reference_entity.velocity_z.v = WORLD_UNITS(24);
+            effect->state = WHEEL_TWIRL_LAND;
         }
         break;
     }
 
-    case 12:
+    case WHEEL_TWIRL_LAND:
     {
         ObjectPosition *motion;
         s32 angle;
@@ -244,31 +245,31 @@ void update_betting_effect(TownEffect *effect)
         if (motion->z.v < (s32)0xFF000000 || angle != 0) {
             break;
         }
-        motion->z.v = 0xFF000000;
-        effect->state = 4;
+        motion->z.v = WORLD_UNITS(-0x100);
+        effect->state = WHEEL_READY;
         initialize_scene_action_record(primitive, motion, &reference_tile_object);
         stop_scene_player_and_defer_action_setup();
         break;
     }
 
-    case 4:
+    case WHEEL_READY:
     {
         ObjectPosition *motion;
         if ((controls->pressed_buttons & PAD_CROSS) == 0 ||
-            child->phase != 2) {
+            child->phase != WHEEL_SPIN_EVEN) {
             break;
         }
-        SD_Call(0x50A);
+        SD_Call(AUDIO_JUMP);
         apply_global_scene_value(expiring_movement_direction_frames);
         motion = &view_reference_entity;
-        motion->velocity_y.v = 0x48000;
-        motion->velocity_z.v = -0xC0000;
+        motion->velocity_y.v = WORLD_UNITS(9) / 2;
+        motion->velocity_z.v = WORLD_UNITS(-12);
         effect->count = 0;
-        effect->state = 5;
+        effect->state = WHEEL_RUN_UP;
         break;
     }
 
-    case 5:
+    case WHEEL_RUN_UP:
     {
         ObjectPosition *motion;
         s32 old_count;
@@ -279,7 +280,7 @@ void update_betting_effect(TownEffect *effect)
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
         if (motion->velocity_z.v <= z_speed_limit) {
-            motion->velocity_z.v += 0x20000;
+            motion->velocity_z.v += WORLD_UNITS(2);
         }
         old_count = effect->count++;
         frame_index = old_count;
@@ -298,7 +299,7 @@ void update_betting_effect(TownEffect *effect)
                 u8 **animation = standing_direction_frames;
                 ObjectPosition *child_motion;
                 child_motion = &view_reference_entity;
-                child_motion->velocity_z.v = -0xC0000;
+                child_motion->velocity_z.v = WORLD_UNITS(-12);
                 child_motion->velocity_y.v = y_speed;
                 apply_global_scene_value(animation);
             }
@@ -320,41 +321,41 @@ void update_betting_effect(TownEffect *effect)
                 u8 **animation = standing_direction_frames;
                 ObjectPosition *child_motion;
                 child_motion = &view_reference_entity;
-                child_motion->velocity_z.v = -0x80000;
-                child_motion->velocity_y.v = 0x20000;
+                child_motion->velocity_z.v = WORLD_UNITS(-8);
+                child_motion->velocity_y.v = WORLD_UNITS(2);
                 apply_global_scene_value(animation);
             }
             break;
         case 48:
             SD_Call(0x508);
-            view_reference_entity.velocity_z.v = -0x40000;
+            view_reference_entity.velocity_z.v = WORLD_UNITS(-4);
             apply_global_scene_value(standing_direction_frames);
             break;
         case 61:
             SD_Call(0x508);
-            view_reference_entity.velocity_z.v = -0x38000;
+            view_reference_entity.velocity_z.v = WORLD_UNITS(-7) / 2;
             apply_global_scene_value(standing_direction_frames);
 
         }
 
-        if (child->phase != 3) {
+        if (child->phase != WHEEL_SPIN_PICK_SECTOR) {
             break;
         }
         {
             u8 **animation = standing_direction_frames;
             ObjectPosition *child_motion;
             child_motion = &view_reference_entity;
-            child_motion->velocity_z.v = -0x50000;
+            child_motion->velocity_z.v = WORLD_UNITS(-5);
             child_motion->velocity_y.v = 0;
-            child_motion->z.v = 0xFFC00000;
+            child_motion->z.v = WORLD_UNITS(-64);
             apply_global_scene_value(animation);
         }
         effect->count = 0;
-        effect->state = 6;
+        effect->state = WHEEL_HOP;
         break;
     }
 
-    case 6:
+    case WHEEL_HOP:
     {
         ObjectPosition *motion;
         ObjectPosition *motion_words;
@@ -364,7 +365,7 @@ void update_betting_effect(TownEffect *effect)
         motion = &view_reference_entity;
         motion_words = motion;
         motion_words->z.v += motion_words->velocity_z.v;
-        motion_words->velocity_z.v += 0x10000;
+        motion_words->velocity_z.v += WORLD_UNITS(1);
         old_count = (u16)effect->count;
         effect->count = old_count + 1;
         frame_index = (s16)old_count;
@@ -380,12 +381,12 @@ void update_betting_effect(TownEffect *effect)
             break;
         case 10:
             SD_Call(0x508);
-            view_reference_entity.velocity_z.v = -0x40000;
+            view_reference_entity.velocity_z.v = WORLD_UNITS(-4);
             apply_global_scene_value(standing_direction_frames);
             break;
         case 18:
             SD_Call(0x508);
-            view_reference_entity.velocity_z.v = 0xFFFD0000;
+            view_reference_entity.velocity_z.v = WORLD_UNITS(-3);
         /* fallthrough */
         case 26:
             apply_global_scene_value(standing_direction_frames);
@@ -398,18 +399,18 @@ void update_betting_effect(TownEffect *effect)
         {
             u8 **animation = standing_direction_frames;
             ObjectPosition *child_motion;
-            child->phase = 4;
+            child->phase = WHEEL_SPIN_SLOWS_DOWN;
             child_motion = &view_reference_entity;
             child_motion->velocity_z.v = 0;
-            child_motion->z.v = 0xFFC00000;
+            child_motion->z.v = WORLD_UNITS(-64);
             apply_global_scene_value(animation);
         }
         effect->count = 3;
-        effect->state = 7;
+        effect->state = WHEEL_RIDE;
         break;
     }
 
-    case 7:
+    case WHEEL_RIDE:
     {
         s32 orbit_component;
         ObjectPosition *motion;
@@ -426,21 +427,21 @@ void update_betting_effect(TownEffect *effect)
         if (--effect->count == 0) {
             apply_global_scene_value(button_transition_direction_frames);
         }
-        if (child->phase != 0) {
+        if (child->phase != WHEEL_SPIN_STANDS) {
             break;
         }
         if (effect->phase == effect->phase2) {
-            child->phase = 6;
+            child->phase = WHEEL_SPIN_WON_BEGIN;
             effect->timer = 30;
-            effect->state = 8;
+            effect->state = WHEEL_COUNT;
         } else {
             effect->amount = 0;
-            effect->state = 10;
+            effect->state = WHEEL_GIVE_BACK;
         }
         break;
     }
 
-    case 8:
+    case WHEEL_COUNT:
     {
         s32 particle_index;
         s32 origin_xy;
@@ -459,10 +460,10 @@ void update_betting_effect(TownEffect *effect)
         if (effect->ticks < 0) {
             initialize_town_context_action();
             effect->ticks = 0;
-            effect->flags |= 8;
+            effect->flags |= WHEEL_BET_COUNTED;
         }
         effect->timer--;
-        if (effect->timer > 0 || (effect->flags & 8) == 0) {
+        if (effect->timer > 0 || (effect->flags & WHEEL_BET_COUNTED) == 0) {
             break;
         }
 
@@ -490,7 +491,7 @@ void update_betting_effect(TownEffect *effect)
                 frame.digits[0] = ones_digit + 10;
             }
         }
-        effect->flags &= ~8;
+        effect->flags &= ~WHEEL_BET_COUNTED;
         frame.message.kind = PICKUP_SET_FRAMES;
         frame.message.owner = effect;
         frame.message.scene.active = 0;
@@ -512,30 +513,30 @@ void update_betting_effect(TownEffect *effect)
             angle = (particle_index << 12) / digit_sum;
             frame.motion.x.v = origin_xy;
             frame.motion.y.v = origin_xy;
-            frame.motion.z.v = 0xFF800000;
+            frame.motion.z.v = WORLD_UNITS(-128);
             frame.motion.velocity_x.v = (rsin(angle) * 5) << 6;
             frame.motion.velocity_y.v = (rcos(angle) * 5) << 6;
-            frame.motion.velocity_z.v = 0xFFF80000;
+            frame.motion.velocity_z.v = WORLD_UNITS(-8);
             create_bouncing_pickup(&frame.message, &frame.motion);
             particle_index++;
         }
-        effect->state = 9;
+        effect->state = WHEEL_PAY_OUT;
         break;
     }
 
-    case 9:
+    case WHEEL_PAY_OUT:
     {
         effect->timer--;
         if (effect->timer > 0) {
             break;
         }
         set_advance_inner_value_callback(betting_display_object);
-        effect->state = 0;
-        effect->flags |= 2;
+        effect->state = WHEEL_RESET;
+        effect->flags |= WHEEL_ROUND_OVER;
         break;
     }
 
-    case 10:
+    case WHEEL_GIVE_BACK:
     {
         s32 money;
         if (effect->amount != 0) {
@@ -552,11 +553,11 @@ void update_betting_effect(TownEffect *effect)
         }
         set_advance_inner_value_callback(betting_display_object);
         effect->ticks = 0;
-        effect->state = 0;
-        effect->flags |= 0xA;
+        effect->state = WHEEL_RESET;
+        effect->flags |= WHEEL_ROUND_OVER | WHEEL_BET_COUNTED;
         initialize_scene_action_record(primitive, &view_reference_entity, &reference_tile_object);
     }
     }
 
-    effect->flags &= ~1;
+    effect->flags &= ~WHEEL_CHOICE_MADE;
 }

@@ -1,0 +1,9 @@
+source	symbol	reason
+src/frontend/libcard/card_boot_save_selected_slot.c	configure_shared_fade_primitive	the card program runs beside the dungeon program here: only taken after a dungeon save
+src/frontend/libcard/card_boot_stop_timer_and_init_server_g01041.c	configure_shared_fade_primitive	the card program runs beside the dungeon program here: only taken in mode 2
+src/frontend/libcard/card_boot_stop_timer_and_init_server_g01041.c	save_and_clear_actor_blind_flag	the card program runs beside the dungeon program here: the entry of mode 2, undone by restore_actor_blind_flag
+src/frontend/libcard/card_boot_update_card_chooser_input.c	restore_actor_blind_flag	the card program runs beside the dungeon program here: only taken in mode 2
+src/town/scene/get_scene_event_data.c	scene_event_data	each scene has its own script text at this address
+src/town/scene/toggle.c	scene_event_data	each scene has its own script text at this address: here the default script of the bath
+src/town/shop/build_display_entry_string.c	select_status_text	linked against the dungeon program; no path to it found in the town
+src/town/shop/stat_panel.c	select_status_text	linked against the dungeon program; no path to it found in the town

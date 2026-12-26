@@ -1,3 +1,4 @@
+#include "shared/item_ids.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "town/scene/milestone_rewards.h"
@@ -11,8 +12,8 @@
 
 /* Processes event conditions and returns the corresponding data pointer, or null. */
 void *select_response_and_set_sbs32_flags(void) {
-    if (check_callback_record_bytes(0xD, 6) != 0) {
-        town_scene_root->services->callback_078(0);
+    if (is_held_item(ITEM_KIND_TOWN_ITEM, ITEM_BLUE_CAPE) != 0) {
+        town_scene_root->services->plt_carry_item_del_ext(0);
         set_script_flag_bit(F_sbs32_pad02);
         set_script_flag_bit(F_sbs32_pad03);
         set_script_flag_bit(F_sbs32_pad04);

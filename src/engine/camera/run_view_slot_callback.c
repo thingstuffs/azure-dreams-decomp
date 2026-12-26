@@ -5,7 +5,7 @@
 /* Wait for a callback while polling is enabled, then invoke it with the data following its slot. */
 void run_view_slot_callback(ViewSlot *active, ViewSlot *queued, s32 slot_selector)
 {
-    void (*callback)(void *);
+    void (*callback)();
 
     while (1) {
         callback = active->callback;

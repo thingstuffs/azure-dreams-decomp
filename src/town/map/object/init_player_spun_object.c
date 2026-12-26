@@ -34,5 +34,5 @@ void init_player_spun_object(TownObjectRecord *object, ObjectPosition *position,
     blue = g_game_work.view.tint.parts.b;
     mesh->mesh_index = 0x1F;
     mesh->color.c.b = blue;
-    position->z.v = -0xA00000;
+    position->z.v = WORLD_UNITS(-160);
 }

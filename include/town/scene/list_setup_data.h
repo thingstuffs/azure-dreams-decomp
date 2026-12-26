@@ -7,8 +7,8 @@
 
 extern char mode_list_assert_format[];
 extern char mode_list_assert_filename[];
-extern TownSceneListRow mode_two_scene_list_rows[];
-extern TownSceneListRow *mode_list_scene_row_tables[];
+extern TownSpawnEntry mode_two_scene_list_rows[];
+extern TownSpawnEntry *mode_list_scene_row_tables[];
 extern s32 mode_list_entered_flag;
 
 extern TownSceneListOwner *devkit_indexed_list_owner_pointer[];

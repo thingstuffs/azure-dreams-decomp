@@ -16,7 +16,7 @@ void advance_particle_motion_with_floor_collision(SalamParticleBody *particle, O
         motion->z.v += motion->velocity_z.v;
         motion->velocity_x.v -= motion->velocity_x.v >> 2;
         motion->velocity_y.v -= motion->velocity_y.v >> 2;
-        motion->velocity_z.v += 0x8000;
+        motion->velocity_z.v += WORLD_UNITS(1) / 2;
     } else {
         motion->z.w.i = floor_height;
     }

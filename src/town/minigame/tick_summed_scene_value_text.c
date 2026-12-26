@@ -24,7 +24,7 @@ void tick_summed_scene_value_text(TextGlyphBody *text) {
         if (text->timer > 0) {
             return;
         }
-        text->flags &= 0xFFFD;
+        text->flags &= ~TEXT_HIDDEN;
         text->state++;
         break;
     case 1:

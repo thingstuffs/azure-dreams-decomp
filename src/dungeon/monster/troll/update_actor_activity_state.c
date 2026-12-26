@@ -1,3 +1,4 @@
+#include "shared/item_ids.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "engine/entity/effect_slots.h"
 #include "shared/entity.h"
@@ -29,13 +30,13 @@ void update_actor_activity_state(ActorRecord *body, ObjectPosition *position, Sp
         }
         kind = actor->carried_item.subtype;
         switch (kind) {
-        case TROLL_SWORD_THIRD:
+        case ITEM_TROLL_SWORD:
             SELECT_VIEW_FRAMES(sprite, troll_kind13_direction_frames, actor->facing);
             break;
-        case TROLL_SWORD_FIRST:
+        case ITEM_HAMMER:
             SELECT_VIEW_FRAMES(sprite, troll_kind14_direction_frames, actor->facing);
             break;
-        case TROLL_SWORD_SECOND:
+        case ITEM_BOW_GUN:
             SELECT_VIEW_FRAMES(sprite, troll_kind15_direction_frames, actor->facing);
             break;
         }
@@ -47,21 +48,21 @@ void update_actor_activity_state(ActorRecord *body, ObjectPosition *position, Sp
     case ACTOR_REST_WAIT:
         kind = actor->carried_item.subtype;
         switch (kind) {
-        case TROLL_SWORD_THIRD:
+        case ITEM_TROLL_SWORD:
             old_anim_table = sprite->frameTable;
             next_anim_table = troll_kind13_direction_frames;
             if (old_anim_table != next_anim_table) {
                 SELECT_VIEW_FRAMES(sprite, next_anim_table, actor->facing);
             }
             break;
-        case TROLL_SWORD_FIRST:
+        case ITEM_HAMMER:
             old_anim_table = sprite->frameTable;
             next_anim_table = troll_kind14_direction_frames;
             if (old_anim_table != next_anim_table) {
                 SELECT_VIEW_FRAMES(sprite, next_anim_table, actor->facing);
             }
             break;
-        case TROLL_SWORD_SECOND:
+        case ITEM_BOW_GUN:
             old_anim_table = sprite->frameTable;
             next_anim_table = troll_kind15_direction_frames;
             if (old_anim_table != next_anim_table) {
@@ -73,14 +74,14 @@ void update_actor_activity_state(ActorRecord *body, ObjectPosition *position, Sp
         if (get_entity_effect_value(actor, STATUS_SLEEP) == 0) {
             kind = actor->carried_item.subtype;
             switch (kind) {
-            case TROLL_SWORD_THIRD:
+            case ITEM_TROLL_SWORD:
                 SELECT_VIEW_FRAMES(sprite, troll_kind13_recovery_frames, actor->facing);
                 break;
-            case TROLL_SWORD_FIRST:
+            case ITEM_HAMMER:
                 sprite->frameTable = troll_kind13_recovery_frames + 8;
                 select_sprite_entry(sprite, troll_kind13_recovery_frames[VIEW_DIRECTION(actor->facing) + 8], 0);
                 break;
-            case TROLL_SWORD_SECOND:
+            case ITEM_BOW_GUN:
                 SELECT_VIEW_FRAMES(sprite, troll_kind15_recovery_frames, actor->facing);
                 break;
             }
@@ -137,13 +138,13 @@ void update_actor_activity_state(ActorRecord *body, ObjectPosition *position, Sp
             }
             kind = actor->carried_item.subtype;
             switch (kind) {
-            case TROLL_SWORD_THIRD:
+            case ITEM_TROLL_SWORD:
                 SELECT_VIEW_FRAMES(sprite, troll_kind13_recovery_frames, actor->facing);
                 break;
-            case TROLL_SWORD_FIRST:
+            case ITEM_HAMMER:
                 SELECT_VIEW_FRAMES(sprite, troll_kind14_recovery_frames, actor->facing);
                 break;
-            case TROLL_SWORD_SECOND:
+            case ITEM_BOW_GUN:
                 SELECT_VIEW_FRAMES(sprite, troll_kind15_recovery_frames, actor->facing);
                 break;
             }
@@ -189,7 +190,7 @@ void update_actor_action_animation_state(ActorRecord *body, ObjectPosition *posi
         switch (actor->carried_item.subtype) {
         default:
             break;
-        case TROLL_SWORD_THIRD:
+        case ITEM_TROLL_SWORD:
             animation->frameTable = troll_kind13_direction_frames;
             frame_index = VIEW_DIRECTION(actor->facing);
             frame = frame_index + troll_kind13_direction_frames;
@@ -197,7 +198,7 @@ void update_actor_action_animation_state(ActorRecord *body, ObjectPosition *posi
                 *frame,
                 0);
             break;
-        case TROLL_SWORD_FIRST:
+        case ITEM_HAMMER:
             animation->frameTable = troll_kind14_direction_frames;
             frame_index = VIEW_DIRECTION(actor->facing);
             frame = frame_index + troll_kind14_direction_frames;
@@ -205,7 +206,7 @@ void update_actor_action_animation_state(ActorRecord *body, ObjectPosition *posi
                 *frame,
                 0);
             break;
-        case TROLL_SWORD_SECOND:
+        case ITEM_BOW_GUN:
             animation->frameTable = troll_kind15_direction_frames;
             frame_index = VIEW_DIRECTION(actor->facing);
             frame = frame_index + troll_kind15_direction_frames;
@@ -221,7 +222,7 @@ void update_actor_action_animation_state(ActorRecord *body, ObjectPosition *posi
         switch (actor->carried_item.subtype) {
         default:
             break;
-        case TROLL_SWORD_THIRD:
+        case ITEM_TROLL_SWORD:
             current_table = animation->frameTable;
             dir_table = troll_kind13_direction_frames;
             if (current_table != dir_table) {
@@ -233,7 +234,7 @@ void update_actor_action_animation_state(ActorRecord *body, ObjectPosition *posi
                     0);
             }
             break;
-        case TROLL_SWORD_FIRST:
+        case ITEM_HAMMER:
             current_table = animation->frameTable;
             dir_table = troll_kind14_direction_frames;
             if (current_table != dir_table) {
@@ -245,7 +246,7 @@ void update_actor_action_animation_state(ActorRecord *body, ObjectPosition *posi
                     0);
             }
             break;
-        case TROLL_SWORD_SECOND:
+        case ITEM_BOW_GUN:
             current_table = animation->frameTable;
             dir_table = troll_kind15_direction_frames;
             if (current_table != dir_table) {
@@ -261,7 +262,7 @@ void update_actor_action_animation_state(ActorRecord *body, ObjectPosition *posi
 
         if (actor->mp != 0) {
             switch (actor->carried_item.subtype) {
-            case TROLL_SWORD_THIRD:
+            case ITEM_TROLL_SWORD:
                 animation->frameTable = troll_kind13_recovery_frames;
                 frame_index = VIEW_DIRECTION(actor->facing);
                 frame = frame_index + troll_kind13_recovery_frames;
@@ -269,7 +270,7 @@ void update_actor_action_animation_state(ActorRecord *body, ObjectPosition *posi
                     *frame,
                     0);
                 break;
-            case TROLL_SWORD_FIRST:
+            case ITEM_HAMMER:
                 animation->frameTable = troll_kind14_recovery_frames;
                 frame_index = VIEW_DIRECTION(actor->facing);
                 frame = frame_index + troll_kind14_recovery_frames;
@@ -277,7 +278,7 @@ void update_actor_action_animation_state(ActorRecord *body, ObjectPosition *posi
                     *frame,
                     0);
                 break;
-            case TROLL_SWORD_SECOND:
+            case ITEM_BOW_GUN:
                 animation->frameTable = troll_kind15_recovery_frames;
                 frame_index = VIEW_DIRECTION(actor->facing);
                 frame = frame_index + troll_kind15_recovery_frames;
@@ -326,7 +327,7 @@ void update_actor_action_animation_state(ActorRecord *body, ObjectPosition *posi
                 return;
             }
             switch (actor->carried_item.subtype) {
-            case TROLL_SWORD_THIRD:
+            case ITEM_TROLL_SWORD:
                 animation->frameTable = troll_kind13_recovery_frames;
                 frame_index = VIEW_DIRECTION(actor->facing);
                 frame = frame_index + troll_kind13_recovery_frames;
@@ -334,7 +335,7 @@ void update_actor_action_animation_state(ActorRecord *body, ObjectPosition *posi
                     *frame,
                     0);
                 break;
-            case TROLL_SWORD_FIRST:
+            case ITEM_HAMMER:
                 (animation ->frameTable) = troll_kind14_recovery_frames;
                 frame_index = VIEW_DIRECTION(actor->facing);
                 frame = frame_index + troll_kind14_recovery_frames;
@@ -342,7 +343,7 @@ void update_actor_action_animation_state(ActorRecord *body, ObjectPosition *posi
                     *frame,
                     0);
                 break;
-            case TROLL_SWORD_SECOND:
+            case ITEM_BOW_GUN:
                 (animation ->frameTable) = troll_kind15_recovery_frames;
                 frame_index = VIEW_DIRECTION(actor->facing);
                 frame = frame_index + troll_kind15_recovery_frames;
@@ -373,7 +374,7 @@ increment_state:
 }
 
 /*
- * Selects Troll's normal or status frames for the sword (enum TrollSword) and current MP, then updates
+ * Selects Troll's normal or status frames for the sword (SwordId) and current MP, then updates
  * movement and floor traps.
  */
 void update_directional_action_display(ActorRecord *body, ObjectPosition *position, SpriteFrameState *display, ActorRecord *actor)
@@ -383,7 +384,7 @@ void update_directional_action_display(ActorRecord *body, ObjectPosition *positi
 
     kind = actor->carried_item.subtype;
     switch (kind) {
-    case TROLL_SWORD_THIRD:
+    case ITEM_TROLL_SWORD:
         if ((actor->flags1C & ACTOR_ASLEEP) != 0 || actor->mp == 0) {
             if (display->frameTable != troll_kind13_direction_frames) {
                 SELECT_VIEW_FRAMES(display, troll_kind13_direction_frames, actor->facing);
@@ -395,7 +396,7 @@ void update_directional_action_display(ActorRecord *body, ObjectPosition *positi
         }
         break;
 
-    case TROLL_SWORD_FIRST:
+    case ITEM_HAMMER:
         if ((actor->flags1C & ACTOR_ASLEEP) != 0 || actor->mp == 0) {
             if (display->frameTable != troll_kind14_direction_frames) {
                 SELECT_VIEW_FRAMES(display, troll_kind14_direction_frames, actor->facing);
@@ -407,7 +408,7 @@ void update_directional_action_display(ActorRecord *body, ObjectPosition *positi
         }
         break;
 
-    case TROLL_SWORD_SECOND:
+    case ITEM_BOW_GUN:
         if ((actor->flags1C & ACTOR_ASLEEP) != 0 || actor->mp == 0) {
             if (display->frameTable != troll_kind15_direction_frames) {
                 SELECT_VIEW_FRAMES(display, troll_kind15_direction_frames, actor->facing);
@@ -431,7 +432,7 @@ void update_directional_action_display(ActorRecord *body, ObjectPosition *positi
     }
 
     switch (actor->carried_item.subtype) {
-    case TROLL_SWORD_THIRD:
+    case ITEM_TROLL_SWORD:
         if (display->frameTable != troll_kind13_direction_frames ||
             (actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
             return;
@@ -440,7 +441,7 @@ void update_directional_action_display(ActorRecord *body, ObjectPosition *positi
         direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
         select_sprite_entry(display, troll_stored_path_frames[direction_index & DIRECTION_MASK], 0);
         return;
-    case TROLL_SWORD_FIRST:
+    case ITEM_HAMMER:
         if (display->frameTable != troll_kind14_direction_frames ||
             (actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
             return;
@@ -449,7 +450,7 @@ void update_directional_action_display(ActorRecord *body, ObjectPosition *positi
         direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + ANGLE_STEP / 2) >> DIRECTION_SHIFT;
         select_sprite_entry(display, troll_frame_set[direction_index & DIRECTION_MASK], 0);
         return;
-    case TROLL_SWORD_SECOND:
+    case ITEM_BOW_GUN:
         if (display->frameTable != troll_kind15_direction_frames ||
             (actor->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
             return;

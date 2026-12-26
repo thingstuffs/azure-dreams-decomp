@@ -41,20 +41,20 @@ struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
 
 extern u8 kewne_uncached_one_shot_script[16];
-extern u8 kewne_spawn_pool_script[16];
-extern u8 kewne_script_flag_bit_2_pool_script[16];
-extern u8 kewne_script_flag_bit_4_pool_script[16];
-extern u8 kewne_script_flag_bit_5_pool_script[16];
-extern u8 kewne_script_flag_bit_6_pool_script[16];
-extern u8 kewne_script_flag_bit_7_pool_script[16];
-extern u8 kewne_script_flag_bit_8_pool_script[16];
-extern u8 kewne_script_flag_bit_9_pool_script[16];
-extern u8 kewne_script_flag_bit_10_pool_script[16];
-extern u8 kewne_script_flag_bit_11_pool_script[16];
-extern u8 kewne_script_flag_bit_12_pool_script[16];
-extern u8 kewne_script_flag_bit_13_pool_script[16];
-extern u8 kewne_script_flag_bit_14_pool_script[16];
-extern u8 kewne_script_flag_bit_15_pool_script[16];
+extern u8 kewne_explains_run_script[16];
+extern u8 kewne_explains_turn_script[16];
+extern u8 kewne_explains_equip_script[16];
+extern u8 kewne_explains_lift_script[16];
+extern u8 kewne_explains_traps_script[16];
+extern u8 kewne_explains_egg_script[16];
+extern u8 kewne_explains_ball_script[16];
+extern u8 kewne_explains_abilities_script[16];
+extern u8 kewne_explains_height_script[16];
+extern u8 kewne_explains_camera_script[16];
+extern u8 kewne_explains_map_script[16];
+extern u8 kewne_explains_food_script[16];
+extern u8 kewne_explains_wait_script[16];
+extern u8 kewne_explains_commands_script[16];
 extern u8 kewne_uncached_near_pulunpa_script[16];
 /* The script caches two consecutive action IDs and the node selected by find_pulunpa_in_ring. */
 extern s16 script_motion_phase;

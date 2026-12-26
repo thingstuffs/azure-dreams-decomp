@@ -15,8 +15,8 @@ void initialize_object_transform_and_handler(TownPlayerRecord *player, ObjectPos
     dispatch_selected_entry_if_nonzero(target_countdown_direction_frames, player, sprite);
     player->sub_callback = &update_actor_and_select_ground_handler;
     clear_object_velocity(transform);
-    transform->velocity_x.v = -0x20000;
-    transform->velocity_y.v = 0x40000;
-    transform->velocity_z.v = -0x70000;
+    transform->velocity_x.v = WORLD_UNITS(-2);
+    transform->velocity_y.v = WORLD_UNITS(4);
+    transform->velocity_z.v = WORLD_UNITS(-7);
     player->facing = 0xE00;
 }

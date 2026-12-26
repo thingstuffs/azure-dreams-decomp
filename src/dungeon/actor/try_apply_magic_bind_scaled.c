@@ -9,5 +9,5 @@ u32 try_apply_magic_bind_scaled(ActorRecord *source, ActorRecord *target) {
     u8 scale;
 
     scale = source->level;
-    return (u32) ~attempt_action_six_if_eligible(target, scale * 4, (scale >> 2) + 0x10) >> 0x1F;
+    return (u32) ~try_apply_magic_bind_status(target, scale * 4, (scale >> 2) + 0x10) >> 0x1F;
 }

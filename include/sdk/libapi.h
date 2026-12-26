@@ -18,6 +18,18 @@ s32 CloseEvent(s32);
 s32 GetRCnt(u32);
 s32 InitPAD(u8 *, s32, u8 *, s32);
 s32 Krom2RawAdd(u32);
+/* OpenEvent: class, kind and mode of an event */
+#define HwCARD 0xF0000011
+#define SwCARD 0xF4000001
+#define RCntCNT2 0xF2000002 /* root counter 2 */
+#define EvSpINT 0x0002      /* interrupt */
+#define EvSpIOE 0x0004      /* end of input or output */
+#define EvSpTIMOUT 0x0100
+#define EvSpNEW 0x2000 /* a new card */
+#define EvSpERROR 0x8000
+#define EvMdINTR 0x1000 /* calls the routine */
+#define EvMdNOINTR 0x2000
+
 s32 OpenEvent(u32, s32, s32, s32 (*)());
 s32 ResetRCnt(u32);
 s32 SetRCnt(u32, u16, s32);

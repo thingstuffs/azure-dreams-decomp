@@ -41,7 +41,7 @@ void update_u_boat_scouting_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition 
 
     switch (effect->phase) {
 
-    case 0:
+    case U_BOAT_SCOUT_SPOT_APPEAR:
         ticks_6 = effect->ticks;
         duration_5 = effect->duration;
 
@@ -57,24 +57,24 @@ void update_u_boat_scouting_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition 
         effect->phase++;
         break;
 
-    case 1:
+    case U_BOAT_SCOUT_SPOT_STAY:
         if (owner_data->action_phase >= U_BOAT_SCOUTING_RETURN) {
             effect->ticks = 0;
             effect->duration = 20;
             effect->phase++;
         }
-        if (owner_data->tail.scratch.u_boat.phase != 3) {
+        if (owner_data->tail.scratch.u_boat.phase != U_BOAT_WALL_FINISH) {
             break;
         }
         if (owner_data->tail.scratch.u_boat.step != 2) {
             break;
         }
-        effect->phase = 4;
+        effect->phase = U_BOAT_SCOUT_SPOT_LEAVE;
         effect->duration = 20;
         effect->ticks = 20;
         break;
 
-    case 2:
+    case U_BOAT_SCOUT_SPOT_RETURN:
         ticks_5 = effect->ticks;
         duration_4 = effect->duration;
 
@@ -95,7 +95,7 @@ void update_u_boat_scouting_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition 
         effect->phase = next_phase;
         break;
 
-    case 3:
+    case U_BOAT_SCOUT_SPOT_FADE:
         ticks_4 = effect->ticks;
         duration_3 = effect->duration;
 
@@ -111,7 +111,7 @@ void update_u_boat_scouting_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition 
         NODE_MARK_REMOVE(effect);
         break;
 
-    case 4:
+    case U_BOAT_SCOUT_SPOT_LEAVE:
         ticks_3 = effect->ticks;
         duration_2 = effect->duration;
 
@@ -129,12 +129,12 @@ void update_u_boat_scouting_dark_spot(UBoatDarkSpotBody *effect, ObjectPosition 
         effect->ticks = reset_ticks; effect->phase++;
         break;
 
-    case 5:
+    case U_BOAT_SCOUT_SPOT_WAIT:
         ticks_2 = effect->ticks--;
         if (ticks_2 > 0) {
             break;
         }
-        effect->phase = 2;
+        effect->phase = U_BOAT_SCOUT_SPOT_RETURN;
         effect->ticks = 0;
         effect->duration = 20;
 

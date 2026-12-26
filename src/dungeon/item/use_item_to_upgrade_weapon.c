@@ -23,7 +23,7 @@
 
 struct DroppedObjectMotionBody;
 /* Applies an action to a target or held item and updates the action counter. */
-s32 dispatch_selected_item_action(ActorRecord *target, DungeonItemEntry *action, s16 action_kind,
+s32 use_item_to_upgrade_weapon(ActorRecord *target, DungeonItemEntry *action, s16 action_kind,
     struct DroppedObjectMotionBody *thrown) {
     ActorRecord *state;
     DungeonItemEntry *item;
@@ -50,7 +50,7 @@ s32 dispatch_selected_item_action(ActorRecord *target, DungeonItemEntry *action,
 
         display_actor_item_status_message(target, action);
 
-        if (feed_actor_restore_mp(target, entity_action_selectors[target->species] & 3, 0) == 0) {
+        if (feed_actor_restore_mp(target, entity_action_selectors[target->species] & FEED_GAIN_MASK, 0) == 0) {
             place_actor_item(target, action);
             return 1;
         }

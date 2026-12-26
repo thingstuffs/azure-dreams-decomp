@@ -7,7 +7,7 @@
 void finish_catalog_return_to_grid(CatalogDisplay *controller) {
     controller->transition_frame++;
     if (controller->transition_frame == controller->transition_duration) {
-        controller->phase = 1;
+        controller->phase = CATALOG_GRID;
         controller->transition_duration = 0;
         controller->transition_frame = 0;
     }

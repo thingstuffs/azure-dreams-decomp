@@ -131,7 +131,7 @@ void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *moti
 
 void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_vertical_motion_and_effect(LinkedObjectPositionBody *motion, ObjectPosition *position, SpriteFrameState *sprite);
-void *prepare_encounter_resource_descriptor(s32 input_value);
+void *prepare_encounter_resource_descriptor(s32 image_set);
 void register_encounter_cd_callbacks(s32 input_value);
 
 /* Callback entry points. */
@@ -180,11 +180,10 @@ extern struct EncounterScriptStep *beldo_directional_action_scripts[8];
 extern struct ActionLogEntry *beldo_directional_log_scripts[8];
 extern u8 beldo_script_slide_direction_frames[16];
 extern u8 beldo_first_update_pool_script[];
-extern s32 beldo_encounter_cd_descriptor;
+extern struct CdReadCommand beldo_encounter_cd_descriptor;
 extern void *beldo_linked_item_effect_object;
 extern u8 beldo_script_equip_item_record[];
 
-extern u8 D_04816000;
 extern SpritePartTexture beldo_overlay_texture_command;
 extern u8 beldo_large_frame_set_12[];
 extern u8 beldo_large_frame_set_9[];

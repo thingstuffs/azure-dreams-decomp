@@ -33,7 +33,7 @@ void init_color_fade_effect(ObjectNodeHeader *object, struct Controller *owner)
     register_node(object, draw_linked_sprites);
 
     vector = object->position;
-    vector->x.v = 0x980000;
-    vector->y.v = 0x800000;
-    vector->z.v = 0xA00000;
+    vector->x.v = WORLD_UNITS(152);
+    vector->y.v = WORLD_UNITS(128);
+    vector->z.v = WORLD_UNITS(160);
 }

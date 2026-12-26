@@ -2,8 +2,8 @@
 #define TOWN_OVL_6510C0_H
 #include "common.h"
 
-struct TownObjectSet;
+struct SceneObjectSet;
 
 
-void *apply_selected_scene_entry(struct TownObjectSet *, s32, s32);
+void *apply_selected_scene_entry(struct SceneObjectSet *, s32, s32);
 #endif

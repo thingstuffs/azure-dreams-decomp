@@ -283,7 +283,7 @@ ItemMenuPart *link_selection_panel_entries(ItemMenuPart **parts)
 s32 prepare_selection_parts(CachedSelectionPanel *panel, s32 count)
 {
     s32 ready = 0;
-    u16 **resources = panel->resources;
+    void **resources = panel->resources;
 
     panel->parts = rebuild_pointer_pool(resources, count, 8);
     if (panel->parts != 0) {

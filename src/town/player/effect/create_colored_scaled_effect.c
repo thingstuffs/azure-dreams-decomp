@@ -17,8 +17,8 @@ void create_colored_scaled_effect(ObjectPosition *position) {
         model = object->sprite;
         initialize_sprite_defaults(NODE_BODY(object), model, 0x3A1);
         model->offset_x = 0xC00;
-        model->scale_y = 0xC00;
-        model->scale_x = 0xC00;
+        model->scale_y = ONE * 3 / 4;
+        model->scale_x = ONE * 3 / 4;
         model->color.c.r = model->color.c.g = model->color.c.b = 0xFF;
         model->flags |= SPRITE_SHADE_TEXTURE | SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
     }

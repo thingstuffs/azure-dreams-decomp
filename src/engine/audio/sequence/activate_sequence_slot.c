@@ -14,14 +14,14 @@ void activate_sequence_slot(s16 slot_index)
     audio_update_guard = 1;
     for (channel_index = 0; channel_index < audio_voice_count; channel_index++) {
         if (audio_voice_records[channel_index].channel < 0x10U && audio_voice_records[channel_index].active != 0) {
-            request.mask = 3;
+            request.mask = SPU_VOICE_VOLL | SPU_VOICE_VOLR;
             request.voice = audio_voice_masks[channel_index];
             request.volume.left = audio_voice_records[channel_index].left_volume;
             request.volume.right = audio_voice_records[channel_index].right_volume;
             apply_spu_voice_attributes(&request);
         }
     }
-    audio_sequence_slots[slot_index].state = 1;
+    audio_sequence_slots[slot_index].state = SEQUENCE_SLOT_PLAYS;
     audio_sequence_active[0] = 1;
     audio_update_guard = 0;
 }

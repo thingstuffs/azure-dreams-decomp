@@ -2,9 +2,9 @@
 file	function	expression	verdict	kind	sites	lines
 src/dungeon/actor/ability_eligibility.c	choose_usable_ability_or_attack	( u8 * ) item_action_definitions + offset	unknown	global	1	255
 src/dungeon/effect/motion/update_nine_effect_launcher.c	create_nine_linked_effects	( unsigned long ) linked_homing_part_parent_indices + object_index	unknown	global	1	1228
-src/dungeon/effect/particle/advance_object_spawning_displays_high.c	spawn_free_slot_display_effect	( u8 * ) & rect_table + rect_offset	unknown	local	1	100
-src/dungeon/effect/particle/create_display_spawner_effect.c	spawn_free_slot_display_effect	( u8 * ) & rect_table + rect_offset	unknown	local	1	101
-src/dungeon/effect/particle/fade_effect_sprite_to_black.c	update_ranged_projectile_spell	( u8 * ) dir_step_y + direction_offset	unknown	global	1	130
+src/dungeon/effect/particle/advance_object_spawning_displays_high.c	spawn_red_player_afterimage	( u8 * ) & rect_table + rect_offset	unknown	local	1	100
+src/dungeon/effect/particle/create_display_spawner_effect.c	spawn_green_player_afterimage	( u8 * ) & rect_table + rect_offset	unknown	local	1	101
+src/dungeon/effect/particle/fade_effect_sprite_to_black.c	update_neasled_spell	( u8 * ) dir_step_y + direction_offset	unknown	global	1	130
 src/dungeon/effect/particle/impact.c	func_80025CE8	( u8 * ) & D_80028630 + 0x79D0	outside	global	1	1221
 src/dungeon/effect/particle/propagate_target_flags_effect.c	create_timed_rectangle_effect	( u8 * ) & slot_rects + rect_offset	unknown	local	1	616
 src/dungeon/effect/particle/update_timed_sprite_effect.c	draw_animated_projectile_quads	( u8 * ) & render_state -> draw_buffer -> orderTag [ GPU_ORDER_DEPTH_BASE ] + ot_offset	unknown	member	3	353,355,356
@@ -62,7 +62,7 @@ src/frontend/libcard/state/card_boot_debounce_card_status_events.c	card_boot_deb
 src/engine/cd/cd_command_queue.c	update_cd_queue_head_entry	& runtime_saved_state_byte_04_alias + 4	outside	global	1	24
 src/town/minigame/fill_eligible_negative_slots.c	fill_eligible_negative_slots	( u8 * ) & record -> finishers [ 0 ] - ( u8 * ) record	unknown	member	1	18
 src/town/minigame/update_keima_minigame.c	update_race_track_minigame	( unsigned long ) game -> runner_zone - ( unsigned long ) game	unknown	member	1	149
-src/town/old_minigame/old_slots_update_machine.c	update_slot_machine	( unsigned long ) self -> reels - ( unsigned long ) self	unknown	member	1	227
+src/town/old_minigame/old_slots_update_machine.c	old_slots_update_machine	( unsigned long ) self -> reels - ( unsigned long ) self	unknown	member	1	227
 src/town/scene/award_next_unearned_milestone_second.c	award_next_unearned_milestone	( u8 * ) milestone_flag_ids + 0x708	outside	global	1	76
 src/town/scene/award_next_unearned_milestone_second.c	award_next_unearned_milestone	( u8 * ) milestone_response_table - 0x14	outside	global	1	43
 src/town/scene/flags/set_current_entry_script_flag.c	set_current_entry_script_flag	( unsigned long ) D_80020000 - 0x3C90	outside	global	1	14

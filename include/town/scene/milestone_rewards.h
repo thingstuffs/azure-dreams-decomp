@@ -21,8 +21,8 @@ s32 get_cycled_four_entry_value(void);
 void *select_response_and_set_sbs32_flags(void);
 void get_local_global_table(void);
 extern void *scene_event_results[];
-struct TownObjectSet;
-char *select_response_selector_status_flags(struct TownObjectSet *unused_set, s32 entry_index, s32 selection);
+struct SceneObjectSet;
+char *select_response_selector_status_flags(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id);
 
 extern char bar_okami_talk_fallback_message[];
 extern char bar_pad14_clear_selector_18_message[];

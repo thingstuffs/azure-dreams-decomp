@@ -9,6 +9,7 @@
 #include "engine/node.h"
 #include "engine/object.h"
 #include "slus.h"
+#include "shared/disc_layout.h"
 
 /* The controller body follows the standard object-node header. */
 
@@ -37,7 +38,7 @@ void create_cd_cue_effect(void)
         slots->child2 = 0;
         slots->child3 = 0;
         slots->group = 0;
-        sound_set_cd_cue_parameters(0, 0x15B7C, 0, 0x10093C8);
+        sound_set_cd_cue_parameters(0, DISC_CREDITS_SOUND, CREDITS_SOUND_FROM, CREDITS_SOUND_TO);
         SD_Call(AUDIO_PLAY_CD_CUE);
 
         slot0 = allocate_list_node(NODE_WITH_SPRITE | NODE_EVICTABLE, &node->next);

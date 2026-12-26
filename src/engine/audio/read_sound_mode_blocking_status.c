@@ -11,33 +11,33 @@ s32 read_sound_mode_blocking_status(s32 mode) {
     s32 flags;
 
     switch (mode) {
-    case 1:
+    case SOUND_KIND_SEQUENCE:
         flags = sound_playback_state.flags00;
-        if (flags & 0x1000) {
-            return 2;
+        if (flags & SOUND_SEQUENCE_PAUSED) {
+            return SOUND_STATUS_PAUSED;
         }
-        if (audio_sequence_task_phase == 2) {
-            return 3;
+        if (audio_sequence_task_phase == SOUND_FADE_DOWN) {
+            return SOUND_STATUS_FADING_OUT;
         }
-        if (flags & 0x100) {
-            return 1;
+        if (flags & SOUND_SEQUENCE_PLAYING) {
+            return SOUND_STATUS_PLAYING;
         }
-        return 0;
-    case 4:
-        if (sound_playback_state.flags04 & 0x200) {
-            return 0x100;
+        return SOUND_STATUS_IDLE;
+    case SOUND_KIND_STREAM:
+        if (sound_playback_state.flags04 & SOUND_STREAM_STARTING) {
+            return SOUND_STATUS_STARTING;
         }
         flags = sound_playback_state.flags00;
-        if (flags & 0x4000) {
-            return 2;
+        if (flags & SOUND_STREAM_PAUSED) {
+            return SOUND_STATUS_PAUSED;
         }
-        if (sound_mode_four_pending_state == 2) {
-            return 3;
+        if (sound_mode_four_pending_state == SOUND_FADE_DOWN) {
+            return SOUND_STATUS_FADING_OUT;
         }
-        if (flags & 0x400) {
-            return 1;
+        if (flags & SOUND_STREAM_PLAYING) {
+            return SOUND_STATUS_PLAYING;
         }
-        return 0;
+        return SOUND_STATUS_IDLE;
     default:
         return -1;
     }

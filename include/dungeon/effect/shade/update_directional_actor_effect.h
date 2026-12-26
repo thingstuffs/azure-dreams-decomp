@@ -34,7 +34,7 @@ typedef struct EffectAndInitializeSpriteBody {
     s16 phase;
     s16 creation_clear; /* zeroed by allocate_effect_and_initialize_sprite; no reader */
     s16 phase_ticks_left;
-    u16 unk_12;
+    u16 elapsed_ticks; /* counted, not read */
 } EffectAndInitializeSpriteBody;
 
 /* Updates an effect that follows its source, arcs to a target, then grows and brightens. */
@@ -110,6 +110,6 @@ void create_textured_offset_object(EffectWithEndpointsBody *source_object);
 void update_textured_offset_effect(EffectWithEndpointsBody *body);
 void allocate_effect_with_endpoints(ThreeWayTargetSpellBody *object_value, ObjectPosition *start_pos, ObjectPosition *end_pos,
     s16 setting, MATRIX transform, SVECTOR direction);
-void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectPosition *position);
+void update_heat_wave_spell(ThreeWayTargetSpellBody *effect_arg, ObjectPosition *position);
 #include "dungeon/player/actor_sprite_sources.h"
 #endif

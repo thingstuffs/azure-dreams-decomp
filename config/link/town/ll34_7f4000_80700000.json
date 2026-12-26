@@ -257,7 +257,7 @@
       "vma": "0x80701808",
       "size": 80,
       "bindings": {
-        "0x807030A4": "0x80701968"
+        "0x807030A0": "0x80701964"
       },
       "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields and the constant loads of the older assembler, which this row names in config/overlays/town.as_flags.jsonl."
     },
@@ -269,7 +269,7 @@
       "vma": "0x80701858",
       "size": 84,
       "bindings": {
-        "0x807030A4": "0x80701968"
+        "0x807030A0": "0x80701964"
       },
       "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields and the constant loads of the older assembler, which this row names in config/overlays/town.as_flags.jsonl."
     },
@@ -281,7 +281,7 @@
       "vma": "0x807018AC",
       "size": 96,
       "bindings": {
-        "0x807030A4": "0x80701968"
+        "0x807030A0": "0x80701964"
       },
       "evidence": "The same routine in this image: its instructions equal the home's outside relocated fields and the constant loads of the older assembler, which this row names in config/overlays/town.as_flags.jsonl."
     },

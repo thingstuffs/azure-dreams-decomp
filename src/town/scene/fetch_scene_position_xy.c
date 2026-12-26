@@ -6,7 +6,7 @@
 
 /* Calls the state handler and copies two state values to the output. */
 void fetch_scene_position_xy(s16 *xy, s32 handler_arg) {
-    town_scene_root->services->callback_258(handler_arg);
+    town_scene_root->services->anyone_now_pos_get(handler_arg);
     xy[0] = town_scene_root->position->x;
     xy[1] = town_scene_root->position->y;
 }

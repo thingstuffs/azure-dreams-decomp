@@ -1,7 +1,7 @@
 #include "common.h"
 #include "town.h"
 
-/* Returns zero. */
-s32 func_80017470(void) {
+/* Returns zero. No reference to it was found. */
+s32 birth_scene_return_zero(void) {
     return 0;
 }

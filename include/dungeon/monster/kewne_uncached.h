@@ -7,6 +7,34 @@
 
 
 
+/* What Kewne has explained on the first floor, each once: at a place, or when the player does or owns the thing.
+ * The subjects are those of the scripts. */
+enum KewneExplanation {
+    KEWNE_TOLD_RUN = 2, /* running */
+    KEWNE_TOLD_TURN = 4, /* turning on the spot */
+    KEWNE_TOLD_EQUIP = 0x10, /* putting on weapons and armour, when the player has the first sword */
+    KEWNE_TOLD_LIFT = 0x20, /* lifting, putting down and throwing */
+    KEWNE_TOLD_TRAPS = 0x40,
+    KEWNE_TOLD_EGG = 0x80, /* hatching, when the player has the first egg */
+    KEWNE_TOLD_BALL = 0x100, /* magic balls, when the player has the first one */
+    KEWNE_TOLD_ABILITIES = 0x200, /* the three abilities of a familiar */
+    KEWNE_TOLD_HEIGHT = 0x400, /* attacks from above */
+    KEWNE_TOLD_CAMERA = 0x800,
+    KEWNE_TOLD_MAP = 0x1000,
+    KEWNE_TOLD_FOOD = 0x2000, /* how a familiar gets HP and MP back */
+    KEWNE_TOLD_WAIT = 0x4000, /* resting */
+    KEWNE_TOLD_COMMANDS = 0x8000, /* the AI command and orders for one turn */
+    KEWNE_TOLD_ATTACK = 0x10000, /* three tiles from the Pulunpa */
+    KEWNE_PULUNPA_AWAKE = 0x20000 /* the player came to the passage: the Pulunpa behind it is no longer kept asleep */
+};
+
+enum KewneTalkState {
+    KEWNE_TALK_NONE = 0,
+    KEWNE_TALK_RUNS = 1,
+    KEWNE_TALK_FACES_PLAYER = 2, /* the two turn to each other */
+    KEWNE_TALK_ENDS = 3 /* goes to a free tile again */
+};
+
 struct ObjectNodeHeader;
 void func_801753DC(struct ObjectNodeHeader *source, s16 *source_facing);
 

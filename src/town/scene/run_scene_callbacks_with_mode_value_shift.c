@@ -1,3 +1,4 @@
+#include "shared/town_person_ids.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "town/scene.h"
@@ -17,15 +18,15 @@ s32 run_scene_callbacks_with_mode_value_shift(void) {
 
     context_ptr = &town_scene_root;
 
-    (*context_ptr)->services->callback_258(10);
+    (*context_ptr)->services->anyone_now_pos_get(TOWN_PERSON_MIA);
 
     context_4 = *context_ptr;
     services = context_4->services;
     state = context_4->position;
     previous_value = state->x;
-    services->callback_248(1);
+    services->player_now_pos_get(1);
 
-    (*context_ptr)->services->callback_244(1);
+    (*context_ptr)->services->player_now_ang_get(1);
 
     state_2 = (*context_ptr)->position;
     if (state_2->script_var_0 == 3) {

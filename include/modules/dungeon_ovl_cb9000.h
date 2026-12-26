@@ -222,7 +222,7 @@ extern void *memcpy(void *, const void *, u32);
 
 /* Processes input, then blends three state channels toward 0x80 and marks completion. */
 
-s32 Control_CD(s32 event_code, void *event_data, void *payload);
+#include "modules/control_cd.h"
 
 
 
@@ -271,18 +271,15 @@ extern SpritePartTexture block_slot_f_spell_sprite_source;
 extern u8 block_slot_f_image_load_done;
 extern u8 block_slot_f_effect_load_done;
 extern void *block_slot_f_replacement_source_word;
-extern ObjectNodeHeader *allocate_list_node(s32, void *);
+#include "engine/node.h"
 #include "engine/graphics.h"
 #include "dungeon/monster/action_entries.h"
 #include "engine/node/registration.h"
-extern void unlink_node(void *node);
-extern void select_sprite_entry(void *, s16, s16);
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/item.h"
 #include "dungeon/item/position.h"
 #include "dungeon/player/object/set_record_integer_tile_center_api.h"
-extern s16 try_claim_dungeon_action_slot(ActorRecord *actor);
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/item/actor_target.h"
 struct ObjectNodeHeader;
@@ -319,6 +316,5 @@ void finish_block_fade_in_slot_f(ActorRecord *body,ObjectPosition *position,Spri
 void spin_and_fade_gray_sprite_slot_f(TimedPrimitiveFade *effect, s32 unused, SpriteFrameState *sprite);
 void finish_block_floor_trap_slot_f(ActorRecord *body,ObjectPosition *position,SpriteFrameState *sprite,ActorRecord *entity);
 void finish_block_action_flag_slot_f(ActorRecord *body,ObjectPosition *position,SpriteFrameState *sprite,ActorRecord *entity);
-extern u8 texture_masked_byte_values[];
 
 #endif

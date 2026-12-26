@@ -53,7 +53,7 @@ s32 draw_linked_textured_quads(TwoRowObjectGroupBody *first_quad) {
     TwoRowObjectGroupBody *quad_data;
     PolyFT4 *packet;
     GameWork *render_state;
-    s32 scratch;
+    s32 scratch[1];
     s32 depth;
     ObjectNodeHeader *link;
     s32 tile_index;
@@ -72,18 +72,18 @@ s32 draw_linked_textured_quads(TwoRowObjectGroupBody *first_quad) {
         render_state->draw_buffer->packetCursor = packet + 1;
 
         depth = RotTransPers(&quad_data->points[0],
-                              &packet->xy0, &scratch, &scratch);
+                              &packet->xy0, scratch, scratch);
         depth += RotTransPers(&quad_data->points[1],
-                               &packet->xy1, &scratch, &scratch);
+                               &packet->xy1, scratch, scratch);
         depth += RotTransPers(&quad_data->points[2],
-                               &packet->xy2, &scratch, &scratch);
+                               &packet->xy2, scratch, scratch);
         depth += RotTransPers(&quad_data->points[3],
-                               &packet->xy3, &scratch, &scratch);
+                               &packet->xy3, scratch, scratch);
         depth = (depth >> 2) - 8;
 
-        if ((u32)depth < 0x1E0U) {
-            scratch = 0xFF - (s16)quad_data->countdown;
-            packet->colorCode = *(s32 *)&quad_data->color;
+        if ((u32)depth < GPU_ORDER_DEPTH_LIMIT) {
+            scratch[0] = 0xFF - (s16)quad_data->countdown;
+            packet->colorCode = quad_data->color.word;
             SetPolyFT4(packet);
             SetSemiTrans(packet, 1);
 
@@ -91,7 +91,7 @@ s32 draw_linked_textured_quads(TwoRowObjectGroupBody *first_quad) {
             packet->clut = quad_data->clut;
 
             tile_index = (s16)quad_data->countdown % 8;
-            scratch = tile_index;
+            scratch[0] = tile_index;
 
             u_offset = (tile_index % 4) << 5;
             u_left = u_offset - 0x80;
@@ -99,7 +99,7 @@ s32 draw_linked_textured_quads(TwoRowObjectGroupBody *first_quad) {
             packet->u0 = packet->u1 = u_left;
             packet->u2 = packet->u3 = u_right;
 
-            v_offset = (scratch / 4) << 5;
+            v_offset = (scratch[0] / 4) << 5;
             v_top = v_offset + 0x40;
             v_bottom = v_offset + 0x5F;
             packet->v0 = packet->v2 = v_top;
@@ -180,7 +180,7 @@ void update_rotating_effect_vertices(TwoRowObjectGroupBody *effect_data) {
     switch (state) {
     case 0:
         effect_data->color.word = 0;
-        effect_data->tpage = GetTPage(0, 1, 0x2C0, 0x100);
+        effect_data->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x2C0, 0x100);
         effect_data->color_step = 0x242424;
         effect_data->color_phase++;
     /* fallthrough */
@@ -188,7 +188,7 @@ void update_rotating_effect_vertices(TwoRowObjectGroupBody *effect_data) {
         effect_data->color.word += effect_data->color_step;
         color_step = 0;
         if (effect_data->color.c.code != 0) {
-            phase_value = GetTPage(0, 3, 0x2C0, 0x100);
+            phase_value = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD_QUARTER, 0x2C0, 0x100);
             color_value = 0xFFFFFF;
             color_step = 0x101010;
             state = effect_data->color_phase;
@@ -204,7 +204,7 @@ void update_rotating_effect_vertices(TwoRowObjectGroupBody *effect_data) {
         effect_data->color.word -= effect_data->color_step;
         color_step = 0;
         if ((u8)effect_data->color.word == 0x7F) {
-            phase_value = GetTPage(0, 3, 0x2C0, 0x100);
+            phase_value = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD_QUARTER, 0x2C0, 0x100);
             color_value = 0xA0A0A0;
             color_step = 0x101010;
             state = effect_data->color_phase;
@@ -321,7 +321,7 @@ void spawn_scattered_timed_objects(ScatteredObjectSpawnerBody *owner, ObjectPosi
 
             node->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             node->scale_x = ONE;
-            node->scale_y = 0x200;
+            node->scale_y = ONE / 8;
             if (rand() & 1) {
                 node->flags |= SPRITE_FLIP_X;
             }
@@ -571,7 +571,7 @@ s32 draw_fading_linked_quads(ViperTrailBody *body)
                 ordering_index = RotTransPers4(&quad_vertices[0], &quad_vertices[1],
                     &quad_vertices[2], &quad_vertices[3], &primitive->xy0, &primitive->xy1, &primitive->xy2, &primitive->xy3,
                     &projection_scratch, &projection_scratch) - 8;
-                if ((u32)ordering_index < 0x1E0) {
+                if ((u32)ordering_index < GPU_ORDER_DEPTH_COUNT) {
                     primitive->colorCode = color;
                     SetPolyFT4((struct POLY_FT4 *)primitive);
                     SetSemiTrans(primitive, 1);

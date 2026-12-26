@@ -142,19 +142,19 @@ void update_hikewne_actor_behavior(ActorRecord *actor_head, ObjectPosition *cont
             }
         }
 
-        switch ((actor->action_flags & ACTOR_ACTION_CODE_MASK) - 1) {
-        case TURN_ACTION_ATTACK - 1:
-        case TURN_ACTION_SPECIAL - 1:
-        case TURN_ACTION_SPECIAL_2 - 1:
+        switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+        case TURN_ACTION_ATTACK:
+        case TURN_ACTION_SPECIAL:
+        case TURN_ACTION_SPECIAL_2:
             if (try_hikewne_attack(actor_head, context, sprite, actor) != 0) {
                 return;
             }
             begin_hikewne_attack(actor_head, context, sprite, actor);
             return;
 
-        case TURN_ACTION_COMBINED_1 - 1:
-        case TURN_ACTION_COMBINED_2 - 1:
-        case TURN_ACTION_COMBINED_3 - 1:
+        case TURN_ACTION_COMBINED_1:
+        case TURN_ACTION_COMBINED_2:
+        case TURN_ACTION_COMBINED_3:
             angle = get_rounded_facing_and_rounding_flag(
                 sprite->tile_x, sprite->tile_y,
                 reference_tile_object.tile_x, reference_tile_object.tile_y, &distance);
@@ -167,13 +167,13 @@ void update_hikewne_actor_behavior(ActorRecord *actor_head, ObjectPosition *cont
             }
 
         /* fallthrough */
-        case TURN_ACTION_WAIT - 1:
+        case TURN_ACTION_WAIT:
             update_actor_status_and_mp(actor);
             return;
 
-        case TURN_ACTION_ABILITY_1 - 1:
-        case TURN_ACTION_ABILITY_2 - 1:
-        case TURN_ACTION_ABILITY_3 - 1:
+        case TURN_ACTION_ABILITY_1:
+        case TURN_ACTION_ABILITY_2:
+        case TURN_ACTION_ABILITY_3:
             callback = update_hikewne_actor_behavior;
 
             begin_actor_spell_action(actor_head, context, sprite, 0, callback);

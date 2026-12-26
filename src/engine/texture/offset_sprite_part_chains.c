@@ -10,9 +10,9 @@ void offset_sprite_part_chains(SpritePartList *entries, u16 flagged_x_offset, u1
     AnimationFrameEntry *entry;
     SpritePartCommand *part;
 
-    for (entry = (AnimationFrameEntry *)(entries->list + entries->index); entry < entries->listEnd; entry++) {
+    for (entry = (AnimationFrameEntry *)(entries->list.groups + entries->index); entry < entries->listEnd.entry; entry++) {
         if (entry->kind == 2) {
-            part = entry->source;
+            part = entry->source.commands;
             if (!(part->flags & 8)) {
                 part->flags |= 8;
                 do {

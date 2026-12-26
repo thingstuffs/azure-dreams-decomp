@@ -23,7 +23,7 @@
 #include "shared/dir_step.h"
 #include "shared/entity.h"
 #include "dungeon/level/terrain_surface_height_api.h"
-void (*const dungeon_18b2800_entry)(LaunchedProjectileSpellBody *, ObjectPosition *, SpriteFrameState *) = update_launched_projectile_effect;
+void (*const dungeon_18b2800_entry)(LaunchedProjectileSpellBody *, ObjectPosition *, SpriteFrameState *) = update_dearock_spell;
 
 /* Advance motion and rotation, then set completion flags when the timer exceeds its limit. */
 void advance_accelerating_spin_effect(AcceleratingSpinSpriteBody *spin, ObjectPosition *motion, SpriteFrameState *sprite) {
@@ -69,7 +69,7 @@ void *create_randomly_rotated_sprite_object(LaunchedProjectileSpellBody *spell, 
         register_node(obj, project_sprite_chain);
         dst_data = obj->position;
         *dst_data = *origin;
-        dst_data->velocity_z.v = 0xFFFF0000;
+        dst_data->velocity_z.v = WORLD_UNITS(-1);
         return obj;
     }
     return 0;
@@ -122,12 +122,12 @@ void *create_vertical_acceleration_sprite(LaunchedProjectileSpellBody *owner, Ob
         sprite = object->sprite;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         select_record_entry_and_value(sprite, &tile_actor_sprite_entries, 0);
-        sprite->scale_x = sprite->scale_y = 0x1800;
+        sprite->scale_x = sprite->scale_y = ONE * 3 / 2;
         register_node(object, project_sprite_chain);
         transform = object->position;
         *transform = *source_transform;
-        transform->velocity_z.v = 0x10000;
-        transform->z.v += 0xFD010000;
+        transform->velocity_z.v = WORLD_UNITS(1);
+        transform->z.v += WORLD_UNITS(-0x2FF);
         return object;
     }
     return NULL;
@@ -184,10 +184,10 @@ s32 draw_red_triangle_fan(TimedTransformCopyEffectBody *effect, ObjectPosition *
             render_context = ot_ctx->draw_buffer;
             polyline = render_context->packetCursor;
             render_context->packetCursor = polyline + 1;
-            polyline->tag.len = 5;
-            polyline->code = 0x48;
-            polyline->terminator = 0x55555555;
-            polyline->code |= 2;
+            polyline->tag.len = GPU_LINE_F3_LENGTH;
+            polyline->code = GPU_LINE_F3;
+            polyline->terminator = GPU_LINE_END;
+            polyline->code |= GPU_CODE_SEMI_TRANS;
             angle_base = angle_step << 1;
             start_angle = segment * angle_base;
             height = effect->frame;
@@ -233,7 +233,7 @@ s32 draw_red_triangle_fan(TimedTransformCopyEffectBody *effect, ObjectPosition *
             polyline->x2 = scratch->screen[2].parts.x;
             polyline->y2 = scratch->screen[2].parts.y;
 
-            if (scratch->ot_index < 0x1E0) {
+            if (scratch->ot_index < GPU_ORDER_DEPTH_COUNT) {
                 GpuContext *draw_context;
                 DR_MODE *tpage;
 
@@ -242,7 +242,7 @@ s32 draw_red_triangle_fan(TimedTransformCopyEffectBody *effect, ObjectPosition *
                 draw_context = ot_ctx->draw_buffer;
                 tpage = draw_context->packetCursor;
                 draw_context->packetCursor = tpage + 1;
-                SetDrawMode(tpage, 0, 0, GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
+                SetDrawMode(tpage, 0, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, 0);
 
                 addPrim(scratch->ordering_table + scratch->ot_index, tpage);
             }
@@ -331,7 +331,7 @@ void create_animated_sprite_burst(LaunchedProjectileSpellBody *source, ObjectPos
         sprite = effect->sprite;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
         select_record_entry_and_value(sprite, &tile_actor_sprite_entries, 0);
-        sprite->scale_x = sprite->scale_y = 0x1800;
+        sprite->scale_x = sprite->scale_y = ONE * 3 / 2;
         register_node(effect, project_sprite_chain);
         payload = effect->position;
         *payload = *origin;
@@ -375,7 +375,7 @@ enum SummonSpellPhase {
 };
 
 /* Updates the effect's launch, travel, impact, and cleanup states. */
-void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state, ObjectPosition *effect_motion, SpriteFrameState *color_part)
+void update_dearock_spell(LaunchedProjectileSpellBody *effect_state, ObjectPosition *effect_motion, SpriteFrameState *color_part)
 {
     ActorRecord *owner;
     ObjectNodeHeader *owner_data;
@@ -404,12 +404,12 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
     case SUMMON_SPELL_BEGIN:
         origin = &reference_tile_object;
         node = NODE_HEADER(owner)->sprite;
-        offset = (primary_actor_record->facing >> 8) & 0xE;
+        offset = FACING_DIRECTION(primary_actor_record->facing);
 
         owner->facing = get_rounded_facing_and_rounding_flag(
             node->tile_x, node->tile_y,
-            origin->tile_x + dir_step_x[offset >> 1],
-            origin->tile_y + dir_step_y[offset >> 1], &scratch.result);
+            origin->tile_x + dir_step_x[offset],
+            origin->tile_y + dir_step_y[offset], &scratch.result);
         effect_state->timer = 0;
         effect_state->spell.phase++;
         effect_state->direction = FACING_DIRECTION(owner->facing);
@@ -437,7 +437,7 @@ void update_launched_projectile_effect(LaunchedProjectileSpellBody *effect_state
         } else {
             effect_motion->z.w.i = source_z - 0x40;
         }
-        if (!(*effect_state->spell.context & 0x80)) {
+        if (!(*effect_state->spell.context & ACTION_SPELL_RELEASED)) {
             break;
         }
         target_pos = &scratch.target;

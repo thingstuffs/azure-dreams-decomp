@@ -18,7 +18,7 @@ void initialize_facing_animation(ActorRecord *body, ObjectPosition *unused_posit
     anim->frameTable = actor_alternate_frames;
     select_record_entry_and_value(anim,
         actor_alternate_frames[VIEW_DIRECTION(actor->facing)], 0);
-    play_sound_if_enabled(0x50A);
+    play_sound_if_enabled(AUDIO_JUMP);
     body->action_timer = 2;
     body->action_work.player.input_flags &= ~PLAYER_ON_GROUND;
 }

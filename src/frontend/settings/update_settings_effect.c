@@ -16,14 +16,14 @@ static inline s32 grayscale_step(s32 step) {
     return step + ((step << 8) + (step << 16));
 }
 
-/* Updates effect brightness and rotation and spawns ten visual elements. */
-void update_settings_effect(SettingsVisualEffectBody *effect) {
-    SettingsMenuBody *owner = effect->owner;
+/* Turns and brightens the lens flare of the title screen and makes its ten spots for this frame. */
+void update_title_lens_flare(TitleLensFlareBody *effect) {
+    TitleMenuBody *owner = effect->owner;
     SpritePartCommand *sources[10] = {
-        &settings_effect_sprite_entries[0], &settings_effect_sprite_entries[10], &settings_effect_sprite_entries[7],
-        &settings_effect_sprite_entries[8], &settings_effect_sprite_entries[9], &settings_effect_sprite_entries[14],
-        &settings_effect_sprite_entries[13], &settings_effect_sprite_entries[12], &settings_effect_sprite_entries[17],
-        &settings_effect_sprite_entries[16]
+        &title_screen_sprite_parts[0], &title_screen_sprite_parts[10], &title_screen_sprite_parts[7],
+        &title_screen_sprite_parts[8], &title_screen_sprite_parts[9], &title_screen_sprite_parts[14],
+        &title_screen_sprite_parts[13], &title_screen_sprite_parts[12], &title_screen_sprite_parts[17],
+        &title_screen_sprite_parts[16]
     };
     s16 radii[10] = { 100, 100, 60, 50, 20, -15, -40, -50, -80, -100 };
     s32 masks[10] = {
@@ -37,21 +37,21 @@ void update_settings_effect(SettingsVisualEffectBody *effect) {
     s32 x_product;
     s32 y_product;
     ObjectNodeHeader *element;
-    SettingsElementBody *element_state;
+    LensFlareSpotBody *element_state;
     SpriteFrameState *sprite;
     void (*callback)(unsigned short *);
 
     if (owner->flags & 1) {
         effect->phase = 0xFF;
     }
-    if (owner->state >= 2) {
+    if (owner->state >= TITLE_PICTURE_WAITS) {
         effect->phase = 0xFF;
         return;
     }
     switch (effect->phase) {
     case 0:
         effect->color += 0x20202;
-        if (owner->state == 1) {
+        if (owner->state == TITLE_PICTURE_SLIDES) {
             effect->phase++;
         }
         break;

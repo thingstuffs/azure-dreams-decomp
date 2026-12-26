@@ -6,14 +6,14 @@
 #include "town/scene/flags.h"
 
 /* Selects dialogue, then applies a script-flag response or state fallback when the table check passes. */
-void *select_dialogue_with_flag_override(struct TownObjectSet *set, s32 check_value, s32 selector) {
+void *select_dialogue_with_flag_override(struct SceneObjectSet *set, s32 check_value, s32 selector) {
     void *dialogue;
 
     if (check_table_result_below_minus_47() != 0) {
 
         return &scene_result_fallback;
     }
-    dialogue = apply_entry_position(&fur_shop_dialogue_override_entries, &scene_response_context, set, selector);
+    dialogue = apply_entry_position(&fur_shop_dialogue_override_entries, scene_response_context, set, selector);
     if (resolve_entry_flag(&fur_shop_dialogue_override_entries, set, selector) != 0) {
         if (get_script_flag_mask(F_sbs22_pad29) != 0) {
 

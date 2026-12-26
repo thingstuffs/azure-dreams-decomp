@@ -92,7 +92,7 @@ void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *moti
         if (wait_frame >= 0x1E) {
             actor->action_timer = 0;
             actor->action_id++;
-            motion->velocity_y.v = -0x80000;
+            motion->velocity_y.v = WORLD_UNITS(-8);
         }
         update_phase_driven_motion_offset(actor, motion, sprite);
         break;
@@ -132,7 +132,7 @@ void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *moti
             actor->action_timer = 0;
             actor->action_id++;
             motion->velocity_x.v = 0;
-            motion->velocity_y.v = -0x80000;
+            motion->velocity_y.v = WORLD_UNITS(-8);
         }
         update_phase_driven_motion_offset(actor, motion, sprite);
         break;
@@ -152,7 +152,7 @@ void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *moti
         select_sprite_entry(sprite, beldo_script_slide_direction_frames[VIEW_DIRECTION(owner_state->facing)], 3);
         actor->action_timer = 0;
         actor->action_id++;
-        motion->velocity_x.v = 0x00020000;
+        motion->velocity_x.v = WORLD_UNITS(2);
         break;
     case 7:
         motion->x.v += motion->velocity_x.v;
@@ -393,7 +393,7 @@ void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *moti
             direction_base = direction_table;
             motion->velocity_x.v = (script_direction_at(direction_base, owner_state->facing)->x << 0x14);
             motion->velocity_y.v = (script_direction_at(direction_base, owner_state->facing)->y << 0x14);
-            motion->velocity_z.v = -0x100000;
+            motion->velocity_z.v = WORLD_UNITS(-16);
         }
         break;
     case 25:
@@ -417,7 +417,7 @@ void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *moti
             direction_base = direction_table;
             motion->velocity_x.v = (script_direction_at(direction_base, angle)->x << 0x13);
             direction_y = script_direction_at(direction_base, owner_state->facing)->y;
-            motion->velocity_z.v = -0x50000;
+            motion->velocity_z.v = WORLD_UNITS(-5);
             motion->velocity_y.v = (direction_y << 0x13);
             actor->action_timer = 0;
             actor->action_id++;
@@ -467,7 +467,7 @@ void advance_linked_actor_motion_script(ActorRecord *actor, ObjectPosition *moti
         if (actor->action_timer >= 0x1E) {
             actor->action_timer = 0;
             actor->action_id++;
-            motion->velocity_z.v = -0x80000;
+            motion->velocity_z.v = WORLD_UNITS(-8);
         }
         break;
     case 33:
@@ -574,15 +574,15 @@ shared_tail:
     case 42:
         snapshot_inventory_and_familiars((s32)dungeon_actor_ring_anchor);
         snapshot_inventory_familiar_records();
-        runtime_dispatch_state.flags16 = 0x8000;
-        request_scene_state_with_parameters(6, 0, 0, 0, 0x8000);
+        runtime_dispatch_state.flags16 = TOWN_ENTRY_FROM_DUNGEON;
+        request_scene_state_with_parameters(SCENE_TOWN_ENTRY, 0, 0, 0, TOWN_ENTRY_FROM_DUNGEON);
         actor->action_id++;
         break;
     case 47:
         snapshot_inventory_and_familiars((s32)dungeon_actor_ring_anchor);
         snapshot_inventory_familiar_records();
-        runtime_dispatch_state.flags16 = 0x8000;
-        request_scene_state_with_parameters(6, 0, 0, 0, 0x8000);
+        runtime_dispatch_state.flags16 = TOWN_ENTRY_FROM_DUNGEON;
+        request_scene_state_with_parameters(SCENE_TOWN_ENTRY, 0, 0, 0, TOWN_ENTRY_FROM_DUNGEON);
         actor->action_id++;
         break;
     case 48:

@@ -23,7 +23,7 @@
 /* Allocates an object and initializes its state, placement, and mode. */
 /* Creates Dreamin with default frames at D_8016D86C, applies spawn flags, and attempts valid tile
  * placement. */
-ActorRecord *spawn_dreamin_in_slot_f(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
+ActorRecord *spawn_dreamin_slot_f(s16 init_flags, s16 tile_x, s16 tile_y, s16 spawn_height) {
     s32 mode;
     SpriteFrameState *placement;
     ObjectPosition *object_data;
@@ -66,7 +66,7 @@ ActorRecord *spawn_dreamin_in_slot_f(s16 init_flags, s16 tile_x, s16 tile_y, s16
                 if (!(state->flags14 & ACTOR_RESIST_SLEEP)) {
                     if (generate_random_value() & 1) {
                         state->flags1C |= ACTOR_ASLEEP;
-                        set_or_clear_actor_status_slot(state, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
+                        set_or_clear_actor_status_slot(state, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
                     }
                 }
             }
@@ -74,7 +74,7 @@ ActorRecord *spawn_dreamin_in_slot_f(s16 init_flags, s16 tile_x, s16 tile_y, s16
         initialize_actor_sprite_and_animation(object, object_data, placement, init_flags);
         extended_state->action_id = ACTOR_STATE_NONE;
         extended_state->route_room = -1;
-        extended_state->action_callback.address = &dreamin_slot_f_action_callback;
+        extended_state->action_callback.handler = dreamin_slot_f_action_callback;
         try_move_actor_to_valid_position(extended_state, object_data, placement, state);
     }
     return state;

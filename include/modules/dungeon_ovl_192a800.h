@@ -5,9 +5,9 @@
 #include "dungeon/effect/particle/display_copy_records.h"
 #include "shared/vector.h"
 #include "dungeon/effect/motion.h"
-extern const Rect rising_capture_clip_rect, rising_effect_texture_rect;
+extern const Rect lodown_copy_rect, rising_effect_texture_rect;
 extern const UnalignedDirectionSteps rising_effect_octant_offsets; /* the eight 32-unit octant steps */
-extern s16 rising_capture_update_flag;
+extern s16 lodown_children_updated;
 struct ActorRecord;
 void try_lower_actor_level(struct ActorRecord *target, s32 threshold_arg, struct ActorRecord *owner_context);
 struct PointRecord; struct ObjectPosition;
@@ -17,7 +17,7 @@ void raise_effect_toward_terrain_height(struct PointRecord *,struct ObjectPositi
 void spawn_rising_effect_under_parent(ObjectNodeHeader *,s16,s32,s16,s16,s16,s16);
 struct ShuffledSpriteClearBody;
 void update_shuffled_rect_clear_effect(struct ShuffledSpriteClearBody *, ObjectPosition *, struct SpriteFrameState *);
-struct RisingCaptureSpell;
-void update_rising_capture_effect(struct RisingCaptureSpell *,void *,struct SpriteFrameState *);
+struct LoDownSpell;
+void update_lodown_spell(struct LoDownSpell *effect, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 extern const u8 level_not_decreased_suffix[52];
 #endif

@@ -38,12 +38,12 @@ s16 mark_tiles_beside_direction(s16 direction, s16 origin_x, s16 origin_y) {
         }
         if (!first_stopped) {
             DungeonGenerationCell *tile = &generation_cells[first_x + (first_y << settings->shiftX)];
-            if (tile->flags & 4) {
+            if (tile->flags & TILE_CAN_FADE) {
                 first_count++;
-                tile->flags |= 0x80;
+                tile->flags |= TILE_SEE_THROUGH;
                 append_coordinate_record((u16)first_x, (u16)first_y,
                               round_sampled_height_to_cell_boundary(first_x, first_y),
-                              tile->flags & 8);
+                              tile->flags & TILE_FADE_WITH_HEIGHT);
                 first_x += dir_step_x[plus_dir];
                 first_y += dir_step_y[plus_dir];
             } else {
@@ -59,12 +59,12 @@ s16 mark_tiles_beside_direction(s16 direction, s16 origin_x, s16 origin_y) {
         }
         if (!second_stopped) {
             DungeonGenerationCell *tile = &generation_cells[second_x + (second_y << settings->shiftX)];
-            if (tile->flags & 4) {
+            if (tile->flags & TILE_CAN_FADE) {
                 second_count++;
-                tile->flags |= 0x80;
+                tile->flags |= TILE_SEE_THROUGH;
                 append_coordinate_record((u16)second_x, (u16)second_y,
                               round_sampled_height_to_cell_boundary(second_x, second_y),
-                              tile->flags & 8);
+                              tile->flags & TILE_FADE_WITH_HEIGHT);
                 second_x += dir_step_x[minus_dir];
                 second_y += dir_step_y[minus_dir];
             } else {
@@ -95,7 +95,7 @@ s32 scan_flagged_tiles_along_direction(s16 scan_direction, s32 start_x, s32 star
         return 0;
     }
     do {
-        if (get_offset_map_cell_value_and_flags(x, y, direction, &flags) != 0 && (flags & 4)) {
+        if (get_offset_map_cell_value_and_flags(x, y, direction, &flags) != 0 && (flags & TILE_CAN_FADE)) {
             count++;
             if (mark_tiles_beside_direction(direction, x, y) >= 2) {
                 break;
@@ -114,7 +114,7 @@ s32 scan_flagged_tiles_along_direction(s16 scan_direction, s32 start_x, s32 star
     return (s16)count;
 }
 
-/* Clear flag 0x80 on the listed tiles and reset the list. */
+/* Clear TILE_SEE_THROUGH on the listed tiles and reset the list. */
 void clear_listed_tile_flags(void) {
     TileCoordinateRecord *entry;
     DungeonGenerationCell *tile;
@@ -123,7 +123,7 @@ void clear_listed_tile_flags(void) {
     map_config = &g_game_work.map;
     for (entry = tile_coordinate_records; entry->tile_x != 0; entry++) {
         tile = &generation_cells[entry->tile_x + (entry->tile_y << map_config->shiftX)];
-        tile->flags &= 0xFF7F;
+        tile->flags &= 0xFFFF & ~TILE_SEE_THROUGH;
     }
     /* tile_key_pair_count is the halfword at +4 from this symbol. */
     tile_key_pair_count = 0;

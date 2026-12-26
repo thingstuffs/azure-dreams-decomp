@@ -22,7 +22,7 @@ void audio_sequence_note_off(s32 first_key, s32 second_key, s32 unused_velocity)
             if (record->sustain_hold == 0) {
                 sound_apply_indexed_voice_envelope(record_index, record);
                 combined_mask |= audio_voice_masks[record_index];
-                SpuSetKey(0, audio_voice_masks[record_index]);
+                SpuSetKey(SPU_OFF, audio_voice_masks[record_index]);
                 record->active = 0;
             } else {
                 record->velocity_flags |= 0x80;
@@ -30,6 +30,6 @@ void audio_sequence_note_off(s32 first_key, s32 second_key, s32 unused_velocity)
         }
     }
     if (combined_mask != 0) {
-        SpuSetKey(0, combined_mask);
+        SpuSetKey(SPU_OFF, combined_mask);
     }
 }

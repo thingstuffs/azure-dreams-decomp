@@ -21,7 +21,7 @@
 
 /* Create an entity at the given grid position and initialize its behavior and spawn flags. */
 /* Creates Kewne with default frames at kewne_direction_frames, applies spawn flags, and attempts valid tile placement. */
-ActorRecord *spawn_kewne_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_kewne(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ObjectNodeHeader *entity;
     ObjectPosition *position;
@@ -62,7 +62,7 @@ ActorRecord *spawn_kewne_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spaw
 
                 if (generate_random_value() & 1) {
 
-                    set_or_clear_actor_status_slot(entity_data, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
+                    set_or_clear_actor_status_slot(entity_data, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
                     placement->frameTable = kewne_frame_set_1;
                 }
             }

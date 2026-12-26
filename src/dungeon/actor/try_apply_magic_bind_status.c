@@ -11,7 +11,7 @@
 #include "shared/dungeon_floor.h"
 
 /* Attempts action 6 when the entity passes its state and threshold checks. */
-s16 attempt_action_six_if_eligible(ActorRecord *entity, s16 threshold, s8 action_arg) {
+s16 try_apply_magic_bind_status(ActorRecord *entity, s16 threshold, s8 action_arg) {
     s16 remainder;
     s32 sample;
     u8 state_byte;

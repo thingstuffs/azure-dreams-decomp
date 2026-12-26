@@ -2,17 +2,14 @@
 #include "engine/audio.h"
 #include "slus.h"
 
-#include "engine/audio/effect_voice_stop_data.h"
-
 /* Sends packed codes and region offsets for available lookup entries across 48 slots. */
 void stop_flagged_sound_voices(void) {
-    s16 lookup[4];
+    s16 lookup[4] = { 1, 2, 3 };
     s32 slot, entry_index;
     s32 slot_group, region_offset;
     s16 entry;
     s32 code;
 
-    __builtin_memcpy(lookup, effect_voice_stop_bank_ids, sizeof(lookup));
     for (slot = 0; slot < 0x30; slot++) {
         entry_index = 0;
         slot_group = (u32)(slot & 0xFF) >> 4;

@@ -1,3 +1,4 @@
+#include "shared/town_person_ids.h"
 #include "town/scene/entry_flag_queries.h"
 #include "slus/data.h"
 #include "slus/event_string_fallback_data.h"
@@ -12,14 +13,14 @@
 #include "town/data.h"
 
 /* Selects a response from the selector and status flags, updating flags for special cases. */
-char *select_response_selector_status_flags(struct TownObjectSet *unused_set, s32 entry_index, s32 selection)
+char *select_response_selector_status_flags(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id)
 {
-    switch (selection) {
-    case 19:
+    switch (person_id) {
+    case TOWN_PERSON_BARTEN:
         return scene_choice_text;
-    case 18:
+    case TOWN_PERSON_OKAMI:
         return bar_status_flags_selector_18_message;
-    case 12:
+    case TOWN_PERSON_VIVIAN:
         if (town_pair_table_has_first(6) != 0) {
             set_script_flag_bit(F_sbs32_pad16);
         }
@@ -65,10 +66,10 @@ char *select_response_selector_status_flags(struct TownObjectSet *unused_set, s3
             }
         }
         return event_string_fallback;
-    case 52:
-    case 53:
-    case 54:
-        return award_next_unearned_milestone(selection);
+    case TOWN_PERSON_HUNTER_52:
+    case TOWN_PERSON_HUNTER_53:
+    case TOWN_PERSON_HUNTER_54:
+        return award_next_unearned_milestone(person_id);
     default:
         return scene_string_fallback;
     }

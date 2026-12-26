@@ -1,3 +1,4 @@
+#include "shared/town_building_ids.h"
 #include "sdk/libc.h"
 #include "common.h"
 #include "town/shop.h"
@@ -14,7 +15,7 @@ s32 find_target_index_in_list(void) {
     first_entry = entries[0];
 
 
-    target = GAME_STATE->building_slots[33][0];
+    target = GAME_STATE->building_slots[TOWN_LOT_MONSTER_HUT][0];
     index = 0;
     if (first_entry != 0) {
         do {

@@ -55,8 +55,8 @@ void draw_clipped_sprite_strips(TravelingSpriteEffectBody *draw_data, ScreenRect
 void raise_effect_to_height_limit(PointRecord *point, ObjectPosition *position);
 void spawn_jittered_rising_tile_effect(ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 field_52, s16 offset_x, s16 offset_y, s16 offset_z);
 void update_effect_animation_slots(TravelingSpriteEffectBody *anim_state);
-void tick_strip_effect_countdown(StripCountdownBody *strip);
+void tick_strip_effect_countdown(TravelingSpriteEffectBody *strip);
 void update_inverted_mask_strip_effect(TravelingSpriteEffectBody *body, ObjectPosition *unused_position, SpriteFrameState *sprite);
-void update_traveling_strip_effect(TravelingSpellBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_ledown_spell(TravelingSpellBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_effect_brightness_pulse(TravelingSpriteEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 #endif

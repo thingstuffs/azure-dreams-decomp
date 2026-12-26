@@ -3,9 +3,9 @@
 
 #include "common.h"
 
-struct TownObjectSet;
-void *resolve_event_response_key(struct TownObjectSet *object_set, s32 entry_index, s32 key);
-void *dispatch_event_request(struct TownObjectSet *set, s32 entry_index, s32 mode);
+struct SceneObjectSet;
+void *resolve_event_response_key(struct SceneObjectSet *object_set, s32 entry_index, s32 person_id);
+void *dispatch_event_request(struct SceneObjectSet *set, s32 entry_index, s32 person_id);
 
 extern s32 town_first_response_values[];
 extern void *home_first_event_response_pointers[];

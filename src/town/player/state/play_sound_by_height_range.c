@@ -4,11 +4,11 @@
 #include "town/player/overlay_height_data.h"
 
 
-/* Dispatch code 0x518 or 0x50A according to the global flag. */
+/* Plays sound 0x518 or AUDIO_JUMP according to the global flag. */
 void play_sound_by_height_range(void) {
     if (overlay_height_in_range != 0) {
         SD_Call(0x518);
         return;
     }
-    SD_Call(0x50A);
+    SD_Call(AUDIO_JUMP);
 }

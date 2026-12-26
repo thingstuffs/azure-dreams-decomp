@@ -15,7 +15,7 @@ struct TownPlayerRecord;
 #include "engine/object/test_resident_bitmap_bit_api.h"
 #include "town/player/coordinates.h"
 #include "shared/sprite_frame_state.h"
-void submit_object_resource_data();
+#include "town/scene/resource/resource_install_g00520.h"
 struct TownObjectRecord;
 #include "shared/town_object.h"
 struct TownObjectRecord; struct ObjectPosition;

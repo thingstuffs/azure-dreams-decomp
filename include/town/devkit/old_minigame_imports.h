@@ -20,7 +20,8 @@ typedef struct DevkitMinigameDrawBuffer {
     u8 pad_00[0xB0];
     u32 buckets[0x200];
     u8 pad_8B0[0x20];
-    u32 packet_cursor; /* address word masked to zero on overflow */
+    void *packet_cursor; /* next free packet, 0 when the next one would end past packets */
+    u8 packets[0x10000];
 } DevkitMinigameDrawBuffer;
 
 /* Common base used by the line drawers and all three game controllers in
@@ -38,6 +39,7 @@ extern DevkitGameWork devkit_game_work;
 struct ObjectNodeHeader;
 struct TownPlayerRecord;
 struct ObjectPosition;
+struct LitMeshSprite;
 struct SpriteFrameState;
 
 /* Imported declarations, one per address. */
@@ -48,7 +50,7 @@ struct ObjectNodeHeader *allocate_list_node_800374FC(s32, void *);   /* now allo
 void func_8003B0B8(void *, void *);
 s32 register_node_8003BC18(struct ObjectNodeHeader *node, s32 (*draw_callback)());
 s32 project_sprite_chain_8003C558(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-s32 draw_linked_lit_meshes_8003D588(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+s32 draw_linked_lit_meshes_8003D588(void *body, struct ObjectPosition *position, struct LitMeshSprite *mesh);
 s32 build_text_glyph_sprites_8005860C(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 s32 build_menu_line_tile_packets_8005888C(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void advance_sprite_animation_and_textures_8003EA54(void *);
@@ -100,7 +102,6 @@ void invoke_object_state_callback_802483B8(struct TownPlayerRecord *player, stru
 void initialize_global_player_object_8024A884(void);
 void func_8024A900(void);
 s32 test_three_axis_box_overlap_80252550(void *, void *);
-void func_8028E170(void);
 s32 rsin_8006A3A4(s32);
 s32 rcos_8006A470(s32);
 /* --- end of imports --- */

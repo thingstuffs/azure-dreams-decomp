@@ -27,6 +27,7 @@ struct SpriteBundle;
 #define BLEND_ADD 0x20 /* background + sprite */
 #define BLEND_SUBTRACT 0x40 /* background - sprite */
 #define BLEND_ADD_QUARTER 0x60 /* background + sprite / 4 */
+#define BLEND_MASK 0x60 /* these bits of a texture page; a sprite with a blend mode of its own clears them in the page of each part */
 
 /* SpriteColor: a texture is drawn unchanged when every channel is 0x80. */
 #define COLOR_NEUTRAL 0x808080
@@ -85,7 +86,7 @@ typedef struct SpriteFrameState {
 } SpriteFrameState;
 
 /* The sprite part of a node drawn by draw_linked_lit_meshes, which indexes the map face table with mesh_index.
- * A creator that registers that routine casts the node's sprite slot to this record; all other nodes hold a
+ * A creator that registers that routine converts the node's sprite slot to this record; all other nodes hold a
  * SpriteFrameState there. The two agree up to +0x07 and from +0x0C to +0x1E. */
 typedef struct LitMeshSprite {
     void *frame_entry;

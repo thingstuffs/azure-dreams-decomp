@@ -90,7 +90,7 @@ void advance_selected_motion_and_recover(ActorRecord *body, ObjectPosition *tran
                 target_sprite = NODE_HEADER(target)->sprite;
                 actor->target_tile_x = target_sprite->tile_x;
                 actor->target_tile_y = target_sprite->tile_y;
-            } else if (item_action_definitions[*motion].kind == SPELL_AIM_TARGET) {
+            } else if (spell_definitions[*motion].kind == SPELL_AIM_TARGET) {
                 target = actor->target;
                 if (target != 0) {
                     target_sprite = NODE_HEADER(target)->sprite;

@@ -30,7 +30,7 @@ void damp_and_fade_effect_sprite(NoiseAttackParticleBody *effect, ObjectPosition
     motion->velocity_z.v = motion->velocity_z.v * 8 / 10;
 
     if (sprite->scale_x == 0) {
-        sprite->scale_x = sprite->scale_y = 0x400;
+        sprite->scale_x = sprite->scale_y = ONE / 4;
     }
 
     render_value = sprite->scale_y + 0x32;

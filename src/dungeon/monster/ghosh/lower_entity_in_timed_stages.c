@@ -5,10 +5,11 @@
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
 #include "dungeon/system.h"
+#include "shared/audio_commands.h"
 
 
 /* Lowers the entity in two timed stages, then flags completion and clears the active pointer. */
-void lower_entity_in_timed_stages(GhoshSideSpriteBody *entity, ObjectPosition *pos)
+void lower_entity_in_timed_stages(GhoshSideSpriteBody *entity, ObjectPosition *pos, SpriteFrameState *unused_sprite)
 {
     ObjectNodeHeader *context_base = ghosh_actor_node;
     s32 state = entity->stage;
@@ -27,17 +28,17 @@ void lower_entity_in_timed_stages(GhoshSideSpriteBody *entity, ObjectPosition *p
         }
         return;
     case 1:
-        pos->z.v += -0x80000;
+        pos->z.v += WORLD_UNITS(-8);
         entity->timer++;
         if (entity->timer >= 11) {
             entity->timer = 0;
             entity->stage++;
-            play_sound_if_enabled(0x516);
+            play_sound_if_enabled(AUDIO_COINS);
             return;
         }
         return;
     case 2:
-        pos->z.v += -0x20000;
+        pos->z.v += WORLD_UNITS(-2);
         entity->timer++;
         if (entity->timer >= 20) {
             GhoshSideSpriteBody *active_context = NODE_BODY(ghosh_side_sprite_node);

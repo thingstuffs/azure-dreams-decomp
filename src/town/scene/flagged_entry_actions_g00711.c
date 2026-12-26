@@ -30,12 +30,12 @@ void process_flagged_goods_entries(void) {
     do {
         if ((entry_code == ITEM_KIND_FURNITURE) && (entry->flags & SHOP_ENTRY_SELECTED)) {
             entry_code = entry->subtype;
-            if (entry_code == 0x20) {
+            if (entry_code == ITEM_REMOVE_ALL_FURNITURE) {
                 clear_state_history_and_head_indices();
             } else {
-                if (entry_code == 0x1C) {
+                if (entry_code == ITEM_AURA_BIKE) {
                     set_script_flag_bit(F_get_bike);
-                } else if (entry_code == 0x1D) {
+                } else if (entry_code == ITEM_AURA_BIKE_BOOSTER) {
                     set_script_flag_bit(F_get_bike_b);
                 }
                 set_script_flag_bit(entry->subtype + GOODS_SAVE_FLG_00);

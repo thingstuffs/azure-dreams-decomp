@@ -123,7 +123,7 @@ void draw_mesh_quads_with_orientation_mode(void *unused, ObjectPosition *endpoin
     sort_depth = mean_depth - depth_bias;
     scratch->sort_depth = sort_depth;
     draw_mode = orient_mode;
-    if ((u32) sort_depth < 0x1E0U) {
+    if ((u32) sort_depth < GPU_ORDER_DEPTH_LIMIT) {
         s32 rotation_y;
         s32 scale_y;
 
@@ -165,7 +165,7 @@ void draw_mesh_quads_with_orientation_mode(void *unused, ObjectPosition *endpoin
         part = sprite->source;
         scratch->sprite_flags = sprite->flags;
         for (;;) {
-            if (!(part->flags & 0x20)) {
+            if (!(part->flags & SPRITE_PART_CALLBACK)) {
                 s16 x_edge;
                 s8 part_x;
                 u16 x_adjust;
@@ -179,7 +179,7 @@ void draw_mesh_quads_with_orientation_mode(void *unused, ObjectPosition *endpoin
                 scratch->texture_v = part->data.texture.v0;
                 scratch->texture_width = part->data.texture.width;
                 scratch->texture_height = part->data.texture.height;
-                if ((part->flags ^ scratch->sprite_flags) & 1) {
+                if ((part->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_X) {
                     part_x = part->offset_x;
                     x_adjust = scratch->sprite_offset_x;
                     width = (u16) scratch->texture_width;
@@ -196,7 +196,7 @@ void draw_mesh_quads_with_orientation_mode(void *unused, ObjectPosition *endpoin
                     x_edge += width;
                     scratch->vertices[1].vx = scratch->vertices[3].vx = x_edge;
                 }
-                if ((part->flags ^ scratch->sprite_flags) & 2) {
+                if ((part->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_Y) {
                     part_y = part->offset_y;
                     y_adjust = scratch->sprite_offset_y;
                     height = (u16) scratch->texture_height;
@@ -306,7 +306,7 @@ void draw_mesh_quads_with_orientation_mode(void *unused, ObjectPosition *endpoin
                     scratch->texture_v <<= 8;
                     texture_override = sprite->clut;
                     if (texture_override != 0) {
-                        if (scratch->sprite_flags & 0x100) {
+                        if (scratch->sprite_flags & SPRITE_OWN_CLUT) {
                             packet_next->clut = texture_override;
                         } else {
                             s32 texture_sum;
@@ -328,7 +328,7 @@ void draw_mesh_quads_with_orientation_mode(void *unused, ObjectPosition *endpoin
                         s32 texture_sum;
 
                         coord_work = part->tpage;
-                        coord_work &= 0xFF9F;
+                        coord_work &= ~BLEND_MASK;
                         texture_sum = texture_override + coord_work;
                         coord_work = texture_sum;
                     } else {
@@ -352,11 +352,11 @@ void draw_mesh_quads_with_orientation_mode(void *unused, ObjectPosition *endpoin
                     packet_code = part->code;
                     sprite->color.c.code = packet_code;
                     sprite_flags = scratch->sprite_flags;
-                    if (sprite_flags & 8) {
-                        if (sprite_flags & 4) {
-                            coord_work = packet_code | 2;
+                    if (sprite_flags & SPRITE_SET_SEMI_TRANS) {
+                        if (sprite_flags & SPRITE_SEMI_TRANS) {
+                            coord_work = packet_code | GPU_CODE_SEMI_TRANS;
                         } else {
-                            coord_work = packet_code & 0xFD;
+                            coord_work = packet_code & (0xFF & ~GPU_CODE_SEMI_TRANS);
                         }
                         sprite->color.c.code = coord_work;
                     }

@@ -15,6 +15,6 @@ s32 reset_hospital_first_visit_flags(void) {
     if (get_script_flag_mask(F_cheril_orei) == 0) {
         town_scene_root->position->default_script = &hospital_cherrl_first_visit_default_script;
     }
-    town_scene_root->services->callback_2F8(0x10, 0x200);
+    town_scene_root->services->town_seq_reserve(0x10, 0x200);
     return 0;
 }

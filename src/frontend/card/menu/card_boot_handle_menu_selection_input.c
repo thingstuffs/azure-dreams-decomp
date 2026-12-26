@@ -44,7 +44,7 @@ void card_boot_handle_menu_selection_input(CardChooserBody *menu)
         } else if (button_flags & PAD_CIRCLE) {
             SD_Call_80063FF8(0x514);
             set_card_selection_state(menu->selected_channel);
-            menu->unk_34 = 0;
+            menu->status_callback_index = 0;
             NODE_HEADER(menu)->update_callback = card_boot_update_object_state_and_callback;
             return;
         } else if (buttons & (PAD_RIGHT | PAD_LEFT)) {

@@ -1,3 +1,4 @@
+#include "shared/item_ids.h"
 #include "dungeon/level/tile.h"
 #include "dungeon/effect/screen.h"
 #include "engine/graphics/select_sprite_entry_api.h"
@@ -44,7 +45,7 @@ void advance_troll_stored_path(ActorRecord *body, ObjectPosition *position, Spri
 
     move_kind = actor->carried_item.subtype;
     switch (move_kind) {
-    case TROLL_SWORD_THIRD:
+    case ITEM_TROLL_SWORD:
         current_table = sprite->frameTable;
         direction_table = troll_stored_path_frames;
         if (current_table != direction_table) {
@@ -55,7 +56,7 @@ void advance_troll_stored_path(ActorRecord *body, ObjectPosition *position, Spri
             select_sprite_entry(sprite, *frame, 0);
         }
         break;
-    case TROLL_SWORD_FIRST:
+    case ITEM_HAMMER:
         current_table = sprite->frameTable;
         direction_table = troll_frame_set;
         if (current_table != direction_table) {
@@ -66,7 +67,7 @@ void advance_troll_stored_path(ActorRecord *body, ObjectPosition *position, Spri
             select_sprite_entry(sprite, *frame, 0);
         }
         break;
-    case TROLL_SWORD_SECOND:
+    case ITEM_BOW_GUN:
         current_table = sprite->frameTable;
         direction_table = troll_frame_set_4;
         if (current_table != direction_table) {
@@ -141,7 +142,7 @@ void choose_troll_move(ActorRecord *body, ObjectPosition *position, SpriteFrameS
     near_target = 0;
 
     if ((state_flags & TURN_ACTORS_DONE) || ((s8)actor->movement_queue_state >= 0)) {
-        if ((actor->ai_mode >= 2) ||
+        if ((actor->ai_mode >= FAMILIAR_SUPPORTS) ||
             (try_begin_troll_attack(body, position, sprite, actor) == 0)) {
             update_actor_status_and_mp(actor);
             return;
@@ -331,7 +332,7 @@ void reset_troll_facing_animation(ActorRecord *body, ObjectPosition *unused_posi
     body->action_phase = 0;
     kind = entity->carried_item.subtype;
     switch (kind) {
-    case TROLL_SWORD_THIRD:
+    case ITEM_TROLL_SWORD:
         direction_table = troll_form_13_reset_direction_frames;
         previous_table = display->frameTable;
         if (previous_table == direction_table) {
@@ -339,7 +340,7 @@ void reset_troll_facing_animation(ActorRecord *body, ObjectPosition *unused_posi
         }
         SELECT_VIEW_FRAMES(display, direction_table, entity->facing);
         return;
-    case TROLL_SWORD_FIRST:
+    case ITEM_HAMMER:
         direction_table = troll_form_14_reset_direction_frames;
         previous_table = display->frameTable;
         if (previous_table == direction_table) {
@@ -347,7 +348,7 @@ void reset_troll_facing_animation(ActorRecord *body, ObjectPosition *unused_posi
         }
         SELECT_VIEW_FRAMES(display, direction_table, entity->facing);
         return;
-    case TROLL_SWORD_SECOND:
+    case ITEM_BOW_GUN:
         direction_table = troll_ranged_form_reset_direction_frames;
         previous_table = display->frameTable;
         if (previous_table == direction_table) {
@@ -403,22 +404,22 @@ s16 try_begin_troll_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
     body->action_id = ACTOR_STATE_ATTACK;
 
     switch (actor->carried_item.subtype) {
-    case TROLL_SWORD_THIRD:
+    case ITEM_TROLL_SWORD:
         actor->accuracy = 0x78;
         actor->attack_bonus = 8;
         break;
-    case TROLL_SWORD_FIRST:
+    case ITEM_HAMMER:
         actor->accuracy = 0x70;
         actor->attack_bonus = 2;
         break;
-    case TROLL_SWORD_SECOND:
+    case ITEM_BOW_GUN:
         actor->accuracy = 0x74;
         actor->attack_bonus = result;
         break;
     }
 
     actor->pending_turn_updates--;
-    if (actor->carried_item.subtype == TROLL_SWORD_SECOND) {
+    if (actor->carried_item.subtype == ITEM_BOW_GUN) {
         u32 direction;
 
 
@@ -522,7 +523,7 @@ void begin_troll_attack(ActorRecord *body, ObjectPosition *position, SpriteFrame
     body->action_phase = 0;
     actor->pending_turn_updates--;
 
-    if (actor->carried_item.subtype == TROLL_SWORD_SECOND) {
+    if (actor->carried_item.subtype == ITEM_BOW_GUN) {
         u32 direction;
 
         actor->target =
@@ -596,15 +597,15 @@ loop:
 
     action_state = actor->carried_item.subtype;
     switch (action_state) {
-    case TROLL_SWORD_THIRD:
+    case ITEM_TROLL_SWORD:
         actor->accuracy = 0x78;
         state_param = 8;
         break;
-    case TROLL_SWORD_FIRST:
+    case ITEM_HAMMER:
         actor->accuracy = 0x70;
         state_param = 2;
         break;
-    case TROLL_SWORD_SECOND:
+    case ITEM_BOW_GUN:
         actor->accuracy = 0x74;
         state_param = 1;
         break;

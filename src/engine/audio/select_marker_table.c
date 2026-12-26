@@ -3,17 +3,13 @@
 #include "slus/data.h"
 
 #include "shared/sound_stream_resource.h"
+#include "shared/audio_commands.h"
 
-/*
- * Fires event 0x71 and selects the marker table and flag for types 0x21 and 0x22.
- *
- * Marker-table arrays: only their addresses are taken here (matching the sibling usage in
- * src/w_8004437C.c), never dereferenced.
- */
+/* Stops the sequence, then builds the record pointers of the primary (0x21) or the secondary (0x22) stream marker table. */
 void select_marker_table(u16 marker_code) {
     u8 marker_type = marker_code & 0xFF;
 
-    handle_sequence_control_code(0x71);
+    handle_sequence_control_code(AUDIO_STOP_SEQUENCE);
 
     switch (marker_type) {
     case 0x21:

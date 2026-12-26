@@ -28,7 +28,7 @@ typedef void (*Callback)(void);
 
 /* Creates Mandara with frames at func_80175258, copies its palette row and four strips, and attempts tile
  * placement. */
-ActorRecord *create_mandara_actor(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_mandara_slot_g(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     ObjectNodeHeader *created;
     ActorRecord *work = 0;
@@ -91,7 +91,7 @@ ActorRecord *create_mandara_actor(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_he
 
         entry = monster->source;
         while (1) {
-            if (!(entry[i].flags & 0x20)) {
+            if (!(entry[i].flags & SPRITE_PART_CALLBACK)) {
                 entry = monster->source;
                 rect.y = entry[i].clut >> 6;
                 break;

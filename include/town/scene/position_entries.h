@@ -4,7 +4,7 @@
 #include "common.h"
 #include "town/scene/motion.h"
 
-struct TownObjectSet;
+struct SceneObjectSet;
 
 #include "town/scene/position_entry.h"
 
@@ -24,8 +24,8 @@ extern s16 first_choice_action_position_flags[];
 extern ScenePositionEntry sbs17_choice_position_entries[];
 extern s16 sbs17_choice_position_flags[];
 
-void *lookup_entry_value(struct TownObjectSet *unused_0, s32 unused_1, s32 lookup_key);
-void *resolve_entry_with_override_49(struct TownObjectSet *set, s32 unused, s32 selection);
+void *lookup_entry_value(struct SceneObjectSet *unused_0, s32 unused_1, s32 lookup_key);
+void *resolve_entry_with_override_49(struct SceneObjectSet *set, s32 unused, s32 person_id);
 
 /* Placed entry points for apply_entry_position. */
 s32 func_80018044(ScenePositionEntry *entries, void *object, void *context, s32 selection);

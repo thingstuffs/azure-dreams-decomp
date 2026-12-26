@@ -8,6 +8,7 @@
 #include "dungeon/monster/kraken/spawn_configured_overlay_effect.h"
 #include "shared/monster_ids.h"
 #include "dungeon/actor/state_ids.h"
+#include "dungeon/effect/sprite.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/effect/sprite.h"
 #include "dungeon/monster/kraken.h"
@@ -16,7 +17,7 @@
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
 /* Creates Kraken with frames at kraken_slot_a_direction_frames and a gray child display using frame 39 and an adjusted
  * palette. */
-ActorRecord *spawn_kraken(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_kraken_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ActorRecord *work;
@@ -105,7 +106,7 @@ ActorRecord *spawn_kraken(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_hei
                 while (i < child->entry_count) {
                     elem = &child->entries[i];
                     child_flags = child->flags;
-                    child->flags = child_flags | 0x8000;
+                    child->flags = child_flags | BLOCK_SPRITES_HIDDEN;
                     child_arg = part_b->animation_resource;
                     elem_flags = elem->flags;
                     elem->tpage_abr = BLEND_ADD_QUARTER;

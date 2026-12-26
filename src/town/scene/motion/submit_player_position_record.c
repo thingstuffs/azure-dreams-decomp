@@ -20,6 +20,6 @@ void submit_player_position_record(void) {
     fixed_values = cherrl_house_player_position;
     fixed_values[2] = 0;
     fixed_values[1] = second_value << 16;
-    town_scene_root->services->callback_208(0);
+    town_scene_root->services->tcame_chase_set(0);
     town_scene_root->services->tcame_chase_fix_reset(0);
 }

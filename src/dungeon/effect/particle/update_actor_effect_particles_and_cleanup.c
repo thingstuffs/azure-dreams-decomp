@@ -16,6 +16,8 @@
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 #include "shared/audio_commands.h"
+#include "shared/gpu_packets.h"
+#include "shared/actor_property_flags.h"
 #include "shared/slus_callbacks.h"
 #include "engine/graphics.h"
 #include "dungeon/actor.h"
@@ -28,7 +30,7 @@
 #include "sdk/libgte.h"
 #include "dungeon/system.h"
 
-void (*const dungeon_18f4800_entry)(struct Actor33 *, ObjectPosition *, SpriteFrameState *) = update_actor_effect_particles_and_cleanup;
+void (*const dungeon_18f4800_entry)(struct Actor33 *, ObjectPosition *, SpriteFrameState *) = update_loblind_spell;
 const UnalignedDirectionSteps dungeon_18f4800_offsets = { {
     {16, 0}, {16, 16}, {0, 16}, {-16, 16},
     {-16, 0}, {-16, 0xFFF0}, {0, 0xFFF0}, {16, 0xFFF0}
@@ -61,24 +63,24 @@ s32 draw_actor_effect_points(ReturningParticleBody *particle, ObjectPosition *po
         tile_prim = scratch->packet_cursor;
         scratch->packet_cursor = tile_prim + 1;
 
-        scratch->sort_depth = RotTransPers(&scratch->position, &tile_prim->data,
+        scratch->sort_depth = RotTransPers(&scratch->position, &tile_prim->xy,
             &scratch->depth_cue, &scratch->gte_flag);
 
-        if (scratch->sort_depth < 0x1E0U) {
-            *(u32 *)&tile_prim->r = particle->color; /* BYTES: Channel stores change brightness scaling. */
+        if (scratch->sort_depth < GPU_ORDER_DEPTH_LIMIT) {
+            tile_prim->color.word = particle->color;
 
-            tile_prim->r = (tile_prim->r * particle->intensity) / 0x100;
-            tile_prim->g = (tile_prim->g * particle->intensity) / 0x100;
-            tile_prim->b = (tile_prim->b * particle->intensity) / 0x100;
+            tile_prim->color.c.r = (tile_prim->color.c.r * particle->intensity) / 0x100;
+            tile_prim->color.c.g = (tile_prim->color.c.g * particle->intensity) / 0x100;
+            tile_prim->color.c.b = (tile_prim->color.c.b * particle->intensity) / 0x100;
 
-            setlen(tile_prim, 2);
-            tile_prim->code = 0x6A;
+            setlen(tile_prim, GPU_TILE_1_LENGTH);
+            tile_prim->color.c.code = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
 
             addPrim(&scratch->ordering_table[scratch->sort_depth], tile_prim);
 
             prim = scratch->packet_cursor;
             scratch->packet_cursor = prim + 1;
-            draw_mode = GetTPage(0, 1, 0, 0);
+            draw_mode = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0);
             SetDrawMode(prim, 0, 0, draw_mode & 0xFFFF, 0);
 
             addPrim(&scratch->ordering_table[scratch->sort_depth], prim);
@@ -126,10 +128,7 @@ void accelerate_particle_toward_source(ReturningParticleBody *motion, ObjectPosi
 
 /* Creates an offset effect with velocity directed back toward the source position. */
 void create_accelerating_return_particle(ObjectNodeHeader *parent, s32 setting_14, s32 setting_08, s32 duration, s32 offset_x, s32 offset_y, s32 offset_z) {
-    s32 signed_duration;
-    s32 step_count;
-    s32 delta_x;
-    s32 velocity;
+    s16 ticks;
     ReturningParticleBody *state;
     ObjectNodeHeader *effect;
 
@@ -143,27 +142,13 @@ void create_accelerating_return_particle(ObjectNodeHeader *parent, s32 setting_1
         state->origin_x = parent->position->x.w.i;
         state->origin_y = parent->position->y.w.i;
         state->origin_z = parent->position->z.w.i;
-        signed_duration = (s16) duration;
-        delta_x = -(offset_x << 16);
-        step_count = signed_duration / 8;
-        velocity = delta_x / step_count;
-        if (velocity < 0) {
-            velocity += 0xF;
-            state->acceleration_x = velocity >> 4;
-        } else {
-            state->acceleration_x = velocity >> 4;
-        }
-        velocity = -(offset_y << 16) / step_count;
-        if (velocity < 0) {
-            velocity += 0xF;
-            state->acceleration_y = velocity >> 4;
-        } else {
-            state->acceleration_y = velocity >> 4;
-        }
-        state->acceleration_z = -(offset_z << 16) / step_count / 16;
+        ticks = duration;
+        state->acceleration_x = -(offset_x << 16) / (ticks / 8) / 16;
+        state->acceleration_y = -(offset_y << 16) / (ticks / 8) / 16;
+        state->acceleration_z = -(offset_z << 16) / (ticks / 8) / 16;
         state->direction = setting_14;
-        state->intensity = duration;
-        register_node(effect, draw_actor_effect_points, signed_duration);
+        state->intensity = ticks;
+        register_node(effect, draw_actor_effect_points);
         state->color = setting_08;
     }
 }
@@ -212,7 +197,7 @@ enum BlindSpellPhase {
 };
 
 /* Updates the actor effect through movement, particle emission, fading, and cleanup. */
-void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *motion, SpriteFrameState *sprite)
+void update_loblind_spell(Actor33 *actor, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     SVECTOR position_delta;
     UnalignedDirectionSteps offsets;
@@ -272,7 +257,7 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
         } else {
             motion->z.w.i -= 0x40;
         }
-        if (!(*actor->spell.context & 0x80)) {
+        if (!(*actor->spell.context & ACTION_SPELL_RELEASED)) {
             return;
         }
         callback_owner = NODE_HEADER(actor);
@@ -361,9 +346,9 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, ObjectPosition *m
                 motion->y.w.i = linked_pos->y.w.i;
                 motion->z.w.i = actor->target_y;
                 sprite->source = actor_effect_impact_sprite_commands;
-                sprite->scale_x = sprite->scale_y = 0x400;
+                sprite->scale_x = sprite->scale_y = ONE / 4;
                 sprite->tpage_abr = BLEND_SUBTRACT;
-                motion->z.v += 0x80000;
+                motion->z.v += WORLD_UNITS(8);
                 sprite->color.c.r = 0x20;
                 sprite->color.c.g = 0x20;
                 sprite->color.c.b = 0x20;
@@ -464,7 +449,7 @@ state1_cleanup:
             s32 room_id;
             actor->timer84 = 40;
             actor->spell.phase++;
-            if (try_trigger_target_record_effect(entity->target, 4, entity) == 0) {
+            if (try_trigger_target_record_effect(entity->target, ACTOR_ELEMENT_WIND, entity) == 0) {
                 s32 effect_kind;
                 effect_kind = (generate_random_value() & 3) + 4;
                 effect_type = (actor->spell.variant >> 2) + effect_kind;

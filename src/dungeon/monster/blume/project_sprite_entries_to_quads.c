@@ -60,15 +60,12 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
     scratch_page->ot_index = RotTransPers(&scratch_page->position, (s32 *)&scratch_page->screen_origin, &scratch_page->depth_cue, &scratch_page->gte_flag);
     sprite->flags |= SPRITE_OFFSCREEN;
     depth = scratch_page->ot_index;
-    depth_scaled = depth * 4;
-    depth -= 0xA;
-    ot_index = depth - depth_bias;
     /* The projection matrix address is held in the part cursor until the part list starts: a local of its own
      * for the matrix changes the compiled unit. */
-    render_data = (SpritePartCommand *)&sprite_projection_matrix;
-    ((MATRIX *)render_data)->t[2] = depth_scaled;
-    scratch_page->ot_index = ot_index;
-    if (ot_index < 0x1D6U) {
+    sprite_projection_matrix.t[2] = depth * 4;
+    scratch_page->ot_index = depth - 0xA;
+    scratch_page->ot_index -= depth_bias;
+    if (scratch_page->ot_index < 0x1D6U) {
         PushMatrix();
         scratch_page->screen_origin.x -= 0xA0;
         screen_y = scratch_page->screen_origin.y;
@@ -99,20 +96,20 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
         RotMatrix(&scratch_page->angles, &scratch_page->local_matrix, view_y_angle, view_rot_z);
         scratch_page->scale.vx = sprite->scale_x;
         scratch_page->scale.vy = sprite->scale_y;
-        scratch_page->scale.vz = 0x1000;
+        scratch_page->scale.vz = ONE;
         ScaleMatrix(&scratch_page->local_matrix, &scratch_page->scale);
-        CompMatrix((MATRIX *)render_data, &scratch_page->local_matrix, &scratch_page->composed_matrix);
+        CompMatrix(&sprite_projection_matrix, &scratch_page->local_matrix, &scratch_page->composed_matrix);
         SetTransMatrix(&scratch_page->composed_matrix);
         SetRotMatrix(&scratch_page->composed_matrix);
         render_data = sprite->source;
         scratch_page->render_flags = sprite->flags;
         for (;;) {
-            if (!(render_data->flags & 0x20)) {
+            if (!(render_data->flags & SPRITE_PART_CALLBACK)) {
                 scratch_page->uv_u_start = render_data->data.texture.u0;
                 scratch_page->uv_v_start = render_data->data.texture.v0;
                 scratch_page->uv_u_extent = render_data->data.texture.width;
                 scratch_page->uv_v_extent = render_data->data.texture.height;
-                if ((render_data->flags ^ scratch_page->render_flags) & 1) {
+                if ((render_data->flags ^ scratch_page->render_flags) & SPRITE_PART_FLIP_X) {
                     flipped_left_x = -(-effect->width / 2) - scratch_page->sprite_offset_x;
                     scratch_page->vertices[0].vx = scratch_page->vertices[2].vx = flipped_left_x;
                     right_x = flipped_left_x - effect->width;
@@ -123,7 +120,7 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
                     right_x = left_x + coord_offset;
                 }
                 scratch_page->vertices[1].vx = scratch_page->vertices[3].vx = right_x;
-                if ((render_data->flags ^ scratch_page->render_flags) & 2) {
+                if ((render_data->flags ^ scratch_page->render_flags) & SPRITE_PART_FLIP_Y) {
                     flipped_top_y = effect->height - scratch_page->sprite_offset_y;
                     scratch_page->vertices[0].vy = scratch_page->vertices[1].vy = flipped_top_y;
                     bottom_y = flipped_top_y - effect->height;
@@ -171,7 +168,7 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
                 }
                 if ((first_three_visible | corner3_visible) != 0) {
 
-                    packet->tag.len = 9;
+                    packet->tag.len = GPU_POLY_FT4_LENGTH;
                     sprite->flags &= ~SPRITE_OFFSCREEN;
                     scratch_page->uv_u_extent += scratch_page->uv_u_start - 1;
                     if (scratch_page->uv_u_extent & 0x100) {
@@ -183,7 +180,7 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
                     }
                     scratch_page->uv_v_extent <<= 8;
                     scratch_page->uv_v_start <<= 8;
-                    if (scratch_page->render_flags & 0x100) {
+                    if (scratch_page->render_flags & SPRITE_OWN_CLUT) {
                         packet->tex0.halves.attr = sprite->clut;
                     } else {
                         packet->tex0.halves.attr = sprite->clut + render_data->clut;
@@ -191,7 +188,7 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
                     packet->tex0.halves.uv = scratch_page->uv_v_start + scratch_page->uv_u_start;
                     packet->tex1.halves.uv = scratch_page->uv_v_start + scratch_page->uv_u_extent;
                     if (sprite->tpage_abr != 0) {
-                        packet->tex1.halves.attr = (render_data->tpage & 0xFF9F) + sprite->tpage_abr;
+                        packet->tex1.halves.attr = (render_data->tpage & ~BLEND_MASK) + sprite->tpage_abr;
                     } else {
                         packet->tex1.halves.attr = render_data->tpage;
                     }
@@ -204,11 +201,11 @@ void project_sprite_entries_to_quads(BlumeFadingMotionBody *effect, ObjectPositi
                         packet->tex2.bytes.v = packet->tex3.bytes.v--;
                     }
                     sprite->color.c.code = render_data->code;
-                    if (scratch_page->render_flags & 8) {
-                        if (scratch_page->render_flags & 4) {
-                            sprite->color.c.code |= 2;
+                    if (scratch_page->render_flags & SPRITE_SET_SEMI_TRANS) {
+                        if (scratch_page->render_flags & SPRITE_SEMI_TRANS) {
+                            sprite->color.c.code |= GPU_CODE_SEMI_TRANS;
                         } else {
-                            sprite->color.c.code &= ~2;
+                            sprite->color.c.code &= ~GPU_CODE_SEMI_TRANS;
                         }
                     }
                     packet->color.word = sprite->color.word;

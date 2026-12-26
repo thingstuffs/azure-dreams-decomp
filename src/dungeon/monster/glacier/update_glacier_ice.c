@@ -28,6 +28,16 @@
 
 
 
+/* GlacierIceBody.phase. */
+enum IceBlockPhase {
+    ICE_BLOCK_APPEAR = 0, /* the colour comes up in ten ticks */
+    ICE_BLOCK_WAIT = 1, /* thirty ticks */
+    ICE_BLOCK_ADVANCE = 2, /* tile by tile, with an actor in the way pushed along, until the way is blocked; an actor whose own way is blocked is hit */
+    ICE_BLOCK_BREAK = 10, /* the pieces fly */
+    ICE_BLOCK_BROKEN = 11, /* ten ticks */
+    ICE_BLOCK_REMOVE = 12,
+};
+
 /* Moves the ice and the actors it pushes along the tiles, checks terrain and occupants, and deals damage when the way
  * is blocked. */
 void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFrameState *sprite)
@@ -50,7 +60,7 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFr
     effect_owner = effect->owner;
     owner = effect_owner;
     switch (effect->phase) {
-    case 0:
+    case ICE_BLOCK_APPEAR:
         effect->timer++;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = (effect->timer << 7) / 10;
         if (effect->timer < 10) {
@@ -60,7 +70,7 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFr
         effect->phase++;
         return;
 
-    case 1:
+    case ICE_BLOCK_WAIT:
         effect->timer++;
         if (effect->timer < 30) {
             return;
@@ -72,7 +82,7 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFr
         play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
         return;
 
-    case 2:
+    case ICE_BLOCK_ADVANCE:
         if (tile_center(effect->tile_x) == motion->x.w.i) {
             if (tile_center(effect->tile_y) == motion->y.w.i) {
                 effect->next_tile_blocked = 0;
@@ -110,7 +120,7 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFr
                     }
                 }
                 if (effect->next_tile_blocked == 1) {
-                    effect->phase = 10;
+                    effect->phase = ICE_BLOCK_BREAK;
                     effect->timer = 0;
                     motion->velocity_y.v = 0;
                     motion->velocity_x.v = 0;
@@ -201,11 +211,11 @@ void update_glacier_ice(GlacierIceBody *effect, ObjectPosition *motion, SpriteFr
                         cycle_map_cell_flags(display->tile_x, display->tile_y,
                                       (object_data->flags1C & ACTOR_PLAYER_SIDE) ? TILE_PLAYER_SIDE_COUNT_MASK : TILE_OTHER_SIDE_COUNT_MASK);
                         refresh_actor_proximity_state(object_data);
-                        effect->phase = 10;
+                        effect->phase = ICE_BLOCK_BREAK;
                         effect->timer = 0;
                         motion->velocity_y.v = 0;
                         motion->velocity_x.v = 0;
-                        apply_attack_power_and_element_effects(object_data, 7, owner->level, 10,
+                        apply_attack_power_and_element_effects(object_data, 7, owner->level, ACTOR_ELEMENT_WATER | HIT_NOT_REFLECTED,
                                       owner->facing, (void *)((unsigned long)owner | 0xA0000000), 2);
 
                         new_object = effect->secondary;
@@ -287,7 +297,7 @@ secondary_object:
         motion->y.v += motion->velocity_y.v;
         return;
 
-    case 10:
+    case ICE_BLOCK_BREAK:
         for (burst_index = 0; burst_index < 16; burst_index++) {
             spawn_directional_particle(effect, motion, sprite);
         }
@@ -300,7 +310,7 @@ secondary_object:
         sprite->flags |= SPRITE_HIDDEN;
 
     /* fallthrough */
-    case 11:
+    case ICE_BLOCK_BROKEN:
         effect->timer++;
         if (effect->timer < 10) {
             return;
@@ -309,7 +319,7 @@ secondary_object:
         effect->phase++;
         return;
 
-    case 12:
+    case ICE_BLOCK_REMOVE:
         effect_owner->tail.scratch.glacier.mode = 0x4D;
         NODE_MARK_REMOVE(effect);
 

@@ -32,7 +32,7 @@ void advance_jump_to_target_tile(ActorRecord *body, ObjectPosition *position, Sp
             break;
         }
         body->action_state_flags |= ACTION_NO_GRAVITY;
-        position->velocity_z.v = -0x120000;
+        position->velocity_z.v = WORLD_UNITS(-18);
         entity->flags1C &= ~ACTOR_GROUNDED;
         body->action_data.height = 0;
         body->action_phase++;
@@ -53,7 +53,7 @@ void advance_jump_to_target_tile(ActorRecord *body, ObjectPosition *position, Sp
             current_y = position->y.w.i - TILE_SIZE / 2;
             position->velocity_y.v = ((target_y - current_y) << 16) / body->action_timer;
             body->action_data.height += position->velocity_z.v;
-            position->velocity_z.v += 0x40000;
+            position->velocity_z.v += WORLD_UNITS(4);
         }
         body->height_offset.value += body->action_data.height;
         if (body->action_timer < 3) {

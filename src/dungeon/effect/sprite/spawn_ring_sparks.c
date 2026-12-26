@@ -34,7 +34,7 @@ void *spawn_ring_sparks(s16 x, s16 y, s16 z) {
                 | sign_bits) : (rcos(i * 0x80) & 0x7FF)) << 0xB;
             part->velocity_y.v = ((rsin(i * 0x80) & 0x800) ? (rsin(i * 0x80)
                 | sign_bits) : (rsin(i * 0x80) & 0x7FF)) << 0xB;
-            part->velocity_z.v = -0x20000;
+            part->velocity_z.v = WORLD_UNITS(-2);
             info = NODE_BODY(obj);
             info->copy.width = scale;
             info->copy.height = scale;

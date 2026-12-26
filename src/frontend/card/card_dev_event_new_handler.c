@@ -4,6 +4,6 @@
 
 /* Latches the hardware new-card event. */
 s32 card_dev_event_new_handler(void) {
-    card_dev_hardware_status = 4;
+    card_dev_hardware_status = CARD_EVENT_NEW;
     return 0;
 }

@@ -8,6 +8,7 @@
 #include "dungeon/player.h"
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "dungeon/actor.h"
+#include "shared/dungeon_floor.h"
 
 
 
@@ -15,7 +16,7 @@
 /*
  * For a positive signed kind ID, subtracts a status-adjusted reduction from the actor's 8.8 MP and
  * applies the stored cap, honoring no-drain, half-drain, and double-drain states. Keeps Kewne and
- * kind 0x39 above zero in dungeon mode one; otherwise handles exhausted MP by clearing lifted
+ * kind 0x39 above zero in DUNGEON_MODE_FIRST_VISIT; otherwise handles exhausted MP by clearing lifted
  * links and recording the transition in the pending-action count.
  */
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction) {
@@ -52,9 +53,9 @@ void spend_actor_mp(ActorRecord *entity, s32 base_reduction) {
             s32 dungeon_mode;
 
             dungeon_mode = GAME_STATE->dungeon_mode_state;
-            if ((dungeon_mode == 1) &&
+            if ((dungeon_mode == DUNGEON_MODE_FIRST_VISIT) &&
                 ((entity->species == MONSTER_KEWNE) ||
-                 (entity->species == 0x39))) {
+                 (entity->species == MONSTER_KEWNE_FIRST_VISIT))) {
                 entity->mp = dungeon_mode;
                 return;
             }

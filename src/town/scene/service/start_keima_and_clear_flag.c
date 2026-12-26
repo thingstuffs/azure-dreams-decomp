@@ -10,7 +10,7 @@
 /* Start keima, select the fixed data pointer, and clear its script flag. */
 void start_race_track_and_clear_flag(void)
 {
-    town_scene_root->services->callback_1EC();
+    town_scene_root->services->start_keima_func();
     race_track_active_sets = race_track_object_set_data;
     clear_script_flag_bit(0x591);
 }

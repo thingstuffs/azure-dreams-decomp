@@ -5,16 +5,10 @@
 #include "engine/util.h"
 #include "slus/data.h"
 
-/* Item-category table entry: kind at 0x0 selects 12-byte vs 20-byte record
- * layout; records pointer at 0xC. Only the byte at offset 0x1 is read here as a
- * per-category bit-flag byte. Established layout from src/w_8004A658.c. */
-
-
-/* External words used to select item categories. */
-
 #include "dungeon/system.h"
 
-/* Shuffles item pointers in enabled categories and restores item-effect links. */
+/* Shuffles the item pointers of every category whose flags hold the bit of the present dungeon mode, with the random
+ * numbers of the dungeon seed, and assigns the data blocks again. */
 void shuffle_enabled_item_categories(void)
 {
     s32 category_id;

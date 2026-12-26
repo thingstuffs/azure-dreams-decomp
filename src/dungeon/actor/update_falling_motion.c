@@ -23,8 +23,8 @@ void update_falling_motion(TownObjectRecord *owner, MovingCollider *actor, Objec
     s32 ground_height_s32;
 
     add_vertical_gravity(motion);
-    if (motion->velocity_z.v > 0x200000) {
-        motion->velocity_z.v = 0x200000;
+    if (motion->velocity_z.v > WORLD_UNITS(32)) {
+        motion->velocity_z.v = WORLD_UNITS(32);
     }
     add_motion_deltas_to_position(motion);
     ground_height = get_min_surface_probe_capped(motion, &position_query_scratch);
@@ -51,7 +51,7 @@ void update_falling_motion(TownObjectRecord *owner, MovingCollider *actor, Objec
             s16 height_limit = terrain_height_limits[tile_type];
 
             if (height > height_limit) {
-                SD_Call(0x517);
+                SD_Call(AUDIO_SPLASH);
             }
         }
     }

@@ -2,6 +2,7 @@
 #include "engine/util.h"
 #include "engine/texture.h"
 #include "dungeon/menu_cache_familiar_prompt.h"
+#include "engine/menu/animated_selection_body.h"
 #include "dungeon/menu/state.h"
 #include "engine/item.h"
 #include "engine/node/allocation.h"
@@ -179,7 +180,7 @@ void finish_familiar_prompt_close(CachedFamiliarPromptFlow *flow)
     }
 }
 
-ObjectNodeHeader *get_familiar_prompt_actor_status(ObjectNodeHeader *node)
+AnimatedSelectionEntry *get_familiar_prompt_actor_status(ObjectNodeHeader *node)
 {
     CachedFamiliarPromptFlow *flow = NODE_BODY(node);
     return flow->actor_status;
@@ -215,7 +216,7 @@ s32 find_familiar_prompt_actor(ActorRecord **actors, ActorRecord *actor, s32 cou
 s32 prepare_familiar_prompt(CachedFamiliarPrompt *prompt, s32 count)
 {
     s32 ready = 0;
-    u16 **resources = prompt->resources;
+    void **resources = prompt->resources;
 
     prompt->parts = rebuild_pointer_pool(resources, count, 9);
     if (prompt->parts != 0) {

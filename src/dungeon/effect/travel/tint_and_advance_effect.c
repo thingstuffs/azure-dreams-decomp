@@ -1,5 +1,7 @@
+#include "shared/actor_status_ids.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
 #include "engine/graphics/sprite_list.h"
+#include "shared/dungeon_effect_views.h"
 #include "shared/audio_commands.h"
 #include "shared/dungeon_height_query.h"
 /* Moving target effects, tint changes, radial sprite emission, and shaded point rendering. */
@@ -33,12 +35,12 @@
 #include "dungeon/effect/travel/jittered_spark.h"
 #include "shared/game_work.h"
 
-void (*const dungeon_18a0800_entry)(TrackingEffect *, ObjectPosition *, SpriteFrameState *) = update_accelerating_condition_projectile;
+void (*const dungeon_18a0800_entry)(TrackingEffect *, ObjectPosition *, SpriteFrameState *) = update_deamirror_spell;
 
 
 
 /* Updates a moving effect through initialization, target tracking, fading, and cleanup. */
-void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPosition *motion, SpriteFrameState *part)
+void update_deamirror_spell(TrackingEffect *self, ObjectPosition *motion, SpriteFrameState *part)
 {
     ActorRecord *owner;
     ObjectNodeHeader *owner_base;
@@ -77,8 +79,8 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
         part->scale_x = part->scale_y = ONE / 2;
         part->source = condition_projectile_sprite_source;
         self->direction = FACING_DIRECTION(owner->facing);
-        texture_init.words[0] = 0x01000340;
-        texture_init.words[1] = 0x00200020;
+        texture_init.words[0] = RECT_WORD(0x340, 0x100);
+        texture_init.words[1] = RECT_WORD(0x20, 0x20);
         draw_textured_ellipse(condition_projectile_ellipse_parameters, &texture_init, 1, 0);
         self->spell.phase++;
 
@@ -99,7 +101,7 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
             motion->z.w.i = owner_motion->z.w.i + attach_offset.vz;
         }
 
-        if ((*self->spell.context & 0x80) == 0) {
+        if ((*self->spell.context & ACTION_SPELL_RELEASED) == 0) {
             break;
         }
         if ((self->flags & 4) == 0) {
@@ -372,7 +374,7 @@ void tint_effect_and_advance_motion(BrighteningFollowerEffectBody *effect, Objec
     }
 
     motion->z.v += motion->velocity_z.v;
-    motion->velocity_z.v += -0x80000;
+    motion->velocity_z.v += WORLD_UNITS(-8);
     create_spark_burst_effect(motion);
     effect->particle_count++;
 }
@@ -477,7 +479,7 @@ void advance_rising_fading_emitter(RisingFadingEmitterBody *effect, ObjectPositi
         }
     }
     motion->z.v += motion->velocity_z.v;
-    motion->velocity_z.v += 0x10000;
+    motion->velocity_z.v += WORLD_UNITS(1);
     if (motion->z.w.i > effect->height_limit)
         motion->z.w.i = effect->height_limit;
     wave_value = rsin(effect->frame_count << 6);
@@ -574,7 +576,7 @@ void *create_tinted_travel_sprite(ObjectPosition *source_pos, s16 effect_param, 
         position->z.w.i = source_pos->z.w.i;
         render_state = object->sprite;
         render_state->color.word = COLOR_NEUTRAL;
-        render_state->scale_x = 0x400;
+        render_state->scale_x = ONE / 4;
         render_state->scale_y = 0x1CCC;
         select_record_entry_and_value(render_state, tinted_travel_sprite_data, 0);
         signed_size = size;
@@ -654,7 +656,7 @@ s32 queue_projected_point_primitives(JitteredSparkEffectBody *node_data, ObjectP
     void *packet_cursor;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     GpuContext **render_slot = &g_game_work.draw_buffer;
-    ProjectedPointPacket *packet;
+    PointPacket *packet;
 
     render_state = *render_slot;
     packet_cursor = render_state->packetCursor;
@@ -671,16 +673,16 @@ s32 queue_projected_point_primitives(JitteredSparkEffectBody *node_data, ObjectP
         scratch->packet_cursor = packet + 1;
         scratch->sort_depth = RotTransPers(
             &scratch->position, &packet->xy, &scratch->depth_cue, &scratch->gte_flag);
-        if (scratch->sort_depth < 0x1E0U) {
+        if (scratch->sort_depth < GPU_ORDER_DEPTH_LIMIT) {
             DR_MODE *mode;
             s32 color = sprite->color.word;
-            setlen(packet, 2);
+            setlen(packet, GPU_TILE_1_LENGTH);
             packet->color.word = color;
-            packet->color.c.code = 0x6A;
+            packet->color.c.code = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
             addPrim(&scratch->ordering_table[scratch->sort_depth], packet);
             mode = scratch->packet_cursor;
             scratch->packet_cursor = mode + 1;
-            SetDrawMode(mode, 0, 0, GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
+            SetDrawMode(mode, 0, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, 0);
             addPrim(&scratch->ordering_table[scratch->sort_depth], mode);
         }
         next_node = NODE_HEADER(node_data)->chain_next;
@@ -784,7 +786,7 @@ void *create_effect_from_endpoints(ObjectPosition *endpoints, SpriteFrameState *
 
 /* Unless the target's own effect triggers, sets one status slot to a value from packedValue and shows dungeon_wind_reflect_gained_tail_message. */
 void apply_indexed_effect_condition(ActorRecord *target, u8 packedValue, ActorRecord *owner_context) {
-    if (try_trigger_target_record_effect(target, 1, owner_context) == 0) {
+    if (try_trigger_target_record_effect(target, ACTOR_ELEMENT_FIRE, owner_context) == 0) {
         s32 valueGroupIndex = packedValue >> 2;
         valueGroupIndex += 2;
         /*
@@ -793,7 +795,7 @@ void apply_indexed_effect_condition(ActorRecord *target, u8 packedValue, ActorRe
          * Slot-0 success loses its message; rejected insertion prints success.
          * try_apply_confusion_status uses the nonnegative success test.
          */
-        if ((set_or_clear_actor_status_slot(target, 0x15, valueGroupIndex) << 16) != 0) {
+        if ((set_or_clear_actor_status_slot(target, STATUS_FIRE_MIRROR, valueGroupIndex) << 16) != 0) {
             adjust_source_value_and_finalize(target, dungeon_wind_reflect_gained_tail_message);
         }
     }

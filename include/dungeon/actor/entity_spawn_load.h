@@ -25,7 +25,7 @@ enum { ACTOR_STATE_COPY_SIZE = 0x8C };
 
 typedef MonsterFactory SpawnFunc;
 
-extern s32 Control_CD(s32 event_code, void *event_data, void *payload);
+#include "modules/control_cd.h"
 #include "engine/entity.h"
 #include "engine/node.h"
 #include "engine/resource.h"

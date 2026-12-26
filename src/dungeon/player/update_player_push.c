@@ -9,6 +9,7 @@
 #include "shared/dir_step.h"
 #include "engine/graphics.h"
 #include "dungeon/level.h"
+#include "dungeon/player/input.h"
 #include "dungeon/player/motion.h"
 #include "dungeon/player/object.h"
 #include "dungeon/data.h"
@@ -21,12 +22,10 @@
 
    /* The player push update reads the attached object from the player record. */
 
-s16 has_action_input_without_modifier(); /* Declared without a prototype: it takes no argument or one that is ignored. */
-
 /* Updates actor movement and animation through the action states. */
 void update_player_push(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+    s16 input_facing;
     s16 settle_frames;
-    s32 heading_or_coord;
     u16 anim_flags;
     ActorRecord *attachment;
     ActorRecord *pushed;
@@ -42,14 +41,14 @@ void update_player_push(PlayerRecord *player, ObjectPosition *motion, SpriteFram
                 return;
             }
         } else {
-            heading_or_coord = resolve_player_input_facing(player->actor.action_count, &player->actor.action_work.player.input_flags, &actor->facing) << 0x10;
-            if ((heading_or_coord >> 0x10) == 0xFFF) {
+            input_facing = resolve_player_input_facing(player->actor.action_count, &player->actor.action_work.player.input_flags, &actor->facing);
+            if (input_facing == 0xFFF) {
                 return;
             }
-            if (FACING_DIRECTION(actor->facing) == ((heading_or_coord >> 0x19) & DIRECTION_MASK)) {
+            if (FACING_DIRECTION(actor->facing) == FACING_DIRECTION(input_facing)) {
                 return;
             }
-            if (has_action_input_without_modifier(heading_or_coord) == 0) {
+            if (has_action_input_without_modifier() == 0) {
                 return;
             }
         }
@@ -87,20 +86,18 @@ void update_player_push(PlayerRecord *player, ObjectPosition *motion, SpriteFram
             s32 delta_3;
             s32 y_offset;
 
-            heading_or_coord = motion->x.w.i;
             x_delta = tile_origin(sprite->tile_x);
             x_offset = dir_step_x[FACING_DIRECTION(actor->facing)] * 0x10;
             x_offset += TILE_SIZE / 2;
             x_delta += x_offset;
-            x_delta -= heading_or_coord;
+            x_delta -= motion->x.w.i;
             motion->velocity_x.v = (x_delta
                 << 0x10) / move_state->movement_frames_left;
-            heading_or_coord = motion->y.w.i;
             delta_3 = tile_origin(sprite->tile_y);
             y_offset = dir_step_y[FACING_DIRECTION(actor->facing)] * 0x10;
             y_offset += TILE_SIZE / 2;
             delta_3 += y_offset;
-            delta_3 -= heading_or_coord;
+            delta_3 -= motion->y.w.i;
             motion->velocity_y.v = (delta_3
                 << 0x10) / move_state->movement_frames_left;
         }

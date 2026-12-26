@@ -1,4 +1,6 @@
-/* Actor action initializers that select handlers, counters, facing values, and sounds. */
+/* Actor action initializers that select handlers, counters, facing values, and sounds.
+ * Code of the town program. The copy in DUNGEON.BIN is what the build left in the last sectors of a part of that file:
+ * no caller, table or load record of the dungeon was found that enters it (link/leftovers/README.md, "Old copies"). */
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
 #include "town/player.h"
 #include "town/player/state.h"
@@ -20,12 +22,12 @@ void initialize_action_object_type_three(TownPlayerRecord *player, ObjectPositio
 }
 
 /*
- * Dispatches the mode-selected sound, sets the position's height step to 0xFFEF0000, selects action_state_direction_frames, and installs
+ * Dispatches the mode-selected sound, sets the position's height step to 17 units upward, selects action_state_direction_frames, and installs
  * update_actor_and_dispatch_state with count zero.
  */
 void initialize_actor_action_state(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     play_sound_by_height_range();
-    position->velocity_z.v = -0x110000;
+    position->velocity_z.v = WORLD_UNITS(-17);
     dispatch_selected_entry_if_nonzero(action_state_direction_frames, player, sprite);
     player->action_callback = update_actor_and_dispatch_state;
     player->timer = 0;
@@ -111,12 +113,12 @@ void initialize_actor_position_interaction_action(TownPlayerRecord *player, Obje
 }
 
 /*
- * Dispatches the mode-selected sound, sets the position's height step to 0xFFEF0000, selects input_object_direction_frames, and installs
+ * Dispatches the mode-selected sound, sets the position's height step to 17 units upward, selects input_object_direction_frames, and installs
  * update_town_object_from_input.
  */
 void initialize_input_driven_scene_object(TownPlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite) {
     play_sound_by_height_range();
-    position->velocity_z.v = -0x110000;
+    position->velocity_z.v = WORLD_UNITS(-17);
     dispatch_selected_entry_if_nonzero(input_object_direction_frames, player, sprite);
     player->action_callback = update_town_object_from_input;
 }

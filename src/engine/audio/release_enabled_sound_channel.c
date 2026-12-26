@@ -2,23 +2,22 @@
 #include "common.h"
 #include "engine/audio.h"
 #include "engine/audio/slots.h"
+#include "shared/audio_commands.h"
 
 /*
- * Releases an available channel, stopping channel zero's note when its status requires it.
- *
- * Canonical status-block struct at sound_playback_state (established elsewhere in the codebase:
- * w_800540A8.c / w_80054C58.c / w_8005405C.c / w_800559B4.c / w_800552C8.c).
+ * Frees a sound bank slot that is marked as loaded in the upper half of flags00. For slot 0 a playing sequence is
+ * stopped first and the waiting selection is dropped.
  */
 void release_enabled_sound_channel(s16 channel) {
     SoundPlaybackState *status = &sound_playback_state;
-    if (status->flags00 & (0x10000 << channel)) {
+    if (status->flags00 & (SOUND_BANK_LOADED << channel)) {
         if (channel == 0) {
-            if (status->flags00 & 0x100) {
-                handle_sequence_control_code(0x71);
+            if (status->flags00 & SOUND_SEQUENCE_PLAYING) {
+                handle_sequence_control_code(AUDIO_STOP_SEQUENCE);
                 status->pending_selection = -1;
             }
         }
         free_sound_slot(channel);
-        sound_playback_state.flags00 &= ~(0x10000 << channel);
+        sound_playback_state.flags00 &= ~(SOUND_BANK_LOADED << channel);
     }
 }

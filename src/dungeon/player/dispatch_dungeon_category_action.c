@@ -27,7 +27,7 @@ s32 dispatch_dungeon_category_action(ActorRecord *actor, DungeonItemEntry *actio
             /* The egg effect copies the entry as one word.
              * Retail returns the effect's node address from this path (the call's result is still in the
              * return register), so callers that test the result with >= 0 read it as failure. */
-            return (s32)create_egg_bomb_effect(actor, (s32 *)action, dispatch_mode);
+            return (s32)create_egg_bomb_effect(actor, action, dispatch_mode);
         }
     }
     type_index = action->kind - 1;

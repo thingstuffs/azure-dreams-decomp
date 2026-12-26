@@ -8,7 +8,7 @@
 #include "town/player/state.h"
 
 /* Advance the town scene: finish early on flag 0x1068, else arm the 0x949/0x94A record or run the step check, then hand back to the scene callback. */
-s32 advance_town_scene_finish_early(TownObjectSet *kind, s32 entry_index)
+s32 advance_town_scene_finish_early(SceneObjectSet *kind, s32 entry_index)
 {
     TownServiceTable *services;
     s32 first_arg;
@@ -40,7 +40,7 @@ s32 advance_town_scene_finish_early(TownObjectSet *kind, s32 entry_index)
     }
     services = town_scene_root->services;
     first_arg = 0xF;
-    services->callback_2F8(first_arg, 0x200);
+    services->town_seq_reserve(first_arg, 0x200);
     return 0;
 }
 

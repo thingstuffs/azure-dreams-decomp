@@ -34,8 +34,8 @@ void spawn_state_position_object(TownObjectRecord *caller_data, ObjectPosition *
         part->rotation[2] = 0;
         part->mesh_index = 0x60;
         position = obj->position;
-        position->x.v = 0x05400000;
-        position->y.v = 0x02300000;
+        position->x.v = WORLD_UNITS(0x540);
+        position->y.v = WORLD_UNITS(0x230);
         position->z.v = 0;
         setup->interaction_script = proximity_triggered_interaction_script_pointer;
         init_scene_node_mode_1(&setup->scene, position, proximity_triggered_object_bounds);

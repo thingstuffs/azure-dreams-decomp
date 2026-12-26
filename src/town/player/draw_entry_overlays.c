@@ -92,7 +92,7 @@ s32 draw_entry_overlays(void) {
                 *(u32 *)&textured->r0 = COLOR_NEUTRAL;
                 SetPolyFT4(textured);
                 texture_rect = &player_overlay_texture_rect;
-                textured->tpage = GetTPage(2, 2,
+                textured->tpage = GetTPage(TEXTURE_16BIT, BLEND_RATE_SUBTRACT,
                     player_overlay_texture_rect.x & ~0xFF,
                     texture_rect->y & ~0xFF);
                 SetSemiTrans(textured, 1);
@@ -190,7 +190,7 @@ s32 draw_entry_overlays(void) {
                 *scratch_y = draw_y;
                 draw_entry->tpage_abr = BLEND_SUBTRACT;
                 draw_flags = &draw_entry->flags;
-                draw_entry->flags = *draw_flags | 0xC;
+                draw_entry->flags = *draw_flags | SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
                 draw_sprite_parts(0, draw_entry, 0x1F0);
                 scratch_x = (void *)0;
                 scratch_y = (void *)0;

@@ -9,6 +9,15 @@
   "evidence": "config/overlays/dungeon.rowbase.jsonl proven regions with delta 0x7F121800: img_104f674_80170e74, sweep_104F83C, w4d1_row_104f0d4, w4d1_row_104f20c, w4d1_row_104f5d0; symbol map: r121 obj_screen bindings of the placements in this image (rule 5)",
   "entries": [
     {
+      "row": "dungeon/func_8102F0D4",
+      "tu": "src/dungeon/monster/saber/update_saber_effect_depth_and_lifetime.c",
+      "home": "dungeon/func_80AC5820",
+      "foff": "0x104F0D4",
+      "vma": "0x801708D4",
+      "size": 312,
+      "evidence": "placement: the routine has the same 312 bytes as its home on the disc"
+    },
+    {
       "row": "dungeon/func_8102F348",
       "home": "dungeon/func_8102F348",
       "tu": "src/dungeon/monster/glacier/glacier.c",

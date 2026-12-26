@@ -14,13 +14,13 @@ struct SceneLoadBody;
 #include "shared/gpu_packets.h"
 
 struct SpriteFrameState;
-struct SpriteAttachmentEntry;
+struct SpritePartCommand;
 struct ActorRecord;
 struct TownSlotSnapshot; /* TownSlotSnapshot (shared/game_state.h) */
 
 /* Callback body for a deferred resource transition task. */
 typedef struct ScheduleDeferredResourceTransitionBody {
-    /* 0x00 */ void *(*load_or_dispatch)(void *);
+    /* 0x00 */ void *(*load_or_dispatch)(); /* called with the resource; each handler declares the body it takes */
     /* 0x04 */ void *resource;
     /* 0x08 */ s16 slot_index;
     /* 0x0A */ s16 state;
@@ -43,7 +43,7 @@ void change_map_by_home_rank_tertiary(void);
 void chg_map_second_house_sel(void);
 
 /* create_deferred_resource_transition_task.c */
-ObjectNodeHeader *create_deferred_resource_transition_task(s16 mode, s16 lookup_id, void *(*handler)(void *), void *resource);
+ObjectNodeHeader *create_deferred_resource_transition_task(s16 mode, s16 lookup_id, void *(*handler)(), void *resource);
 
 /* entry_create_animated_selection_menu.c */
 void *create_gauge_with_selection_menu(s32 selection);
@@ -60,7 +60,7 @@ struct CdReadCommand;
 void file_load_com(struct CdReadCommand *descriptor);
 
 /* find_last_flagged_record_by_id.c */
-struct SpriteAttachmentEntry *find_last_flagged_record_by_id(struct SpriteAttachmentEntry *entry, s32 want, u16 *idx_out);
+struct SpritePartCommand *find_last_flagged_record_by_id(struct SpritePartCommand *entry, s32 want, u16 *idx_out);
 
 /* has_enough_available_nodes.c */
 s32 has_enough_available_nodes(s32 limit);
@@ -129,7 +129,7 @@ void reset_game_state_preserving_session_fields(void);
 void reset_transition_state(void);
 
 /* resolve_record_orientation_or_fallback.c */
-struct SpriteAttachmentEntry *resolve_record_orientation_or_fallback(struct SpriteAttachmentEntry *records, struct SpriteFrameState *sprite, SVECTOR *out_vec, s16 record_id);
+struct SpritePartCommand *resolve_record_orientation_or_fallback(struct SpritePartCommand *records, struct SpriteFrameState *sprite, SVECTOR *out_vec, s16 record_id);
 
 /* restore_actor_stats_from_snapshot.c */
 void restore_actor_stats_from_snapshot(struct ActorRecord *actor, struct TownSlotSnapshot *src);

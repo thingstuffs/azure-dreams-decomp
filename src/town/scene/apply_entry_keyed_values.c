@@ -8,7 +8,7 @@
  * Finds the eight-byte entry by key, uses its selector to index the resource table, and submits
  * the first three halfwords to update_dependent_entry_ids.
  */
-void apply_entry_keyed_values(ScenePositionEntry *entryTable, TownObjectSet *resource, s32 entryKey) {
+void apply_entry_keyed_values(ScenePositionEntry *entryTable, SceneObjectSet *resource, s32 entryKey) {
     s32 selector;
 
     selector = entryTable[find_eight_byte_entry_or_assert(entryTable, entryKey)].selector;

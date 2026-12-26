@@ -12,19 +12,19 @@
 #include "slus.h"
 #include "frontend/card.h"
 
-/* Creates a controller and its linked sprites and effect objects. */
-void create_settings_controller(void) {
-    SettingsVisualEffectBody *visual;
-    SettingsMenuBody *parent_state = NULL;
+/* Makes the title screen: picture, three menu items, the bar behind the chosen one, two cursors, the lens flare. */
+void create_title_menu(void) {
+    TitleLensFlareBody *visual;
+    TitleMenuBody *parent_state = NULL;
     SpritePartCommand *sources[3] = {
-        &settings_effect_sprite_entries[21], &settings_effect_sprite_entries[20], &settings_effect_sprite_entries[22]
+        &title_screen_sprite_parts[21], &title_screen_sprite_parts[20], &title_screen_sprite_parts[22]
     };
     s32 child_index;
     s32 sprite_y;
     s32 start_delay;
     s32 unit_scale;
     void *sprite_source;
-    SettingsEffectObjectBody *child_state;
+    TitleMenuSpriteBody *child_state;
     SpriteFrameState *sprite;
     ObjectNodeHeader *object;
     MenuLineBody *effect_state;
@@ -33,8 +33,8 @@ void create_settings_controller(void) {
     object = allocate_flagged_object_node(NODE_WITH_PLAIN_SPRITE);
     if (object != NULL) {
         parent_state = NODE_BODY(object);
-        object->update_callback = update_settings_menu_animation;
-        register_node(object, queue_settings_sprite_grid);
+        object->update_callback = update_title_menu;
+        register_node(object, draw_title_background);
         parent_state->counter = 0x708;
         object->position->y.w.i = 0xF0;
         parent_state->fade.elapsed_frames = 0;
@@ -48,15 +48,15 @@ void create_settings_controller(void) {
         object = allocate_flagged_object_node(NODE_WITH_PLAIN_SPRITE | NODE_ANIMATION);
         /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null parent pointer
          * here; the low 64 KB is mapped on the console, so the store does not fault. */
-        parent_state->slotsA[child_index] = object;
+        parent_state->items[child_index] = object;
         if (object != NULL) {
             child_state = NODE_BODY(object);
             sprite = object->sprite;
-            object->update_callback = update_settings_effect_object;
+            object->update_callback = update_title_menu_item;
             register_node(object, &draw_linked_sprites);
             object->position->x.w.i = -0x40;
             object->position->y.w.i = sprite_y;
-            object->position->velocity_x.v = 0x150000;
+            object->position->velocity_x.v = WORLD_UNITS(21);
             sprite->scale_x = sprite->scale_y = unit_scale;
             sprite_source = sources[child_index];
             sprite->frame_index = 0;
@@ -73,38 +73,38 @@ void create_settings_controller(void) {
     } while (child_index >= 0);
     object = allocate_flagged_object_node(NODE_PLAIN_SPRITE);
     if (object != NULL) {
-        object->update_callback = sync_settings_object_with_child;
+        object->update_callback = update_title_menu_highlight;
         register_node(object, build_menu_line_tile_packets);
         effect_state = NODE_BODY(object);
         effect_state->panel.x = 0x60;
         effect_state->panel.y = -0x100;
         effect_state->panel.width = 0x80;
         effect_state->panel.height = 0x10;
-        effect_state->panel.blend_mode = 0;
-        effect_state->panel.flags = 3;
+        effect_state->panel.blend_mode = BLEND_RATE_HALF;
+        effect_state->panel.flags = MENU_LINE_SEMI_TRANS | MENU_LINE_HIDDEN;
         effect_state->panel.color = 0x606060;
         effect_state->state = 0;
         effect_state->owner = parent_state;
     }
     for (child_index = 1; child_index >= 0; child_index--) {
         object = allocate_flagged_object_node(NODE_WITH_PLAIN_SPRITE | NODE_ANIMATION);
-        parent_state->slotsB[child_index] = object;
+        parent_state->cursors[child_index] = object;
         if (object != NULL) {
             child_state = NODE_BODY(object);
             sprite = object->sprite;
-            object->update_callback = update_settings_phase_motion;
+            object->update_callback = update_title_menu_cursor;
             register_node(object, &draw_linked_sprites);
             object->position->y.w.i = 0xE9;
             if (child_index != 0) {
                 object->position->x.w.i = -0x15;
-                object->position->velocity_x.v = 0x160000;
-                select_record_entry_and_value(sprite, settings_phase_left_child_frames, 0);
+                object->position->velocity_x.v = WORLD_UNITS(22);
+                select_record_entry_and_value(sprite, title_cursor_left_frames, 0);
             } else {
                 object->position->x.w.i = 0x155;
-                object->position->velocity_x.v = -0x160000;
-                select_record_entry_and_value(sprite, settings_phase_right_child_frames, 0);
+                object->position->velocity_x.v = WORLD_UNITS(-22);
+                select_record_entry_and_value(sprite, title_cursor_right_frames, 0);
             }
-            object->position->velocity_y.v = -0x80000;
+            object->position->velocity_y.v = WORLD_UNITS(-8);
             sprite->scale_x = sprite->scale_y = ONE;
             sprite->color.word = COLOR_NEUTRAL;
             child_state->owner = parent_state;
@@ -113,7 +113,7 @@ void create_settings_controller(void) {
     }
     object = allocate_flagged_object_node(NODE_PLAIN_SPRITE);
     if (object != NULL) {
-        object->update_callback = update_settings_effect;
+        object->update_callback = update_title_lens_flare;
         visual = NODE_BODY(object);
         visual->owner = parent_state;
         visual->angle = 0xE00;

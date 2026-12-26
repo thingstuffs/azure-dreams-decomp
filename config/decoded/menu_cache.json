@@ -312,10 +312,10 @@
       "source": "src/town/shop/populate_action_display_row.c",
       "compiler": "2.7.2-cdk",
       "flags": "-G0",
-      "placement": "populate_action_display_row",
+      "placement": "populate_spell_display_row",
       "bindings": {
-        "item_action_definitions": "0x8006de24",
-        "test_item_action_pattern": "0x800439bc",
+        "spell_definitions": "0x8006de24",
+        "test_spell_element_pattern": "0x800439bc",
         "lookup_patterned_display_icon": "0x800498ec",
         "lookup_unpatterned_display_icon": "0x80049918",
         "get_low_flag_priority": "0x80049944",
@@ -325,7 +325,7 @@
       },
       "functions": [
         {
-          "name": "populate_action_display_row",
+          "name": "populate_spell_display_row",
           "symbol": "func_800B6094",
           "address": "0x80017838",
           "size": 300
@@ -361,7 +361,7 @@
       "bindings": {
         "bzero": "0x80069ec8",
         "collect_selected_record_values": "0x80017014",
-        "populate_action_display_row": "0x80017838",
+        "populate_spell_display_row": "0x80017838",
         "populate_display_row": "0x80017964"
       },
       "functions": [
@@ -3207,7 +3207,7 @@
     "cached_item_secondary_cursor": "0x80071244",
     "clear_item_menu_entry_groups": "0x8001b11c",
     "get_entity_effect_value": "0x80042900",
-    "item_action_definitions": "0x8006de24",
+    "spell_definitions": "0x8006de24",
     "strcpy": "0x80069e78",
     "cached_actor_command_descriptions": "0x800716d0",
     "create_resource_transition_task": "0x8004ee70",
@@ -3220,7 +3220,7 @@
     "drain_cd_command_queue": "0x8003f320",
     "create_selection_menu_controller": "0x800267f0",
     "switch_selected_preview": "0x800260c8",
-    "resolve_alternate_spell_id": "0x800a9400",
+    "get_weapon_spell_id": "0x800a9400",
     "cached_actor_direct_attack_hint": "0x800716c0",
     "cached_actor_current_direction_move_hint": "0x800716c4",
     "cached_actor_stay_hint": "0x800716c8",

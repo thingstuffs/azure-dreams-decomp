@@ -48,8 +48,8 @@ static void *copy_item_entry_to_slot(s32 slot_index, const DungeonItemEntry *sou
     return entry;
 }
 
-/* Creates an item from four parameter bytes in a free slot, returning NULL when no slot is available. */
-void *set_item_w0(s8 item_byte_0, s8 item_byte_1, s8 item_byte_2, s8 item_byte_3) {
+/* Creates an item in a free slot, returning NULL when no slot is available. The id comes before the kind. */
+void *set_item_w0(s8 item_id, s8 item_kind, s8 amount, s8 flags) {
     DungeonItemEntry item;
     s32 slot;
     void *result;
@@ -58,10 +58,10 @@ void *set_item_w0(s8 item_byte_0, s8 item_byte_1, s8 item_byte_2, s8 item_byte_3
     if (slot == -1) {
         result = 0;
     } else {
-        item.subtype = item_byte_0;
-        item.kind = item_byte_1;
-        item.amount = item_byte_2;
-        item.flags = item_byte_3;
+        item.subtype = item_id;
+        item.kind = item_kind;
+        item.amount = amount;
+        item.flags = flags;
         result = copy_item_entry_to_slot(slot, &item);
     }
     return result;

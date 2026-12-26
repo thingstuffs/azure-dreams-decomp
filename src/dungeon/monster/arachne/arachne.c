@@ -93,7 +93,7 @@ ActorRecord *spawn_arachne_slot_g(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 s
                 if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                     left = generate_random_value();
                     if (left & 1) {
-                        set_or_clear_actor_status_slot(work, 1,
+                        set_or_clear_actor_status_slot(work, STATUS_SLEEP,
                                       (generate_random_value() & 0x3F) | 0x20);
                         part_b->frameTable = arachne_alt_direction_frames;
                     }
@@ -357,18 +357,18 @@ void dispatch_monster_actions_without_special_wait_on_level_up(ActorRecord *enti
             }
         }
 
-        switch ((actor->action_flags & ACTOR_ACTION_CODE_MASK) - 1) {
-        case TURN_ACTION_ATTACK - 1:
-        case TURN_ACTION_SPECIAL - 1:
+        switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+        case TURN_ACTION_ATTACK:
+        case TURN_ACTION_SPECIAL:
             if (try_arachne_attack(entity, position, sprite, actor) != 0) {
                 return;
             }
             begin_arachne_attack(entity, position, sprite, actor);
             return;
 
-        case TURN_ACTION_COMBINED_1 - 1:
-        case TURN_ACTION_COMBINED_2 - 1:
-        case TURN_ACTION_COMBINED_3 - 1:
+        case TURN_ACTION_COMBINED_1:
+        case TURN_ACTION_COMBINED_2:
+        case TURN_ACTION_COMBINED_3:
             target_angle = get_rounded_facing_and_rounding_flag(
                 sprite->tile_x, sprite->tile_y,
                 reference_tile_object.tile_x, reference_tile_object.tile_y, &path_distance);
@@ -380,13 +380,13 @@ void dispatch_monster_actions_without_special_wait_on_level_up(ActorRecord *enti
             }
 
         /* fallthrough */
-        case TURN_ACTION_WAIT - 1:
+        case TURN_ACTION_WAIT:
             update_actor_status_and_mp(actor);
             return;
 
-        case TURN_ACTION_ABILITY_1 - 1:
-        case TURN_ACTION_ABILITY_2 - 1:
-        case TURN_ACTION_ABILITY_3 - 1:
+        case TURN_ACTION_ABILITY_1:
+        case TURN_ACTION_ABILITY_2:
+        case TURN_ACTION_ABILITY_3:
             begin_actor_spell_action(entity, position, sprite, arachne_frame_set, dispatch_monster_actions_without_special_wait_on_level_up);
             return;
 
@@ -1156,7 +1156,7 @@ void advance_actor_motion_and_wait(ActorRecord *body, ObjectPosition *transform,
                 target_sprite = NODE_HEADER(target)->sprite;
                 actor->target_tile_x = target_sprite->tile_x;
                 actor->target_tile_y = target_sprite->tile_y;
-            } else if (item_action_definitions[*motion].kind == SPELL_AIM_TARGET) {
+            } else if (spell_definitions[*motion].kind == SPELL_AIM_TARGET) {
                 target = actor->target;
                 if (target != 0) {
                     target_sprite = NODE_HEADER(target)->sprite;
@@ -2257,10 +2257,8 @@ void build_animated_spherical_wireframe(WireframeSphereBody *effect, ObjectPosit
 }
 
 /* Creates a gray spherical wireframe effect offset vertically from the supplied position. */
-void create_wireframe_sphere_effect(void *source_arg, ObjectPosition *spawn_pos, SpriteFrameState *unused_sprite)
+void create_wireframe_sphere_effect(ActorRecord *source, ObjectPosition *spawn_pos, SpriteFrameState *unused_sprite)
 {
-    ActorRecord *source = source_arg;
-    u16 render_flags;
     ObjectNodeHeader *effect;
     SpriteFrameState *render_part;
     ObjectPosition *position;
@@ -2273,15 +2271,11 @@ void create_wireframe_sphere_effect(void *source_arg, ObjectPosition *spawn_pos,
         state->source_timer = source->action_timer;
         state->angular_progress = 0;
         effect->update_callback = build_animated_spherical_wireframe;
-        source_arg = project_sprite_chain;
-        register_node(effect, source_arg);
+        register_node(effect, project_sprite_chain);
         render_part = effect->sprite;
-        render_flags = render_part->flags;
-        render_flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
-        render_part->flags = render_flags;
+        render_part->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
         render_part->tpage_abr = BLEND_ADD;
-        render_flags |= SPRITE_HIDDEN;
-        render_part->flags = render_flags;
+        render_part->flags |= SPRITE_HIDDEN;
         position = effect->position;
         position->x.v = spawn_pos->x.v;
         position->y.v = spawn_pos->y.v;

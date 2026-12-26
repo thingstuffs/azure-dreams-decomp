@@ -8,7 +8,7 @@ struct TownPlayerRecord;
 
 struct ObjectPosition;
 struct SpriteFrameState;
-typedef void (*TownPlayerStateCallback)(void *, struct ObjectPosition *, struct SpriteFrameState *);
+typedef void (*TownPlayerStateCallback)(struct TownPlayerRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 
 extern TownPlayerStateCallback slot_status_callbacks[];
 

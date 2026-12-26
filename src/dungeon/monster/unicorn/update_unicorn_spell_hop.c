@@ -53,24 +53,23 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
     switch (state) {
     case UNICORN_SPELL_CAST:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            move_kind = (actor->action_flags & ACTOR_ACTION_CODE_MASK) - 1;
-            switch (move_kind) {
-            case TURN_ACTION_COMBINED_3 - 1:
+            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+            case TURN_ACTION_COMBINED_3:
                 use_player = 1;
             /* fallthrough */
-            case TURN_ACTION_ABILITY_3 - 1:
+            case TURN_ACTION_ABILITY_3:
                 move_id = &actor->abilities[2].id;
                 break;
-            case TURN_ACTION_COMBINED_2 - 1:
+            case TURN_ACTION_COMBINED_2:
                 use_player = 1;
             /* fallthrough */
-            case TURN_ACTION_ABILITY_2 - 1:
+            case TURN_ACTION_ABILITY_2:
                 move_id = &actor->abilities[1].id;
                 break;
-            case TURN_ACTION_COMBINED_1 - 1:
+            case TURN_ACTION_COMBINED_1:
                 use_player = 1;
             /* fallthrough */
-            case TURN_ACTION_ABILITY_1 - 1:
+            case TURN_ACTION_ABILITY_1:
                 move_id = &actor->abilities[0].id;
                 break;
             default:
@@ -102,7 +101,7 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
                 target_sprite = NODE_HEADER(target)->sprite;
                 actor->target_tile_x = target_sprite->tile_x;
                 actor->target_tile_y = target_sprite->tile_y;
-            } else if (item_action_definitions[*move_id].kind == SPELL_AIM_TARGET) {
+            } else if (spell_definitions[*move_id].kind == SPELL_AIM_TARGET) {
                 target = actor->target;
                 if (target != 0) {
                     target_sprite = NODE_HEADER(target)->sprite;
@@ -156,12 +155,12 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
         body->action_state_flags |= ACTION_NO_GRAVITY;
         actor->flags1C &= ~ACTOR_GROUNDED;
         body->action_timer = 8;
-        motion->velocity_z.v = -0x100000;
+        motion->velocity_z.v = WORLD_UNITS(-16);
         body->action_phase++;
         return;
 
     case UNICORN_SPELL_RISE:
-        motion->velocity_z.v += 0x10000;
+        motion->velocity_z.v += WORLD_UNITS(1);
         body->action_timer--;
         if (body->action_timer > 0) {
             return;

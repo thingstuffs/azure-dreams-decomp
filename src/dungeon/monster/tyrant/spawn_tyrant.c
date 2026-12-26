@@ -1,3 +1,4 @@
+#include "shared/actor_status_ids.h"
 #include "shared/entity.h"
 #include "dungeon/monster/tyrant/update_tyrant_actor.h"
 #include "dungeon/monster/tyrant_frames.h"
@@ -15,12 +16,13 @@
 #include "engine/node.h"
 #include "dungeon/actor/status.h"
 #include "shared/actor_status_flags.h"
+#include "shared/actor_status_ids.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/monster/tyrant/actions.h"
 
 /* Creates a Tyrant actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-ActorRecord *spawn_tyrant_in_slot_a(s16 input0, s16 tile_x, s16 tile_y, s16 spawn_height) {
+ActorRecord *spawn_tyrant_slot_a(s16 input0, s16 tile_x, s16 tile_y, s16 spawn_height) {
     ActorRecord *record;
     ActorRecord *body;
     s32 value;
@@ -62,7 +64,7 @@ ActorRecord *spawn_tyrant_in_slot_a(s16 input0, s16 tile_x, s16 tile_y, s16 spaw
                 value = generate_random_value();
                 if (value & 1) {
                     record->flags1C |= ACTOR_ASLEEP;
-                    set_or_clear_actor_status_slot(record, 1, (generate_random_value() & 0x3F) | 0x20);
+                    set_or_clear_actor_status_slot(record, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
                     child_0C->frameTable = tyrant_slot_a_sleep_direction_frames;
                 }
             }

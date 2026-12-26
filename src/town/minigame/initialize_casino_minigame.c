@@ -1,3 +1,4 @@
+#include "script_symbols.h"
 #include "common.h"
 #include "town/minigame.h"
 #include "town/minigame/position.h"
@@ -10,6 +11,7 @@
 #include "slus.h"
 #include "sdk/libgpu.h"
 #include "town/data.h"
+#include "script_symbols.h"
 
 /* Builds the casino display: the betting model and three payout digits under
  * one display root, then saves the palette row the digits recolour. */
@@ -28,7 +30,7 @@ s32 initialize_casino_minigame(void)
     noop_display_setup_hook();
     pickup_reward_total[0] = 0;
     initialize_minigame_display(casino_banner_glyph_buffer);
-    set_resident_bit(0xA4);
+    set_resident_bit(F_t_attack_enable);
 
     node = allocate_flagged_object_node(NODE_SPRITE);
     if (node != 0) {
@@ -62,8 +64,8 @@ s32 initialize_casino_minigame(void)
         mesh->frame_index = 0;
         mesh->frame_ticks = 0;
         mesh->color.word = COLOR_NEUTRAL;
-        position->x.v = 0x03600000;
-        position->y.v = 0x03600000;
+        position->x.v = WORLD_UNITS(0x360);
+        position->y.v = WORLD_UNITS(0x360);
         position->z.v = 0;
         main->target = *position;
         main->interaction_script = interaction_script;
@@ -96,7 +98,7 @@ s32 initialize_casino_minigame(void)
             mesh->color.word = COLOR_NEUTRAL;
             mesh->mesh_index = casino_digit_source_ids[digit->index];
             position->x.v = (index << 23) + 0x04600000;
-            position->y.v = 0x03600000;
+            position->y.v = WORLD_UNITS(0x360);
             position->z.v = 0;
             digit->interaction_script = interaction_script;
             init_scene_node_mode_3(&digit->scene, position, casino_digit_bounds);

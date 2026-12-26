@@ -17,17 +17,9 @@
 #include "slus.h"
 
 
-/*
- * Calls the indexed inventory_menu_handlers entry with the context and the address of that handler
- * entry.
- */
+/* Runs the window action with that index. */
 void dispatch_item_window_action(ItemWindowBody *window, s32 handler_index) {
-    DispatchFunc *table;
-    DispatchFunc *handler_entry;
-
-    table = inventory_menu_handlers;
-    handler_entry = table + handler_index;
-    (*handler_entry)(window, handler_entry);
+    inventory_menu_handlers[handler_index](window);
 }
 
 /* Writes index times 16 minus 0x38 to the vertical offset of both linked entries. */
@@ -101,7 +93,7 @@ void handle_item_window_input(ItemWindowBody *menu) {
             restore_item_text_before_edit(menu);
         } else if (input->pressed_buttons & PAD_CROSS) {
             if (inventory_menu_returns_zero(menu) != 0 || is_final_action_text_empty(menu) != 0) {
-                SD_Call(0x506);
+                SD_Call(AUDIO_REFUSED);
             } else {
                 if (menu->selected_action == 4) {
                     SD_Call(AUDIO_MENU_CONFIRM);
@@ -197,7 +189,7 @@ void init_large_editor_descriptor(ColorCommand *packet) {
     s32 payload;
 
     zero = 0;
-    packet->code = 0x28;
+    packet->code = GPU_POLY_F4;
     payload = *&zero;
     packet->x = -0x18;
     packet->y = 4;
@@ -214,7 +206,7 @@ void init_small_editor_descriptor(ColorCommand *packet) {
     u8 flags;
 
     initial_payload = 0xB8C8;
-    packet->code = 0x28;
+    packet->code = GPU_POLY_F4;
     payload = *&initial_payload;
     flags = packet->flags;
     packet->x = 2;
@@ -327,7 +319,7 @@ void init_item_window_object(ItemWindowBody *window, ObjectNodeHeader *owner, s3
 s32 allocate_item_window_buffers(ItemWindowBody *window, s32 entry_count)
 {
     s32 success = 0;
-    u16 **buffer = window->buffers;
+    void **buffer = window->buffers;
     void *call_result;
 
     call_result = rebuild_pointer_pool(buffer, entry_count, 6);

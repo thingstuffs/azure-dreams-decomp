@@ -291,6 +291,22 @@ class StepTests(unittest.TestCase):
         self.assertIn('0 changed-tool', self.unit_step(
             {**bare, 'tools/tests/known_failures.tsv': '# file\ntools/lanes/test_hook.py\tno-tests\ta hook\towner\n'}))
 
+    def test_bare_numbers_of_items_and_people_are_refused(self):
+        self.assertIn(('bare-ids', 'gate'), P.Preflight.STEPS)
+        s = Scratch()
+        pf = s.preflight()
+        (s.root/'tools/lint').mkdir(parents=True, exist_ok=True)
+        (s.root/'tools/lint/bare_ids.py').write_text((Path(P.__file__).resolve().parent/'lint/bare_ids.py').read_text())
+        (s.root/'tools/lint/bare_ids_known.tsv').write_text('file\troutine\ttext\tcount\treason\n')
+        (s.root/'include').mkdir(exist_ok=True)
+        (s.root/'src').mkdir(exist_ok=True)
+        (s.root/'include/item.h').write_text('s32 has_carried_item(s32 item_kind, s32 item_id);\n')
+        (s.root/'src/a.c').write_text('s32 f(void) {\n    return has_carried_item(ITEM_KIND_HERB, ITEM_HEALING_HERB);\n}\n')
+        self.assertIn('0 new', pf.step_bare_ids())
+        (s.root/'src/a.c').write_text('s32 f(void) {\n    return has_carried_item(1, 8);\n}\n')
+        with self.assertRaises(P.StepFailure):
+            pf.step_bare_ids()
+
     def test_declaration_coverage_is_a_report_only_step_after_the_agreement_gate(self):
         names = [name for name, _ in P.Preflight.STEPS]
         self.assertEqual(names.index('decl-coverage'), names.index('decl-agreement') + 1)

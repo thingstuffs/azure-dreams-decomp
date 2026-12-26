@@ -18,29 +18,29 @@ void initialize_attached_message_window_node(ObjectNodeHeader *node_storage, Win
     ObjectPosition *aux_state;
     SpriteFrameState *render_state;
 
-    node = initialize_runtime_node_storage(0x11, node_storage, 0x49, &window_node_list_storage);
+    node = initialize_runtime_node_storage(0x11, node_storage, 0x49, &window_node_list_storage.task.header.next);
     node->update_callback = dispatch_window_fade_and_update_extents;
     register_node(node, draw_linked_sprite_nodes);
 
     object = NODE_BODY(node);
     aux_state = node->position;
     render_state = node->sprite;
-    object->parent_window = parent;
-    object->active = 1;
-    object->object_id = object_id;
+    object->head.parent = &parent->head;
+    object->head.active = 1;
+    object->head.index = object_id;
 
-    init_unit_scale_record(attached_object, parent->render.model);
+    init_unit_scale_record(attached_object, parent->head.draw.render.model);
 
-    object->draw.render.model = attached_object;
-    object->draw.render.image = 0;
-    object->draw.render.draw_callback = draw_window_rects;
-    copy_window_params(&object->draw, &attached_node_default_parameters);
-    prepend_embedded_object_node(owner, object);
+    object->head.draw.render.model = attached_object;
+    object->head.draw.render.image = 0;
+    object->head.draw.render.draw_callback = draw_window_rects;
+    copy_window_params(&object->head.draw, &attached_node_default_parameters);
+    prepend_embedded_object_node(owner, &object->head);
 
     color = COLOR_NEUTRAL;
-    object->draw.textured.page = attached_node_initial_word_14;
+    object->head.draw.textured.page = attached_node_initial_word_14;
     object->handler = install_speaker_name_plate_handler;
-    object->draw.textured.texture_size = attached_node_initial_word_18;
+    object->head.draw.textured.texture_size = attached_node_initial_word_18;
     aux_state->x.w.i = 0;
     render_state->color.word = color;
     render_state->source = attached_node_default_render_data;
@@ -49,6 +49,6 @@ void initialize_attached_message_window_node(ObjectNodeHeader *node_storage, Win
     render_state->frame_ticks = 0;
     object->owner = owner;
     object->speaker_id = owner->camera_target_slot;
-    object->draw.render.model->translation_y =
+    object->head.draw.render.model->translation_y =
         attached_node_variant_data[object->owner->mode];
 }

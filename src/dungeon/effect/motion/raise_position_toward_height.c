@@ -3,7 +3,7 @@
 #include "dungeon/actor/spell_resource_ids_data.h"
 #include "shared/audio_commands.h"
 /* Level reduction attempts, terrain-seeking particles, randomized drawing, and target effects. */
-#include "dungeon/effect/motion/rising_capture_source.h"
+#include "dungeon/effect/motion/lodown_sprite_source.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
@@ -31,9 +31,10 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/system.h"
 
-void (*const dungeon_192a800_entry)(struct RisingCaptureSpell *,void *,struct SpriteFrameState *) = update_rising_capture_effect;
+void (*const dungeon_192a800_entry)(struct LoDownSpell *, struct ObjectPosition *, struct SpriteFrameState *) = update_lodown_spell;
 
-const Rect rising_capture_clip_rect = {832,256,96,88};
+/* Place in video memory of the copy of the target. The child effect that clears the copy starts from it too. */
+const Rect lodown_copy_rect = {832,256,96,88};
 const Rect rising_effect_texture_rect = {832,256,2,2};
 
 #include "dungeon/effect/screen.h"
@@ -46,7 +47,7 @@ void try_lower_actor_level(ActorRecord *target, s32 threshold_arg, ActorRecord *
     s32 value_index;
     s32 threshold;
 
-    if (try_trigger_target_record_effect(target, 4, owner_context) != 0) {
+    if (try_trigger_target_record_effect(target, ACTOR_ELEMENT_WIND, owner_context) != 0) {
         return;
     }
 
@@ -91,20 +92,20 @@ s32 draw_dimmed_height_effect_points(PointRecord *first_point, ObjectPosition *f
         scratch->position.vy = position->y.w.i;
         scratch->position.vz = position->z.w.i;
         scratch->packet_cursor = tile + 1;
-        scratch->sort_depth = RotTransPers(&scratch->position, &tile->data,
+        scratch->sort_depth = RotTransPers(&scratch->position, &tile->xy,
                                        &scratch->depth_cue, &scratch->gte_flag);
 
-        if (scratch->sort_depth < 0x1E0U) {
-            __builtin_memcpy(&tile->r, &point->color, sizeof(point->color));
+        if (scratch->sort_depth < GPU_ORDER_DEPTH_LIMIT) {
+            tile->color.word = point->color;
 
-            tile->r = tile->r * point->brightness / 256;
+            tile->color.c.r = tile->color.c.r * point->brightness / 256;
 
-            tile->g = tile->g * point->brightness / 256;
+            tile->color.c.g = tile->color.c.g * point->brightness / 256;
 
-            tile->b = tile->b * point->brightness / 256;
+            tile->color.c.b = tile->color.c.b * point->brightness / 256;
 
-            setlen(tile, 2);
-            tile->code = 0x6A;
+            setlen(tile, GPU_TILE_1_LENGTH);
+            tile->color.c.code = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
             addPrim(&scratch->ordering_table[scratch->sort_depth], tile);
 
             draw_mode = scratch->packet_cursor;
@@ -139,7 +140,7 @@ s32 draw_dimmed_height_effect_points(PointRecord *first_point, ObjectPosition *f
  */
 void raise_effect_toward_terrain_height(PointRecord *point, ObjectPosition *position)
 {
-    rising_capture_update_flag = 1;
+    lodown_children_updated = 1;
     if (position->z.w.i <
         sample_terrain_surface_height(position->x.w.i, position->y.w.i,
                       position->z.w.i + 2)) {
@@ -254,11 +255,13 @@ s32 random_below_limit(s32 limit) {
 }
 
 
-/* Body of the rising capture spell: the climb toward the target, then the ticks of the current phase. */
-typedef struct RisingCaptureSpell {
+/* Body of the spell LoDown (SPELL_LODOWN), which lowers the level of its target. */
+typedef struct LoDownSpell {
     SpellEffectHeader spell;
+    /* PAD: Bytes 0x0C-0x77, 0x7C-0x7D, 0x80-0x81, 0x84-0x87, 0x8C-0x8F, 0x92-0x95 keep the body layout.
+     * Nothing uses them after the node is cleared. Observed from creation to removal. */
     u8 pad_C[0x6C];
-    u16 target_z; /* height the capture sprite rises to */
+    u16 target_z; /* height the sprite rises to */
     u8 draw_flags; /* bit 4: the sprite node is registered for drawing */
     s8 steps_left;
     u8 pad_7C[0x2];
@@ -269,12 +272,12 @@ typedef struct RisingCaptureSpell {
     s16 travel_steps;
     s16 travel_steps_squared;
     u8 pad_8C[0x4];
-    s16 child_done;
+    s16 child_done; /* set by update_shuffled_rect_clear_effect through its parent */
     u8 pad_92[0x4];
     SpritePartTexture part;
-    u8 tile_x; /* tile in front of the caster */
+    u8 tile_x; /* tile in front of the caster; written, never read */
     u8 tile_y;
-} RisingCaptureSpell;
+} LoDownSpell;
 
 
 /*
@@ -298,10 +301,10 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPo
     u8 *column_cursor;
     u8 *row_cursor;
 
-    rect = rising_capture_clip_rect;
+    rect = lodown_copy_rect;
     draw_rect = rising_effect_texture_rect;
     state = effect->state;
-    rising_capture_update_flag = 1;
+    lodown_children_updated = 1;
 
     switch (state) {
     case 0:
@@ -325,7 +328,7 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPo
 
     case 1:
         sprite->scale_x += 0x140;
-        position->z.v -= 0x140000;
+        position->z.v -= WORLD_UNITS(20);
         sprite->scale_y -= 0x500;
         effect->timer++;
         if (effect->timer < 4) {
@@ -335,19 +338,19 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPo
         return;
 
     case 2:
-        position->z.v -= 0x100000;
-        sprite->scale_y -= 0x200; sprite->scale_x += 0x200;
+        position->z.v -= WORLD_UNITS(16);
+        sprite->scale_y -= ONE / 8; sprite->scale_x += ONE / 8;
         effect->state++;
         return;
 
     case 3:
-        position->z.v += 0x180000;
+        position->z.v += WORLD_UNITS(24);
         sprite->scale_y += 0x300; sprite->scale_x -= 0x300;
         effect->state++;
         return;
 
     case 4:
-        position->z.v -= 0x80000;
+        position->z.v -= WORLD_UNITS(8);
         sprite->scale_y -= 0x100; sprite->scale_x += 0x100;
         effect->state++;
         return;
@@ -426,19 +429,19 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, ObjectPo
 const UnalignedDirectionSteps rising_effect_octant_offsets = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,65504},{0,65504},{32,65504}}};
 
 
-/* spell.phase of the spell that captures the picture of its target. */
-enum RisingCaptureSpellPhase {
-    RISING_CAPTURE_BEGIN = 0, /* set up */
-    RISING_CAPTURE_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim */
-    RISING_CAPTURE_FLY = 2, /* fly to the target; at a wall or without a target go to the end */
-    RISING_CAPTURE_CAPTURE = 3, /* draw the target into an image, create the copy after four ticks */
-    RISING_CAPTURE_TINT_TARGET = 4, /* tint the target and back in 100 ticks */
-    RISING_CAPTURE_RELEASE = 5, /* wait for the end of the copy, let the target move again and lower its level */
-    RISING_CAPTURE_FINISH = 8, /* wait until no part was updated, then remove */
+/* spell.phase of the spell LoDown. */
+enum LoDownSpellPhase {
+    LODOWN_BEGIN = 0, /* set up */
+    LODOWN_AT_CASTER = 1, /* stay at the caster until it lets the spell go, then aim */
+    LODOWN_FLY = 2, /* fly to the target; at a wall or without a target go to the end */
+    LODOWN_COPY_TARGET = 3, /* draw the target into an image, create the copy after four ticks */
+    LODOWN_TINT_TARGET = 4, /* tint the target and back in 100 ticks */
+    LODOWN_RELEASE = 5, /* wait for the end of the copy, let the target move again and lower its level */
+    LODOWN_FINISH = 8, /* wait until no part was updated, then remove */
 };
 
 /* Updates a moving effect, its target animation, and cleanup state. */
-void update_rising_capture_effect(RisingCaptureSpell *effect, void *motion_arg, SpriteFrameState *sprite_arg)
+void update_lodown_spell(LoDownSpell *effect, ObjectPosition *motion_arg, SpriteFrameState *sprite_arg)
 {
     SpritePartTexture *source_part;
     s32 part_tpage;
@@ -455,27 +458,27 @@ void update_rising_capture_effect(RisingCaptureSpell *effect, void *motion_arg, 
     SpriteFrameState *sprite = sprite_arg;
 
     owner = effect->spell.caster;
-    capture_rect = rising_capture_clip_rect;
+    capture_rect = lodown_copy_rect;
     directions = rising_effect_octant_offsets;
     owner_base = NODE_HEADER(owner);
     source_pos = owner_base->position;
 
     switch (effect->spell.phase) {
-    case RISING_CAPTURE_BEGIN:
+    case LODOWN_BEGIN:
     {
         s16 owner_flags;
         u16 next_state;
         sprite->color.word = COLOR_NEUTRAL;
-        effect->part = rising_capture_source;
+        effect->part = lodown_sprite_source;
         sprite->source = &effect->part;
         owner_flags = owner->facing;
-        rising_capture_update_flag = 1;
+        lodown_children_updated = 1;
         effect->direction = FACING_DIRECTION(owner_flags);
         next_state = ++effect->spell.phase;
     }
 
     /* fallthrough */
-    case RISING_CAPTURE_AT_CASTER:
+    case LODOWN_AT_CASTER:
     {
         ObjectPosition *motion;
         s32 offset_ready;
@@ -567,7 +570,7 @@ void update_rising_capture_effect(RisingCaptureSpell *effect, void *motion_arg, 
         return;
     }
 
-    case RISING_CAPTURE_FLY:
+    case LODOWN_FLY:
     {
         u16 angle;
         ObjectPosition *motion;
@@ -602,7 +605,7 @@ void update_rising_capture_effect(RisingCaptureSpell *effect, void *motion_arg, 
         collision = check_adjacent_tile_height_clearance(motion->x.w.i, motion->y.w.i,
                                   motion->z.w.i, owner->target);
         if (collision != 0) {
-            effect->spell.phase = RISING_CAPTURE_FINISH;
+            effect->spell.phase = LODOWN_FINISH;
             effect->phase_ticks = 0;
             sprite->color.c.b = 0;
             sprite->color.c.g = 0;
@@ -614,7 +617,7 @@ void update_rising_capture_effect(RisingCaptureSpell *effect, void *motion_arg, 
         effect->steps_left--;
         if (effect->steps_left <= 0) {
             if (owner->target != 0) {
-                effect->spell.phase = RISING_CAPTURE_CAPTURE;
+                effect->spell.phase = LODOWN_COPY_TARGET;
                 effect->phase_ticks = 0;
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 owner->target->flags14 |= ACTOR_MOTION_HELD;
@@ -624,7 +627,7 @@ void update_rising_capture_effect(RisingCaptureSpell *effect, void *motion_arg, 
                 motion->z.w.i = effect->target_z;
                 return;
             }
-            effect->spell.phase = RISING_CAPTURE_FINISH;
+            effect->spell.phase = LODOWN_FINISH;
             effect->phase_ticks = 0;
             sprite->color.c.b = 0;
             sprite->color.c.g = 0;
@@ -639,7 +642,7 @@ void update_rising_capture_effect(RisingCaptureSpell *effect, void *motion_arg, 
         return;
     }
 
-    case RISING_CAPTURE_CAPTURE:
+    case LODOWN_COPY_TARGET:
     {
         u16 angle;
         ObjectPosition *child_pos;
@@ -691,9 +694,9 @@ void update_rising_capture_effect(RisingCaptureSpell *effect, void *motion_arg, 
             sprite = child_object->sprite;
             sprite->scale_x = sprite->scale_y = ONE;
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = COLOR_NEUTRAL_LEVEL;
-            child_data->part = rising_capture_child_source;
+            child_data->part = lodown_child_sprite_source;
             sprite->source = &child_data->part;
-            part_tpage = GetTPage(2, 1, 0x340, 0x100);
+            part_tpage = GetTPage(TEXTURE_16BIT, BLEND_RATE_ADD, 0x340, 0x100);
             source_part = sprite->source;
             source_part->tpage = part_tpage;
         }
@@ -707,7 +710,7 @@ void update_rising_capture_effect(RisingCaptureSpell *effect, void *motion_arg, 
         return;
     }
 
-    case RISING_CAPTURE_TINT_TARGET:
+    case LODOWN_TINT_TARGET:
     {
         u16 angle;
         ObjectPosition *motion;
@@ -724,7 +727,7 @@ void update_rising_capture_effect(RisingCaptureSpell *effect, void *motion_arg, 
         }
         if (effect->phase_ticks < 42) {
             motion = binding;
-            motion->z.v -= 0x20000;
+            motion->z.v -= WORLD_UNITS(2);
         }
         if (effect->phase_ticks == 81) {
             sprite->tpage_abr = BLEND_ADD;
@@ -771,7 +774,7 @@ void update_rising_capture_effect(RisingCaptureSpell *effect, void *motion_arg, 
         return;
     }
 
-    case RISING_CAPTURE_RELEASE:
+    case LODOWN_RELEASE:
     {
         ActorRecord *target;
         u8 target_mode;
@@ -787,13 +790,13 @@ void update_rising_capture_effect(RisingCaptureSpell *effect, void *motion_arg, 
                 effect_kind = effect->spell.variant;
             }
             try_lower_actor_level(owner->target, effect_kind, owner);
-            effect->spell.phase = RISING_CAPTURE_FINISH;
+            effect->spell.phase = LODOWN_FINISH;
             effect->phase_ticks = 30;
         }
         return;
     }
 
-    case RISING_CAPTURE_FINISH:
+    case LODOWN_FINISH:
     {
         s16 old_frame;
         s16 frame;
@@ -804,7 +807,7 @@ void update_rising_capture_effect(RisingCaptureSpell *effect, void *motion_arg, 
         if (frame < 31) {
             break;
         }
-        cleanup_pending = rising_capture_update_flag;
+        cleanup_pending = lodown_children_updated;
         effect->phase_ticks = old_frame;
         switch (cleanup_pending) {
         case 0:
@@ -814,7 +817,7 @@ void update_rising_capture_effect(RisingCaptureSpell *effect, void *motion_arg, 
             break;
         }
         default:
-            rising_capture_update_flag = 0;
+            lodown_children_updated = 0;
             break;
         }
     }

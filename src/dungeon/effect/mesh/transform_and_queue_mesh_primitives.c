@@ -1,6 +1,7 @@
 #include "modules/dungeon_ovl_189a800.h"
 #include "engine/graphics/sprite_packet.h"
 #include "dungeon/data.h"
+#include "shared/dungeon_effect_views.h"
 #include "shared/audio_commands.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
 #include "shared/slus_callbacks.h"
@@ -40,7 +41,7 @@
 /* Mesh and point rendering, star effects, and projectile trails with target hit animation. */
 
 
-void (*const dungeon_189a800_entry)(ProjectileEffect *, ObjectPosition *, SpriteFrameState *) = update_projectile_trail_and_hit_effect;
+void (*const dungeon_189a800_entry)(ProjectileEffect *, ObjectPosition *, SpriteFrameState *) = update_deowall_spell;
 
 
 
@@ -50,7 +51,7 @@ void try_apply_wind_protection(ActorRecord *target, s32 effect_arg, ActorRecord 
     void *message;
     void *message_start;
 
-    if (try_trigger_target_record_effect(target, 4, caster) == 0) {
+    if (try_trigger_target_record_effect(target, ACTOR_ELEMENT_WIND, caster) == 0) {
         /*
          * BUG: set_or_clear_actor_status_slot returns a slot index (0..3), or -1 on
          * failure. Testing it as nonzero misreports slot 0 as failure and -1 as success.
@@ -97,7 +98,7 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
 
     PushMatrix();
 
-    scratch->scale.vx = scratch->scale.vy = scratch->scale.vz = 0x2000;
+    scratch->scale.vx = scratch->scale.vy = scratch->scale.vz = ONE * 2;
     scratch->angles.vx = sprite->angle_x;
     scratch->angles.vz = sprite->angle_z;
     scratch->angles.vy = sprite->angle_y;
@@ -149,15 +150,15 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
                                      &scratch->depth_cue, &scratch->gte_flag) - depth_offset - 6;
             scratch->ot_index = ot_index;
 
-            if ((u32)ot_index < 0x1E0 &&
+            if ((u32)ot_index < GPU_ORDER_DEPTH_COUNT &&
                 (SPRITE_ON_SCREEN(packet->x0, packet->y0) |
                  SPRITE_ON_SCREEN(packet->x1, packet->y1) |
                  SPRITE_ON_SCREEN(packet->x2, packet->y2) |
                  SPRITE_ON_SCREEN(packet->x3, packet->y3))) {
                 u32 palette_id;
 
-                setlen(packet, 9);
-                packet->color.c.code = 0x2C;
+                setlen(packet, GPU_POLY_FT4_LENGTH);
+                packet->color.c.code = GPU_POLY_FT4;
                 sprite->flags &= ~SPRITE_OFFSCREEN;
 
                 scratch->uv_u_extent += scratch->uv_u_start;
@@ -173,7 +174,7 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
 
                 texture_adjust = sprite->clut;
                 if (texture_adjust != 0) {
-                    if (scratch->render_flags & 0x100) {
+                    if (scratch->render_flags & SPRITE_OWN_CLUT) {
                         packet->tex0.halves.attr = texture_adjust;
                     } else {
                         palette_id = texture_adjust + texture->clut;
@@ -210,9 +211,9 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
                 texture_flags = texture->code;
                 sprite->color.c.code = texture_flags;
                 render_flags = scratch->render_flags;
-                if (render_flags & 8) {
-                    sprite->color.c.code = (render_flags & 4) ?
-                        (texture_flags | 2) : (texture_flags & 0xFD);
+                if (render_flags & SPRITE_SET_SEMI_TRANS) {
+                    sprite->color.c.code = (render_flags & SPRITE_SEMI_TRANS) ?
+                        (texture_flags | GPU_CODE_SEMI_TRANS) : (texture_flags & ~GPU_CODE_SEMI_TRANS);
                 }
 
                 packet->color.word = sprite->color.word;
@@ -246,24 +247,24 @@ void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPositio
             scratch->ot_index = ot_index;
 
             render_flags = scratch->render_flags;
-            if (render_flags & 8) {
-                if (render_flags & 4) {
-                    sprite->color.c.code |= 2;
+            if (render_flags & SPRITE_SET_SEMI_TRANS) {
+                if (render_flags & SPRITE_SEMI_TRANS) {
+                    sprite->color.c.code |= GPU_CODE_SEMI_TRANS;
                 } else {
-                    sprite->color.c.code &= 0xFD;
+                    sprite->color.c.code &= ~GPU_CODE_SEMI_TRANS;
                 }
             }
 
             render_flags = sprite->color.word;
-            setlen(line, 3);
+            setlen(line, GPU_LINE_F2_LENGTH);
             line->color.word = render_flags;
-            line->color.c.code = 0x42;
+            line->color.c.code = GPU_LINE_F2 | GPU_CODE_SEMI_TRANS;
             addPrim(&scratch->ordering_table[scratch->ot_index], line);
 
             tpage_state = game_work->draw_buffer;
             tpage = tpage_state->packetCursor;
             tpage_state->packetCursor = tpage + 1;
-            SetDrawMode(tpage, 0, 0, GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
+            SetDrawMode(tpage, 0, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, 0);
             addPrim(&scratch->ordering_table[scratch->ot_index], tpage);
         }
 
@@ -304,7 +305,7 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
     GpuContext *cur_state;
     u8 *tag;
     GpuContext *frame;
-    ProjectedPointPacket *point_packet;
+    PointPacket *point_packet;
     DR_MODE *draw_mode_packet;
     s32 point_index;
     u32 depth;
@@ -326,7 +327,7 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
         scratch->local_matrix.t[1] = position->y.w.i;
         scratch->local_matrix.t[2] = position->z.w.i;
         PushMatrix();
-        scratch->scale.vx = scratch->scale.vy = scratch->scale.vz = 0x1000;
+        scratch->scale.vx = scratch->scale.vy = scratch->scale.vz = ONE;
         scratch->angles.vx = sprite->angle_x;
         scratch->angles.vz = sprite->angle_z;
         component = sprite->angle_y;
@@ -358,7 +359,7 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
                 depth = RotTransPers(vertex, &point_packet->xy,
                                       depth_cue, projection_flags);
                 scratch->ot_index = depth;
-                if (depth < 0x1E0U) {
+                if (depth < GPU_ORDER_DEPTH_LIMIT) {
                     /* The packed color word is stored before channel scaling. */
                     point_packet->color.word = points->color;
                     point_packet->color.c.r =
@@ -370,15 +371,15 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
                     point_packet->color.c.b =
                         ((point_packet->color.c.b *
                         points->intensity) / points->divisor);
-                    setlen(point_packet, 2);
-                    point_packet->color.c.code = 0x6A;
+                    setlen(point_packet, GPU_TILE_1_LENGTH);
+                    point_packet->color.c.code = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
                     tail = (u8 *)(scratch->ot_index * 4);
                     tail += (u32)scratch->ordering_table;
                     addPrim(&scratch->ordering_table[scratch->ot_index], point_packet);
                     draw_mode_packet = global->draw_buffer->packetCursor;
                     global->draw_buffer->packetCursor = draw_mode_packet + 1;
                     SetDrawMode(draw_mode_packet, 0, 0,
-                                  GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
+                                  GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, 0);
                     tag = (u8 *)(scratch->ot_index * 4);
                     tag += (u32)scratch->ordering_table;
                     addPrim(&scratch->ordering_table[scratch->ot_index], draw_mode_packet);
@@ -422,7 +423,7 @@ s32 project_colored_point_to_ordering_table(TerrainSeekingColoredPointBody *rend
     GpuContext **context_slot;
     SpriteQuadScratch *scratch;
     GpuContext *context;
-    ProjectedPointPacket *point_packet;
+    PointPacket *point_packet;
     DR_MODE *mode_packet;
     ObjectNodeHeader *next_node;
     u8 blue;
@@ -443,7 +444,7 @@ s32 project_colored_point_to_ordering_table(TerrainSeekingColoredPointBody *rend
         depth_index = RotTransPers(&scratch->position, &point_packet->xy, &scratch->depth_cue,
                                    &scratch->gte_flag);
         scratch->sort_depth = depth_index;
-        if (depth_index < 0x1E0U) {
+        if (depth_index < GPU_ORDER_DEPTH_LIMIT) {
 
             point_packet->color.word = render_data->color;
             point_packet->color.c.r = ((point_packet->color.c.r * render_data->intensity) /
@@ -452,15 +453,15 @@ s32 project_colored_point_to_ordering_table(TerrainSeekingColoredPointBody *rend
                                       render_data->divisor);
             blue = (point_packet->color.c.b * render_data->intensity) /
                         render_data->divisor;
-            setlen(point_packet, 2);
-            point_packet->color.c.code = 0x6A;
+            setlen(point_packet, GPU_TILE_1_LENGTH);
+            point_packet->color.c.code = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
             point_packet->color.c.b = blue;
 
             addPrim(&scratch->ordering_table[scratch->sort_depth], point_packet);
 
             mode_packet = scratch->packet_cursor;
             scratch->packet_cursor = mode_packet + 1;
-            SetDrawMode(mode_packet, 0, 0, GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
+            SetDrawMode(mode_packet, 0, 0, GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0) & 0xFFFF, 0);
 
             addPrim(&scratch->ordering_table[scratch->sort_depth], mode_packet);
         }
@@ -964,7 +965,7 @@ enum WindProtectSpellPhase {
 };
 
 /* Update a projectile effect, its trail, and the target hit animation. */
-void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_deowall_spell(ProjectileEffect *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     u16 origin_offset[4];
     PointTable direction_steps;
     ActorRecord *owner;
@@ -990,7 +991,6 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
     void *target;
     u16 render_flags;
     s32 trail_color;
-    s32 state_index;
     s32 particle_index;
     s16 finish_tick;
     s32 particle_color;
@@ -1006,13 +1006,11 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
 
     owner = effect->spell.caster;
     direction_steps = projectile_direction_steps;
-    state_index = effect->spell.phase;
     object = NODE_HEADER(owner);
     owner_node = object;
     object_data = owner_node->position;
 
-    switch (state_index) {
-
+    switch (effect->spell.phase) {
     case WIND_PROTECT_BEGIN:
         sprite->color.word = COLOR_NEUTRAL;
         sprite->scale_x = sprite->scale_y = ONE;
@@ -1046,7 +1044,7 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
             motion->z.w.i = owner_z - 0x40;
         }
 
-        if (!(*effect->spell.context & 0x80)) {
+        if (!(*effect->spell.context & ACTION_SPELL_RELEASED)) {
             return;
         }
 

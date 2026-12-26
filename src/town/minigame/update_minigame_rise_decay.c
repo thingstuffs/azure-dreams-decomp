@@ -8,26 +8,26 @@ void update_minigame_rise_decay(MinigameGaugeBody *cycle, ObjectPosition *unused
 
     cycle->timer--;
     switch (cycle->state) {
-    case 0:
-        if (cycle->machine->state == 4) {
+    case SLOT_LEVER_WAIT:
+        if (cycle->machine->state == SLOTS_PULL_LEVER) {
             cycle->timer = 10;
             cycle->state++;
         }
         break;
 
-    case 1:
+    case SLOT_LEVER_DOWN:
         sprite->rotation[0] += 64;
         if (cycle->timer <= 0) {
             cycle->state++;
         }
         break;
 
-    case 2:
+    case SLOT_LEVER_BACK:
         reduced_value = sprite->rotation[0] - 24;
         sprite->rotation[0] = reduced_value;
         if (reduced_value < 24) {
             sprite->rotation[0] = 0;
-            cycle->state = 0;
+            cycle->state = SLOT_LEVER_WAIT;
         }
         break;
 

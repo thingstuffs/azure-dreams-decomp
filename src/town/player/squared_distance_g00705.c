@@ -36,8 +36,8 @@ SVECTOR *find_nearest_point_3s(SVECTOR *entries, SVECTOR *eval_context, s32 entr
         entries += 1;
     }
     if (best_entry == 0) {
-        town_scene_root->services->callback_168(player_assert_format, player_assert_filename, 0x40);
-        town_scene_root->services->callback_174(1);
+        town_scene_root->services->assert_printf(player_assert_format, player_assert_filename, 0x40);
+        town_scene_root->services->assert_exit(1);
     }
     return best_entry;
 }

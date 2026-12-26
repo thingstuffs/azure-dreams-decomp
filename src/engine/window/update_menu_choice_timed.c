@@ -13,16 +13,16 @@ void update_menu_choice_timed(WindowOverlayBody *overlay) {
     state = &g_game_work;
     overlay->countdown--;
     if (overlay->countdown <= 0) {
-        overlay->cursor_state[WINDOW_CHOICE_CURSOR] = 0xff;
-        overlay->finished[WINDOW_CHOICE_CURSOR] = 0;
+        overlay->head.child_state[WINDOW_CHOICE_CURSOR] = WINDOW_PART_REMOVE;
+        overlay->head.finished[WINDOW_CHOICE_CURSOR] = 0;
         overlay->message->choice_selection = overlay->message->choice_count;
         overlay->handler = request_message_advance_on_second_flag;
     } else {
         if ((state->pressed_buttons) & PAD_CIRCLE) {
-            overlay->cursor_state[WINDOW_CHOICE_CURSOR] = overlay->message->choice_count - 1;
+            overlay->head.child_state[WINDOW_CHOICE_CURSOR] = overlay->message->choice_count - 1;
             confirm_timed_menu_choice(overlay);
         } else if ((state->pressed_buttons) & PAD_CROSS) {
-            overlay->cursor_state[WINDOW_CHOICE_CURSOR] = 0;
+            overlay->head.child_state[WINDOW_CHOICE_CURSOR] = 0;
             confirm_timed_menu_choice(overlay);
         }
     }

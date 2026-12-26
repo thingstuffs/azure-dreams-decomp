@@ -34,7 +34,7 @@ void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *
 
     PushMatrix();
 
-    scratch->scale.vx = scratch->scale.vy = scratch->scale.vz = 0x2000;
+    scratch->scale.vx = scratch->scale.vy = scratch->scale.vz = ONE * 2;
     scratch->angles.vx = render_state->angle_x;
     scratch->angles.vz = render_state->angle_z;
     scratch->angles.vy = render_state->angle_y;
@@ -75,7 +75,7 @@ void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *
                              &scratch->depth_cue, &scratch->gte_flag) - depth_bias - 6;
     scratch->ot_index = ot_index;
 
-    if ((u32)ot_index < 0x1E0) {
+    if ((u32)ot_index < GPU_ORDER_DEPTH_COUNT) {
         if (SPRITE_ON_SCREEN(packet->x0, packet->y0) |
             SPRITE_ON_SCREEN(packet->x1, packet->y1) |
             SPRITE_ON_SCREEN(packet->x2, packet->y2) |
@@ -94,7 +94,7 @@ void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *
             scratch->uv_v_extent <<= 8;
 
             if (render_state->clut) {
-                if (scratch->render_flags & 0x100) {
+                if (scratch->render_flags & SPRITE_OWN_CLUT) {
                     packet->tex0.halves.attr = render_state->clut;
                 } else {
                     packet->tex0.halves.attr = render_state->clut + texture->clut;
@@ -138,9 +138,9 @@ void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *
             tex_flags = texture->code;
             render_state->color.c.code = tex_flags;
             render_flags = scratch->render_flags;
-            if (render_flags & 8) {
-                render_state->color.c.code = (render_flags & 4) ?
-                    (tex_flags | 2) : (tex_flags & 0xFD);
+            if (render_flags & SPRITE_SET_SEMI_TRANS) {
+                render_state->color.c.code = (render_flags & SPRITE_SEMI_TRANS) ?
+                    (tex_flags | GPU_CODE_SEMI_TRANS) : (tex_flags & ~GPU_CODE_SEMI_TRANS);
             }
 
             packet->color0.c.code |= render_state->color.c.code;

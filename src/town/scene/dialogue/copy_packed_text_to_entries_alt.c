@@ -1,3 +1,4 @@
+#include "shared/item_ids.h"
 #include "shared/dungeon_item_entries.h"
 #include "town/scene/restaurant_dialogue_data.h"
 #include "town/scene/dialogue.h"
@@ -11,7 +12,7 @@ DungeonItemEntry *copy_packed_text_to_entries_alt(DungeonItemEntry *entries)
     index = 0;
     while (subtypes[index] != 0) {
         entries[index].subtype = subtypes[index];
-        entries[index].kind = 0x19;
+        entries[index].kind = ITEM_KIND_MEAL;
         entries[index].flags = 8;
         entries[index].amount = 0;
         index++;

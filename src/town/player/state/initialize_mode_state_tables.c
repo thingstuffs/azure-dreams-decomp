@@ -1,3 +1,4 @@
+#include "shared/town_building_ids.h"
 #include "common.h"
 #include "shared/game_state.h"
 #include "town/player/state.h"
@@ -38,7 +39,7 @@ void initialize_mode_state_tables(void) {
     player_blocking_rects[25] = 0x30000000;
     player_blocking_rects[26] = 0;
     player_blocking_rects[27] = 0x09EFFFFF;
-    if (GAME_STATE->building_slots[1][0] == 0xA) {
+    if (GAME_STATE->building_slots[TOWN_LOT_CIRCUIT][0] == TOWN_BUILDING_CIRCUIT) {
         player_blocking_rects[29] = 0x05F00000;
         player_blocking_rects[28] = 0xF0000000;
         player_blocking_rects[30] = 0;

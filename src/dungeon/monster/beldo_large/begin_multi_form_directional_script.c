@@ -35,7 +35,7 @@ void begin_multi_form_directional_script(s32 unused_0, s32 unused_1, s32 unused_
     g_dungeon_status.activity_counts.parts.pending_action_count--;
     node = beldo_actor_nodes;
     game->log.head.flags = (game->log.head.flags | (LOG_SCRIPTED_SCENE | LOG_PLAYBACK)) & ~LOG_SCRIPT_ENDED;
-    game->log.data = beldo_directional_log_scripts[(actor_direction_dispatch_key >> 9) & 7];
+    game->log.data = beldo_directional_log_scripts[FACING_DIRECTION(actor_direction_dispatch_key)];
     sprite = node->sprite;
     dungeon_floor_flags |= FLOOR_MENU_BLOCKED;
     actor = NODE_BODY(node);
@@ -54,7 +54,7 @@ void begin_multi_form_directional_script(s32 unused_0, s32 unused_1, s32 unused_
             func_80164BA4(familiar);
             unlink_entity_node(dungeon_actor_ring_anchor->tail.player.familiars[slot]);
             familiar_node = NODE_HEADER(dungeon_actor_ring_anchor->tail.player.familiars[slot]);
-            *(u32 *)&familiar_node->update_callback |= 0x80000000;
+            *(u32 *)&familiar_node->update_callback |= NODE_CALLBACK_RUNS;
         }
     }
     upload_encounter_texture();

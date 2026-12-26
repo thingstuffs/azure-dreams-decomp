@@ -18,5 +18,5 @@ void initialize_white_points_effect(TownObjectRecord *objectState, ObjectPositio
     objectState->phase = 0;
     objectState->timer = 0;
     objectState->unk_66 = 0;
-    position->z.v = -0x600000;
+    position->z.v = WORLD_UNITS(-96);
 }

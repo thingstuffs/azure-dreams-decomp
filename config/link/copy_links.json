@@ -998,6 +998,12 @@
    "func_80172628": "func_80172918",
    "func_80174928": "func_801756E0"
   },
+  "dungeon/func_810318E4": {
+   "func_80171020": {
+    "copy": "func_801708D4",
+    "source": "src/dungeon/monster/saber/update_saber_effect_depth_and_lifetime.c"
+   }
+  },
   "dungeon/func_81059768": {
    "func_8017139C": "func_80171510",
    "func_80171F64": "func_80172110",
@@ -1361,6 +1367,9 @@
   "town/func_8032BCA0": {
    "func_8001A7B0": "func_8001B080"
   },
+  "town/func_8032DCB8": {
+   "func_8001789C": "func_80019AB8"
+  },
   "town/func_80468358": {
    "func_8001ACE8": "func_8001E578"
   },
@@ -1458,9 +1467,6 @@
   "town/func_8046C8C4": {
    "func_8001ACE8": "func_8001E578"
   },
-  "town/func_8046CA24": {
-   "func_80019ADC": "func_8001DA48"
-  },
   "town/func_8046F164": {
    "func_8001ACE8": "func_8001A418",
    "func_8001ADE0": "func_8001A510"
@@ -1503,6 +1509,7 @@
    "func_8001AD60": "func_8001A490"
   },
   "town/func_8046F9EC": {
+   "func_8001789C": "func_80019778",
    "func_80019A34": "func_800196F4"
   },
   "town/func_8046FA3C": {
@@ -1662,9 +1669,6 @@
   "town/func_80472120": {
    "func_8001932C": "func_800190DC"
   },
-  "town/func_80472778": {
-   "func_80019ADC": "func_8001979C"
-  },
   "town/func_8047339C": {
    "func_8001AB20": "func_8001A250"
   },
@@ -1736,9 +1740,6 @@
   "town/func_80477130": {
    "func_8001ADE0": "func_800198D0"
   },
-  "town/func_80477C84": {
-   "func_80019ADC": "func_80018CA8"
-  },
   "town/func_8047AA98": {
    "func_8001ADE0": "func_800198D0"
   },
@@ -1760,14 +1761,8 @@
   "town/func_8047B9F0": {
    "func_8001ADE0": "func_800198D0"
   },
-  "town/func_8047C484": {
-   "func_80019ADC": "func_80018CA8"
-  },
   "town/func_8047E1C0": {
    "func_8001AD60": "func_800175E0"
-  },
-  "town/func_8047EA14": {
-   "func_80019ADC": "func_80016A38"
   },
   "town/func_80480154": {
    "func_8001D048": "func_80016540"
@@ -1945,9 +1940,6 @@
    "func_80019D44": "func_80016A34",
    "func_80019DFC": "func_80016AEC"
   },
-  "town/func_804D0FA8": {
-   "func_80019ADC": "func_800167CC"
-  },
   "town/func_804D80C8": {
    "func_80019D44": "func_80016B08",
    "func_80019DFC": "func_80016BC0",
@@ -1963,12 +1955,6 @@
   "town/func_804F0198": {
    "func_80019D44": "func_80016B2C",
    "func_80019DFC": "func_80016BE4"
-  },
-  "town/func_804F08A0": {
-   "func_80019ADC": "func_800168C4"
-  },
-  "town/func_80500784": {
-   "func_80019ADC": "func_800167A8"
   },
   "town/func_8050E100": {
    "func_8001AD60": "func_800173F8"
@@ -2101,15 +2087,9 @@
   "town/func_8054FBD0": {
    "func_8001AD60": "func_800177C4"
   },
-  "town/func_80559718": {
-   "func_80019ADC": "func_8001673C"
-  },
   "town/func_80579188": {
    "func_8001ACE8": "func_80017320",
    "func_8001AD60": "func_80017398"
-  },
-  "town/func_805797CC": {
-   "func_80019ADC": "func_800167F0"
   },
   "town/func_8059E0F8": {
    "func_80019DFC": "func_80017EDC"
@@ -2357,9 +2337,6 @@
   "town/func_806471E8": {
    "func_8001A7B0": "func_8001790C"
   },
-  "town/func_80647920": {
-   "func_80019ADC": "func_80016944"
-  },
   "town/func_8065B954": {
    "func_80019988": "func_80017200",
    "func_80019B54": "func_800173CC",
@@ -2390,9 +2367,6 @@
   },
   "town/func_8065C000": {
    "func_80018ABC": "func_80016CB4"
-  },
-  "town/func_8065CB30": {
-   "func_80019ADC": "func_80017354"
   },
   "town/func_8067F0F8": {
    "func_80019D44": "func_80017A54",
@@ -2471,9 +2445,6 @@
   },
   "town/func_80697800": {
    "func_800171DC": "func_800171D8"
-  },
-  "town/func_806A973C": {
-   "func_80019ADC": "func_80016760"
   },
   "town/func_806C56CC": {
    "func_80019DFC": "func_800182E4",
@@ -2566,27 +2537,15 @@
    "func_80019C68": "func_80016B20",
    "func_8001ADE0": "func_800175BC"
   },
-  "town/func_806C9970": {
-   "func_80019ADC": "func_80016994"
-  },
   "town/func_806CB0F8": {
    "func_80019C68": "func_80016B1C",
    "func_8001B0C8": "func_80017628"
-  },
-  "town/func_806CB96C": {
-   "func_80019ADC": "func_80016990"
   },
   "town/func_806CD0C0": {
    "func_80019DFC": "func_80016C58"
   },
   "town/func_806CF0F8": {
    "func_80019C68": "func_80016928"
-  },
-  "town/func_806CF778": {
-   "func_80019ADC": "func_8001679C"
-  },
-  "town/func_806D16E8": {
-   "func_80019ADC": "func_8001670C"
   },
   "town/func_806D2BB8": {
    "func_800196A8": "func_8001637C"
@@ -2975,9 +2934,6 @@
   "town/func_8077DC0C": {
    "func_8001AD60": "func_80017670"
   },
-  "town/func_8079A84C": {
-   "func_80019ADC": "func_80016870"
-  },
   "town/func_8081791C": {
    "func_80529134": {
     "copy": "func_80022C2C",
@@ -3175,87 +3131,107 @@
   },
   "town/func_808B2B98": {
    "func_80700D84": {
-    "copy": "func_80700304",
+    "copy": "func_A0700304",
     "source": "src/town/devkit/find_devkit_callback_value_index.c"
    },
    "func_80702714": {
-    "copy": "func_80700DC0",
+    "copy": "func_A0700DC0",
     "source": "src/town/devkit/test_indexed_flag.c"
    }
   },
   "town/func_808B2CB0": {
    "func_80700D84": {
-    "copy": "func_80700304",
+    "copy": "func_A0700304",
     "source": "src/town/devkit/find_devkit_callback_value_index.c"
    }
   },
   "town/func_808B2F58": {
+   "func_80700C9C": {
+    "copy": "func_A070021C",
+    "source": "src/town/devkit/check_devkit_secondary_condition.c"
+   },
    "func_80700D24": {
-    "copy": "func_807002A4",
+    "copy": "func_A07002A4",
     "source": "src/town/devkit/clear_devkit_flag_for_index.c"
    },
    "func_80700D54": {
-    "copy": "func_807002D4",
+    "copy": "func_A07002D4",
     "source": "src/town/devkit/set_devkit_flag_for_index.c"
    },
    "func_80701404": {
-    "copy": "func_8070090C",
+    "copy": "func_A070090C",
     "source": "src/town/devkit/call_page_1_callback_at_first_clear_flag.c"
    }
   },
   "town/func_808B2FE4": {
+   "func_80700C9C": {
+    "copy": "func_A070021C",
+    "source": "src/town/devkit/check_devkit_secondary_condition.c"
+   },
    "func_80700D24": {
-    "copy": "func_807002A4",
+    "copy": "func_A07002A4",
     "source": "src/town/devkit/clear_devkit_flag_for_index.c"
    },
    "func_80700D54": {
-    "copy": "func_807002D4",
+    "copy": "func_A07002D4",
     "source": "src/town/devkit/set_devkit_flag_for_index.c"
    },
    "func_80701404": {
-    "copy": "func_8070090C",
+    "copy": "func_A070090C",
     "source": "src/town/devkit/call_page_1_callback_at_first_clear_flag.c"
    }
   },
   "town/func_808B3074": {
+   "func_80700C9C": {
+    "copy": "func_A070021C",
+    "source": "src/town/devkit/check_devkit_secondary_condition.c"
+   },
    "func_80700D24": {
-    "copy": "func_807002A4",
+    "copy": "func_A07002A4",
     "source": "src/town/devkit/clear_devkit_flag_for_index.c"
    },
    "func_80700D54": {
-    "copy": "func_807002D4",
+    "copy": "func_A07002D4",
     "source": "src/town/devkit/set_devkit_flag_for_index.c"
    },
    "func_80701404": {
-    "copy": "func_8070090C",
+    "copy": "func_A070090C",
     "source": "src/town/devkit/call_page_1_callback_at_first_clear_flag.c"
    }
   },
   "town/func_808B3220": {
+   "func_80700C9C": {
+    "copy": "func_A070021C",
+    "source": "src/town/devkit/check_devkit_secondary_condition.c"
+   },
    "func_80700D24": {
-    "copy": "func_807002A4",
+    "copy": "func_A07002A4",
     "source": "src/town/devkit/clear_devkit_flag_for_index.c"
    },
    "func_80700D54": {
-    "copy": "func_807002D4",
+    "copy": "func_A07002D4",
     "source": "src/town/devkit/set_devkit_flag_for_index.c"
    },
    "func_8070168C": {
-    "copy": "func_80700B7C",
+    "copy": "func_A0700B7C",
     "source": "src/town/devkit/call_page_2_callback_at_first_clear_flag.c"
    }
   },
   "town/func_808B32AC": {
+   "func_80700C9C": {
+    "copy": "func_A070021C",
+    "source": "src/town/devkit/check_devkit_secondary_condition.c"
+   },
    "func_80700D24": {
-    "copy": "func_807002A4",
+    "copy": "func_A07002A4",
     "source": "src/town/devkit/clear_devkit_flag_for_index.c"
    },
    "func_80700D54": {
-    "copy": "func_807002D4",
+    "copy": "func_A07002D4",
     "source": "src/town/devkit/set_devkit_flag_for_index.c"
    },
    "func_8070168C": {
-    "copy": "func_80700B7C",
+    "copy": "func_A0700B7C",
     "source": "src/town/devkit/call_page_2_callback_at_first_clear_flag.c"
    }
   },

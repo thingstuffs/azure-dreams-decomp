@@ -1,4 +1,5 @@
 /* Creates flower gift objects and updates their linked part positions. */
+#include "shared/item_ids.h"
 #include "town/menu/flower_part_positions_g00582.h"
 #include "shared/object_flags.h"
 #include "town/event/state.h"
@@ -25,7 +26,7 @@ void present_flower_set(s32 initial_value) {
         callback_data = object->sprite;
         state = NODE_BODY(object);
         state->slot = initial_value;
-        callback_data->source = lookup_item_category_mapped_value(0xB, 2);
+        callback_data->source = lookup_item_category_mapped_value(ITEM_KIND_GIFT, ITEM_ROSES);
         register_node_if_unregistered(state, project_sprite_chain);
         update_linked_part_position(state, position, callback_data);
     }

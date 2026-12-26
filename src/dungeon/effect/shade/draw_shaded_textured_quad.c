@@ -44,9 +44,9 @@ s32 draw_shaded_textured_quad(MotionCopyQuadBody *sprite, ObjectPosition *positi
     scratch->vertices[3].vz = vertex_coord;
     poly = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = poly + 1;
-    setlen(poly, 12);
-    poly->code = 0x3E;
-    poly->tpage = GetTPage(0, 1, 0x280, 0x100);
+    setlen(poly, GPU_POLY_GT4_LENGTH);
+    poly->code = GPU_POLY_GT4 | GPU_CODE_SEMI_TRANS;
+    poly->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x280, 0x100);
     poly->clut = sprite->clut;
     poly->r0 = 0; poly->g0 = 0; poly->b0 = 0;
     poly->r1 = 0; poly->g1 = 0; poly->b1 = 0;
@@ -75,20 +75,20 @@ s32 draw_shaded_textured_quad(MotionCopyQuadBody *sprite, ObjectPosition *positi
     poly->y2 = scratch->screen[2].parts.y;
     poly->x3 = scratch->screen[3].parts.x;
     poly->y3 = scratch->screen[3].parts.y;
-    if (scratch->ot_index < 0x1E0U) {
+    if (scratch->ot_index < GPU_ORDER_DEPTH_LIMIT) {
         DR_MODE *draw_mode;
         DR_MODE *draw_mode_2;
         s32 reset_depth;
         s32 reset_blend;
         s32 reset_page_y;
-        reset_depth = 0; reset_blend = 1; reset_page_y = 0x100;
+        reset_depth = TEXTURE_4BIT; reset_blend = BLEND_RATE_ADD; reset_page_y = 0x100;
         texture_window.x = texture_window.y = 0; texture_window.h = 0xFF; texture_window.w = 0xFF;
         draw_mode = g_game_work.draw_buffer->packetCursor;
         g_game_work.draw_buffer->packetCursor = draw_mode + 1;
         SetDrawMode(draw_mode, 0, 0,
                      GetTPage(reset_depth, reset_blend, 0x280, reset_page_y) & 0xFFFF,
                      &texture_window);
-        tex_depth = 0; blend_mode = 1; page_x = 0x280;
+        tex_depth = TEXTURE_4BIT; blend_mode = BLEND_RATE_ADD; page_x = 0x280;
         addPrim(&scratch->ordering_table[scratch->ot_index], draw_mode);
         addPrim(&scratch->ordering_table[scratch->ot_index], poly);
         texture_window.y = 0x80; texture_window.x = 0; texture_window.h = 0x40; texture_window.w = 0x40;

@@ -43,9 +43,9 @@ void update_effect_record_and_dispatch(TownPlayerRecord *player, ObjectPosition 
     resolve_collider_overlaps(&town_actor_control.collider, motion);
     player->action_callback(player, motion, sprite);
     if (!(NODE_HEADER(player)->flags & NODE_REMOVE)) {
-        if (motion->y.v <= 0x06500000) {
-            motion->y.v = 0x06500000;
-            motion->velocity_y.v = 0x180000;
+        if (motion->y.v <= WORLD_UNITS(0x650)) {
+            motion->y.v = WORLD_UNITS(0x650);
+            motion->velocity_y.v = WORLD_UNITS(24);
             if (motion->z.v > 0) {
                 motion->z.v = 0;
             }
@@ -113,7 +113,7 @@ void turn_entity_toward_target(TownPlayerRecord *entity, struct ObjectPosition *
  * returns zero otherwise.
  */
 s32 compute_height_based_offset(ObjectPosition *position) {
-    if (position->z.v > -0x400000) {
+    if (position->z.v > WORLD_UNITS(-64)) {
         return (position->z.w.i * 0xC00) + 0x30000;
     }
     return 0;

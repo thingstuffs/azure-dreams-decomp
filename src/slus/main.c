@@ -23,7 +23,7 @@ int main(void) {
         reset_callbacks_and_clear_vram();
         reset_transition_state();
         select_next_scene_mode();
-        while (!(scene->flags0F & 1)) {
+        while (!(scene->flags0F & SCENE_LOOP_ENDS)) {
             clock->ticks += animation_tick_scale;
             game->frame_counter++;
             scene->update();

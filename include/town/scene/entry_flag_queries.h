@@ -4,16 +4,16 @@
 #include "common.h"
 #include "town/devkit/runtime_callback_owner_data.h"
 
-struct TownObjectSet;
+struct SceneObjectSet;
 
 struct ScriptContext;
 struct ScriptEntry8;
 
 /* find_eligible_entry skips the choice when its predicate returns nonzero. */
-s32 has_fixed_town_pair_entry(struct TownObjectSet *unused_0, s32 unused_1);
-s32 get_deepest_floor_for_choice(struct TownObjectSet *unused_0, s32 unused_1);
+s32 has_fixed_town_pair_entry(struct SceneObjectSet *unused_0, s32 unused_1);
+s32 get_deepest_floor_for_choice(struct SceneObjectSet *unused_0, s32 unused_1);
 
-s32 set_entry_flag_if_viv_theater_ok(struct TownObjectSet *set, s32 entry_index);
+s32 set_entry_flag_if_viv_theater_ok(struct SceneObjectSet *set, s32 entry_index);
 s32 set_sbs24_pad04_if_ready(void);
 s32 set_taiin_if_ready(void);
 
@@ -30,6 +30,6 @@ extern u8 town_map_selfi_kenka_override_response[];
 extern u16 devkit_scene_flag_pairs[][2];
 struct InputRecord;
 
-extern u8 grandpa_house_required_entry_flags[];
+extern s16 grandpa_house_required_entry_flags[];
 
 #endif

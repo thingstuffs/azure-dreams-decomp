@@ -28,12 +28,12 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *pickup, Obje
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
     motion->z.v += motion->velocity_z.v;
-    pickup->slot_state->win_flags |= 2;
+    pickup->slot_state->win_flags |= SLOTS_COIN_ALIVE;
 
     switch (pickup->state) {
-    case 0:
+    case SLOT_COIN_FALLS:
         advance_sprite_animation_and_textures(sprite);
-        motion->velocity_z.v += 0x40000;
+        motion->velocity_z.v += WORLD_UNITS(4);
         pickup->scene.active = 0;
         if (motion->z.v < 0) {
             return;
@@ -43,13 +43,13 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *pickup, Obje
         pickup->timer = 15;
         motion->velocity_x.v = ((rand() % 320) - 64) << 12;
         motion->velocity_y.v = (rand() % 96 + 128) << 12;
-        motion->velocity_z.v = -0x100000;
+        motion->velocity_z.v = WORLD_UNITS(-16);
         pickup->state++;
         return;
 
-    case 1:
+    case SLOT_COIN_ROLLS:
         advance_sprite_animation_and_textures(sprite);
-        motion->velocity_z.v += 0x40000;
+        motion->velocity_z.v += WORLD_UNITS(4);
         pickup->timer--;
         if (motion->z.v < 0) {
             return;
@@ -68,9 +68,9 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *pickup, Obje
         pickup->state++;
         return;
 
-    case 2:
+    case SLOT_COIN_SETTLES:
         advance_sprite_animation_and_textures(sprite);
-        motion->velocity_z.v += 0x30000;
+        motion->velocity_z.v += WORLD_UNITS(3);
         pickup->timer--;
         if (motion->z.v >= 0) {
             motion->z.v = 0;
@@ -90,7 +90,7 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *pickup, Obje
         if (offset_boxes_overlap(minigame_pickup_bounds, motion, &view_reference_bounds, &view_reference_entity) == 0) {
             return;
         }
-        SD_Call(0x516);
+        SD_Call(AUDIO_COINS);
         reward_units = reward_values[pickup->denomination];
 
         {
@@ -101,11 +101,11 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *pickup, Obje
             GAME_STATE->town_money = reward_total + reward_amount;
             pickup_reward_total[0] = collected_total + reward_amount;
         }
-        pickup->state = 255;
+        pickup->state = SLOT_COIN_GONE;
         return;
 
 
-    case 3:
+    case SLOT_COIN_LIES:
         pickup->timer--;
         if (pickup->timer < 0) {
             pickup->timer = 31;
@@ -114,7 +114,7 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *pickup, Obje
         if (offset_boxes_overlap(minigame_pickup_bounds, motion, &view_reference_bounds, &view_reference_entity) == 0) {
             return;
         }
-        SD_Call(0x516);
+        SD_Call(AUDIO_COINS);
         reward_units = reward_values[pickup->denomination];
         {
             s32 reward_total, collected_total;
@@ -124,16 +124,16 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *pickup, Obje
             GAME_STATE->town_money = reward_total + reward_amount;
             pickup_reward_total[0] = collected_total + reward_amount;
         }
-        pickup->state = 255;
+        pickup->state = SLOT_COIN_GONE;
         return;
 
-    case 4:
+    case SLOT_COIN_BLINKS:
         if (offset_boxes_overlap(minigame_pickup_bounds, motion, &view_reference_bounds, &view_reference_entity) != 0) {
-            SD_Call(0x516);
+            SD_Call(AUDIO_COINS);
             reward_amount = reward_values[pickup->denomination] * 100;
             GAME_STATE->town_money += reward_amount;
             pickup_reward_total[0] += reward_amount;
-            pickup->state = 255;
+            pickup->state = SLOT_COIN_GONE;
         }
         if ((pickup->timer >> 2) & 1) {
             sprite_flags = sprite->flags | SPRITE_HIDDEN;
@@ -145,10 +145,10 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *pickup, Obje
         if (pickup->timer > 0) {
             return;
         }
-        pickup->state = 255;
+        pickup->state = SLOT_COIN_GONE;
         return;
 
-    case 255:
+    case SLOT_COIN_GONE:
         unlink_scene_list_node(&pickup->scene);
         ((NODE_HEADER(pickup))->flags) |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;

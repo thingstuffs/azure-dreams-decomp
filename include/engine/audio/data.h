@@ -14,7 +14,7 @@ extern SoundEffectBankDescriptor sound_effect_bank_descriptors[];
 extern u8 sound_effect_loaded_record_ids[];
 extern void *audio_selection_record_pointers[][16];
 
-/* Payload words selected by the pending bank slot. */
+/* The samples of each sound bank as read from the disc; they go to the sound memory when the bank is loaded. */
 extern void *audio_bank_owner_payloads[];
 
 /* Resident flag that keeps the current music during scene transitions. */

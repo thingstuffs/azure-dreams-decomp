@@ -17,7 +17,7 @@ void ease_object_value_and_advance_state(TownPlayerRecord *player, ObjectPositio
         return;
     }
 
-    position->z.v = 0xFF800000;
+    position->z.v = WORLD_UNITS(-128);
     clear_object_velocity(position);
     player->timer = 10;
     player->sub_callback = advance_coordinates_toward_target;

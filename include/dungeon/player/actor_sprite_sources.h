@@ -4,13 +4,13 @@
 #include "common.h"
 #include "shared/sprite_source.h"
 
-struct SpriteAttachmentEntry;
+struct SpritePartCommand;
 
 /* Direction-indexed attachment sources filled by dungeon level setup. */
-extern struct SpriteAttachmentEntry *unequipped_actor_sprite_sources[];
-extern struct SpriteAttachmentEntry *equipped_actor_sprite_sources[];
-extern struct SpriteAttachmentEntry *attack_followup_actor_sprite_sources[];
-extern struct SpriteAttachmentEntry **actor_direction_sprites;
+extern struct SpritePartCommand *unequipped_actor_sprite_sources[];
+extern struct SpritePartCommand *equipped_actor_sprite_sources[];
+extern struct SpritePartCommand *attack_followup_actor_sprite_sources[];
+extern struct SpritePartCommand **actor_direction_sprites;
 
 /* Eight camera-relative directions for movement and for the pending action. */
 extern SpriteSourceEntry *actor_movement_frames[8];

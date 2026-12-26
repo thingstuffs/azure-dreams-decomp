@@ -1,3 +1,4 @@
+#include "script_symbols.h"
 #include "common.h"
 #include "town/player/record.h"
 #include "shared/object_node.h"
@@ -22,6 +23,7 @@
 #include "town/player/state.h"
 #include "slus/utility_hooks.h"
 #include "shared/direction.h"
+#include "script_symbols.h"
 
 
 /* The stage at +0x36 selects camera setup, animation and final camera clamping. */
@@ -43,7 +45,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
     s32 m1;
 
     switch (mode) {
-    case 0:
+    case SNOWBALL_BEGIN:
     {
         ObjectPosition *motion;
         u16 t6;
@@ -54,9 +56,9 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         scene->saved_x = motion->x.w.i;
         t6 = motion->y.w.i;
         scene->timer_or_angle = 4;
-        scene->state = 1;
+        scene->state = SNOWBALL_TWIRL;
         scene->saved_y = t6;
-        motion->velocity_z.v = -0x200000;
+        motion->velocity_z.v = WORLD_UNITS(-32);
         motion->velocity_x.v = motion->velocity_y.v = 0;
         scene_object_payload_alias.action_callback = invoke_object_state_callback;
         global->sub_callback = fall_to_ground_height;
@@ -65,7 +67,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
     }
                         /* fall through */
 
-    case 1:
+    case SNOWBALL_TWIRL:
     {
         s32 n2;
         s32 d2;
@@ -77,7 +79,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
             break;
         }
         scene->timer_or_angle = 0x10;
-        scene->state = 2;
+        scene->state = SNOWBALL_TWIRL_ACROSS;
         motion = &view_reference_entity;
         motion->velocity_x.v =
             ((0x420 - scene->saved_x) << 16) /
@@ -85,12 +87,12 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         n2 = (0x460 - scene->saved_y) << 16;
         d2 = scene->timer_or_angle;
 
-        motion->velocity_z.v = -0xC0000;
+        motion->velocity_z.v = WORLD_UNITS(-12);
         motion->velocity_y.v = n2 / d2;
         break;
     }
 
-    case 2:
+    case SNOWBALL_TWIRL_ACROSS:
     {
         ObjectPosition *motion = &view_reference_entity;
         s32 h2;
@@ -108,11 +110,11 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
             break;
         }
         motion->velocity_x.v = motion->velocity_y.v = 0;
-        scene->state = 3;
+        scene->state = SNOWBALL_TWIRL_LAND;
         break;
     }
 
-    case 3:
+    case SNOWBALL_TWIRL_LAND:
         lim = 0x044FFFFF;
 
         work = &view_reference_entity;
@@ -132,18 +134,18 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
             break;
         }
         tw_sd_sq_ld_call(0x24, 0x200);
-        scene->state = 4;
+        scene->state = SNOWBALL_PICK_UP;
         create_eight_linked_scene_sprites(scene);
         initialize_scene_action_record(global, work, &reference_tile_object);
         break;
 
-    case 4:
-        if (part->state == 7) {
-            scene->state = 5;
+    case SNOWBALL_PICK_UP:
+        if (part->state == SNOWBALL_ACTOR_CARRY_STAND) {
+            scene->state = SNOWBALL_STAND;
         }
         break;
 
-    case 5:
+    case SNOWBALL_STAND:
     {
         ObjectPosition *motion;
 
@@ -156,7 +158,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         if (service_script_controller() != 0) {
             break;
         }
-        if (part->state != 8) {
+        if (part->state != SNOWBALL_ACTOR_CARRY_AIM) {
             break;
         }
         global->facing = ANGLE_HALF_TURN;
@@ -166,19 +168,19 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         scene->saved_x = motion->x.w.i;
         scene->saved_y = motion->y.w.i;
         scene->angle = 0;
-        scene->flags &= 0x7FFF;
-        scene->state = 6;
+        scene->flags &= ~TOWN_COLLECTION_SWING_BACK;
+        scene->state = SNOWBALL_AIM;
         break;
     }
 
-    case 6:
+    case SNOWBALL_AIM:
     {
         s32 t;
         s32 magnitude;
         u16 old_flags;
         u16 selected_flags;
 
-        if ((s16) scene->flags & 0x8000) {
+        if ((s16) scene->flags & TOWN_COLLECTION_SWING_BACK) {
             scene->angle -= 0x20;
         } else {
             scene->angle += 0x20;
@@ -189,10 +191,10 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         }
         if (magnitude >= 0x200) {
             old_flags = scene->flags;
-            if ((s16)scene->flags & 0x8000) {
-                selected_flags = old_flags & 0x7FFF;
+            if ((s16)scene->flags & TOWN_COLLECTION_SWING_BACK) {
+                selected_flags = old_flags & ~TOWN_COLLECTION_SWING_BACK;
             } else {
-                selected_flags = old_flags | 0x8000;
+                selected_flags = old_flags | TOWN_COLLECTION_SWING_BACK;
             }
             scene->flags = selected_flags;
         }
@@ -205,27 +207,27 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
 
         color[0].word = color[1].word = 0x202020;
         pos[1].vy = scene->saved_y - t / 24;
-        if (part->state == 9) {
+        if (part->state == SNOWBALL_ACTOR_CARRY_CURVE) {
             stop_scene_player_and_defer_action_setup();
             apply_global_scene_value(movement_interaction_direction_frames);
             create_paired_vector_color_effect(retire_line_effect_on_linked_phase, pos, color, scene);
             scene->timer_or_angle = 0x200;
             scene->angle_step = 0;
-            scene->state = 7;
-            scene->flags &= 0x7FFF;
+            scene->state = SNOWBALL_CURVE;
+            scene->flags &= ~TOWN_COLLECTION_SWING_BACK;
         } else {
             create_paired_vector_color_effect(retire_transient_line_effect, pos, color, scene);
         }
         break;
     }
 
-    case 7:
+    case SNOWBALL_CURVE:
     {
         s32 magnitude;
         u16 old_flags;
         u16 selected_flags;
 
-        if ((s16) scene->flags & 0x8000) {
+        if ((s16) scene->flags & TOWN_COLLECTION_SWING_BACK) {
             scene->angle_step -= 4;
         } else {
             scene->angle_step += 4;
@@ -236,40 +238,40 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         }
         if (magnitude >= 0x100) {
             old_flags = scene->flags;
-            if ((s16)scene->flags & 0x8000) {
-                selected_flags = old_flags & 0x7FFF;
+            if ((s16)scene->flags & TOWN_COLLECTION_SWING_BACK) {
+                selected_flags = old_flags & ~TOWN_COLLECTION_SWING_BACK;
             } else {
-                selected_flags = old_flags | 0x8000;
+                selected_flags = old_flags | TOWN_COLLECTION_SWING_BACK;
             }
             scene->flags = selected_flags;
         }
         scene->timer_or_angle =
             (scene->timer_or_angle + scene->angle_step + ANGLE_FULL_TURN) & ANGLE_MASK;
         create_rotating_layered_line_cage(scene);
-        if (part->state != 0xA) {
+        if (part->state != SNOWBALL_ACTOR_ROLL) {
             break;
         }
         initialize_town_context_action();
         global->action_callback = update_actor_interaction_actions;
         draw.x = scene->round_index * 0x10 + 0x64;
         draw.y = 0xB6;
-        draw.blend_mode = 3;
+        draw.blend_mode = BLEND_RATE_ADD_QUARTER;
         draw.color = COLOR_NEUTRAL;
         draw.clut = CLUT_ID(0, 498);
         /* NOTE: draw is not initialised here, so this clears bit 0 of whatever stale stack word retail leaves in
          * flags; the other bits keep that stale value too. */
-        draw.flags &= 0xFFFE;
-        draw.text = (u8 *)&snowball_round_score_text[scene->round_index];
+        draw.flags &= ~TEXT_SEMI_TRANS;
+        draw.text = snowball_round_score_text[scene->round_index];
         draw.value = &snowball_round_scores[scene->round_index];
         draw.state = 0;
         draw.timer = 0;
         draw.owner = scene;
         create_text_sprite_object(tick_scene_value_text, &draw);
-        scene->state = 8;
+        scene->state = SNOWBALL_ROLL;
         break;
     }
 
-    case 8:
+    case SNOWBALL_ROLL:
         i = 7;
         scores = snowball_round_scores;
         while (i >= 0) {
@@ -296,38 +298,38 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
             }
             i--;
         }
-        if (part->state == 0xB) {
+        if (part->state == SNOWBALL_ACTOR_RETURN) {
             scene->timer_or_angle = 0x1E;
-            scene->state = 9;
+            scene->state = SNOWBALL_ROLLED;
         }
         break;
 
-    case 9:
+    case SNOWBALL_ROLLED:
         scene->timer_or_angle--;
         if (scene->timer_or_angle <= 0) {
-            scene->state = 0xA;
+            scene->state = SNOWBALL_NEXT_ROUND;
         }
         break;
 
-    case 10:
+    case SNOWBALL_NEXT_ROUND:
         flags = scene->flags;
-        if ((flags & 2) == 0) {
+        if ((flags & TOWN_COLLECTION_THROW_DONE) == 0) {
             break;
         }
-        scene->flags = flags & 0xFFFD;
+        scene->flags = flags & ~TOWN_COLLECTION_THROW_DONE;
         initialize_town_context_action();
         scene->round_index++;
         if (scene->round_index == 8) {
             SD_Call(AUDIO_FADE_SEQUENCE_FAST);
             scene->timer_or_angle = 0x78;
-            scene->state = 0xFF;
+            scene->state = SNOWBALL_END;
         } else {
             create_eight_linked_scene_sprites(scene);
-            scene->state = 4;
+            scene->state = SNOWBALL_PICK_UP;
         }
         break;
 
-    case 0xFF:
+    case SNOWBALL_END:
         scene->timer_or_angle--;
         if (scene->timer_or_angle <= 0) {
             tw_sd_sq_ld_call(0x20, 0x200);
@@ -336,27 +338,27 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         }
         break;
 
-    case 0x100:
-        clear_resident_bit(0xA5);
+    case SNOWBALL_REMOVE:
+        clear_resident_bit(F_minigame_tyu);
         NODE_MARK_REMOVE(scene);
         break;
 
     }
 
-    if (scene->state >= 4) {
+    if (scene->state >= SNOWBALL_PICK_UP) {
         ObjectPosition *motion = &view_reference_entity;
 
         if (motion->x.v <= 0x03CFFFFF) {
-            motion->x.v = 0x03D00000;
+            motion->x.v = WORLD_UNITS(0x3D0);
         }
         if (motion->y.v <= 0x044FFFFF) {
-            motion->y.v = 0x04500000;
+            motion->y.v = WORLD_UNITS(0x450);
         }
-        if (motion->x.v > 0x04700000) {
-            motion->x.v = 0x04700000;
+        if (motion->x.v > WORLD_UNITS(0x470)) {
+            motion->x.v = WORLD_UNITS(0x470);
         }
-        if (motion->y.v > 0x04700000) {
-            motion->y.v = 0x04700000;
+        if (motion->y.v > WORLD_UNITS(0x470)) {
+            motion->y.v = WORLD_UNITS(0x470);
         }
     }
 }

@@ -12,6 +12,7 @@
 #include "shared/object_node.h"
 #include "dungeon/player/familiar_record.h"
 #include "shared/actor_status_flags.h"
+#include "shared/audio_commands.h"
 
 /* Use or equip the item in the given slot: build the result message for the outcome, or fall through to the failure path. */
 s32 request_familiar_deployment_change(PlayerRecord *actor_arg, ObjectPosition *position, SpriteFrameState *display, DungeonItemEntry *item, s32 slot) {
@@ -47,7 +48,7 @@ s32 request_familiar_deployment_change(PlayerRecord *actor_arg, ObjectPosition *
                 goto finish;
             } else {
                 clear_player_linked_action_flags();
-                selected_item_record_alias.item = NULL;
+                selected_item_record_alias.subject.item = NULL;
                 begin_familiar_deployment_change(&player->actor, position, display, 0, 0);
                 player->actor.target = NULL;
             }
@@ -58,7 +59,7 @@ s32 request_familiar_deployment_change(PlayerRecord *actor_arg, ObjectPosition *
                 if (kind == 1) {
                     kind = item->flags & FAMILIAR_RECORD_MASK;
                     text = expand_text_control_codes(dungeon_familiar_no_place_lead_message, msg);
-                    text = write_text_byte_and_advance(0xA, text);
+                    text = write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, text);
                     call_result = append_entity_display_text(familiar_record_slots[kind], text);
                     text = expand_text_control_codes(dungeon_familiar_no_place_period_message, call_result);
                 } else if (kind == 2) {
@@ -79,11 +80,11 @@ s32 request_familiar_deployment_change(PlayerRecord *actor_arg, ObjectPosition *
                 clear_byte_and_advance(text);
 finish:
                 display_text_with_fullwidth_adjustment(msg);
-                play_sound_if_enabled(0x506);
+                play_sound_if_enabled(AUDIO_REFUSED);
                 return 1;
             }
             player->wait_object = NULL;
-            selected_item_record_alias.item = item;
+            selected_item_record_alias.subject.item = item;
             begin_familiar_deployment_change(&player->actor, position, display, out_a, out_b);
             clear_player_linked_action_flags();
         }

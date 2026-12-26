@@ -56,16 +56,16 @@ void update_timed_actor_movement_and_scale(ActorRecord *body, ObjectPosition *mo
         scale_frame = body->action_count;
         switch (scale_frame) {
         case 5:
-            sprite->scale_x = 0xc00;
-            sprite->scale_y = 0x1400;
+            sprite->scale_x = ONE * 3 / 4;
+            sprite->scale_y = ONE * 5 / 4;
             break;
         case 4:
-            sprite->scale_x = 0xa00;
-            sprite->scale_y = 0x1600;
+            sprite->scale_x = ONE * 5 / 8;
+            sprite->scale_y = ONE * 11 / 8;
             break;
         case 3:
-            sprite->scale_x = 0xe00;
-            sprite->scale_y = 0x1200;
+            sprite->scale_x = ONE * 7 / 8;
+            sprite->scale_y = ONE * 9 / 8;
             break;
         case 2:
             sprite->scale_x = ONE;

@@ -17,13 +17,13 @@ void audio_update_voice_pitch(SoundVoiceRecord *voice, s32 force_update) {
     channel = audio_channel_controls + voice->channel;
     if ((voice->tremolo_target_depth != 0) || (voice->vibrato_target_depth != 0) ||
         (channel->vibrato_rate != 0) || (channel->portamento_time != 0) ||
-        (channel->f1C != voice->last_pitch_bend) || (force_update != 0)) {
-        voice->last_pitch_bend = channel->f1C;
+        (channel->pitch_bend != voice->last_pitch_bend) || (force_update != 0)) {
+        voice->last_pitch_bend = channel->pitch_bend;
         pitch_offset = (u16)voice->vibrato_offset + ((u16)channel->vibrato_offset + (u16)channel->portamento_offset);
-        pitch_adjustment = audio_compute_pitch_bend_offset(voice, channel->f1C);
+        pitch_adjustment = audio_compute_pitch_bend_offset(voice, channel->pitch_bend);
         voice_table = audio_voice_masks;
         base_pitch = (voice->base_note << 7) + pitch_adjustment;
-        audio_voice_request.mask = 0x60;
+        audio_voice_request.mask = SPU_VOICE_NOTE | SPU_VOICE_SAMPLE_NOTE;
         voice_entry = voice_table + voice->index;
         packed_pitch = pitch_offset + base_pitch;
         coarse_pitch = (s16)packed_pitch >> 7;
@@ -41,7 +41,7 @@ void audio_update_voice_pitch(SoundVoiceRecord *voice, s32 force_update) {
     }
     if (voice->vibrato_target_depth != 0) {
         voice_entry = audio_voice_masks;
-        if (SpuGetKeyStatus(voice_entry[voice->index]) != 0) return;
+        if (SpuGetKeyStatus(voice_entry[voice->index]) != SPU_OFF) return;
         voice->vibrato_target_depth = 0;
         voice->vibrato_offset = 0;
     }

@@ -6,7 +6,7 @@
 #include "shared/sprite_part_command.h"
 #include "dungeon/effect/spell_effect.h"
 
-/* State for the fading sprite sequence advanced by run_fading_sprite_sequence. */
+/* State for the fading sprite sequence advanced by update_blizzard_sword_spell. */
 typedef struct FadingSpriteSequenceBody {
     SpellEffectHeader spell;
     u8 pad_0C[0x20];
@@ -39,7 +39,7 @@ typedef struct OriginFollowingFadeSpriteBody {
     u8 sprite_source[12];
 } OriginFollowingFadeSpriteBody;
 
-void run_fading_sprite_sequence(FadingSpriteSequenceBody *, ObjectPosition *, SpriteFrameState *);
+void update_blizzard_sword_spell(FadingSpriteSequenceBody *, ObjectPosition *, SpriteFrameState *);
 void follow_origin_and_fade_sprite(OriginFollowingFadeSpriteBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Set by this overlay's effects. It is declared as a plain s16 because another form does not match. */

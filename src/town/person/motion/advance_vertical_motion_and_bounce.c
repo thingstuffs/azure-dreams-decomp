@@ -24,7 +24,7 @@ void advance_vertical_motion_and_bounce(TownObjectRecord *actor, ObjectPosition 
             apply_object_setup_and_update(actor, motion, sprite);
             return;
         }
-        motion->velocity_z.v = -0xA0000;
+        motion->velocity_z.v = WORLD_UNITS(-10);
         actor->handler = &rise_until_apex_then_advance_position;
         return;
     }

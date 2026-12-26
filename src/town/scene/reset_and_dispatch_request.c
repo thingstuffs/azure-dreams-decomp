@@ -7,10 +7,10 @@
 #include "town/scene/flags.h"
 
 /* Conditionally reset the subsystem, select 0xD7F, and forward the request. */
-void reset_and_dispatch_request(TownObjectSet *request, s32 request_data) {
+s32 reset_and_dispatch_request(SceneObjectSet *request, s32 request_data) {
     if (get_deepest_floor() >= 5) {
         set_current_entry_script_flag();
     }
     set_script_flag_bit(Ftt_pad78);
-    apply_selected_entry_values(request, request_data);
+    return apply_selected_entry_values(request, request_data);
 }

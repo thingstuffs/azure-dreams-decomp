@@ -1,3 +1,4 @@
+#include "shared/item_ids.h"
 #include "shared/audio_commands.h"
 #include "shared/actor_status_flags.h"
 #include "shared/object_node.h"
@@ -43,24 +44,23 @@ void advance_actor_targeted_action(ActorRecord *body, ObjectPosition *transform,
     switch (state) {
     case ACTOR_HELD_SPELL_CAST:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            kind = (actor->action_flags & ACTOR_ACTION_CODE_MASK) - 1;
-            switch (kind) {
-            case TURN_ACTION_COMBINED_3 - 1:
+            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+            case TURN_ACTION_COMBINED_3:
                 use_player_target = 1;
                 /* fall through */
-            case TURN_ACTION_ABILITY_3 - 1:
+            case TURN_ACTION_ABILITY_3:
                 move = &actor->abilities[2].id;
                 break;
-            case TURN_ACTION_COMBINED_2 - 1:
+            case TURN_ACTION_COMBINED_2:
                 use_player_target = 1;
                 /* fall through */
-            case TURN_ACTION_ABILITY_2 - 1:
+            case TURN_ACTION_ABILITY_2:
                 move = &actor->abilities[1].id;
                 break;
-            case TURN_ACTION_COMBINED_1 - 1:
+            case TURN_ACTION_COMBINED_1:
                 use_player_target = 1;
                 /* fall through */
-            case TURN_ACTION_ABILITY_1 - 1:
+            case TURN_ACTION_ABILITY_1:
                 move = &actor->abilities[0].id;
                 break;
             default:
@@ -92,7 +92,7 @@ void advance_actor_targeted_action(ActorRecord *body, ObjectPosition *transform,
                 target_sprite = NODE_HEADER(target)->sprite;
                 actor->target_tile_x = target_sprite->tile_x;
                 actor->target_tile_y = target_sprite->tile_y;
-            } else if (item_action_definitions[*move].kind == SPELL_AIM_TARGET) {
+            } else if (spell_definitions[*move].kind == SPELL_AIM_TARGET) {
                 target = actor->target;
                 if (target != 0) {
                     target_sprite = NODE_HEADER(target)->sprite;
@@ -183,7 +183,7 @@ void advance_actor_targeted_action(ActorRecord *body, ObjectPosition *transform,
 
         kind = actor->carried_item.subtype;
         switch (kind) {
-        case TROLL_SWORD_THIRD:
+        case ITEM_TROLL_SWORD:
             current_anim = sprite->frameTable;
             anim_table = troll_frame_set_1;
             if (current_anim != anim_table) {
@@ -192,7 +192,7 @@ void advance_actor_targeted_action(ActorRecord *body, ObjectPosition *transform,
 
             control = &g_dungeon_status;
             break;
-        case TROLL_SWORD_FIRST:
+        case ITEM_HAMMER:
             current_anim = sprite->frameTable;
             anim_table = troll_frame_set_2;
             if (current_anim != anim_table) {
@@ -201,7 +201,7 @@ void advance_actor_targeted_action(ActorRecord *body, ObjectPosition *transform,
 
             control = &g_dungeon_status;
             break;
-        case TROLL_SWORD_SECOND:
+        case ITEM_BOW_GUN:
             current_anim = sprite->frameTable;
             anim_table = troll_frame_set_3;
             if (current_anim != anim_table) {

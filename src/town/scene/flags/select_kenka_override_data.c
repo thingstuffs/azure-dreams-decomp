@@ -10,7 +10,7 @@
 
 
 /* Return the dispatch result, overriding it when the 0x1390 check succeeds. */
-u8 *select_kenka_override_data(TownObjectSet *first_arg, s32 unused, s32 dispatch_option) {
+u8 *select_kenka_override_data(SceneObjectSet *first_arg, s32 unused, s32 dispatch_option) {
     u8 *result;
 
 

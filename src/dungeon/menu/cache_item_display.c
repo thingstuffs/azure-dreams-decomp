@@ -269,7 +269,7 @@ void populate_item_page_text(MenuPanelState *display)
         }
         text = select_item_data(display->list->entries[index], &mode);
         entry = display->list->entries[index];
-        if ((categories[entry->kind].records.full[entry->subtype].flags & 0x800) && (entry->flags & ITEM_MARKED)) {
+        if ((categories[entry->kind].records.full[entry->subtype].flags & ITEM_ASKS_SECOND_ITEM) && (entry->flags & ITEM_MARKED)) {
             mode = 6;
         }
         index++;
@@ -327,8 +327,8 @@ void cancel_item_selection(MenuPanelState *display)
         schedule_menu_pair_close(display->owner);
     } else {
         list->script_pending = 0;
-        selected_item_record_alias.item->flags &= ~ITEM_MARKED;
-        selected_item_record_alias.item = 0;
+        selected_item_record_alias.subject.item->flags &= ~ITEM_MARKED;
+        selected_item_record_alias.subject.item = 0;
         selected_item_record_alias.request = 0;
         refresh_item_cursor_graphics(display);
         refresh_item_page(display);
@@ -392,7 +392,7 @@ void confirm_item_selection(MenuPanelState *display)
     } else {
         DungeonMenuItemSelection *selection = &selected_item_record_alias;
         DungeonItemEntry *next = list->entries[list->position];
-        DungeonItemEntry *selected = selection->item;
+        DungeonItemEntry *selected = selection->subject.item;
 
         selection->secondary_item = next;
         selected->flags &= ~ITEM_MARKED;

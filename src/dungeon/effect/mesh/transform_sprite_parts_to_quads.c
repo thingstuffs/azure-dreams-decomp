@@ -11,7 +11,6 @@
 #include "engine/graphics/sprite_scratch.h"
 
 /* This draw path supplies the body and three part arguments. */
-typedef void (*MeshPartCallback)(void *, ObjectPosition *, SpriteFrameState *, SpritePartCommand *);
 
 /* Transform sprite parts into textured quads, queue visible quads, and invoke part callbacks. */
 void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
@@ -27,7 +26,7 @@ void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, Ob
     u8 part_command;
     u8 draw_command;
     GameWork *work = &g_game_work;
-    MeshPartCallback callback;
+    SpritePartCallback callback;
 
     scratch->ordering_table = &work->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->matrix_D0.t[0] = position->x.w.i;
@@ -56,12 +55,12 @@ void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, Ob
     part = sprite->source;
     scratch->sprite_flags = sprite->flags;
     for (;; part++) {
-        if (!(part->flags & 0x20)) {
+        if (!(part->flags & SPRITE_PART_CALLBACK)) {
             scratch->uv_u_start = part->data.texture.u0;
             scratch->uv_v_start = part->data.texture.v0;
             scratch->uv_u_extent = part->data.texture.width;
             scratch->uv_v_extent = part->data.texture.height;
-            if ((part->flags ^ scratch->sprite_flags) & 1) {
+            if ((part->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_X) {
                 vertex_x = -part->offset_x - scratch->extent_x;
                 scratch->vertices[0].vx = scratch->vertices[2].vx = vertex_x;
                 vertex_x -= scratch->uv_u_extent;
@@ -72,7 +71,7 @@ void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, Ob
                 vertex_x = vertex_x + scratch->uv_u_extent;
                 scratch->vertices[1].vx = scratch->vertices[3].vx = vertex_x;
             }
-            if ((part->flags ^ scratch->sprite_flags) & 2) {
+            if ((part->flags ^ scratch->sprite_flags) & SPRITE_PART_FLIP_Y) {
                 vertex_y = -part->offset_y - scratch->extent_y;
                 scratch->vertices[0].vy = scratch->vertices[1].vy = vertex_y;
                 vertex_y -= scratch->uv_v_extent;
@@ -90,7 +89,7 @@ void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, Ob
                                    (s32 *)&packet->x2, (s32 *)&packet->x3,
                                    &scratch->depth_cue, &scratch->gte_flag) - depth_bias) - 6;
             scratch->sort_depth = depth;
-            if (depth < 0x1E0U) {
+            if (depth < GPU_ORDER_DEPTH_LIMIT) {
                 if (SPRITE_ON_SCREEN(packet->x0, packet->y0)
                     | SPRITE_ON_SCREEN(packet->x1, packet->y1)
                     | SPRITE_ON_SCREEN(packet->x2, packet->y2)
@@ -106,7 +105,7 @@ void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, Ob
                     }
                     scratch->uv_v_start <<= 8;
                     scratch->uv_v_extent <<= 8;
-                    if (scratch->sprite_flags & 0x100) {
+                    if (scratch->sprite_flags & SPRITE_OWN_CLUT) {
                         packet->tex0.halves.attr = sprite->clut;
                     } else {
                         packet->tex0.halves.attr = sprite->clut + part->clut;
@@ -116,7 +115,7 @@ void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, Ob
                     packet->tex1.halves.uv = scratch->uv_v_start
                         + scratch->uv_u_extent;
                     packet->tex1.halves.attr = sprite->tpage_abr ?
-                        sprite->tpage_abr + (part->tpage & 0xFF9F) : part->tpage;
+                        sprite->tpage_abr + (part->tpage & ~BLEND_MASK) : part->tpage;
                     packet->tex2.halves.uv = scratch->uv_v_extent
                         + scratch->uv_u_start;
                     packet->tex3.halves.uv = scratch->uv_v_extent
@@ -132,18 +131,18 @@ void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, Ob
                     color = sprite->color.word;
                     packet->color3.word = 0;
                     packet->color2.word = 0;
-                    setlen(packet, 0xC);
+                    setlen(packet, GPU_POLY_GT4_LENGTH);
                     packet->color1.word = color;
                     packet->color0.word = color;
                     part_command = part->code;
                     packet->color0.c.code = part_command;
                     sprite_flags = scratch->sprite_flags;
-                    if (sprite_flags & 8) {
-                        draw_command = sprite_flags & 4;
+                    if (sprite_flags & SPRITE_SET_SEMI_TRANS) {
+                        draw_command = sprite_flags & SPRITE_SEMI_TRANS;
                         if (draw_command == 0) {
-                            draw_command = part_command & 0xFD;
+                            draw_command = part_command & ~GPU_CODE_SEMI_TRANS;
                         } else {
-                            draw_command = part_command | 2;
+                            draw_command = part_command | GPU_CODE_SEMI_TRANS;
                         }
                         packet->color0.c.code = draw_command;
                     }
@@ -153,7 +152,7 @@ void transform_sprite_parts_to_quads(struct CentralChildEffectState *payload, Ob
                 }
             }
         } else {
-            callback = (MeshPartCallback)part->data.callback;
+            callback = part->data.callback;
             if (callback != 0) {
                 callback(payload, position, sprite, part);
             }

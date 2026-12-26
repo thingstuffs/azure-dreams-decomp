@@ -43,7 +43,7 @@ void runtime_load_packed_resource_chunks(s16 entry_id, u8 *stream)
     }
 
     relocate_resource_type_lists(stream_start, entry_id);
-    if (runtime_dispatch_state.mode != 2) {
+    if (runtime_dispatch_state.mode != SCENE_CATEGORY_DUNGEON) {
         gpu_scratch_ring_size = 0x8000;
     } else {
         gpu_scratch_ring_size = 0x4000;

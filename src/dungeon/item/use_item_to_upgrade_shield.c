@@ -21,7 +21,7 @@ struct DungeonItemEntry;
 
 struct DroppedObjectMotionBody;
 /* Applies an item effect to its target and prepares the resulting message. */
-s32 apply_equipped_item_upgrade(ActorRecord *target_addr, DungeonItemEntry *item, s16 effect_type,
+s32 use_item_to_upgrade_shield(ActorRecord *target_addr, DungeonItemEntry *item, s16 effect_type,
     struct DroppedObjectMotionBody *effect_value) {
     u8 *text_target;
     u8 *text_cursor;
@@ -42,7 +42,7 @@ s32 apply_equipped_item_upgrade(ActorRecord *target_addr, DungeonItemEntry *item
 
     if ((u32)target_addr < KSEG1_BASE) {
         display_actor_item_status_message(target_addr, item);
-        if (feed_actor_restore_mp(target_addr, entity_action_selectors[target_addr->species] & 3, 0) == 0) {
+        if (feed_actor_restore_mp(target_addr, entity_action_selectors[target_addr->species] & FEED_GAIN_MASK, 0) == 0) {
             place_actor_item(target_addr, item);
             return 1;
         }

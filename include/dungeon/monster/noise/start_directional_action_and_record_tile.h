@@ -35,7 +35,7 @@ typedef struct TimedActorVisualEffectBody {
 } TimedActorVisualEffectBody;
 
 
-extern ActorRecord *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 height);
+#include "modules/dungeon_engine_tile_map_fragment_b5d50.h"
 
 
 u32 try_apply_magic_bind_scaled(ActorRecord *source, ActorRecord *target);

@@ -1,5 +1,6 @@
 #ifndef DUNGEON_MENU_H
 #define DUNGEON_MENU_H
+struct MenuDisplayNode;
 struct ItemMenuPart;
 struct ObjectNodeHeader;
 struct SpritePartTexture;
@@ -49,7 +50,7 @@ typedef struct MapMarkerRevealBody {
     /* 0x2E */ s16 mode; /* zero: the creator sets floor flag 0x40000 and the finished marker clears it */
 } MapMarkerRevealBody;
 struct DungeonMenuSetupBody;
-void hud_dispatch_no_op(struct DungeonMenuSetupBody *unused_menu, struct ItemMenuPart *slot_data);
+void hud_dispatch_no_op(struct DungeonMenuSetupBody *unused_menu, struct MenuDisplayNode *unused_node);
 void advance_wrapped_cycle_index(void);
 void or_record_list_halfword_flags(struct SpritePartTexture *record, s32 flag_mask);
 void build_floating_number_widget(s16 icon, s32 value_a, s32 value_b, s32 style, s16 compact, u16 unused_flags);
@@ -141,8 +142,8 @@ void create_map_position_object(s32 world_x, s32 world_z);
 extern u8 menu_entry_link_order;
 extern u8 menu_entry_link_order_alt[];
 
-struct CardDisplayNode;
-struct CardDisplayNode *link_indexed_entry_chain(struct CardDisplayNode *nodes, s32 use_alt_order); /* MenuDisplayNode, shared/menu_display.h */
+struct MenuDisplayNode;
+struct MenuDisplayNode *link_indexed_entry_chain(struct MenuDisplayNode *nodes, s32 use_alt_order);
 
 void *create_selection_menu_controller(s16 initialValue);
 

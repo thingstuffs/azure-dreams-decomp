@@ -12,6 +12,7 @@ enum ActorPropertyFlags {
     ACTOR_ELEMENT_WATER = 0x2,
     ACTOR_ELEMENT_WIND = 0x4,
     ACTOR_ELEMENT_MASK = 0x7,
+    HIT_NOT_REFLECTED = 0x8, /* only in the elements of a hit: no barrier and no mirror shield sends it back (try_trigger_target_record_effect) */
     ACTOR_RESIST_BLIND = 0x10, /* blindness resistance; TALENT_BLIND_PROOF installs this resistance and clears active blindness */
     ACTOR_RESIST_PARALYSIS = 0x20, /* paralysis resistance; TALENT_PARALYSIS_PROOF installs this resistance and clears active paralysis */
     ACTOR_RESIST_POISON = 0x40, /* poison resistance; TALENT_POISON_PROOF installs this resistance and clears active poison */

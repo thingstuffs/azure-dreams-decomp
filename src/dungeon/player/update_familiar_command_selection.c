@@ -90,9 +90,9 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
                     s32 tail_flags;
 
                     actor->action_param = player->selected_familiar != player->actor.tail.player.familiars[0];
-                    selected_item_record_alias.item = 0;
+                    selected_item_record_alias.subject.item = 0;
                     if (check_familiar_deployment_placement(player, position, sprite, &action_id, &action_arg,
-                            selected_item_record_alias.item) != 0) {
+                            selected_item_record_alias.subject.item) != 0) {
                         display_formatted_context_message(dungeon_familiar_collar_lost_command_message);
                     } else {
                         enqueue_script_message_command();
@@ -114,7 +114,7 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
                         actor->action_param = slot_index;
                         dungeon_menu_action_state.argument = slot_index;
                         begin_player_menu_action(&player->actor, position, sprite, create_linked_actor_submenu);
-                        selected_item_record_alias.item = 0;
+                        selected_item_record_alias.subject.item = 0;
                         player->wait_object = NULL;
                         player->selected_familiar = NULL;
                         enqueue_script_message_command();
@@ -125,7 +125,7 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
                         actor->action_param = slot_index;
                         dungeon_menu_action_state.argument = slot_index;
                         begin_player_menu_action(&player->actor, position, sprite, open_party_submenu);
-                        selected_item_record_alias.item = 0;
+                        selected_item_record_alias.subject.item = 0;
                         player->wait_object = NULL;
                         player->selected_familiar = NULL;
                         enqueue_script_message_command();
@@ -138,7 +138,7 @@ void update_familiar_command_selection(PlayerRecord *player, ObjectPosition *pos
                         actor->action_param = slot_index;
                         dungeon_menu_action_state.argument = slot_index;
                         begin_player_menu_action(&player->actor, position, sprite, create_animated_selection_menu_owner);
-                        selected_item_record_alias.item = 0;
+                        selected_item_record_alias.subject.item = 0;
                         player->wait_object = NULL;
                         player->selected_familiar = NULL;
                         enqueue_script_message_command();

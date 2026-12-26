@@ -6,7 +6,7 @@
 #include "engine/item.h"
 #include "engine/item/category_tables_data.h"
 
-/* Returns category-dependent item flags when the current mode is 2. */
+/* Returns category-dependent item flags in SCENE_CATEGORY_DUNGEON. */
 s32 get_item_category_flags(DungeonItemEntry *item)
 {
     ItemCategory *categories;
@@ -15,12 +15,12 @@ s32 get_item_category_flags(DungeonItemEntry *item)
     u8 kind;
     s32 category_index;
     u16 category_id;
-    if (runtime_dispatch_mode_alias[0] != 2) {
+    if (runtime_dispatch_mode_alias[0] != SCENE_CATEGORY_DUNGEON) {
         return 0;
     }
     kind = item->kind;
     if (kind == ITEM_KIND_BALL) {
-        item_flags = ((item_category_tables[0][item->subtype].flags & 0x400) != 0) << 10;
+        item_flags = ((item_category_tables[0][item->subtype].flags & ITEM_NAME_UNKNOWN) != 0) << 10;
         if (item->flags & ITEM_UNIDENTIFIED) {
             item_flags |= ITEM_UNIDENTIFIED;
         }
@@ -36,7 +36,7 @@ s32 get_item_category_flags(DungeonItemEntry *item)
         return 0;
     }
     category_index = category->records.full[item->subtype].flags;
-    category_index &= 0x400;
+    category_index &= ITEM_NAME_UNKNOWN;
     category_index <<= 16;
     category_index >>= 16;
     return category_index;

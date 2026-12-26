@@ -12,6 +12,18 @@ enum MovementCheck {
     MOVE_UP = 3, /* free, the floor there is higher */
 };
 
+/* Results of classify_adjacent_tile_height, for the player's own steps */
+enum StepCheck {
+    STEP_BLOCKED = -2, /* closed diagonal corner, blocked tile or no floor: the player pushes against it */
+    STEP_OCCUPIED = -1, /* another actor stands on the tile, the player pushes too; a familiar that can still act in this turn does not count */
+    STEP_NONE = 0, /* off the map, or a tile only for hovering actors */
+    STEP_LEVEL = 1, /* free, same height */
+    STEP_DOWN = 2, /* free, the floor there is lower */
+    STEP_UP = 3, /* free, the floor there is higher */
+    STEP_DROP = 4, /* free, more than two height steps lower: no fast walking over the edge */
+    STEP_FROG_HOP = 5 /* set by the frog's step itself: it hops onto every tile but down a drop */
+};
+
 #define TILE_SHIFT 6 /* a tile number shifted left by it is the world position of the tile's low edge; shifted right, a world position is a tile number */
 #define TILE_SIZE 0x40 /* width of a map tile in world units */
 #define HEIGHT_STEP 0x20 /* how far above the actor a floor may lie and still be stepped on */

@@ -65,7 +65,7 @@ void update_ellipse_ring_effect(KewneEllipseEffect *actor, ObjectPosition *posit
         rect_packet = rect_page->packetCursor;
         rect_page->packetCursor = rect_packet + 1;
         /* BYTES: Separate channel and command stores change the rectangle setup. */
-        *(u32 *)&rect_packet->r0 = 0x60000000;
+        *(u32 *)&rect_packet->r0 = GPU_COLOR_WORD(GPU_TILE, 0);
         setlen(rect_packet, 3);
         rect_packet->x0 = draw_region.area.x;
         draw_y = draw_region.area.y;

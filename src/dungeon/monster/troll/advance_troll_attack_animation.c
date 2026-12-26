@@ -1,3 +1,4 @@
+#include "shared/item_ids.h"
 #include "common.h"
 #include "dungeon/monster/troll.h"
 #include "shared/actor_action_flags.h"
@@ -17,8 +18,8 @@
 
 
 /*
- * Stops motion and selects directional attack frames for the sword (enum TrollSword). Schedules
- * sounds, damage, and the extra effects of TROLL_SWORD_SECOND by tick or animation completion, then charges
+ * Stops motion and selects directional attack frames for the sword (SwordId). Schedules
+ * sounds, damage, and the extra effects of ITEM_BOW_GUN by tick or animation completion, then charges
  * MP, advances status timers, and releases the active actor.
  */
 void advance_troll_attack_animation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
@@ -44,13 +45,13 @@ void advance_troll_attack_animation(ActorRecord *body, ObjectPosition *motion, S
         body->action_timer = 0;
         body->action_phase++;
         switch (entity->carried_item.subtype) {
-        case TROLL_SWORD_THIRD:
+        case ITEM_TROLL_SWORD:
             SELECT_VIEW_FRAMES(sprite, troll_slot_f_form_13_attack_direction_frames, entity->facing);
             return;
-        case TROLL_SWORD_FIRST:
+        case ITEM_HAMMER:
             SELECT_VIEW_FRAMES(sprite, troll_slot_f_form_14_attack_direction_frames, entity->facing);
             return;
-        case TROLL_SWORD_SECOND:
+        case ITEM_BOW_GUN:
             SELECT_VIEW_FRAMES(sprite, troll_slot_f_ranged_form_attack_direction_frames, entity->facing);
             body->action_phase = TROLL_ATTACK_SHOOT;
             play_sound_if_enabled(0x60C);

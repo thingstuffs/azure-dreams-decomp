@@ -12,7 +12,7 @@
 /* Draw a speaker name onto the dialogue name plate and select the window's next state callback. */
 void display_speaker_name_plate(AttachedMessageWindowBody *window) {
     u8 speaker_id;
-    s32 display_value;
+    u8 *speaker_name;
     SpeakerSoundEntry *sound_entry;
 
     speaker_id = window->owner->camera_target_slot;
@@ -20,9 +20,9 @@ void display_speaker_name_plate(AttachedMessageWindowBody *window) {
         return;
     }
     window->speaker_id = speaker_id;
-    fill_vram_rect(window->draw.textured.page.x, window->draw.textured.page.y, 0x30, 0x10, 0, 0, 0);
-    display_value = get_speaker_name(window->speaker_id);
-    draw_glyph_row(window->draw.textured.page.x, window->draw.textured.page.y, 1, display_value);
+    fill_vram_rect(window->head.draw.textured.page.x, window->head.draw.textured.page.y, 0x30, 0x10, 0, 0, 0);
+    speaker_name = get_speaker_name(window->speaker_id);
+    draw_glyph_row(window->head.draw.textured.page.x, window->head.draw.textured.page.y, 1, speaker_name);
     sound_entry = find_sound_table_entry(window->speaker_id);
     if (sound_entry != 0) {
         window->speaker_resource_index = sound_entry->current;

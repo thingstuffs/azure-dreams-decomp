@@ -31,8 +31,10 @@ typedef struct MandaraWavyStripBody {
 /* Both 0x312 particle creators clear this byte after setting up the sprite.
  * retire_finished_sprite_effect needs only the sprite and the node flags. */
 typedef struct MandaraParticleBody {
+    /* PAD: Bytes 0x00-0x99 keep the body layout.
+     * Nothing uses them after the node is cleared. Observed from creation to removal. */
     u8 pad_00[0x9A];
-    u8 unk_9A;
+    u8 unread_byte; /* both creators clear it, no routine reads it */
 } MandaraParticleBody;
 
 void advance_actor_action_animation_to_completion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *animation, ActorRecord *actor);
@@ -59,12 +61,12 @@ typedef struct MandaraEntryEffectBody {
 void blend_animation_palette_and_complete(MandaraEntryEffectBody *effect);
 
 void advance_action_through_recovery(ActorRecord *body, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor);
-struct ActorRecord *create_mandara_actor_with_parts(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_mandara_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 #include "dungeon/monster/mandara/spawn_api_slot_c.h"
 #include "dungeon/monster/mandara/spawn_api_slot_d.h"
 struct ActorRecord *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
-struct ActorRecord *create_mandara_actor(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_mandara_slot_g(s16 mode, s16 tile_x, s16 tile_y, s16 spawn_height);
 
 
 extern u8 dungeon_mandara_merry_dance_tail_message[];

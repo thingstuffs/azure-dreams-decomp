@@ -85,7 +85,7 @@ typedef struct RandomizedOscillatingEffectBody {
 } RandomizedOscillatingEffectBody;
 
 
-extern s32 Control_CD(s32 event_code, void *event_data, void *payload);
+#include "modules/control_cd.h"
 extern const SnowmanDirectionTable snowman_attack_direction_offsets;
 extern const SnowmanDirectionTable oscillating_effect_directions;
 struct ActorRecord;

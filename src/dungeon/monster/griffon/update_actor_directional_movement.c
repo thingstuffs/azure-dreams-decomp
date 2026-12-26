@@ -111,7 +111,7 @@ void update_actor_directional_movement(ActorRecord *body, ObjectPosition *motion
         if (tracked_actor == (s32)NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = tracked_actor & ~DISPLAY_OWNER_BUSY;
         }
-        body->action_callback.address = &griffon_slot_b_action_callback;
+        body->action_callback.handler = griffon_slot_b_action_callback;
 
         return;
 

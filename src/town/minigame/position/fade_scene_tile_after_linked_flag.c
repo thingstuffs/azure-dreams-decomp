@@ -13,7 +13,7 @@ void fade_scene_tile_after_linked_flag(MenuLineBody *effect) {
 
     switch (effect->state) {
     case 0:
-        if (linked_object->flags & 8) {
+        if (linked_object->flags & TAKO_GAME_OVER) {
             effect->state++;
         }
         break;

@@ -3,7 +3,7 @@
 /* Prototypes of the functions defined in src/engine/window/. */
 
 #include "common.h"
-#include "engine/window/params.h"
+#include "engine/window/cursor_body.h"
 #include "engine/window/model.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
@@ -142,7 +142,7 @@ void fade_and_shrink_window_on_value_change(struct AttachedMessageWindowBody *wi
 void update_blinking_cursor_with_dark_idle(WindowCursorBody *cursor, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* unlink_cursor_when_finished.c */
-s32 unlink_cursor_when_finished(WindowRenderPrefix *render);
+s32 unlink_cursor_when_finished(WindowNodeHead *window);
 
 /* update_cursor_blink_colors.c */
 void update_cursor_blink_colors(WindowCursorBody *cursor, ObjectPosition *position, SpriteFrameState *sprite);

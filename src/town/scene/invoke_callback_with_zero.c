@@ -3,5 +3,5 @@
 
 /* Invoke the callback at offset 0x88 with zero. */
 void invoke_callback_with_zero(void) {
-    town_scene_root->services->callback_088(0);
+    town_scene_root->services->mascot_anime_chg(0);
 }

@@ -38,7 +38,7 @@ DungeonItemEntry *register_item_object_in_free_slot(DungeonItemEntry *item_recor
             object = get_unused_text_buffer();
             clear_byte_and_advance(expand_text_control_codes(ptr2,
                 append_item_name_with_affixes(item_record,
-                    expand_text_control_codes(ptr1, write_text_byte_and_advance(8, object)))));
+                    expand_text_control_codes(ptr1, write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, object)))));
             display_text_with_fullwidth_adjustment(object);
             return 0;
         }

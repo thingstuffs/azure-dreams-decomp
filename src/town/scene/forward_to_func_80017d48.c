@@ -1,7 +1,7 @@
 #include "common.h"
 #include "town/scene.h"
 
-struct TownObjectSet;
+struct SceneObjectSet;
 
-/* Calls func_80017D48 with object, entry_index and returns its result. */
-s32 forward_to_func_80017d48(TownObjectSet *set, s32 entry_index) { return func_80017D48(set, entry_index); }
+/* Predicate of the second choice in the choice tables of the pool and the museum: func_80017D48 is process_checked_entry there. */
+s32 process_second_choice(SceneObjectSet *set, s32 entry_index) { return func_80017D48(set, entry_index); }

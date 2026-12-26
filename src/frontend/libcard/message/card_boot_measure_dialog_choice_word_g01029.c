@@ -61,12 +61,12 @@ ColorCommand *card_boot_build_slot_marker_packet(CardMessageDialogBody *dialog, 
     u8 flags = packet->flags;
     ColorCommand *next_packet;
 
-    packet->code = 0x28;
+    packet->code = GPU_POLY_F4;
     packet->width = slot_index * 8 + 4;
     packet->height = 0x13;
     next_packet = packet + 1;
     packet->color = command;
-    flags |= 0x80;
+    flags |= DISPLAY_LAST;
     packet->flags = flags;
     return next_packet;
 }

@@ -52,8 +52,8 @@ void create_glacier_ice(ActorRecord *owner, ObjectPosition *position, SpriteFram
         block->angle_copy = owner->facing;
         block->direction = FACING_DIRECTION(owner->facing);
         child = allocated->sprite;
-        child->scale_x = 0x2400;
-        child->scale_y = 0x1c00;
+        child->scale_x = ONE * 9 / 4;
+        child->scale_y = ONE * 7 / 4;
         child->color.c.r = child->color.c.g = child->color.c.b = 0;
         block->sprite_source = glacier_ice_sprite_source;
         child->source = &block->sprite_source;

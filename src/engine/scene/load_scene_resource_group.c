@@ -31,7 +31,7 @@ void load_scene_resource_group(s16 entry_index)
     node_update_mode = 0;
     scene_geometry.cells = 0;
     if (resource_type != 0) {
-        if (resource_type != 4) {
+        if (resource_type != SCENE_CATEGORY_MOVIE) {
             if (runtime_dispatch_state.mode != resource_type) {
                 u32 packed_info;
                 s32 block_count;
@@ -76,7 +76,7 @@ void load_scene_resource_group(s16 entry_index)
             movie_frame_control = entry->movie->frame_control;
         }
     }
-    if (resource_type == 2) {
+    if (resource_type == SCENE_CATEGORY_DUNGEON) {
         buffer_size = 0x18800;
         buffer_address = &shared_decode_staging_buffer;
         gpu_scratch_buffer_base = buffer_address;

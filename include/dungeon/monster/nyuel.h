@@ -57,8 +57,7 @@ void update_monster_facing_and_contact(ActorRecord *body, ObjectPosition *motion
 void walk_monster_to_tile_at_lower_cost(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_arg);
 
 extern u8 nyuel_frame_set[];
-extern u8 func_80174ED8[];
-extern u8 func_80174F00[];
+extern u8 nyuel_direction_frames[];
 
 
 extern ActorActionHandler nyuel_callbacks[];

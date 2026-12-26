@@ -20,12 +20,12 @@ void start_pending_selection(void)
     s16 is_ready;
 
     if (sound_playback_state.pending_selection == -1) {
-        handle_sequence_control_code(0x71);
+        handle_sequence_control_code(AUDIO_STOP_SEQUENCE);
         return;
     }
     is_ready = test_sound_channel_availability(0);
     if (!is_ready) {
-        sound_playback_state.flags04 |= 2;
+        sound_playback_state.flags04 |= SOUND_SEQUENCE_WAITS_FOR_BANK;
         return;
     }
     note_offset = -(((u8)sound_playback_state.pending_selection >> 4) << 1);
@@ -46,10 +46,10 @@ void start_pending_selection(void)
     sound_playback_state.sequence_slot = allocate_sequence_bank_slot(
         audio_selection_record_pointers[sound_playback_state.bank_index][sound_playback_state.pending_selection], 0);
     sound_playback_state.pending_selection = -1;
-    sound_playback_state.flags00 &= ~0x1000;
-    sound_playback_state.flags04 &= ~2;
+    sound_playback_state.flags00 &= ~SOUND_SEQUENCE_PAUSED;
+    sound_playback_state.flags04 &= ~SOUND_SEQUENCE_WAITS_FOR_BANK;
     if (mode_bits != 0) {
-        sound_sequence_task.fade_mode = 1;
+        sound_sequence_task.fade_mode = SOUND_FADE_UP;
         sound_sequence_task.fade_level = 0;
         switch (mode_bits) {
         case 0x9000:
@@ -63,9 +63,9 @@ void start_pending_selection(void)
             break;
         }
     } else {
-        audio_sequence_task_phase = 3;
+        audio_sequence_task_phase = SOUND_FADE_DONE;
     }
-    sound_playback_state.flags00 |= 0x100;
+    sound_playback_state.flags00 |= SOUND_SEQUENCE_PLAYING;
     apply_scaled_sound_slot_volume();
     sound_activate_loaded_sequence_slot(sound_playback_state.sequence_slot, 1, 1);
 }

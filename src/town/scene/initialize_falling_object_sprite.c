@@ -13,5 +13,5 @@ void initialize_falling_object_sprite(TownObjectRecord *object, ObjectPosition *
     init_scene_list_node(&object->collider.head, position, &common_object_bounds);
     initialize_optional_object_state(object, position, sprite, common_object_state_handlers);
     object->item.kind = ITEM_KIND_TOWN_ITEM;
-    object->item.subtype = 5;
+    object->item.subtype = ITEM_EYE_GLASSES;
 }

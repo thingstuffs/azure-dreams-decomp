@@ -19,7 +19,8 @@ void advance_object_animation_when_idle(TownObjectRecord *object, struct SpriteF
 }
 
 
-/* Clear the object status byte and dispatch the target update using its mode byte. */
+/* Clear the object status byte and dispatch the target update using its mode byte.
+ * source is the address of a SpriteSourceEntry or, when the object has shared_animation, the number of a table. */
 void clear_object_status_and_dispatch_target(TownObjectRecord *object, struct SpriteFrameState *sprite, void *source, s16 frame_index) {
     object->animation_hold = 0;
     if (object->shared_animation == 0) {

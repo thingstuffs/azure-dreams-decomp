@@ -34,10 +34,10 @@ void draw_randomized_shaded_polylines(ObjectPosition *start_pos, ObjectPosition 
         prim = context->packetCursor;
         context->packetCursor = prim + 1;
 
-        prim->code = 0x58;
-        setlen(prim, 7);
-        prim->pad = 0x55555555;
-        prim->code |= 2;
+        prim->code = GPU_LINE_G3;
+        setlen(prim, GPU_LINE_G3_LENGTH);
+        prim->pad = GPU_LINE_END;
+        prim->code |= GPU_CODE_SEMI_TRANS;
 
         scratch->vertices[0].vx = start_pos->x.w.i;
         scratch->vertices[0].vy = start_pos->y.w.i;
@@ -113,7 +113,7 @@ void draw_randomized_shaded_polylines(ObjectPosition *start_pos, ObjectPosition 
         prim->y2 = scratch->screen[2].parts.y;
 
         depth = scratch->ot_index;
-        if (depth < 0x1E0) {
+        if (depth < GPU_ORDER_DEPTH_COUNT) {
             addPrim(&scratch->ordering_table[scratch->ot_index], prim);
         }
 

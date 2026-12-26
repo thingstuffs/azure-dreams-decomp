@@ -13,10 +13,29 @@
 #include "engine/graphics/sprite_scratch.h"
 #include "dungeon/effect/sprite/render_rotated_effect_quads.h"
 
+/* Scratchpad slots transform_shade_and_queue_model_quads works in. */
+typedef struct ModelQuadScratch {
+    /* 0x000 */ u8 pad_000[0x20];
+    /* 0x020 */ u32 *ordering_table;
+    /* 0x024 */ u8 pad_024[0xC];
+    /* 0x030 */ VECTOR scale; /* ScaleMatrix scale; negative on a flipped axis */
+    /* 0x040 */ VECTOR translation;
+    /* 0x050 */ MATRIX model_matrix; /* rotation, scale and place of the model; at the end the matrix set into the GTE */
+    /* 0x070 */ RotatedCorner vertices[4]; /* RotAverage4 inputs */
+    /* 0x090 */ s32 depth_cue;
+    /* 0x094 */ s32 gte_flag;
+    /* 0x098 */ u8 pad_098[0x28];
+    /* 0x0C0 */ s32 sort_depth; /* RotAverage4 result; depth in the ordering table */
+    /* 0x0C4 */ u8 pad_0C4[0xC];
+    /* 0x0D0 */ MATRIX parent_model_matrix; /* CompMatrix of model_matrix and the caller's matrix */
+    /* 0x0F0 */ u8 pad_0F0[0x24];
+    /* 0x114 */ s32 winding; /* NormalClip result of the projected quad */
+} ModelQuadScratch;
+
 /* Transform, shade, and enqueue visible textured quads for the model. */
 void transform_shade_and_queue_model_quads(MATRIX *parent_matrix, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
 {
-    SpriteQuadScratch *scratch;
+    ModelQuadScratch *scratch;
     ShadedModelQuad *face;
     PackedQuadVertex *positions;
     SVECTOR *normals;
@@ -36,43 +55,43 @@ void transform_shade_and_queue_model_quads(MATRIX *parent_matrix, ObjectPosition
 
     PushMatrix();
 
-    scratch = SPRITE_SCRATCH;
-    scratch->input.vx = sprite->scale_x;
-    scratch->input.vy = sprite->scale_y;
-    scratch->input.vz = sprite->offset_x;
+    scratch = (ModelQuadScratch *)0x1F800000;
+    scratch->scale.vx = sprite->scale_x;
+    scratch->scale.vy = sprite->scale_y;
+    scratch->scale.vz = sprite->offset_x;
     scratch->translation.vx = position->x.w.i;
     scratch->translation.vy = position->y.w.i;
     scratch->translation.vz = position->z.w.i;
 
     ReadRotMatrix(&saved_transform);
 
-    scratch->matrix_50.m[2][2] = 0x1000;
-    scratch->matrix_50.m[1][1] = 0x1000;
-    scratch->matrix_50.m[0][0] = 0x1000;
-    scratch->matrix_50.m[2][1] = 0;
-    scratch->matrix_50.m[2][0] = 0;
-    scratch->matrix_50.m[1][2] = 0;
-    scratch->matrix_50.m[1][0] = 0;
-    scratch->matrix_50.m[0][2] = 0;
-    scratch->matrix_50.m[0][1] = 0;
+    scratch->model_matrix.m[2][2] = 0x1000;
+    scratch->model_matrix.m[1][1] = 0x1000;
+    scratch->model_matrix.m[0][0] = 0x1000;
+    scratch->model_matrix.m[2][1] = 0;
+    scratch->model_matrix.m[2][0] = 0;
+    scratch->model_matrix.m[1][2] = 0;
+    scratch->model_matrix.m[1][0] = 0;
+    scratch->model_matrix.m[0][2] = 0;
+    scratch->model_matrix.m[0][1] = 0;
 
-    RotMatrixX(sprite->angle_x, &scratch->matrix_50);
-    RotMatrixZ(sprite->angle_z, &scratch->matrix_50);
-    RotMatrixY(sprite->angle_y, &scratch->matrix_50);
+    RotMatrixX(sprite->angle_x, &scratch->model_matrix);
+    RotMatrixZ(sprite->angle_z, &scratch->model_matrix);
+    RotMatrixY(sprite->angle_y, &scratch->model_matrix);
 
     if (sprite->flags & SPRITE_FLIP_X) {
-        scratch->input.vx = -scratch->input.vx;
+        scratch->scale.vx = -scratch->scale.vx;
     }
     if (sprite->flags & SPRITE_FLIP_Y) {
-        scratch->input.vy = -scratch->input.vy;
+        scratch->scale.vy = -scratch->scale.vy;
     }
 
-    ScaleMatrix(&scratch->matrix_50, &scratch->input);
-    TransMatrix(&scratch->matrix_50, &scratch->translation);
-    CompMatrix(&scratch->matrix_50, parent_matrix, &scratch->matrix_D0);
-    CompMatrix(&saved_transform, &scratch->matrix_D0, &scratch->matrix_50);
-    SetTransMatrix(&scratch->matrix_50);
-    SetRotMatrix(&scratch->matrix_50);
+    ScaleMatrix(&scratch->model_matrix, &scratch->scale);
+    TransMatrix(&scratch->model_matrix, &scratch->translation);
+    CompMatrix(&scratch->model_matrix, parent_matrix, &scratch->parent_model_matrix);
+    CompMatrix(&saved_transform, &scratch->parent_model_matrix, &scratch->model_matrix);
+    SetTransMatrix(&scratch->model_matrix);
+    SetRotMatrix(&scratch->model_matrix);
 
     state = work->draw_buffer;
     base_color = (CVECTOR *)&sprite->color;
@@ -89,21 +108,21 @@ void transform_shade_and_queue_model_quads(MATRIX *parent_matrix, ObjectPosition
         /* BYTES: Each vertex word is read before the previous one is stored; copying x and y separately changes the loads. */
         xy = positions[face->vertices[0]].xy;
         second = face->vertices[1];
-        ((PackedQuadVertex *)&scratch->vertices[0])->xy = xy;
+        scratch->vertices[0].packed.xy = xy;
         xy = positions[second].xy;
         third = face->vertices[2];
-        ((PackedQuadVertex *)&scratch->vertices[1])->xy = xy;
+        scratch->vertices[1].packed.xy = xy;
         fourth = face->vertices[3];
-        ((PackedQuadVertex *)&scratch->vertices[2])->xy = positions[third].xy;
+        scratch->vertices[2].packed.xy = positions[third].xy;
         xy = positions[fourth].xy;
-        scratch->vertices[0].vz = positions[face->vertices[0]].z;
-        scratch->vertices[1].vz = positions[face->vertices[1]].z;
-        scratch->vertices[2].vz = positions[face->vertices[2]].z;
+        scratch->vertices[0].packed.z = positions[face->vertices[0]].z;
+        scratch->vertices[1].packed.z = positions[face->vertices[1]].z;
+        scratch->vertices[2].packed.z = positions[face->vertices[2]].z;
         last = face->vertices[3];
-        ((PackedQuadVertex *)&scratch->vertices[3])->xy = xy;
-        scratch->vertices[3].vz = positions[last].z;
-        scratch->sort_depth = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
-                              &scratch->vertices[2], &scratch->vertices[3],
+        scratch->vertices[3].packed.xy = xy;
+        scratch->vertices[3].packed.z = positions[last].z;
+        scratch->sort_depth = RotAverage4(&scratch->vertices[0].vector, &scratch->vertices[1].vector,
+                              &scratch->vertices[2].vector, &scratch->vertices[3].vector,
                               &packet->xy0, &packet->xy1,
                               &packet->xy2, &packet->xy3,
                               &scratch->depth_cue, &scratch->gte_flag);
@@ -124,7 +143,7 @@ void transform_shade_and_queue_model_quads(MATRIX *parent_matrix, ObjectPosition
         }
         if (scratch->winding > 0) {
             scratch->sort_depth -= depth_bias;
-            if (scratch->sort_depth < 0x1E0U) {
+            if (scratch->sort_depth < GPU_ORDER_DEPTH_LIMIT) {
                 NormalColorCol(&normals[face->normals[0]],
                               base_color, &packet->color0);
                 NormalColorCol(&normals[face->normals[1]],
@@ -233,7 +252,7 @@ void queue_visible_rectangle_copy(RectangleCopy *copy_rect, SpriteQuadScratch *s
 
     cursor = work->draw_buffer->packetCursor;
     second_buffer = work->draw_buffer != upper_draw_context;
-    if (scratch->sort_depth < 480U) {
+    if (scratch->sort_depth < GPU_ORDER_DEPTH_LIMIT) {
         source_x = scratch->screen_origin.x;
         source_y = scratch->screen_origin.y;
         dest_x = source_x + copy_rect->delta_x;

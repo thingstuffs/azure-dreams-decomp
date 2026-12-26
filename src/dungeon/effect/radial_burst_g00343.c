@@ -82,7 +82,7 @@ void spawn_randomized_radial_burst(ObjectPosition *origin)
                 motion->z.w.i = origin->z.w.i;
                 motion->velocity_x.v = rcos(angle) << 6;
                 motion->velocity_y.v = rsin(angle) << 6;
-                motion->velocity_z.v = -0x30000;
+                motion->velocity_z.v = WORLD_UNITS(-3);
                 effect_state = NODE_BODY(particle);
                 effect_state->acceleration_x = -motion->velocity_x.v >> 6;
                 velocity_y = motion->velocity_y.v;
@@ -90,7 +90,7 @@ void spawn_randomized_radial_burst(ObjectPosition *origin)
                 effect_state->acceleration_y = -velocity_y >> 6;
                 select_record_entry_and_value(sprite, directional_sprite_entries, 0);
                 sprite->color.word = COLOR_NEUTRAL;
-                sprite->scale_x = sprite->scale_y = 0x400;
+                sprite->scale_x = sprite->scale_y = ONE / 4;
                 sprite->tpage_abr = BLEND_ADD_QUARTER;
                 sprite->clut = CLUT_ID(0, 506);
                 sprite->flags |= SPRITE_SEMI_TRANS | SPRITE_SET_SEMI_TRANS | SPRITE_OWN_CLUT;

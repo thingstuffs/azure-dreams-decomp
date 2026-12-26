@@ -13,6 +13,7 @@
 
 
 #include "shared/dungeon_floor.h"
+#include "shared/entity_action_selectors.h"
 
 /* Displays the mode-specific message and updates the state meter within its limit. */
 s32 feed_actor_restore_mp(ActorRecord *actor, s32 mode, DungeonItemEntry *item) {
@@ -31,28 +32,28 @@ s32 feed_actor_restore_mp(ActorRecord *actor, s32 mode, DungeonItemEntry *item) 
         return 0;
     }
 
-    if ((mode == 3) && (item != 0)) {
+    if ((mode == FEED_GAIN_LARGE) && (item != 0)) {
         if ((item->kind == ITEM_KIND_FRUIT) && (item->subtype == ITEM_PITA_FRUIT)) {
-            mode = 2;
+            mode = FEED_GAIN_MEDIUM;
         } else if ((item->kind == ITEM_KIND_GOODS) && (item->subtype == ITEM_MEAT)) {
-            mode = 2;
+            mode = FEED_GAIN_MEDIUM;
         }
     }
 
     meter = *(u16 *)&actor->mp_fraction;
     old_meter = meter;
     switch (mode) {
-    case 0:
+    case FEED_GAIN_NONE:
         message = expand_text_control_codes(feed_period,
                                 append_entity_display_text(actor,
                                               expand_text_control_codes(feed_no_mp_gain_text, message)));
         break;
-    case 1:
+    case FEED_GAIN_SMALL:
         message = append_entity_display_text(actor, message);
         message = expand_text_control_codes(feed_small_mp_gain_text, message);
         meter += MP_POINTS(3);
         break;
-    case 2:
+    case FEED_GAIN_MEDIUM:
         message = expand_text_control_codes(feed_medium_mp_gain_text, append_entity_display_text(actor, message));
         if ((item != 0) && (item->kind == ITEM_KIND_GOODS) && (item->subtype == ITEM_MEAT)) {
             meter += MP_POINTS(10);
@@ -60,7 +61,7 @@ s32 feed_actor_restore_mp(ActorRecord *actor, s32 mode, DungeonItemEntry *item) 
             meter += MP_POINTS(50);
         }
         break;
-    case 3:
+    case FEED_GAIN_LARGE:
         message = expand_text_control_codes(feed_large_mp_gain_text, append_entity_display_text(actor, message));
         meter += MP_POINTS(100);
         break;
@@ -69,7 +70,7 @@ s32 feed_actor_restore_mp(ActorRecord *actor, s32 mode, DungeonItemEntry *item) 
     if (item != 0) {
         clear_byte_and_advance(message);
         display_text_with_fullwidth_adjustment(base_message);
-    } else if (mode == 0) {
+    } else if (mode == FEED_GAIN_NONE) {
         clear_byte_and_advance(message);
         display_text_with_fullwidth_adjustment(base_message);
     }

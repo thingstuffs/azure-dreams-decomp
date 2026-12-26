@@ -16,7 +16,7 @@ static inline struct ViewSlot *camera_slot_of_body(struct CameraInterpolationBod
 }
 
 /* advance_three_component_interpolation.c */
-void initialize_three_component_interpolation(void *state_data, s16 *target, s32 duration, s16 *current_values);
+void initialize_three_component_interpolation(struct CameraInterpolationBody *state, s16 *target, s32 duration, s16 *current_values);
 
 /* copy_camera_rotation.c */
 void copy_camera_rotation(void);

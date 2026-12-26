@@ -19,8 +19,6 @@
 #include "dungeon/level/tile.h"
 #include "shared/action_log_codes.h"
 
-ActorRecord *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 height);
-
 /* Checks the next tile and updates the actor's movement state and directional animation. */
 void begin_player_push(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor,
     s16 move_state) {
@@ -37,7 +35,7 @@ void begin_player_push(PlayerRecord *player, ObjectPosition *position, SpriteFra
     player->actor.action_phase = PLAYER_PUSH_IN_VAIN;
     player->actor.action_callback.handler = 0;
 
-    if (move_state != -2) {
+    if (move_state != STEP_BLOCKED) {
         direction_index = FACING_DIRECTION(actor->facing);
         x_step = &dir_step_x[direction_index];
         next_x = sprite->tile_x + (u16)*x_step;

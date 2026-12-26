@@ -41,7 +41,7 @@ void advance_pulsing_effect_animation(ActorRecord *body, ObjectPosition *positio
         }
         sprite->scale_x -= rsin(body->action_timer << 5) * 2;
         sprite->scale_y += rsin(body->action_timer << 5) * 4;
-        position->velocity_z.v += 0xfffe0000;
+        position->velocity_z.v += WORLD_UNITS(-2);
         shade = sprite->color.c.b - 4;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = shade;
         if ((s16)sprite->scale_x <= 0) {

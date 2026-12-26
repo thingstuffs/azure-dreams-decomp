@@ -61,36 +61,34 @@ void advance_item_action_sequence(ActorRecord *body, ObjectPosition *motion, Spr
     u8 *next_animation;
 
     special_item = 0;
-    direction_index = (actor->facing >> 8) & 0xE;
+    direction_index = FACING_DIRECTION(actor->facing);
 
     owner = body->action_data.address;
     child = NODE_BODY(owner);
-    step_x = dir_step_x[direction_index >> 1];
-    step_z = dir_step_y[direction_index >> 1];
+    step_x = dir_step_x[direction_index];
+    step_z = dir_step_y[direction_index];
     owner_sprite = child->entries;
     body->action_timer--;
     switch (body->action_phase) {
     case KID_SPELL_CAST:
         if (actor->flags1C & ACTOR_PLAYER_SIDE) {
-            s32 kind_index = (actor->action_flags & ACTOR_ACTION_CODE_MASK) - 1;
-
-            switch (kind_index) {
-            case TURN_ACTION_COMBINED_3 - 1:
+            switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+            case TURN_ACTION_COMBINED_3:
                 special_item = 1;
             /* fallthrough */
-            case TURN_ACTION_ABILITY_3 - 1:
+            case TURN_ACTION_ABILITY_3:
                 item_slot = &actor->abilities[2].id;
                 break;
-            case TURN_ACTION_COMBINED_2 - 1:
+            case TURN_ACTION_COMBINED_2:
                 special_item = 1;
             /* fallthrough */
-            case TURN_ACTION_ABILITY_2 - 1:
+            case TURN_ACTION_ABILITY_2:
                 item_slot = &actor->abilities[1].id;
                 break;
-            case TURN_ACTION_COMBINED_1 - 1:
+            case TURN_ACTION_COMBINED_1:
                 special_item = 1;
             /* fallthrough */
-            case TURN_ACTION_ABILITY_1 - 1:
+            case TURN_ACTION_ABILITY_1:
                 item_slot = &actor->abilities[0].id;
                 break;
             default:
@@ -128,7 +126,7 @@ void advance_item_action_sequence(ActorRecord *body, ObjectPosition *motion, Spr
             } else {
                 u8 item_id = *item_slot;
 
-                if (item_action_definitions[item_id].kind == SPELL_AIM_TARGET) {
+                if (spell_definitions[item_id].kind == SPELL_AIM_TARGET) {
                     entity = actor->target;
 
                     if (entity != 0) {
@@ -146,7 +144,7 @@ void advance_item_action_sequence(ActorRecord *body, ObjectPosition *motion, Spr
                 }
             }
 
-            child->flags &= 0x7FFF;
+            child->flags &= ~BLOCK_SPRITES_HIDDEN;
             SELECT_VIEW_FRAMES(owner_sprite, kid_child_display_direction_frames, actor->facing);
             if (!create_actor_spell_effect(actor, item_slot, special_item, &body->action_state_flags)) {
                 return;
@@ -230,7 +228,7 @@ void advance_item_action_sequence(ActorRecord *body, ObjectPosition *motion, Spr
             u8 *alternate_animation = kid_alt_direction_frames;
 
             if (animation != alternate_animation && (sprite->flags & SPRITE_ANIM_DONE)) {
-                child->flags |= 0x8000;
+                child->flags |= BLOCK_SPRITES_HIDDEN;
                 body->tail.scratch.kid.bob_frame = 0;
                 if (sprite->frameTable == kid_frame_set_1) {
                     next_animation = alternate_animation;

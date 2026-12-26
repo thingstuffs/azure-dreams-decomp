@@ -9,7 +9,7 @@
 #include "town/scene/flags/event_checks.h"
 
 /* Advance the town scene: clear flag 0x943 when it is set and the step check passes, otherwise hand back to the scene callback. */
-s32 update_and_test_pending_entry_flags(TownObjectSet *kind, s32 entry_index) {
+s32 update_and_test_pending_entry_flags(SceneObjectSet *kind, s32 entry_index) {
     TownResourceContext *root;
 
     set_script_flag_sbs32_pad34();
@@ -22,6 +22,6 @@ s32 update_and_test_pending_entry_flags(TownObjectSet *kind, s32 entry_index) {
     }
 
     root = town_scene_root;
-    root->services->callback_2F8(0xF, 0x200);
+    root->services->town_seq_reserve(0xF, 0x200);
     return 0;
 }

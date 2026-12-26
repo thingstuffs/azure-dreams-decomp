@@ -40,8 +40,8 @@ void begin_actor_throw_from_attachment(ActorRecord *body, ObjectPosition *motion
     source_object = NODE_HEADER(entity_data)->sprite;
     resource = source_object->animation_resource;
     selection = source_object->frameTable;
-    resource_entry = (*resource)->parts.list[selection->index];
-    if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)resource_entry->source, source_object, &height_adjustment, 0) == 0) {
+    resource_entry = (*resource)->parts.list.groups[selection->index].entries;
+    if (resolve_record_orientation_or_fallback(resource_entry->source.commands, source_object, &height_adjustment, 0) == 0) {
         height_adjustment.vz = -0x60;
     }
 

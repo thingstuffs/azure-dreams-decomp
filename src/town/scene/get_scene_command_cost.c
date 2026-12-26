@@ -1,4 +1,6 @@
 /* Submits a two-byte scene command and compares a stored value with the returned threshold. */
+#include "shared/item_ids.h"
+#include "shared/town_building_ids.h"
 #include "town/scene/get_scene_command_cost.h"
 #include "town/scene.h"
 
@@ -6,8 +8,8 @@
 u32 get_scene_command_cost(s32 unused_query, s32 unused_param) {
     s8 command[2];
 
-    command[1] = 0x17;
-    command[0] = 0xA;
+    command[1] = ITEM_KIND_BUILDING;
+    command[0] = TOWN_BUILDING_CIRCUIT;
     return town_scene_root->services->get_item_buy_money(command);
 }
 

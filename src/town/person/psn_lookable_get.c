@@ -8,7 +8,7 @@
 
 
 /* psn_lookable_get: find the first eligible person node with the requested ID. */
-ObjectNodeHeader *psn_lookable_get(s16 target_id)
+ObjectNodeHeader *psn_lookable_get(s16 person_id)
 {
     ObjectNodeHeader *node;
     ObjectNodeHeader *next;
@@ -19,7 +19,7 @@ ObjectNodeHeader *psn_lookable_get(s16 target_id)
         if ((s32)node->update_callback < 0 && !(node->flags & NODE_SKIP_CALLBACK)) {
             person = NODE_BODY(node);
             if ((node->update_callback == message_motion_type_a || node->update_callback == message_motion_type_b) &&
-                person->slot == target_id &&
+                person->slot == person_id &&
                 is_node_registered(person) != 0) {
                 return node;
             }

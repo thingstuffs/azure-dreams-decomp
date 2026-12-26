@@ -48,13 +48,13 @@ void update_player_trap_trigger(PlayerRecord *actor, ObjectPosition *position, s
             u8 *entry_pos;
             cursor = get_unused_text_buffer();
             buffer_start = cursor;
-            cursor = append_value_seven_suffix(expand_text_control_codes(dungeon_trap_stepped_on_lead_message, write_text_byte_and_advance(8, cursor)));
+            cursor = append_value_seven_suffix(expand_text_control_codes(dungeon_trap_stepped_on_lead_message, write_text_byte_and_advance(SCRIPT_OP_CLEAR_TEXT_WINDOW, cursor)));
             patch_pos = cursor - 2;
             cursor = expand_text_control_codes(dungeon_trap_stepped_on_mid_text, cursor);
             entry_pos = cursor;
             cursor = append_item_name_with_value(&floor_objects[actor->trap_index], entry_pos);
             copy_fullwidth_vowel_bytes(patch_pos, entry_pos);
-            clear_byte_and_advance(write_status_prefix_bytes(expand_text_control_codes(dungeon_trap_stepped_on_tail_message, write_text_byte_and_advance(10, cursor))));
+            clear_byte_and_advance(write_status_prefix_bytes(expand_text_control_codes(dungeon_trap_stepped_on_tail_message, write_text_byte_and_advance(SCRIPT_OP_NEW_LINE, cursor))));
             display_text_with_fullwidth_adjustment(buffer_start);
         }
         actor->actor.action_phase++;

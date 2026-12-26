@@ -12,7 +12,7 @@ void set_gauge_color_ratio(MenuDisplayNode *outputs, s32 numerator, s32 denomina
 
     output_value += 0x30;
     primary_output = outputs->block;
-    primary_output->color.r = primary_output->color.g = primary_output->color.b = output_value;
+    primary_output->color.c.r = primary_output->color.c.g = primary_output->color.c.b = output_value;
 
     output_value = 0x180 - negative_ratio_128;
     outputs->block->fields.depth = output_value;

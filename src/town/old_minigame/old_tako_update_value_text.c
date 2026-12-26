@@ -4,6 +4,7 @@
 #include "town/data.h"
 #include "town/devkit/old_minigame_imports.h"
 #include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
 
 /* Processes a state-zero record and sets record/global flags if its linked record has bit 3 set. */
 void old_tako_update_value_text(TextGlyphBody *text_display) {
@@ -14,10 +15,10 @@ void old_tako_update_value_text(TextGlyphBody *text_display) {
     if (text_display->state == 0) {
         format_decimal_field_space_padded_80058588(*text_display->value, strlen_80071424(text_display->text),
             text_display->text);
-        if (linked_record->flags & 8) {
+        if (linked_record->flags & TAKO_GAME_OVER) {
             flags = &NODE_HEADER(text_display)->flags;
             *flags |= NODE_REMOVE;
-            scene_object_flags |= 0x8000;
+            scene_object_flags |= OBJECT_REMOVE_PENDING;
         }
     }
 }

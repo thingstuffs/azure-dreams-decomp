@@ -7,7 +7,6 @@
 s32 dispatch_devkit_callback_by_run_length(void) {
     TownCallbackTable callbacks;
     s16 *flag_ids;
-    s16 *flag_cursor;
     s32 *flag_words;
     s32 matched_count;
     s32 id;
@@ -20,16 +19,14 @@ s32 dispatch_devkit_callback_by_run_length(void) {
     if (*flag_ids != 0) {
         flag_words = devkit_flag_state->words;
         one = 1;
-        flag_cursor = flag_ids;
         do {
-            id = *flag_cursor;
+            id = flag_ids[matched_count];
             bits = flag_words[id / 32] & (one << (id % 32));
             if (bits == 0) {
                 break;
             }
             matched_count++;
-            flag_cursor++;
-        } while (*flag_cursor != 0);
+        } while (flag_ids[matched_count] != 0);
     }
     return callbacks.callback[matched_count](matched_count);
 }

@@ -3,7 +3,9 @@
 #include "slus.h"
 #include "engine/node.h"
 #include "engine/window.h"
-/* Map resource loading, linked display objects, marker updates, and building selection input. */
+/* Map resource loading, linked display objects, marker updates, and building selection input.
+ * Code of the town program. The copy in DUNGEON.BIN is what the build left in the last sectors of a part of that file:
+ * no caller, table or load record of the dungeon was found that enters it (link/leftovers/README.md, "Old copies"). */
 
 struct ObjectNodeHeader;
 #include "dungeon/level/townmap.h"
@@ -154,7 +156,7 @@ void initialize_town_map_object_state(s32 mode, TownMapBody *parent, ObjectNodeH
     mode_table = town_map_window_parameters;
     record->context = target_object;
     target_object->ordering_depth = 2;
-    record->unk_04 = 0;
+    record->image = 0;
     record->type_id = mode;
     mode_entry = mode_table[mode];
     if (mode_entry != 0) {
@@ -205,7 +207,7 @@ void advance_town_map_countdown_callback(TownMapBody *body, ObjectPosition *posi
 /* Reduces the map object's field at 0x0A by 256 until zero, then installs its input handler. */
 void lower_town_map_object_value_to_input(TownMapBody *body)
 {
-    void *next_update;
+    TownMapUpdate next_update;
 
     body->context->rotation_y -= 0x100;
     if (body->context->rotation_y < 0) {

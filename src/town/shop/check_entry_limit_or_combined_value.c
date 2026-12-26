@@ -1,3 +1,4 @@
+#include "shared/item_ids.h"
 #include "common.h"
 #include "shared/dungeon_item_entries.h"
 #include "town/shop.h"
@@ -8,8 +9,8 @@ s32 check_entry_limit_or_combined_value(GridMenuObject *grid) {
     s32 total;
 
     if (grid->price_mode == 0) {
-        if (grid->entry_base[grid->selected_index].kind >= 0x17 &&
-            grid->entry_base[grid->selected_index].kind <= 0x18) {
+        if (grid->entry_base[grid->selected_index].kind >= ITEM_KIND_BUILDING &&
+            grid->entry_base[grid->selected_index].kind <= ITEM_KIND_FURNITURE) {
             return 1;
         }
         total = count_town_items_at_fixed_table();

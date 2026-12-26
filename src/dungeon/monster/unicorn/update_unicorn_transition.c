@@ -38,6 +38,7 @@ struct ObjectPosition;
 #include "dungeon/effect/camera_follow.h"
 #include "dungeon/level/map_cell_flags.h"
 #include "engine/cd_commands.h"
+#include "shared/disc_layout.h"
 
 /* Updates an actor transition through turning, color fading, effects, and replacement. */
 /* Loads Unicorn's transition effects, fades the view tint and emits angular sparks, then replaces the
@@ -68,8 +69,8 @@ void update_unicorn_transition(ActorRecord *body, ObjectPosition *position, Spri
     /* fallthrough */
     case ACTOR_REPLACE_TURN_AND_WAIT:
         direction = VIEW_DIRECTION(actor->facing);
-        if (unicorn_image_load_done[0] == 0 || direction != 2) {
-            if (direction == 2) {
+        if (unicorn_image_load_done[0] == 0 || direction != VIEW_DIRECTION_FRONT) {
+            if (direction == VIEW_DIRECTION_FRONT) {
                 return;
             }
             actor->facing += ANGLE_STEP;
@@ -77,7 +78,7 @@ void update_unicorn_transition(ActorRecord *body, ObjectPosition *position, Spri
         }
 
         run_cd_image_commands(unicorn_image_commands, unicorn_image_load_done, 1);
-        sound_set_cd_cue_parameters(0, cd_cue_base, 0x04000AD4, 0x05000CC4);
+        sound_set_cd_cue_parameters(0, cd_cue_base, TOWER_SOUND_REPLACE_FROM, TOWER_SOUND_REPLACE_TO);
         Control_CD(CdlSeekL, read_stream_cue_start_offset(), NULL);
         unicorn_effect_load_done[0] = 0;
         Control_CD(CD_QUEUE_CALLBACK, set_byte_one, unicorn_effect_load_done);
@@ -146,12 +147,12 @@ void update_unicorn_transition(ActorRecord *body, ObjectPosition *position, Spri
         if (effect_sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             body->action_timer = 0x10;
             body->action_phase++;
-            decrement_monster_entry_count(actor->species, 3);
+            decrement_monster_entry_count(actor->species, MONSTER_SLOT_FAMILIAR);
             update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
             unlink_entity_node(actor);
             node = NODE_HEADER(actor);
             /* Active node dispatch tests the sign bit of this callback word. */
-            *(u32 *)&node->update_callback |= 0x80000000;
+            *(u32 *)&node->update_callback |= NODE_CALLBACK_RUNS;
         }
     /* fallthrough */
     case ACTOR_REPLACE_REMOVE_OLD:
@@ -164,12 +165,12 @@ void update_unicorn_transition(ActorRecord *body, ObjectPosition *position, Spri
         }
         body->action_timer = 0x10;
         body->action_phase++;
-        decrement_monster_entry_count(actor->species, 3);
+        decrement_monster_entry_count(actor->species, MONSTER_SLOT_FAMILIAR);
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, TILE_PLAYER_SIDE_COUNT_MASK);
         unlink_entity_node(actor);
         node = NODE_HEADER(actor);
         /* Active node dispatch tests the sign bit of this callback word. */
-        *(u32 *)&node->update_callback |= 0x80000000;
+        *(u32 *)&node->update_callback |= NODE_CALLBACK_RUNS;
         return;
     case ACTOR_REPLACE_LOAD_NEW:
         actor->target = advance_staged_entity_load(sprite, actor);

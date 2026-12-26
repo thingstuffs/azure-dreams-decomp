@@ -7,6 +7,7 @@
 #include "dungeon/data.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/player/action_handlers_data.h"
+#include "shared/audio_commands.h"
 
 /* Initialize the action state and select the actor's directional sprite. */
 void begin_player_jump(ActorRecord *state, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -19,7 +20,7 @@ void begin_player_jump(ActorRecord *state, ObjectPosition *unused_position, Spri
         sprite->frameTable = actor_attack_frames;
         set_sprite_animation_frame(sprite, actor_attack_frames[VIEW_DIRECTION(actor->facing)], 0, 1);
     }
-    play_sound_if_enabled(0x50A);
+    play_sound_if_enabled(AUDIO_JUMP);
     state->action_timer = 0;
     state->action_work.player.input_flags &= ~PLAYER_ON_GROUND;
 }

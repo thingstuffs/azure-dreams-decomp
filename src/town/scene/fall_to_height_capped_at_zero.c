@@ -4,7 +4,7 @@
 
 
 /* Advances the accumulator and resets it when clamping the stored value to a nonpositive bound. */
-void fall_to_height_capped_at_zero(void *unused, ObjectPosition *motion)
+void fall_to_height_capped_at_zero(struct TownPlayerRecord *unused_player, ObjectPosition *motion)
 {
     s32 upperBound;
 

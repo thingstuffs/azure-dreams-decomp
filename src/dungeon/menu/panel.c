@@ -34,6 +34,7 @@
 #include "shared/object_flags.h"
 #include "shared/game_work.h"
 #include "dungeon/level/generation_cell.h"
+#include "dungeon/level/map_cell_flags.h"
 #include "shared/slus_callbacks.h"
 #include "dungeon/effect/sprite/shared_entries.h"
 
@@ -109,7 +110,7 @@ void *create_actor_status_panel(ActorRecord *actor)
             panel->commands[count++] = record;
 
             quad = record;
-            quad->box.code = 0x38;
+            quad->box.code = GPU_POLY_G4;
             quad->box.x = -2;
             quad->box.y = -2;
             quad->box.pad_08[0] = quad->box.pad_08[1] = 0;
@@ -123,11 +124,11 @@ void *create_actor_status_panel(ActorRecord *actor)
             quad[1].corner_colors.vertex1_color = panel->box_colors[1];
             quad[1].corner_colors.vertex2_color = panel->box_colors[2];
             quad[1].corner_colors.vertex3_color = panel->box_colors[3];
-            quad->box.code |= 2;
+            quad->box.code |= GPU_CODE_SEMI_TRANS;
             record += 2;
             draw_mode = &record->draw_mode;
             panel->commands[count] = draw_mode;
-            draw_mode->opcode = 0x81;
+            draw_mode->opcode = DISPLAY_DRAW_MODE;
             draw_mode->tpage = 0x40;
             draw_mode->dither = 0;
             draw_mode->flags = 0xC0;
@@ -266,8 +267,8 @@ enum HudFadeState {
 /* Updates effect scale and brightness, then releases its objects when fading out ends. */
 void update_fading_effect_scale(FloatingNumberWidget *widget, ObjectPosition *unused_position, SpriteFrameState *sprite_arg)
 {
-    struct { u8 *cursor; } walk = {(u8 *)widget};
-    SpriteFrameState *sprite = sprite_arg;
+    /* BYTES: As a plain pointer the sprite gets its register saved later in the entry code. */
+    struct { SpriteFrameState *sprite; } view = {sprite_arg};
     void *record;
     s32 i;
     u8 shade;
@@ -286,34 +287,28 @@ void update_fading_effect_scale(FloatingNumberWidget *widget, ObjectPosition *un
             break;
         }
         if (widget->fade_steps != 0) {
-            sprite->scale_y += (ONE - sprite->scale_y) / widget->fade_steps;
-            shade = sprite->color.c.b + (COLOR_NEUTRAL_LEVEL - sprite->color.c.b) / widget->fade_steps;
-            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = shade;
+            view.sprite->scale_y += (ONE - view.sprite->scale_y) / widget->fade_steps;
+            shade = view.sprite->color.c.b + (COLOR_NEUTRAL_LEVEL - view.sprite->color.c.b) / widget->fade_steps;
+            view.sprite->color.c.r = view.sprite->color.c.g = view.sprite->color.c.b = shade;
             if (--widget->fade_steps == 0) {
-                sprite->scale_y = ONE;
-                sprite->color.word = COLOR_NEUTRAL;
+                view.sprite->scale_y = ONE;
+                view.sprite->color.word = COLOR_NEUTRAL;
                 widget->fade_state++;
             }
         }
         break;
     case HUD_FADE_OUT:
         if (widget->fade_steps != 0) {
-            sprite->scale_y += (0 - sprite->scale_y) / widget->fade_steps;
-            shade = sprite->color.c.b + (0 - sprite->color.c.b) / widget->fade_steps;
-            sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = shade;
+            view.sprite->scale_y += (0 - view.sprite->scale_y) / widget->fade_steps;
+            shade = view.sprite->color.c.b + (0 - view.sprite->color.c.b) / widget->fade_steps;
+            view.sprite->color.c.r = view.sprite->color.c.g = view.sprite->color.c.b = shade;
         }
         if (--widget->fade_steps <= 0) {
-            /* BYTES: The slot walk starts at the body and adds the slot offset at each read; a slot index orders the register saves differently. */
-            walk.cursor = (u8 *)widget;
-            for (;;) {
-                record = *(void **)(walk.cursor + ((u8 *)widget->slots - (u8 *)widget));
+            for (i = 0;; i++) {
+                record = widget->slots[i];
                 if ((s32)record > 0) {
-                    walk.cursor += sizeof(widget->slots[0]);
                     noop_release_notification(record);
-                    continue;
-                }
-                walk.cursor += sizeof(widget->slots[0]);
-                if (record == NULL) {
+                } else if (record == NULL) {
                     break;
                 }
             }
@@ -419,7 +414,7 @@ void build_floating_number_widget(s16 icon, s32 x, s32 y, s32 style, s16 compact
             *tint = 0x80808;
             widget->slots[count++] = record;
             base_left = -0xA;
-            record->box.code = 0x38;
+            record->box.code = GPU_POLY_G4;
             if (icons == 0) {
                 base_left = -2;
             }
@@ -457,10 +452,10 @@ void build_floating_number_widget(s16 icon, s32 x, s32 y, s32 style, s16 compact
             record[1].corner_colors.vertex1_color = widget->box_color1;
             record[1].corner_colors.vertex2_color = widget->box_color2;
             record[1].corner_colors.vertex3_color = widget->box_color3;
-            record->box.code |= 2;
+            record->box.code |= GPU_CODE_SEMI_TRANS;
             record += 2;
             widget->slots[count] = record;
-            record->draw_mode.opcode = 0x81;
+            record->draw_mode.opcode = DISPLAY_DRAW_MODE;
             record->draw_mode.tpage = 0x20;
             record->draw_mode.dither = 0;
             record->draw_mode.flags = value;
@@ -544,7 +539,7 @@ void build_owned_floating_number_widget(struct DungeonItemEntry *item, s32 x, s3
             widget->text_buffers[2] = record;
             *tint = 0x80808;
             widget->slots[count++] = record;
-            record->box.code = 0x38;
+            record->box.code = GPU_POLY_G4;
             record->box.x = -0xA;
             record->part.offset_y = -0x10;
             record->box.width = width + 0x18;
@@ -559,10 +554,10 @@ void build_owned_floating_number_widget(struct DungeonItemEntry *item, s32 x, s3
             record[1].corner_colors.vertex1_color = widget->box_color1;
             record[1].corner_colors.vertex2_color = widget->box_color2;
             record[1].corner_colors.vertex3_color = widget->box_color3;
-            record->box.code |= 2;
+            record->box.code |= GPU_CODE_SEMI_TRANS;
             record += 2;
             widget->slots[count] = record;
-            record->draw_mode.opcode = 0x81;
+            record->draw_mode.opcode = DISPLAY_DRAW_MODE;
             record->draw_mode.tpage = 0x20;
             record->draw_mode.dither = 0;
             record->draw_mode.flags = 0xC0;
@@ -581,7 +576,7 @@ void cycle_dungeon_palette_row(EntityPanelObjectBody *body) {
         if (body->palette_row_offset >= 0x60) {
             body->palette_row_offset = 0;
         }
-        upload_vram_row_and_cache((body->palette_row_offset * 4) + dungeon_palette_row_sources, 0x7340, 1, 2);
+        upload_vram_row_and_cache((body->palette_row_offset * 2) + dungeon_palette_row_sources, CLUT_ID(0, 461), 1, PALETTES_NOT_KEPT);
     }
 }
 
@@ -613,7 +608,7 @@ void advance_timed_panel_motion(TimedPanelMotionBody *animation, ObjectPosition 
         animation->phase++;
     /* fallthrough */
     case PANEL_MOTION_ACCELERATE:
-        motion->velocity_z.v -= 0x4000;
+        motion->velocity_z.v -= WORLD_UNITS(1) / 4;
         animation->ticks_left--;
         if (animation->ticks_left < 0) {
             animation->ticks_left = 0x40;
@@ -666,10 +661,10 @@ void create_map_position_object(s32 world_x, s32 world_y) {
         cell += ((world_x << 0xA) >> 0x10) + (((world_y << 0xA) >> 0x10) << g_game_work.map.shiftX);
         body = NODE_BODY(node);
         body->tile_height = &cell->value;
-        cell->kind = 3;
+        cell->kind = CELL_KIND_BLOCK;
         position->z.w.i = -*body->tile_height;
-        cell->value += 0x20;
-        cell->flags |= 1;
+        cell->value += FLOOR_STEP_HEIGHT;
+        cell->flags |= TILE_SHOWS_NEIGHBOR_SIDES;
         play_sound_if_enabled(0x603);
         body->heading = primary_actor_record->facing;
     }
@@ -678,7 +673,7 @@ void create_map_position_object(s32 world_x, s32 world_y) {
 
 /* Advances the accumulator and decrements the counter, setting flags on underflow. */
 void update_sprite_chain_countdown(SpriteChainEffectBody *counter, ObjectPosition *position, SpriteFrameState *sprite) {
-    position->z.v += 0x8000;
+    position->z.v += WORLD_UNITS(1) / 2;
     advance_sprite_animation_and_textures(sprite);
     counter->ticks_left--;
     if (counter->ticks_left < 0) {

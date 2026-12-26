@@ -6,7 +6,6 @@
 #include "engine/graphics/sprite_animation.h"
 
 /* Functions exported by the resident SLUS program to overlays. */
-struct ObjectNodeHeader;
-void unlink_node(struct ObjectNodeHeader *node);
+#include "engine/node.h"
 
 #endif

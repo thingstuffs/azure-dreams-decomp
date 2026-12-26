@@ -19,7 +19,7 @@ void move_effect_toward_target(TargetEasingEffectBody *motion, ObjectPosition *p
     DirectionalEffectWork *owner;
 
     owner = motion->owner;
-    owner->child_flags |= 0x8000;
+    owner->child_flags |= SPELL_PART_ALIVE;
 
     motion->ticks_left--;
     if (motion->ticks_left > 0) {
@@ -68,7 +68,7 @@ void advance_effect_state_and_frame(DirectionalActorEffectBody *effect)
     DirectionalEffectWork *object;
 
     object = effect->owner;
-    object->child_flags |= 0x8000;
+    object->child_flags |= SPELL_PART_ALIVE;
 
     state = effect->state;
     timer = effect->timer + 1;
@@ -134,7 +134,7 @@ s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) 
         strip_points[0] = screen_points[4];
         for (corner = 3; corner >= 0; corner--) {
             depth = (depths[4] + depths[corner]) >> 3;
-            if ((u32)depth < 0x1E0) {
+            if ((u32)depth < GPU_ORDER_DEPTH_COUNT) {
                 step = (screen_points[corner].vy - screen_points[4].vy) >> 2;
                 if (step == 0) {
                     step = 1;
@@ -151,7 +151,7 @@ s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) 
                     *(u32 *)&primitive->r0 = COLOR_NEUTRAL;
                     SetPolyFT4(primitive);
                     SetSemiTrans(primitive, 1);
-                    primitive->tpage = GetTPage(0, 1, 0x2C0, 0x100);
+                    primitive->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x2C0, 0x100);
                     primitive->clut = GetClut(0xA0, 0x1F7);
                     primitive->y0 = primitive->y2 = strip_points[segment].vy;
                     primitive->y1 = primitive->y3 = strip_points[segment + 1].vy;

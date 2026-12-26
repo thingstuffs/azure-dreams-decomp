@@ -13,9 +13,9 @@ void initialize_item_menu_list_entries(ItemMenuTransition *list) {
 
     list->parts[ITEM_ROW_CURSOR]->handler = menu_leaf_template_6;
     row_index = 0;
-    list->parts[ITEM_ROW_COUNT_DISPLAY]->handler = get_menu_count_template(list->entry_count);
-    list->parts[ITEM_ROW_COUNT_DISPLAY]->position->y = (list->entry_count * 8) + 2;
-    if (list->entry_count > 0) {
+    list->parts[ITEM_ROW_COUNT_DISPLAY]->handler = get_menu_count_template(list->motion.entry_count);
+    list->parts[ITEM_ROW_COUNT_DISPLAY]->position->y = (list->motion.entry_count * 8) + 2;
+    if (list->motion.entry_count > 0) {
         u8 *row_data_a = cached_selection_row_left_template;
         u8 *row_data_b = cached_selection_row_middle_template;
         do {
@@ -31,9 +31,9 @@ void initialize_item_menu_list_entries(ItemMenuTransition *list) {
             list->parts[ITEM_ROW_RIGHT + row_index]->handler = entry_handle;
             list->parts[ITEM_ROW_RIGHT + row_index]->position->y = 0x82 + row_index * 0x10;
             row_index++;
-        } while (row_index < list->entry_count);
+        } while (row_index < list->motion.entry_count);
     }
-    list->duration = 1;
-    list->progress = 1;
+    list->motion.row_transition_duration = 1;
+    list->motion.row_transition_progress = 1;
     animate_item_menu_cursor_transition(list);
 }

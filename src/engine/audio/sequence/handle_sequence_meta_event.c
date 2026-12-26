@@ -24,19 +24,19 @@ void handle_sequence_meta_event(SequenceTrack *track, s32 event_type)
     case 0 ... 0xF:
         add_to_sequence_counter(track, read_base_128_vlq(track));
         return;
-    case 0x2F:
+    case MIDI_META_END_OF_TRACK:
         track->track_finished = 1;
         read_sequence_byte(track);
         return;
-    case 0x51:
-        if (audio_sequence_format == 1) {
+    case MIDI_META_TEMPO:
+        if (audio_sequence_format == SEQUENCE_FORMAT_MIDI) {
             track->tempo = read_big_endian_word(track) & 0xFFFFFF;
         } else {
             track->tempo = read_sequence_byte(track) << 0x10;
             track->tempo = track->tempo | (read_sequence_byte(track) << 8);
             track->tempo |= read_sequence_byte(track);
         }
-        bpm = 0x03938700U / track->tempo;
+        bpm = 60000000U / track->tempo;
         track->tick_step = bpm;
         track->tempo = bpm;
         event_or_bpm = track->tick_step;
@@ -69,7 +69,7 @@ void handle_sequence_meta_event(SequenceTrack *track, s32 event_type)
             return;
         }
         return;
-    case 0x54:
+    case MIDI_META_SMPTE_OFFSET:
         read_sequence_byte(track);
         read_sequence_byte(track);
         read_sequence_byte(track);
@@ -77,11 +77,11 @@ void handle_sequence_meta_event(SequenceTrack *track, s32 event_type)
         read_sequence_byte(track);
         read_sequence_byte(track);
         return;
-    case 0x58:
+    case MIDI_META_TIME_SIGNATURE:
         read_sequence_byte(track);
         track->time_signature = read_big_endian_word(track);
         return;
-    case 0x59:
+    case MIDI_META_KEY_SIGNATURE:
         read_sequence_byte(track);
         read_sequence_byte(track);
         read_sequence_byte(track);

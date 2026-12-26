@@ -19,7 +19,7 @@ struct TownPlayerRecord;
 #include "town/player/input.h"
 #include "town/shop.h"
 
-void submit_object_resource_data();
+#include "town/scene/resource/resource_install_g00520.h"
 #include "town/player/store_the_valid_shared_angle_in_offset_hex_10_api.h"
 #include "town/player/move_both_components_toward_zero_direction_dependent_steps_clamping_zero_api.h"
 #include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"

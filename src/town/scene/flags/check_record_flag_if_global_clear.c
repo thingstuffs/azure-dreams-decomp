@@ -8,7 +8,7 @@
 #include "town/scene/flags/bitmap_test.h"
 
 /* Check the record flag only when the global flag is clear. */
-s32 check_record_flag_if_global_clear(TownObjectSet *set) {
+s32 check_record_flag_if_global_clear(SceneObjectSet *set) {
     s32 flag_set;
 
     flag_set = 0;

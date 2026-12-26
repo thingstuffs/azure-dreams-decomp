@@ -6,6 +6,8 @@
 #include "dungeon/effect/head_bank_imports.h"
 #include "dungeon/globals.h"
 #include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
+#include "shared/object_node.h"
 
 
 /* Emit particles at the parent-relative position and retire the emitter when its lifetime expires. */
@@ -21,7 +23,7 @@ void emit_parent_relative_particles(TimedParticleEmitter *emitter, ObjectPositio
     position->z.w.i = parent->position->z.w.i + emitter->offset_z;
     if (++emitter->age < 20) {
         for (spawn_index = 0; spawn_index < 4; spawn_index++) {
-            particle = func_7003CF18(0x212);
+            particle = func_7003CF18(NODE_WITH_SPRITE | NODE_EVICTABLE);
             if (particle != NULL) {
                 func_7010B864(particle, emitter, position, sprite);
                 particle->body.remaining_ticks = 0xA;
@@ -31,7 +33,7 @@ void emit_parent_relative_particles(TimedParticleEmitter *emitter, ObjectPositio
                 particle_state->velocity_x.v = ((func_700750E0() & 0x7FFF) - 0x4000) << 7;
                 particle_state->velocity_y.v = ((func_700750E0() & 0x7FFF) - 0x4000) << 7;
                 particle_state->velocity_z.v = ((func_700750E0() & 0x7FFF) - 0x4000) << 7;
-                particle_state->z.w.i -= emitter_height_offsets[emitter->source->height_index] >> 1;
+                particle_state->z.w.i -= emitter_height_offsets[emitter->source->species] >> 1;
             }
         }
     }
@@ -39,7 +41,7 @@ void emit_parent_relative_particles(TimedParticleEmitter *emitter, ObjectPositio
         u16 *flag_word = &NODE_HEADER(emitter)->flags;
 
         *flag_word |= NODE_REMOVE;
-        particle_object_flags |= 0x8000;
+        particle_object_flags |= OBJECT_REMOVE_PENDING;
         emitted_effect_counter[0]--;
     }
 }

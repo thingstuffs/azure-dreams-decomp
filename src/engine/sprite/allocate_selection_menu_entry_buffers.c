@@ -6,7 +6,7 @@
 /* Allocates and initializes sub-buffers, returning 1 if all steps succeed. */
 s32 allocate_selection_menu_entry_buffers(MenuSelectionBody *menu, s32 allocation_arg)
 {
-    u16 **sub_buffers = menu->buffers;
+    void **sub_buffers = menu->buffers;
     s32 success = 0;
     void *buffer_address;
 

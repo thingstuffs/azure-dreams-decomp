@@ -21,14 +21,14 @@ void old_wheel_initialize(void)
     s32 child_index;
     s32 unit_scale;
 
-    object = allocate_flagged_object_node_800373DC(2);
+    object = allocate_flagged_object_node_800373DC(NODE_SPRITE);
     interaction_script = devkit_score_empty_interaction_script;
     if (object != 0) {
         game = NODE_BODY(object);
         object->update_callback = old_wheel_update_controller;
     }
 
-    object = allocate_flagged_object_node_800373DC(0x136);
+    object = allocate_flagged_object_node_800373DC(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
     /* BUG: The allocation above is not checked. With the node pool exhausted, retail stores through the null game pointer
      * here; the low 64 KB is mapped on the console, so the store does not fault. */
     game->center = object;
@@ -64,8 +64,8 @@ void old_wheel_initialize(void)
         render_part->frame_index = 0;
         render_part->frame_ticks = 0;
         render_part->color.word = color;
-        object_state->x.v = 0x03600000;
-        object_state->y.v = 0x03600000;
+        object_state->x.v = WORLD_UNITS(0x360);
+        object_state->y.v = WORLD_UNITS(0x360);
         object_state->z.v = 0;
         *saved_state = *object_state;
         center->interaction_script = interaction_script;
@@ -75,7 +75,7 @@ void old_wheel_initialize(void)
     child_index = 2;
     unit_scale = ONE;
     while (child_index >= 0) {
-        object = allocate_flagged_object_node_800373DC(0x136);
+        object = allocate_flagged_object_node_800373DC(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT);
         game->panels[child_index] = object;
         if (object != 0) {
             BettingPanel *panel;
@@ -106,7 +106,7 @@ void old_wheel_initialize(void)
             render_part->color.word = COLOR_NEUTRAL;
             render_part->mesh_index = item_panel_state_sprite_sources[panel->index + 6];
             object_state->x.v = (child_index << 23) + 0x04600000;
-            object_state->y.v = 0x03600000;
+            object_state->y.v = WORLD_UNITS(0x360);
             object_state->z.v = 0;
             panel->interaction_script = interaction_script;
             func_8023FA58(setup_target, object_state, setup_table);

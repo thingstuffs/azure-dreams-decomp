@@ -1,3 +1,4 @@
+#include "shared/town_person_ids.h"
 #include "slus/data.h"
 #include "slus/event_string_fallback_data.h"
 #include "common.h"
@@ -9,20 +10,20 @@
 
 
 /* Returns the data pointer selected by the given selector. */
-void *select_data_for_selector(struct TownObjectSet *unused_set, s32 entry_index, s32 selector)
+void *select_data_for_selector(struct SceneObjectSet *unused_set, s32 entry_index, s32 person_id)
 {
-    switch (selector) {
-    case 6:
-    case 12:
+    switch (person_id) {
+    case TOWN_PERSON_GHOSH:
+    case TOWN_PERSON_VIVIAN:
         return event_string_fallback;
-    case 19:
+    case TOWN_PERSON_BARTEN:
         return scene_choice_text;
-    case 18:
+    case TOWN_PERSON_OKAMI:
         return bar_choice_eighteen_message;
-    case 52:
-    case 53:
-    case 54:
-        return award_next_unearned_milestone(selector);
+    case TOWN_PERSON_HUNTER_52:
+    case TOWN_PERSON_HUNTER_53:
+    case TOWN_PERSON_HUNTER_54:
+        return award_next_unearned_milestone(person_id);
     default:
         return scene_string_fallback;
     }

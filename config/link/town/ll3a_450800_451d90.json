@@ -193,6 +193,15 @@
       "evidence": "LL3a attestation sha256:9ea7f37ce96c35316376e46a80a1eaa7fb5136ac8bfd37a1cfb19358881efdf1; current-TU paired HI16/LO16 relocation screen; scoped window gate"
     },
     {
+      "row": "town/func_804D0FA8",
+      "tu": "src/town/scene/hooks/has_carried_item.c",
+      "home": "town/func_8048189C",
+      "foff": "0x450FA8",
+      "vma": "0x800167A8",
+      "size": 36,
+      "evidence": "placement: the routine has the bytes of has_carried_item but for the call; the call goes to find_carried_item_index of the same image"
+    },
+    {
       "row": "town/func_804D0FCC",
       "home": "town/func_8032F2DC",
       "tu": "src/town/scene/find_carried_item_index.c",

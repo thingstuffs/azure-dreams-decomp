@@ -7,14 +7,28 @@
 extern void *snowball_scoreboard_column_labels[];
 extern void *snowball_scoreboard_row_label_pointer[];
 extern void *snowball_banner_text_pointer[];
-extern s32 snowball_total_score_text[];
+extern char snowball_total_score_text[4];
+extern char collection_total_score_text[4];
+extern char snowball_round_score_text[][2];
 struct TownCollectionSequence;
+
+/* SnowballTargetBody.mode */
+enum SnowballTargetState {
+    SNOWBALL_TARGET_APPEARS = 0,
+    SNOWBALL_TARGET_STANDS = 1,
+    SNOWBALL_TARGET_HIT = 0x20,
+    SNOWBALL_TARGET_REBOUND = 0x21,
+    SNOWBALL_TARGET_HIT_FADES = 0x22,
+    SNOWBALL_TARGET_LEAVES = 0x100, /* not hit when the round is over */
+    SNOWBALL_TARGET_FADES = 0x101,
+    SNOWBALL_TARGET_REMOVED = 0xFFF
+};
 
 /* The target creator retains the sequence. Its hit test sets flags bit zero,
  * and the target updater launches the sprite and advances the fade. */
 typedef struct SnowballTargetBody {
     struct TownCollectionSequence *sequence;
-    s16 mode;
+    s16 mode; /* enum SnowballTargetState */
     s16 timer;
     u16 flags;
 } SnowballTargetBody;

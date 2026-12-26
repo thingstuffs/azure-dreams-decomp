@@ -25,7 +25,6 @@ void dispatch_actor_behavior_state(ActorRecord *actor_state, ObjectPosition *pos
 void update_garuda_abduct_slot_f(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 
 /* func_8127E460.c */
-void reset_and_release_beldo_effect_slots_variant(void);
 
 /* func_81328A1C.c */
 #include "dungeon/system/reserved_hook.h"

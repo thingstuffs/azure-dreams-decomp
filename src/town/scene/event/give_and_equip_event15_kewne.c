@@ -1,3 +1,4 @@
+#include "shared/item_ids.h"
 #include "common.h"
 #include "shared/dungeon_item_entries.h"
 #include "shared/monster_ids.h"
@@ -11,7 +12,7 @@ void give_and_equip_event15_kewne(void) {
     unsigned char slot;
 
     town_scene_root->services->load_name_window(0);
-    item = town_scene_root->services->set_item_w0(MONSTER_KEWNE, 0x13, 0, 0);
+    item = town_scene_root->services->set_item_w0(MONSTER_KEWNE, ITEM_KIND_FAMILIAR, 0, 0);
     root = town_scene_root;
     slot = item->flags & ~(ITEM_UNIDENTIFIED | ITEM_CURSED);
     services = root->services;

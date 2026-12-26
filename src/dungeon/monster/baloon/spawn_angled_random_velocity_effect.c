@@ -8,6 +8,7 @@
 #include "sdk/libc.h"
 #include "engine/node/allocation.h"
 #include "dungeon/monster/baloon.h"
+#include "shared/direction.h"
 
 /* Spawns an effect offset from the source with randomized velocity biased along the given angle. */
 void spawn_angled_random_velocity_effect(ObjectNodeHeader *parent, u32 angle, s32 effect_param) {
@@ -26,7 +27,7 @@ void spawn_angled_random_velocity_effect(ObjectNodeHeader *parent, u32 angle, s3
         effect->position->x.w.i = parent->position->x.w.i;
         effect->position->y.w.i = parent->position->y.w.i;
         effect->position->z.w.i = parent->position->z.w.i - 0x58;
-        direction = &actor_direction_step_pairs[(angle >> 9) & 7];
+        direction = &actor_direction_step_pairs[FACING_DIRECTION(angle)];
         position_x = effect->position;
         position_x->x.w.i += direction->x * 0x12;
         position_y = effect->position;

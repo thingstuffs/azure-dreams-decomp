@@ -37,8 +37,8 @@ void create_timed_paired_particle_emitter(ObjectPosition *origin, s32 effect_par
 
     color = &dungeon_ellipse_parameters.center_color.word;
     *color = effect_param;
-    effect_init.words[0] = 0x01000340;
-    effect_init.words[1] = 0x00200020;
+    effect_init.words[0] = RECT_WORD(0x340, 0x100);
+    effect_init.words[1] = RECT_WORD(0x20, 0x20);
     draw_textured_ellipse(&dungeon_ellipse_parameters, &effect_init, 1, 0);
 
     state = NODE_BODY(object);

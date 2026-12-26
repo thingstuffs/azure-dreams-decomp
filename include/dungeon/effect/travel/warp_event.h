@@ -3,7 +3,7 @@
 
 #include "dungeon/effect/spell_effect.h"
 
-/* Activation, fade and cleanup state for run_warp_effect_sequence. */
+/* Activation, fade and cleanup state for update_gaia_shoot_spell. */
 typedef struct EventState {
     SpellEffectHeader spell;
     struct WarpPhaseEffectBody *result;

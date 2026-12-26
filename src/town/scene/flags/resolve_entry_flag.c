@@ -6,7 +6,7 @@
 #include "town/scene.h"
 
 /* Resolve a table entry to its referenced flag and query that flag. */
-s32 resolve_entry_flag(void *entry_table, TownObjectSet *set, s32 entry_key) {
+s32 resolve_entry_flag(void *entry_table, SceneObjectSet *set, s32 entry_key) {
     ScenePositionEntry *entries = entry_table;
     s32 flag_index;
 

@@ -12,7 +12,7 @@
  */
 short dispatch_sound_word_unless_disabled(int inputValue)
 {
-    if (runtime_dispatch_mode_alias[0] != 2) {
+    if (runtime_dispatch_mode_alias[0] != SCENE_CATEGORY_DUNGEON) {
         return SD_Call((unsigned short)inputValue);
     }
 

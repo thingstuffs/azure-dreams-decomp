@@ -1,3 +1,4 @@
+#include "shared/monster_ids.h"
 #include "shared/dungeon_item_entries.h"
 #include "dungeon/effect/sprite.h"
 #include "shared/item_ids.h"
@@ -13,7 +14,7 @@ s16 ground_items_lack_special_pair(void) {
 
     entry_index = 0x3F;
     kind = ITEM_KIND_EGG;
-    subtype = 1;
+    subtype = MONSTER_HIKEWNE;
     table = dungeon_ground_items;
     entry = table + entry_index;
     for (;;) {

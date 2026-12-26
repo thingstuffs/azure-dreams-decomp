@@ -14,6 +14,7 @@
 #include "shared/record_ptrs.h"
 #include "shared/dungeon_status.h"
 #include "dungeon/effect/screen.h"
+#include "dungeon/effect/screen/menu.h"
 #include "engine/scene.h"
 #include "sdk/libgte.h"
 #include "slus.h"
@@ -32,7 +33,7 @@
 
 /* The module's entry pointer, the first word of its read-only data. The phase table of the switch below
  * follows it, and then the code. */
-void (*const dungeon_19ba800_entry)(TargetTintWork *) = update_target_tint_spell;
+void (*const dungeon_19ba800_entry)(TargetTintWork *) = update_thunder_blade_spell;
 
 /* spell.phase of the spell. */
 enum TargetTintSpellPhase {
@@ -44,7 +45,7 @@ enum TargetTintSpellPhase {
 };
 
 /* Advances a timed effect sequence, updates the entry tint, and draws the animation. */
-void update_target_tint_spell(TargetTintWork *state_data)
+void update_thunder_blade_spell(TargetTintWork *state_data)
 {
     GameWork *effect_flags;
     s32 phase;
@@ -63,15 +64,15 @@ void update_target_tint_spell(TargetTintWork *state_data)
         state_data->spell.phase++;
     /* fallthrough */
     case TARGET_TINT_WAIT_RELEASE:
-        if ((*state_data->spell.context & 0x80) == 0) {
+        if ((*state_data->spell.context & ACTION_SPELL_RELEASED) == 0) {
             break;
         }
         manager = primary_actor_record;
 
         state_data->timer = 0x12;
         manager->action_data.halves.high--;
-        result = read_sound_mode_blocking_status(4);
-        if (result != 2) {
+        result = read_sound_mode_blocking_status(SOUND_KIND_STREAM);
+        if (result != SOUND_STATUS_PAUSED) {
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         } else {
             play_sound_if_enabled(AUDIO_RESUME_CD);
@@ -123,22 +124,22 @@ void update_target_tint_spell(TargetTintWork *state_data)
         break;
 
     case TARGET_TINT_WAIT_PARTS:
-        if ((s16)child_effects_alive_count[0] == 0) {
+        if (child_effects_alive_count == 0) {
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             g_dungeon_status.active_actor = 0;
             NODE_MARK_REMOVE(state_data);
         }
     }
     if (state_data->spell.phase >= TARGET_TINT_DELAY) {
-        u8 *draw_data = (u8 *)&child_effects_alive_count[2];
+        DungeonParameters *parameters = &target_tint_ellipse_parameters;
         GpuRectBuffer draw_params;
 
-        draw_params.words[0] = 0x01000360;
-        draw_params.words[1] = 0x00200020;
-        draw_textured_ellipse(draw_data, &draw_params, 1, 0);
-        draw_data[8] += 0x10;
+        draw_params.words[0] = RECT_WORD(0x360, 0x100);
+        draw_params.words[1] = RECT_WORD(0x20, 0x20);
+        draw_textured_ellipse(parameters, &draw_params, 1, 0);
+        parameters->x0 += 0x10;
     }
-    child_effects_alive_count[0] = 0;
+    child_effects_alive_count = 0;
 }
 
 
@@ -164,7 +165,7 @@ void update_delayed_arc_effect(LinkedEffectControllerBody *self, ObjectPosition 
     SpritePartCommand *trail_commands;
     s32 arc_height;
     s32 flags_value;
-    child_effects_alive_count[0]++;
+    child_effects_alive_count++;
 
     switch (self->state) {
     case 0:
@@ -184,7 +185,7 @@ void update_delayed_arc_effect(LinkedEffectControllerBody *self, ObjectPosition 
             }
         }
 
-        if (*self->context & 0x80) {
+        if (*self->context & ACTION_SPELL_RELEASED) {
             self->arc_steps_left = 8;
             self->delay_ticks = 9;
             self->state++;

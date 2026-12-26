@@ -5,6 +5,14 @@
 #include "shared/object_node.h"
 #include "shared/entity.h"
 
+/* ViperTimedEffectBody.state: the stolen item goes down the throat. */
+enum ViperSwallowState {
+    VIPER_SWALLOW_BEGIN = 0,
+    VIPER_SWALLOW_SHRINK = 1,
+    VIPER_SWALLOW_SINK = 2,
+    VIPER_SWALLOW_END = 3, /* at once, when it is off the screen */
+};
+
 /* Timed visual state shared by the item-grab effect creator and its callback. */
 typedef struct ViperTimedEffectBody {
     /* PAD: Bytes 0x00-0x95, 0x98-0x9A keep the body layout. Nothing uses them after the node is cleared. */

@@ -17,8 +17,8 @@ void queue_black_draw_buffer_rectangle(InactiveTypeTwelveObjectBody *transition)
     TILE *rect_packet;
     DR_AREA *area_packet;
 
-    draw_rect.words[0] = 0xC00300;
-    draw_rect.words[1] = 0x400040;
+    draw_rect.words[0] = RECT_WORD(0x300, 0xC0);
+    draw_rect.words[1] = RECT_WORD(0x40, 0x40);
     draw_buffer = g_game_work.draw_buffer;
     adjust_y = draw_buffer != upper_draw_context;
     ordering_table = &draw_buffer->orderTag[528];
@@ -31,7 +31,7 @@ void queue_black_draw_buffer_rectangle(InactiveTypeTwelveObjectBody *transition)
     rect_packet = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = rect_packet + 1;
     /* BYTES: Separate color and command stores change the rectangle setup. */
-    *(s32 *)&rect_packet->r0 = 0x60000000;
+    *(s32 *)&rect_packet->r0 = GPU_COLOR_WORD(GPU_TILE, 0);
     setlen(rect_packet, 3);
     /* BYTES: Writing the coordinates as halfwords changes the rectangle setup. */
     *(s32 *)&rect_packet->x0 = draw_rect.words[0];

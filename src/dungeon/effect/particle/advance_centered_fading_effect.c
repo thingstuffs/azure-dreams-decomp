@@ -6,6 +6,7 @@
 #include "dungeon/effect/emission_data.h"
 #include "shared/object_node_flags.h"
 #include "shared/direction.h"
+#include "shared/object_flags.h"
 
 /* Advance the effect around its center, fade its color, and flag it when its lifetime ends. */
 void advance_centered_fading_effect(FadingMotionParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -22,6 +23,6 @@ void advance_centered_fading_effect(FadingMotionParticleBody *effect, ObjectPosi
         u16 *flag_word = &NODE_HEADER(effect)->flags;
 
         *flag_word |= NODE_REMOVE;
-        particle_object_flags |= 0x8000;
+        particle_object_flags |= OBJECT_REMOVE_PENDING;
     }
 }

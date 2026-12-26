@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-struct TownObjectSet;
+struct SceneObjectSet;
 
 /* The event scripts pass four words and use these handlers for their side effects. */
 void advance_town_event_counter(s32 unused_0, s32 unused_1, s32 unused_2, s32 unused_3);
@@ -53,10 +53,10 @@ void toggle_active_scene_event(void);
 void bind_selected_runtime_pointer(void);
 
 s32 check_event_value_in_list(s32 target_value);
-s32 forward_context_request_to_handler(struct TownObjectSet *set, s32 entry_index);
-s32 forward_context_request_to_handler_c_68(struct TownObjectSet *set, s32 entry_index);
-void *select_response_setting_nico_and_ghosh(struct TownObjectSet *dispatch_value, s32 unused, s32 dispatch_context);
-void *select_sero_end_response(struct TownObjectSet *set, s32 unused, s32 eventCode);
+s32 forward_context_request_to_handler(struct SceneObjectSet *set, s32 entry_index);
+s32 forward_context_request_to_handler_c_68(struct SceneObjectSet *set, s32 entry_index);
+void *select_response_setting_nico_and_ghosh(struct SceneObjectSet *dispatch_value, s32 unused, s32 dispatch_context);
+void *select_sero_end_response(struct SceneObjectSet *set, s32 unused, s32 eventCode);
 void set_ending_event_state(void);
 
 u8 *clear_event_resource_state_and_get_buffer(s32 unused_selected_entry);
@@ -74,23 +74,23 @@ void *advance_event_state_and_get_resource(void);
 void *reset_event_entry_and_get_resource(void);
 
 
-/* Choice predicates of TownSceneChoice.predicate, installed by scene data and called by find_first_eligible_entry. */
-s32 store_prepared_buffer_if_mode_three(struct TownObjectSet *set, s32 index);
-s32 store_selected_buffer_if_mode_five(struct TownObjectSet *set, s32 index);
-s32 store_value_pair_if_mode_four(struct TownObjectSet *set, s32 index);
-s32 store_value_pair_if_mode_six(struct TownObjectSet *set, s32 index);
-/* Choice text selector of TownSceneChoice.text, called by save_context_and_dispatch_entry_type. */
-char *select_message_text_by_pad14(struct TownObjectSet *unused_set, s32 unused_1, s32 dialogue_id);
+/* Choice predicates of SceneChoice.predicate, installed by scene data and called by find_first_eligible_entry. */
+s32 store_prepared_buffer_if_mode_three(struct SceneObjectSet *set, s32 index);
+s32 store_selected_buffer_if_mode_five(struct SceneObjectSet *set, s32 index);
+s32 store_value_pair_if_mode_four(struct SceneObjectSet *set, s32 index);
+s32 store_value_pair_if_mode_six(struct SceneObjectSet *set, s32 index);
+/* Choice text selector of SceneChoice.text, called by save_context_and_dispatch_entry_type. */
+char *select_message_text_by_pad14(struct SceneObjectSet *unused_set, s32 unused_1, s32 person_id);
 /* Map-exit callback (MapChangeCallback) that change_map stores and calls. */
 struct MapRuntimeState;
 struct CdReadCommand;
 void advance_dispatch_state_on_request(struct MapRuntimeState *unused_transition, struct CdReadCommand *unused_map_data);
 
 /* The scene choice table calls the predicate before the selected entry action. */
-s32 check_open_end_script_flag(struct TownObjectSet *unused_0, s32 unused_1);
-s32 run_event_14(struct TownObjectSet *unused_0, s32 unused_1);
-void *invoke_event_state_callback(struct TownObjectSet *unused_0, s32 unused_1, s32 unused_2);
-s32 select_indexed_event_value(struct TownObjectSet *unused_0, s32 unused_1, s32 selector);
+s32 check_open_end_script_flag(struct SceneObjectSet *unused_0, s32 unused_1);
+s32 run_event_14(struct SceneObjectSet *unused_0, s32 unused_1);
+void *invoke_event_state_callback(struct SceneObjectSet *unused_0, s32 unused_1, s32 unused_2);
+s32 select_indexed_event_value(struct SceneObjectSet *unused_0, s32 unused_1, s32 person_id);
 
 void clear_sbs10_pad22_and_pad30(struct MapRuntimeState *unused_0, struct CdReadCommand *unused_1);
 

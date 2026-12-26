@@ -1,4 +1,6 @@
 #include "town/scene/effect.h"
+#include "slus.h"
+#include "engine/graphics/sprite_list.h"
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
@@ -40,7 +42,7 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
         node = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, &NODE_HEADER(parent)->next);
         if (node != 0) {
             node->update_callback = update_angle_driven_offset;
-            register_node(node, lit_mesh_renderer_address);
+            register_node(node, draw_linked_lit_meshes);
             spawn_entry = parent->spawn_entry;
             child = NODE_BODY(node);
             child->parent = parent;
@@ -73,7 +75,7 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
         node = allocate_list_node(NODE_WITH_SPRITE | NODE_TOWN_OBJECT, &NODE_HEADER(parent)->next);
         if (node != 0) {
             node->update_callback = spin_object_until_flag_clears;
-            register_node(node, clipped_sprite_renderer_address);
+            register_node(node, draw_linked_sprites_clipped);
             spawn_entry = parent->spawn_entry;
             child = NODE_BODY(node);
             child->parent = parent;
@@ -89,7 +91,7 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
             child_pos = node->position;
             child_pos->x.v = position->x.v;
             particle_y = position->y.v;
-            child_pos->z.v = -0xD40000;
+            child_pos->z.v = WORLD_UNITS(-212);
             particle_y += 0x200000;
             child_pos->y.v = particle_y;
         }
@@ -99,7 +101,7 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
     node = allocate_list_node(NODE_WITH_SPRITE | NODE_TOWN_OBJECT, child_list);
     if (node != 0) {
         node->update_callback = spin_object_until_flag_clears;
-        register_node(node, clipped_sprite_renderer_address);
+        register_node(node, draw_linked_sprites_clipped);
         spawn_entry = parent->spawn_entry;
         child = NODE_BODY(node);
         child->parent = parent;
@@ -114,7 +116,7 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
         child_pos = node->position;
         child_pos->x.v = position->x.v;
         overlay_y = position->y.v;
-        child_pos->z.v = -0xD40000;
+        child_pos->z.v = WORLD_UNITS(-212);
         overlay_y += 0x200000;
         child_pos->y.v = overlay_y;
     }
@@ -122,7 +124,7 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
     node = allocate_list_node(NODE_WITH_ANIMATION | NODE_TOWN_OBJECT, child_list);
     if (node != 0) {
         node->update_callback = map_particle_child_update_address;
-        register_node(node, lit_mesh_renderer_address);
+        register_node(node, draw_linked_lit_meshes);
         spawn_entry = parent->spawn_entry;
         child = NODE_BODY(node);
         child->parent = parent;

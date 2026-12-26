@@ -8,6 +8,6 @@ void step_person_x_down(TownObjectRecord *object, ObjectPosition *position, Spri
     if (object->timer < 0) {
         apply_object_setup_and_update(object, position, sprite);
     } else {
-        position->x.v -= 0x20000;
+        position->x.v -= WORLD_UNITS(2);
     }
 }

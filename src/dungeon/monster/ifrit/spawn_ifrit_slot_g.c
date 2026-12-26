@@ -75,7 +75,7 @@ ActorRecord *spawn_ifrit_slot_g(s16 mask, s16 tile_x, s16 tile_y, s16 spawn_heig
                 if (value_14 & 1) {
                     work->flags1C |= ACTOR_ASLEEP;
                     set_or_clear_actor_status_slot(work, STATUS_SLEEP,
-                                  (generate_random_value() & 0x3F) | 0x20);
+                                  NEW_MONSTER_SLEEP_TIME());
                     part_b->frameTable = ifrit_frame_set;
                 }
             }

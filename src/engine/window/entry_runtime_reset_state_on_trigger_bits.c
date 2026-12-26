@@ -10,6 +10,6 @@
 void create_window_cursor_and_install_reset(WindowOverlayBody *overlay) {
     create_cursor_object(triggered_cursor_node_storage, triggered_cursor_record_storage, overlay, WINDOW_ADVANCE_CURSOR,
         overlay->message->controller);
-    overlay->cursor_state[WINDOW_ADVANCE_CURSOR] = 0;
+    overlay->head.child_state[WINDOW_ADVANCE_CURSOR] = 0;
     overlay->handler = &reset_state_on_button_press;
 }

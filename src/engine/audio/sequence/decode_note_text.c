@@ -66,7 +66,7 @@ SpritePartTexture *decode_fullwidth_text(SpritePartTexture *entries, const char 
     }
 
     if (entry != first_entry) {
-        entry[-1].flags |= 0x80;
+        entry[-1].flags |= SPRITE_PART_LAST;
     } else {
         first_entry = 0;
     }

@@ -27,6 +27,7 @@
 #include "shared/entity_objects.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/audio_commands.h"
+#include "shared/actor_property_flags.h"
 #include "shared/game_work.h"
 /* Timed target effects, jittered intermediate points, and linked trail quad rendering. */
 
@@ -40,7 +41,7 @@
 /* The module's entry pointer, the first word of its read-only data. The state table of the switch below
  * follows it, and then the code. */
 
-void (*const dungeon_19c6800_entry)(AttackSequenceController *, ObjectPosition *) = run_jittered_point_sequence;
+void (*const dungeon_19c6800_entry)(AttackSequenceController *, ObjectPosition *) = update_thunder_wave_spell;
 
 
 /* spell.phase of the spell. */
@@ -54,7 +55,7 @@ enum JitteredPointsPhase {
 };
 
 /* Runs a timed object creation sequence with visual effects and final cleanup. */
-void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosition *out_position)
+void update_thunder_wave_spell(AttackSequenceController *sequence, ObjectPosition *out_position)
 {
     ActorRecord *owner = sequence->spell.caster;
     SpriteFrameState *owner_sprite = NODE_HEADER(owner)->sprite;
@@ -101,7 +102,7 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosit
         sequence->spell.phase++;
     /* fallthrough */
     case JITTERED_POINTS_WAIT_RELEASE:
-        if ((*sequence->spell.context & 0x80) == 0) {
+        if ((*sequence->spell.context & ACTION_SPELL_RELEASED) == 0) {
             return;
         }
 
@@ -149,8 +150,8 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosit
         if (sequence->phase_timer > 0) {
             return;
         }
-        mode = read_sound_mode_blocking_status(4);
-        if (mode != 2) {
+        mode = read_sound_mode_blocking_status(SOUND_KIND_STREAM);
+        if (mode != SOUND_STATUS_PAUSED) {
             mode = AUDIO_PLAY_CD_CUE;
         } else {
             mode = AUDIO_RESUME_CD;
@@ -175,7 +176,7 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosit
                     child_data->anim_frame = 0;
                     child_data->tex_width = child_data->tex_height = 0x1F;
                     child_data->target = target_object;
-                    child_data->tpage = GetTPage(0, 1, 0x2C0, 0x100);
+                    child_data->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x2C0, 0x100);
                     child_data->clut = GetClut(0x60, 0x1F8);
                     child_data->color = 0x00404040;
                     child_data->owner = sequence;
@@ -186,7 +187,7 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosit
             apply_attack_power_and_element_effects(owner->target,
                           10,
                           sequence->spell.variant,
-                          12,
+                          ACTOR_ELEMENT_WIND | HIT_NOT_REFLECTED,
                           primary_actor_record->facing,
                           owner,
                           2);
@@ -209,8 +210,8 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, ObjectPosit
     case JITTERED_POINTS_WAIT_PARTS:
         signed_flags = sequence->child_activity;
         child_activity = sequence->child_activity;
-        if ((signed_flags & 0x8000) != 0) {
-            sequence->child_activity = child_activity & 0x7FFF;
+        if ((signed_flags & SPELL_PART_ALIVE) != 0) {
+            sequence->child_activity = child_activity & ~SPELL_PART_ALIVE;
             return;
         }
         g_dungeon_status.active_actor = 0;
@@ -244,7 +245,7 @@ void advance_target_chasing_emitter(JitteredPointSequenceBody *body, ObjectPosit
 
     owner = body->owner;
     body->stage_ticks--;
-    owner->child_activity |= 0x8000;
+    owner->child_activity |= SPELL_PART_ALIVE;
     phase = body->stage;
     switch (phase) {
     case 0:
@@ -272,7 +273,7 @@ void advance_target_chasing_emitter(JitteredPointSequenceBody *body, ObjectPosit
                     effect_data->phase = 0;
                     effect_data->anim_frame = (rand() & 3) + 2;
                     effect_data->tex_width = effect_data->tex_height = 0x1F;
-                    effect_data->tpage = GetTPage(0, 1, 0x2C0, 0x100);
+                    effect_data->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x2C0, 0x100);
                     effect_data->color = 0x404040;
                     /* Keep the source address local for the copy into the trail. */
                     origin = &body->origin;
@@ -322,7 +323,7 @@ void update_jittered_effect_points(SpriteTrailBody *effect) {
 
     owner = effect->owner;
     target = NODE_HEADER(effect->target);
-    owner->child_activity |= 0x8000;
+    owner->child_activity |= SPELL_PART_ALIVE;
     effect->points[4].vx = target->position->x.w.i;
     effect->points[4].vy = target->position->y.w.i;
     effect->points[4].vz = target->position->z.w.i - 0x20;
@@ -445,7 +446,7 @@ s32 draw_chained_trail_quads(SpriteTrailBody *body)
             poly->v0 = poly->v1 = colour_d;
             mid_otz = (otz[i] + otz[i + 1]) >> 1;
             p = mid_otz;
-            if ((u32) mid_otz < 0x1E0U) {
+            if ((u32) mid_otz < GPU_ORDER_DEPTH_LIMIT) {
                 addPrim(&(base->draw_buffer->orderTag + GPU_ORDER_DEPTH_BASE)[mid_otz], poly);
             }
         }
@@ -480,7 +481,7 @@ void update_randomized_intermediate_points(SpriteTrailBody *self)
     void *message;
 
     linked_object = self->owner;
-    linked_object->child_activity |= 0x8000;
+    linked_object->child_activity |= SPELL_PART_ALIVE;
 
     point_step[0] = (self->points[4].vx - self->points[0].vx) >> 2;
     point_step[1] = (self->points[4].vy - self->points[0].vy) >> 2;

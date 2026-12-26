@@ -106,7 +106,7 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
                 actor->target_tile_x = target_sprite->tile_x;
                 actor->target_tile_y = target_sprite->tile_y;
             } else {
-                linked = item_action_definitions[*selection].kind;
+                linked = spell_definitions[*selection].kind;
                 if (linked == 2) {
                     active = actor->target;
                     if (active != 0) {
@@ -168,7 +168,7 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
 
             effect_state = NODE_BODY(effect_object);
             effect_state->ticks_remaining = 0xF;
-            effect_object->update_callback = &update_relative_depth_and_expire;
+            effect_object->update_callback = &update_timed_effect_depth_against_owner;
             effect_state->reference_position = position;
             effect_state->facing = actor->facing;
             effect_sprite = effect_object->sprite;

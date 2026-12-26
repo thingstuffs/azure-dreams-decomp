@@ -2,5 +2,5 @@
 
 void set_d_80017b3c_and_invoke_callback_28c(void) {
     scene_callback_28c_active_sets = &scene_callback_28c_set_data;
-    town_scene_root->services->callback_28C(2);
+    town_scene_root->services->p_came_set(2);
 }

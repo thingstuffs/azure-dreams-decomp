@@ -95,7 +95,7 @@ void advance_arcing_actor_move(ActorRecord *body, ObjectPosition *motion, Sprite
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             phase_anims = barong_jump_landing_frames;
             SELECT_VIEW_FRAMES(sprite, phase_anims, actor->facing);
-            sprite->scale_y = 0xC00;
+            sprite->scale_y = ONE * 3 / 4;
             body->action_phase++;
         }
     }

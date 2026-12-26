@@ -12,6 +12,21 @@
 #include "engine/script.h"
 
 
+/* TownObjectRecord.phase of advance_actor_animation_pose: a touch plays one of eight animations, chosen at random. */
+enum PosePropPhase {
+    POSE_PROP_WAIT_TOUCH = 0,
+    POSE_PROP_POSES = 0x20, /* the chosen animation is added; the first one, and the return to the first picture */
+    POSE_PROP_POSE_1 = 0x21,
+    POSE_PROP_POSE_2 = 0x22,
+    POSE_PROP_POSE_3 = 0x23, /* goes on with SWAY */
+    POSE_PROP_POSE_4 = 0x24, /* goes back through another animation */
+    POSE_PROP_POSE_5 = 0x25, /* as the one before */
+    POSE_PROP_POSE_6 = 0x26,
+    POSE_PROP_POSE_7 = 0x27,
+    POSE_PROP_BOB = 0x40, /* up and down for 215 ticks */
+    POSE_PROP_WAIT_LEAVE = 0x60, /* until the player no longer touches it */
+};
+
 /* Advances the actor animation state and applies a timed pose offset. */
 void advance_actor_animation_pose(TownObjectRecord *actor, ObjectPosition *pose, SpriteFrameState *animation) {
     YorozuPoseSources animations;
@@ -21,62 +36,62 @@ void advance_actor_animation_pose(TownObjectRecord *actor, ObjectPosition *pose,
     animations = yorozu_pose_sprite_sources;
     advance_sprite_animation_and_textures(animation);
     switch (actor->phase) {
-    case 0:
+    case POSE_PROP_WAIT_TOUCH:
         if ((service_script_controller() != 0) && (check_town_target_and_callback(actor) != 0)) {
             animation_index = rand() & 7;
             actor->phase = animation_index;
             actor->tail.pose_prop.animation_index = animation_index;
             select_record_entry_and_value(animation, animations.entries[actor->phase], 0);
-            actor->phase += 0x20;
+            actor->phase += POSE_PROP_POSES;
         }
         break;
-    case 0x20:
+    case POSE_PROP_POSES:
         if (!(animation->flags & SPRITE_ANIM_DONE))
             return;
         select_record_entry_and_value(animation, animations.entries[0], 0);
         actor->timer = 0;
         actor->tail.pose_prop.animation_index = 0;
         pose->z.w.i = actor->tail.pose_prop.base_height;
-        actor->phase = 0x60;
+        actor->phase = POSE_PROP_WAIT_LEAVE;
         break;
-    case 0x23:
+    case POSE_PROP_POSE_3:
         if (!(animation->flags & SPRITE_ANIM_DONE))
             return;
         actor->timer = 6;
         actor->tail.pose_prop.animation_index = 8;
         select_record_entry_and_value(animation, animations.entries[8], 0);
-        actor->phase = 0x40;
+        actor->phase = POSE_PROP_BOB;
         break;
-    case 0x24:
+    case POSE_PROP_POSE_4:
         if (!(animation->flags & SPRITE_ANIM_DONE))
             return;
         select_record_entry_and_value(animation, yorozu_pose_return_sprite_source, 0);
-        actor->phase = 0x20;
+        actor->phase = POSE_PROP_POSES;
         break;
-    case 0x25:
+    case POSE_PROP_POSE_5:
         if (!(animation->flags & SPRITE_ANIM_DONE))
             return;
         select_record_entry_and_value(animation, yorozu_pose_return_sprite_source, 0);
-        actor->phase = 0x20;
+        actor->phase = POSE_PROP_POSES;
         break;
-    case 0x21:
-    case 0x22:
-    case 0x26:
-    case 0x27:
+    case POSE_PROP_POSE_1:
+    case POSE_PROP_POSE_2:
+    case POSE_PROP_POSE_6:
+    case POSE_PROP_POSE_7:
         if (!(animation->flags & SPRITE_ANIM_DONE))
             return;
-        actor->phase = 0x60;
+        actor->phase = POSE_PROP_WAIT_LEAVE;
         break;
-    case 0x40:
+    case POSE_PROP_BOB:
         pose->z.w.i = actor->tail.pose_prop.base_height + (rcos((actor->timer << 0xC) / 22) >> 8);
         elapsed_frames = actor->timer++;
         if (elapsed_frames >= 0xDC) {
-            actor->phase = 0x20;
+            actor->phase = POSE_PROP_POSES;
         }
         break;
-    case 0x60:
+    case POSE_PROP_WAIT_LEAVE:
         if ((service_script_controller() == 0) || (check_town_target_and_callback(actor) == 0)) {
-            actor->phase = 0;
+            actor->phase = POSE_PROP_WAIT_TOUCH;
         }
         break;
     }

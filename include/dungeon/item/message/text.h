@@ -2,14 +2,16 @@
 #define DUNGEON_ITEM_MESSAGE_TEXT_H
 
 #include "common.h"
+#include "engine/script/opcodes.h"
 #include "shared/dungeon_item_entries.h"
 
 u8 *expand_text_control_codes(const u8 *source, u8 *buffer);
 u8 *copy_selected_text_without_terminator(DungeonItemEntry *item, u8 *dest);
 
-/* 0xA starts a new line. 8 and 0x11 are written as well; what they do is not known. */
+/* Messages run as scripts: a byte below 0x80 is an opcode (enum ScriptOpcode). */
 u8 *write_text_byte_and_advance(s8 value, u8 *dest);
 
+/* Copies an address, the operand of SCRIPT_OP_CALL_NATIVE. */
 void *copy_four_text_bytes(u8 *source, u8 *buffer);
 
 struct ActorRecord;

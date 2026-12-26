@@ -13,7 +13,7 @@ s32 start_message_unless_vivian_fine(void) {
     set_script_flag_sbs32_pad34();
 
     if (get_script_flag_mask(Frg_vivian_fine) == 0) {
-        town_scene_root->services->callback_2F8(0xE, 0x200);
+        town_scene_root->services->town_seq_reserve(0xE, 0x200);
         checkPassed = 0;
     } else {
         set_script_flag_bit(F_sbs32_pad37);

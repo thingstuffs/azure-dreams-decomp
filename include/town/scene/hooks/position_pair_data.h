@@ -11,6 +11,6 @@ extern ScenePositionPair scene_pair_position_entries;
 
 extern ScenePositionTemplate scene_template_position_entries;
 
-void *dispatch_scene_request_with_template(struct TownObjectSet *request, s32 unused, s32 second_value);
+void *dispatch_scene_request_with_template(struct SceneObjectSet *request, s32 unused, s32 second_value);
 
 #endif

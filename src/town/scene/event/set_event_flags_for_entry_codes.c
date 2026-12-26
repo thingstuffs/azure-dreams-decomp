@@ -1,3 +1,4 @@
+#include "shared/town_building_ids.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "town/scene/event.h"
@@ -26,32 +27,32 @@ s32 set_event_flags_for_entry_codes(void)
 
     entry_index = 1;
     do {
-        entry_code = town_scene_root->town_state->building_palette[0][entry_index];
+        entry_code = town_scene_root->town_state->recent_building_ids[0][entry_index];
         switch (entry_code) {
-        case 5:
-            selected_id = 0x9AF;
+        case TOWN_BUILDING_FOUNTAIN:
+            selected_id = F_sbs35_pad04;
             break;
-        case 6:
-            selected_id = 0x9B0;
+        case TOWN_BUILDING_CASINO:
+            selected_id = F_sbs35_pad05;
             break;
-        case 8:
-            selected_id = 0x9B1;
+        case TOWN_BUILDING_GYM:
+            selected_id = F_sbs35_pad06;
             break;
-        case 9:
-            selected_id = 0x9B2;
+        case TOWN_BUILDING_ARCADE:
+            selected_id = F_sbs35_pad07;
             break;
-        case 10:
-            selected_id = 0x9B3;
+        case TOWN_BUILDING_CIRCUIT:
+            selected_id = F_sbs35_pad08;
             break;
-        case 11:
-            selected_id = 0x9B4;
+        case TOWN_BUILDING_THEATER:
+            selected_id = F_sbs35_pad09;
             break;
-        case 12:
-            selected_id = 0x9B5;
+        case TOWN_BUILDING_BOWLING_ALLEY:
+            selected_id = F_sbs35_pad10;
             break;
         default:
             match_count -= 1;
-            selected_id = 0x9B6;
+            selected_id = F_sbs35_pad11;
             if (match_count != 0) {
                 continue;
             }

@@ -9,80 +9,66 @@
 s32 old_slots_draw_pay_lines(PairedIndicators *indicators)
 {
     DevkitMinigameDrawBuffer **render_context;
-    void *pool_or_position;
-    void *pool_or_endpoint;
-    DevkitMinigameDrawBuffer *buffer;
-    void *work_ptr;
-    void *state_work;
-    u32 table_sum;
-    DevkitMinigameDrawBuffer *state_pool;
+    DevkitMinigameDrawBuffer *line_buffer;
+    DevkitMinigameDrawBuffer *line_pool;
+    DevkitMinigameDrawBuffer *mode_buffer;
+    DevkitMinigameDrawBuffer *mode_pool;
     FlatLinePacket *line_packet;
-    u32 *state_slot;
+    DR_MODE *draw_mode;
+    void *next_packet;
+    ObjectNodeHeader *next_node;
     s32 screen_coords[2];
     s32 *screen_y;
     s16 start_depth;
-    s32 depth_sum;
     s32 depth_index;
-    s32 table_offset;
-    u32 next;
+    u32 tpage;
+
     render_context = &devkit_game_work.draw_buffer;
     screen_y = &screen_coords[1];
-
-    do {
-        if ((indicators->flags & 1) == 0) {
-            depth_index = 0;
-            pool_or_position = *render_context;
-            buffer = pool_or_position;
-            line_packet = *(FlatLinePacket **)&buffer->packet_cursor;
-            pool_or_endpoint = pool_or_position;
+    for (;;) {
+        if (!(indicators->flags & 1)) {
+            next_packet = 0;
+            line_pool = *render_context;
+            line_packet = line_pool->packet_cursor;
+            line_buffer = *render_context;
             if (line_packet != 0) {
-                depth_index = (u32)(line_packet + 1) <= (u32)buffer + 0x108D4 ? (s32)(line_packet + 1) : 0;
+                next_packet = line_packet + 1 <= (FlatLinePacket *)(line_pool + 1) ? line_packet + 1 : 0;
             }
-            buffer->packet_cursor = depth_index;
-
+            line_buffer->packet_cursor = next_packet;
             /* BUG: The cursor is null once the packet pool is full; see GpuContext. */
             line_packet->color.word = indicators->blink_color;
             func_8006DD38(line_packet);
             func_8006DBBC(line_packet, 1);
-
-            pool_or_position = &indicators->first_x;
-            start_depth = func_8006BC50(pool_or_position, &line_packet->first_xy, &screen_coords[0], screen_y);
-            pool_or_position = &indicators->second_x;
-            pool_or_endpoint = &line_packet->second_xy;
-            depth_index = (start_depth + func_8006BC50(pool_or_position, pool_or_endpoint, &screen_coords[0],
-                screen_y)) >> 1;
+            start_depth = func_8006BC50(&indicators->first_x, &line_packet->first_xy, &screen_coords[0], screen_y);
+            depth_index = (start_depth + func_8006BC50(&indicators->second_x, &line_packet->second_xy,
+                &screen_coords[0], screen_y)) >> 1;
             if ((u16)depth_index < 0x200) {
                 depth_index = (s16)depth_index;
-                table_offset = depth_index * 4;
                 addPrim(&(*render_context)->buckets[depth_index], line_packet);
 
-                state_pool = *render_context;
-                depth_index = 0;
-                depth_sum = state_pool->packet_cursor;
-                state_work = state_pool;
-                if (depth_sum != 0) {
-                    depth_index = (u32)(depth_sum + 0xC) <= (u32)state_pool + 0x108D4 ? depth_sum + 0xC : 0;
+                next_packet = 0;
+                mode_pool = *render_context;
+                draw_mode = mode_pool->packet_cursor;
+                mode_buffer = *render_context;
+                if (draw_mode != 0) {
+                    next_packet = draw_mode + 1 <= (DR_MODE *)(mode_buffer + 1) ? draw_mode + 1 : 0;
                 }
-
-                state_pool->packet_cursor = depth_index;
-                state_work = (u8 *)func_8006D9DC(0, 0, 0, 0);
+                mode_pool->packet_cursor = next_packet;
                 /* BUG: The cursor is null once the packet pool is full; see GpuContext. */
-                func_8006F49C((u8 *)depth_sum, 0, 0, (u16)((u32)state_work), 0);
-
-                next = (*render_context)->buckets[table_offset >> 2] & 0x00FFFFFF;
-                *(u32 *)depth_sum = (*(u32 *)depth_sum & 0xFF000000) | (next & 0x00FFFFFF);
-
-                work_ptr = *render_context;
-                table_sum = table_offset + (u32)work_ptr;
-                work_ptr = (u8 *)table_sum;
-                state_slot = (u32 *)(work_ptr + 0xB0);
-                *state_slot = (*state_slot & 0xFF000000) | (depth_sum & 0x00FFFFFF);
+                tpage = func_8006D9DC(0, 0, 0, 0);
+                func_8006F49C(draw_mode, 0, 0, (u16)tpage, 0);
+                /* BYTES: The link is written in two steps with a new read of the buffer; addPrim orders the null of the cursor differently. */
+                setaddr(draw_mode, getaddr(&(*render_context)->buckets[depth_index]));
+                mode_buffer = *render_context;
+                setaddr(&mode_buffer->buckets[depth_index], draw_mode);
             }
         }
 
-        work_ptr = NODE_HEADER(indicators)->chain_next;
-        indicators = NODE_BODY(work_ptr);
-    } while (work_ptr != 0);
-
+        next_node = NODE_HEADER(indicators)->chain_next;
+        if (next_node == 0) {
+            break;
+        }
+        indicators = NODE_BODY(next_node);
+    }
     return 0;
 }

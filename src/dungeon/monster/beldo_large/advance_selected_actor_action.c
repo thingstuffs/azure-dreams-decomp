@@ -98,7 +98,7 @@ void advance_selected_actor_action(ActorRecord *body, ObjectPosition *transform,
                 actor->target_tile_x = target_sprite->tile_x;
                 actor->target_tile_y = target_sprite->tile_y;
             } else {
-                u8 *action_defs = item_action_definitions;
+                u8 *action_defs = spell_definitions;
                 u8 *definition = action_defs + *action_slot * 20;
                 if (definition[0x12] == 2) {
                     target = actor->target;

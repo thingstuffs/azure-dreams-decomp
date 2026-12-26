@@ -18,7 +18,7 @@ s32 draw_ball_effect_points(PointRecord *first_point, ObjectPosition *first_posi
     GpuContext *render_ctx;
     void *packet_start;
     SpriteQuadScratch *scratch;
-    ProjectedPointPacket *tile;
+    PointPacket *tile;
     DR_MODE *draw_mode;
     GpuContext *final_render_ctx;
     s32 color_value;
@@ -44,7 +44,7 @@ s32 draw_ball_effect_points(PointRecord *first_point, ObjectPosition *first_posi
         scratch->position.vz = position->z.w.i;
         scratch->packet_cursor = tile + 1;
         scratch->sort_depth = RotTransPers(&scratch->position, &tile->xy, &scratch->depth_cue, &scratch->gte_flag);
-        if (scratch->sort_depth < 480U) {
+        if (scratch->sort_depth < GPU_ORDER_DEPTH_LIMIT) {
             tile->color.word = point->color;
             color_value = tile->color.c.r * point->brightness;
             if (color_value < 0) { color_value += 255; }
@@ -55,12 +55,12 @@ s32 draw_ball_effect_points(PointRecord *first_point, ObjectPosition *first_posi
             color_value = tile->color.c.b * point->brightness;
             if (color_value < 0) { color_value += 255; }
             tile->color.c.b = color_value >> 8;
-            setlen(tile, 2);
-            tile->color.c.code = 0x6A;
+            setlen(tile, GPU_TILE_1_LENGTH);
+            tile->color.c.code = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
             addPrim(&scratch->ordering_table[scratch->sort_depth], tile);
             draw_mode = scratch->packet_cursor;
             scratch->packet_cursor = draw_mode + 1;
-            draw_page = GetTPage(0, 1, 0, 0);
+            draw_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0);
             SetDrawMode(draw_mode, 0, 0, draw_page, 0);
             addPrim(&scratch->ordering_table[scratch->sort_depth], draw_mode);
         }

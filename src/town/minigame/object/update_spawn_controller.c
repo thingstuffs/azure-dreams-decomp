@@ -1,3 +1,4 @@
+#include "script_symbols.h"
 #include "common.h"
 #include "shared/game_state.h"
 #include "engine/menu.h"
@@ -18,6 +19,8 @@
 
 #include "slus.h"
 #include "main/data.h"
+#include "town/scene/flags.h"
+#include "shared/disc_layout.h"
 
 /* Advances object spawning, result displays, and high-score handling. */
 void update_spawn_controller(MoleGameController *controller)
@@ -40,8 +43,8 @@ void update_spawn_controller(MoleGameController *controller)
         spawn_interval = 16;
     }
 
-    if (view_reference_entity.y.v > 0x03200000) {
-        view_reference_entity.y.v = 0x03200000;
+    if (view_reference_entity.y.v > WORLD_UNITS(0x320)) {
+        view_reference_entity.y.v = WORLD_UNITS(0x320);
     }
 
     switch (controller->state) {
@@ -62,9 +65,9 @@ void update_spawn_controller(MoleGameController *controller)
                     object->update_callback = update_actor_movement_animation_collision;
                     register_node(object, project_sprite_chain);
                     inner_data = object->sprite;
-                    object->position->x.v = 0x03200000;
-                    object->position->y.v = 0x02E00000;
-                    object->position->z.v = -0x40000;
+                    object->position->x.v = WORLD_UNITS(0x320);
+                    object->position->y.v = WORLD_UNITS(0x2E0);
+                    object->position->z.v = WORLD_UNITS(-4);
                     object_phase = controller->phase;
                     object_tail->controller = controller;
                     object_tail->hole = object_phase;
@@ -91,7 +94,7 @@ void update_spawn_controller(MoleGameController *controller)
         object = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
         if (object != 0) {
             label = NODE_BODY(object);
-            object->update_callback = minigame_display_callback_a;
+            object->update_callback = decrement_timer_and_set_completion_flag;
             register_node(object, build_text_glyph_sprites);
             label->x = 0x7C;
             label->y = 0x78;
@@ -104,7 +107,7 @@ void update_spawn_controller(MoleGameController *controller)
         object = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
         if (object != 0) {
             backdrop = NODE_BODY(object);
-            object->update_callback = minigame_display_callback_b;
+            object->update_callback = raise_object_flag_when_timer_expires;
             register_node(object, build_menu_line_tile_packets);
             backdrop->panel.x = 0x74;
             backdrop->panel.y = 0x74;
@@ -112,7 +115,7 @@ void update_spawn_controller(MoleGameController *controller)
             backdrop->panel.height = 0x10;
             backdrop->panel.color = 0x00101010;
             backdrop->timer = 0x96;
-            backdrop->panel.flags |= 1;
+            backdrop->panel.flags |= MENU_LINE_SEMI_TRANS;
         }
         controller->timer = 0x96;
         controller->state = 3;
@@ -122,7 +125,7 @@ void update_spawn_controller(MoleGameController *controller)
         object = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
         if (object != 0) {
             label = NODE_BODY(object);
-            object->update_callback = minigame_display_callback_a;
+            object->update_callback = decrement_timer_and_set_completion_flag;
             register_node(object, build_text_glyph_sprites);
             label->x = 0x80;
             label->y = 0x78;
@@ -135,7 +138,7 @@ void update_spawn_controller(MoleGameController *controller)
         object = allocate_list_node(NODE_PLAIN_SPRITE, &scene_object_list_anchor.next);
         if (object != 0) {
             backdrop = NODE_BODY(object);
-            object->update_callback = minigame_display_callback_b;
+            object->update_callback = raise_object_flag_when_timer_expires;
             register_node(object, build_menu_line_tile_packets);
             backdrop->panel.x = 0x78;
             backdrop->panel.y = 0x74;
@@ -143,7 +146,7 @@ void update_spawn_controller(MoleGameController *controller)
             backdrop->panel.height = 0x10;
             backdrop->panel.color = 0x00101010;
             backdrop->timer = 0x96;
-            backdrop->panel.flags |= 1;
+            backdrop->panel.flags |= MENU_LINE_SEMI_TRANS;
         }
         controller->state = 4;
         controller->timer = 0x64;
@@ -168,27 +171,27 @@ void update_spawn_controller(MoleGameController *controller)
         }
 
         tw_sd_sq_ld_call(0x20, 0x200);
-        clear_resident_bit(0xA4);
+        clear_resident_bit(F_t_attack_enable);
         best_score = GAME_STATE->high_display_best_score;
         GAME_STATE->high_display_best_score = best_score;
         score_threshold = controller->score;
         dialog_zero = 0;
         if (best_score < score_threshold) {
             s32 dialog_id;
-            dialog_id = 0x2C3D;
-            sound_set_cd_cue_parameters(dialog_zero, dialog_id, 0x01000001, 0x01000271);
+            dialog_id = DISC_TOWN_SOUND;
+            sound_set_cd_cue_parameters(dialog_zero, dialog_id, TOWN_SOUND_RECORD_FROM, TOWN_SOUND_RECORD_TO);
             SD_Call(AUDIO_PLAY_CD_CUE);
             GAME_STATE->high_display_best_score = controller->score;
-            set_resident_bit(0x553);
+            set_resident_bit(F_sbs09_pad06); /* a new best score */
         } else {
             s32 dialog_id;
-            dialog_id = 0x2C3D;
-            sound_set_cd_cue_parameters(dialog_zero, dialog_id, dialog_zero, 0x01000290);
+            dialog_id = DISC_TOWN_SOUND;
+            sound_set_cd_cue_parameters(dialog_zero, dialog_id, dialog_zero, TOWN_SOUND_NO_RECORD_TO);
             SD_Call(AUDIO_PLAY_CD_CUE);
-            clear_resident_bit(0x553);
+            clear_resident_bit(F_sbs09_pad06);
         }
         clear_alternate_texture_regions(1);
-        clear_resident_bit(0xA5);
+        clear_resident_bit(F_minigame_tyu);
         controller->state = 5;
         controller->flags |= 2;
         break;

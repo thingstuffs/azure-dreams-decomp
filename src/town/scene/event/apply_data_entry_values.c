@@ -2,6 +2,6 @@
 #include "town/scene/entry_requests.h"
 #include "town/scene.h"
 
-s32 apply_scene_entry_values(TownObjectSet *set, s32 entry_index) {
+s32 apply_scene_entry_values(SceneObjectSet *set, s32 entry_index) {
     return apply_selected_entry_values(set, entry_index);
 }

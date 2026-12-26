@@ -54,6 +54,13 @@ typedef struct FloorCollapseWork {
     s16 message_delay; /* frames until the next warning message */
 } FloorCollapseWork;
 
+/* The static node of the room collapse: a node header and 0x20 bytes for its body. */
+typedef struct FloorCollapseNode {
+    ObjectNodeHeader header;
+    FloorCollapseWork work;
+    u8 pad_38[8];
+} FloorCollapseNode;
+
 /* Lifetime and activity index for the vertical particle burst update. */
 typedef struct VerticalParticleBurstBody {
     /* PAD: Bytes 0x00-0x0B, 0x0E-0x0F keep the body layout. Nothing uses them after the node is cleared. */

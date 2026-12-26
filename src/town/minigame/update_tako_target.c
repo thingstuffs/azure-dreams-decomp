@@ -18,20 +18,20 @@ void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFra
     s32 random_value;
     s32 particle_x;
 
-    if (entity->flags & 2) {
+    if (entity->flags & TAKO_TARGET_DARKEN) {
         if (sprite->color.c.r) {
             sprite->color.word += 0xfffefeff;
         }
     }
 
     cell_flags = cell->flags;
-    cell->flags = cell_flags | 2;
-    if (entity->flags & 1) {
-        cell->flags = cell_flags | 6;
+    cell->flags = cell_flags | TAKO_GAME_TARGET_ALIVE;
+    if (entity->flags & TAKO_TARGET_SHOT_ALIVE) {
+        cell->flags = cell_flags | TAKO_GAME_TARGET_ALIVE | TAKO_GAME_SHOT_ALIVE;
     }
 
     advance_sprite_animation_and_textures(sprite);
-    if (entity->flags & 4) {
+    if (entity->flags & TAKO_TARGET_THROWING) {
         if (sprite->frame_entry == tako_minigame_sprites) {
             select_record_entry_and_value(sprite, tako_target_alternate_sprite_frames, 0);
         }
@@ -42,7 +42,7 @@ void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFra
 
     switch (entity->state) {
 
-    case 0:
+    case TAKO_TARGET_COME_UP:
         if (motion->z.v > 0) {
             motion->z.v += motion->velocity_z.v;
             for (particles_left = 3; particles_left >= 0; particles_left--) {
@@ -56,11 +56,11 @@ void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFra
         }
         motion->z.v = 0;
         motion->velocity_z.v = 0;
-        entity->state = 1;
+        entity->state = TAKO_TARGET_READY;
         break;
 
-    case 1:
-        if (cell->flags & 1) {
+    case TAKO_TARGET_READY:
+        if (cell->flags & TAKO_GAME_THROW) {
             TakoProjectileBody effect;
             TakoRoundTiming *round = &tako_target_timing_table[cell->table_y][cell->table_x];
             TakoThrowTiming *effect_entry = &round->throws[entity->column_index];
@@ -68,27 +68,27 @@ void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFra
             effect.timer = effect_entry->timer;
             effect.velocity_x = effect_entry->velocity_x;
             effect.acceleration_x = effect_entry->acceleration_x;
-            effect.phase = 0;
+            effect.phase = TAKO_SHOT_WIND_UP;
             effect.flags = 0;
             effect.target = entity;
             create_tako_projectile(&effect, motion->y.v, 0);
         }
         break;
 
-    case 2:
+    case TAKO_TARGET_WAIT:
     {
         s32 timer_left = --entity->timer;
         if ((s16)timer_left <= 0) {
             if (entity->column_index == 0) {
                 create_timed_sound(90);
             }
-            motion->velocity_z.v = 0x40000;
-            entity->state = 3;
+            motion->velocity_z.v = WORLD_UNITS(4);
+            entity->state = TAKO_TARGET_SINK;
         }
     }
         break;
 
-    case 3:
+    case TAKO_TARGET_SINK:
         if (motion->z.v <= 0x7fffff) {
             s32 height = motion->z.v + motion->velocity_z.v;
             motion->z.v = height;
@@ -106,10 +106,10 @@ void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFra
             break;
         }
         entity->timer = 2;
-        entity->state = 4;
+        entity->state = TAKO_TARGET_REMOVE;
         break;
 
-    case 4:
+    case TAKO_TARGET_REMOVE:
     {
         s32 timer_left = --entity->timer;
         if ((s16)timer_left <= 0) {
@@ -119,5 +119,5 @@ void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFra
     }
 
     }
-    entity->flags &= ~2;
+    entity->flags &= ~TAKO_TARGET_DARKEN;
 }

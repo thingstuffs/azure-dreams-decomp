@@ -15,7 +15,7 @@ void play_scene_movie(void) {
     scene_save_previous_mode_and_reset_callbacks();
 
     dispatch_entry = &dispatch_resource_records[runtime_dispatch_state.current_entry];
-    if (dispatch_entry->mode != 4) {
+    if (dispatch_entry->mode != SCENE_CATEGORY_MOVIE) {
         load_dispatch_entry_files(0);
         invalidate_four_sprite_resource_slots();
     }

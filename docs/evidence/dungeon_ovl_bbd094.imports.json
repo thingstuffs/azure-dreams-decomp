@@ -28,7 +28,30 @@
       "basis": "Verified conditional normal resource-loader transfer (func_800A0B94): resource 14, slot 1, twelve sectors at LBA 0x4790 -> 0x8016a800. Retail instruction words, descriptor decoder, ISO extent and every disc/container sector verified in docs/evidence/dungeon_resource_14_slot_1.placement.json. Existing proven row recompiles agree with this delta; no runtime occurrence is claimed."
     }
   },
-  "views": {},
+  "views": {
+    "D_8016EED8": {
+      "symbol": "D_8016EED8",
+      "kind": "data",
+      "vma": 2148986584,
+      "foff": 12326616,
+      "view_bytes": 8,
+      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+      "map": "native_resource_14_slot_1",
+      "evidence": "docs/evidence/dungeon_ovl_bbd094.imports.json"
+    },
+    "D_8016EF00": {
+      "symbol": "D_8016EF00",
+      "kind": "data",
+      "vma": 2148986624,
+      "foff": 12326656,
+      "view_bytes": 8,
+      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
+      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
+      "map": "native_resource_14_slot_1",
+      "evidence": "docs/evidence/dungeon_ovl_bbd094.imports.json"
+    }
+  },
   "runtime_views": {
     "D_80083498": {
       "symbol": "D_80083498",
@@ -202,42 +225,6 @@
         "format": "hex"
       },
       "entry_sha256": "fe8f75b3d26ebf59da0b8c98a63a57272c14fed624cde014803ef5e2ba2640fc"
-    },
-    "func_8016EED8": {
-      "symbol": "func_8016EED8",
-      "kind": "function",
-      "vma": 2148986584,
-      "map": "native_resource_14_slot_1",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "foff": 12326616,
-      "entry_bytes": {
-        "$retail": {
-          "file": "DUNGEON/DUNGEON.BIN",
-          "offset": 12326616,
-          "length": 16,
-          "sha256": "ea729d200d16b54c7f69b4319ed6150b96b59563f30de61ebbb59e8ee2dfcecd"
-        },
-        "format": "hex"
-      },
-      "entry_sha256": "ea729d200d16b54c7f69b4319ed6150b96b59563f30de61ebbb59e8ee2dfcecd"
-    },
-    "func_8016EF00": {
-      "symbol": "func_8016EF00",
-      "kind": "function",
-      "vma": 2148986624,
-      "map": "native_resource_14_slot_1",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "foff": 12326656,
-      "entry_bytes": {
-        "$retail": {
-          "file": "DUNGEON/DUNGEON.BIN",
-          "offset": 12326656,
-          "length": 16,
-          "sha256": "c9069303bb17fa4bcfde5079273afb377660019e68bbba47a1c39767b164649a"
-        },
-        "format": "hex"
-      },
-      "entry_sha256": "c9069303bb17fa4bcfde5079273afb377660019e68bbba47a1c39767b164649a"
     }
   },
   "unbound": [],

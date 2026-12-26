@@ -5,7 +5,7 @@
 #include "slus/display_commands.h"
 
 /* Apply command colors or draw settings to a GPU packet and return the next record. */
-void *apply_command_colors(SpriteColor *tint0, void *tint1,
+void *apply_command_colors(SpriteColor *tint0, SpriteColor *tint1,
                     void *packet_arg, void *record, void *command_arg, s32 *count)
 {
     ColorCommand *command = command_arg;
@@ -22,28 +22,28 @@ void *apply_command_colors(SpriteColor *tint0, void *tint1,
     opcode = command->code;
     primitive_type = opcode & 0xFC;
 
-    if (primitive_type == 0x28) {
+    if (primitive_type == GPU_POLY_F4) {
         packet_color = &packet->color0.c.r;
         packet->color0.word = command->color;
         multiply_rgb_tint_saturated(packet_color, tint0);
         multiply_rgb_tint_saturated(packet_color, tint1);
         packet->word_count = 5;
-        flat->xy1 = packet->xy1;
-        flat->xy2 = packet->xy2;
-        flat->xy3 = packet->xy3;
+        flat->xy1.word = packet->xy1;
+        flat->xy2.word = packet->xy2;
+        flat->xy3.word = packet->xy3;
         packet->color0.c.code = command->code;
-    } else if (primitive_type == 0x48) {
+    } else if (primitive_type == GPU_LINE_F3) {
         packet_color = &packet->color0.c.r;
         packet->color0.word = command->color;
         multiply_rgb_tint_saturated(packet_color, tint0);
         multiply_rgb_tint_saturated(packet_color, tint1);
         packet->word_count = 5;
-        flat->xy3 = 0x55555555;
+        flat->xy3.word = GPU_LINE_END;
         packet->color0.c.code = command->code;
-        flat->xy0 = packet->xy1;
-        flat->xy1 = packet->xy3;
-        flat->xy2 = packet->xy2;
-    } else if (primitive_type == 0x38) {
+        flat->xy0.word = packet->xy1;
+        flat->xy1.word = packet->xy3;
+        flat->xy2.word = packet->xy2;
+    } else if (primitive_type == GPU_POLY_G4) {
         packet_color = &packet->color0.c.r;
         packet->color0.word = command->color;
         multiply_rgb_tint_saturated(packet_color, tint0);
@@ -68,7 +68,7 @@ void *apply_command_colors(SpriteColor *tint0, void *tint1,
         multiply_rgb_tint_saturated(packet_color, tint0);
         multiply_rgb_tint_saturated(packet_color, tint1);
         return record;
-    } else if (primitive_type == 0x3C) {
+    } else if (primitive_type == GPU_POLY_GT4) {
         record = build_gouraud_quad_packet(tint0, tint1, packet_arg, record, command_arg);
     } else if (!(opcode & 0x80)) {
         return record;

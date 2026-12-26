@@ -13,14 +13,41 @@ typedef struct DungeonMenuAction {
     s32 argument; /* second argument of open: 2, or the familiar slot index of a familiar command */
 } DungeonMenuAction;
 
+/* DungeonMenuItemSelection.request: what the player chose in a menu, for process_dungeon_menu_selection; 0 when there is nothing to do. Most names are the
+ * words of the menu. */
+enum DungeonMenuRequest {
+    MENU_REQUEST_EQUIP = 1,
+    MENU_REQUEST_TAKE_OFF = 2,
+    MENU_REQUEST_USE = 3,
+    MENU_REQUEST_USE_4 = 4, /* as MENU_REQUEST_USE; nothing asks for it */
+    MENU_REQUEST_HAVE = 5, /* carried in front of the player */
+    MENU_REQUEST_COLLAR_FIRST = 6, /* the item takes the first or the second place of the familiars */
+    MENU_REQUEST_COLLAR_SECOND = 7,
+    MENU_REQUEST_RETURN = 8, /* the familiar is called or sent back */
+    MENU_REQUEST_FREE = 9, /* as MENU_REQUEST_RETURN */
+    MENU_REQUEST_FUSE = 10,
+    MENU_REQUEST_COMMAND = 12, /* item holds the place of the familiar, not an item */
+    MENU_REQUEST_EAT = 14, /* nothing asks for it */
+    MENU_REQUEST_HEAT_UP = 16, /* an egg is hatched */
+    MENU_REQUEST_PICK_UP = 17,
+    MENU_REQUEST_PUT_IN = 18,
+    MENU_REQUEST_FLOOR_EXIT = 19, /* the question at the elevator or at another way out was answered with yes */
+    MENU_REQUEST_USE_ON_ITEM = 20, /* an item that asks for a second one */
+    MENU_REQUEST_GIVE = 21 /* to a familiar */
+};
+
 extern DungeonMenuAction dungeon_menu_action_state;
 
-/* Item selection at the tail of the reference tile object. Request 12 uses
- * the item word to pass a familiar slot index to the player dispatcher. */
+/* Item selection at the tail of the reference tile object. */
 typedef struct DungeonMenuItemSelection {
-    struct DungeonItemEntry *item;
+    /* UNION: request 12 passes the slot of a familiar to process_dungeon_menu_selection; the item requests pass an item, and
+     * request 19 passes 0. */
+    union {
+        struct DungeonItemEntry *item;
+        s32 familiar_slot;
+    } subject;
     struct DungeonItemEntry *secondary_item;
-    s32 request;
+    s32 request; /* enum DungeonMenuRequest */
 } DungeonMenuItemSelection;
 
 extern DungeonMenuItemSelection selected_item_record_alias;

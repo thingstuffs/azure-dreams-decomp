@@ -27,7 +27,7 @@ void audio_reset_all_voices(void) {
         audio_voice_records[slot].active = 0;
         audio_voice_records[slot].pan = 0x40;
         audio_voice_records[slot].last_pitch_bend = 0x40;
-        audio_voice_records[slot].unk_74 = 0x40;
+        audio_voice_records[slot].pitch_bend = 0x40;
         slot_flags = audio_voice_masks[slot];
         sound_reset_indexed_voice_envelope(slot);
         all_flags |= slot_flags;
@@ -37,8 +37,8 @@ void audio_reset_all_voices(void) {
     channel = &audio_channel_controls[11];
     channel->volume = 0x7F;
     channel->pan = 0x40;
-    channel->f18 = 0;
-    channel->f1C = 0x40;
+    channel->sustain_hold = 0;
+    channel->pitch_bend = 0x40;
     channel->expression = 0x7F;
     channel->f20 = 0x7F;
     channel->f24 = 0x7F;

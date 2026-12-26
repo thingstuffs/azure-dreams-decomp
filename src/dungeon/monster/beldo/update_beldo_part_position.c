@@ -54,7 +54,7 @@ void update_beldo_attached_part(AttachedSpriteWithOffsetBody *root_data, ObjectP
     render_part->scale_x = source_pos->scale_x;
     render_part->scale_y = source_pos->scale_y;
     render_part->flags = source_pos->flags;
-    command->code &= 0xFE;
+    command->code &= ~GPU_CODE_RAW_TEXTURE;
 
     if (root_data->offset_id == 1) {
         s32 intensity;

@@ -8,5 +8,5 @@
 void start_ground_motion_adjust(TownPlayerRecord *player, ObjectPosition *motion, struct SpriteFrameState *unused_sprite) {
     player->sub_callback = &adjust_object_motion_at_threshold;
     clear_object_velocity(motion);
-    motion->velocity_z.v = -0x40000;
+    motion->velocity_z.v = WORLD_UNITS(-4);
 }

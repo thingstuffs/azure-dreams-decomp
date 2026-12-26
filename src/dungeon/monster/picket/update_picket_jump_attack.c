@@ -34,7 +34,7 @@ enum PicketAttackPhase {
 void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s32 state;
-    s32 direction_offset;
+    s32 direction;
     s32 direction_x;
     s32 direction_y;
     s32 target_x;
@@ -42,9 +42,9 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
     s32 target_y;
     s32 current_y;
 
-    direction_offset = (actor->facing >> 8) & 0xE;
-    direction_x = dir_step_x[direction_offset >> 1];
-    direction_y = dir_step_y[direction_offset >> 1];
+    direction = FACING_DIRECTION(actor->facing);
+    direction_x = dir_step_x[direction];
+    direction_y = dir_step_y[direction];
     state = body->action_phase;
     switch (state) {
     case PICKET_ATTACK_BEGIN:
@@ -69,7 +69,7 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
             play_sound_if_enabled(AUDIO_MONSTER_STRIKE_1);
             body->height_offset.value = 0;
             body->action_state_flags |= ACTION_NO_GRAVITY;
-            motion->velocity_z.v = -0xB0000;
+            motion->velocity_z.v = WORLD_UNITS(-11);
             body->action_timer = 4;
             motion->velocity_x.v = (direction_x << 23) / 5;
             motion->velocity_y.v = (direction_y << 23) / 5;

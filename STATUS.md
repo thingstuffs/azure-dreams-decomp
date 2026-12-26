@@ -2,17 +2,17 @@
 
 **Azure Dreams (PlayStation, NTSC-U `SLUS-006.14`) rebuilt as readable C that compiles to the retail game's exact bytes.** This page is generated from the ledger by `tools/status.py`; every figure is computed, none is typed in.
 
-Generated 2026-12-25T13:36:46Z. Baseline: first-pass text frozen 2026-09-07.
+Generated 2026-12-26T10:32:39Z. Baseline: first-pass text frozen 2026-09-07.
 
 
 ## At a glance
 
 | | |
 |---|---|
-| **Matched** | 21,644 functions and data rows, 8,266,984 bytes, in 5 containers (`slus` = SLUS_006.14 executable, `main` = MAIN.BIN, `town` = TOWN overlays, `dungeon` = DUNGEON overlays, `ovmovie` = OVMOVIE overlay) |
-| **Compared with retail** | every row: `make check` compares each one inside its image and stops when a row lies outside the images. 21,050 rows also have a first score of their own; 594 were registered later without one |
-| **Code that is C** | 100.0% as C; 100.0% counting byte-identical copies of C functions proven elsewhere (of 7,781,272 bytes of classified or estimated code in `dungeon`, `main`, `ovmovie`, `town`; `slus` is accounted by its own rows; breakdown under Not yet C) |
-| **Assembler scaffolding left** | 0 pin sites in 0 rows (from 25,904 at the first pass) |
+| **Matched** | 21,645 functions and data rows, 8,266,836 bytes, in 5 containers (`slus` = SLUS_006.14 executable, `main` = MAIN.BIN, `town` = TOWN overlays, `dungeon` = DUNGEON overlays, `ovmovie` = OVMOVIE overlay) |
+| **Compared with retail** | every row: `make check` compares each one inside its image and stops when a row lies outside the images. 21,048 rows also have a first score of their own; 597 were registered later without one |
+| **Code that is C** | 100.0% as C; 100.0% counting byte-identical copies of C functions proven elsewhere (of 7,781,108 bytes of classified or estimated code in `dungeon`, `main`, `ovmovie`, `town`; `slus` is accounted by its own rows; breakdown under Not yet C) |
+| **Assembler scaffolding left** | 0 pin sites in 0 rows (from 25,858 at the first pass) |
 | **Readability** | L3 87.8% of bytes (levels below) |
 
 
@@ -25,9 +25,9 @@ Code bytes per binary: `slus` = SLUS_006.14 executable, `main` = MAIN.BIN, `town
 | `slus` (SLUS_006.14) | 225,000 | 170,172 | 75.6% | 0 | 0 | 54,804 | 24 | 0 | 24 |
 | `main` (MAIN.BIN) | 73,100 | 72,512 | 99.2% | 0 | 0 | 588 | 0 | 0 | 0 |
 | `town` (TOWN overlays) | 835,472 | 835,340 | 100.0% | 0 | 0 | 132 | 0 | 0 | 0 |
-| `dungeon` (DUNGEON overlays) | 6,866,304 | 6,866,304 | 100.0% | 0 | 0 | 0 | 0 | 0 | 0 |
+| `dungeon` (DUNGEON overlays) | 6,866,140 | 6,866,140 | 100.0% | 0 | 0 | 0 | 0 | 0 | 0 |
 | `ovmovie` (OVMOVIE overlay) | 6,396 | 5,516 | 86.2% | 0 | 0 | 880 | 0 | 0 | 0 |
-| **total** | 8,006,272 | 7,949,844 | 99.3% | 0 | 0 | 56,404 | 24 | 0 | 24 |
+| **total** | 8,006,108 | 7,949,680 | 99.3% | 0 | 0 | 56,404 | 24 | 0 | 24 |
 
 Older DUNGEON head-bank program: 12,156 bytes of separately reproduced code, outside the game-code totals.
 
@@ -52,15 +52,15 @@ Older DUNGEON head-bank program: 12,156 bytes of separately reproduced code, out
 |---|---:|---:|---:|---:|---:|
 | slus | 851 | 455,984 | 850 | 455,780 | 1 |
 | main | 515 | 72,512 | 462 | 66,196 | 53 |
-| town | 6,115 | 839,140 | 5,863 | 812,192 | 252 |
-| dungeon | 14,135 | 6,893,832 | 13,847 | 6,660,420 | 288 |
+| town | 6,114 | 839,116 | 5,862 | 812,168 | 252 |
+| dungeon | 14,137 | 6,893,708 | 13,846 | 6,659,776 | 291 |
 | ovmovie | 28 | 5,516 | 28 | 5,516 | 0 |
-| ALL | 21,644 | 8,266,984 | 21,050 | 8,000,104 | 594 |
+| ALL | 21,645 | 8,266,836 | 21,048 | 7,999,436 | 597 |
 
 The last three columns come from `ledger/baseline.jsonl`, the score a row got by itself when it was first registered. A row registered later has none; that says nothing about its bytes. `make check` compares every registered row inside its image.
 
 
-Data rows: 130 (5,472 B); stale-image residue DATA: 0 (0 B).
+Data rows: 131 (5,488 B); stale-image residue DATA: 0 (0 B).
 
 Placement unproven (excluded from L4 module placement): 6 rows (1,316 B): town/D_802F100C, town/D_802F1074, town/D_802F11AC, dungeon/D_808CB000, dungeon/D_80921000, dungeon/func_80921000
 
@@ -72,18 +72,18 @@ Baseline NOT exact: 0 rows
 
 | level | bytes | % |
 |---|---:|---:|
-| L0 | 8,000,104 | 96.8% |
-| L1 | 8,000,104 | 96.8% |
-| L2 | 8,000,104 | 96.8% |
-| L3 | 7,256,004 | 87.8% |
-| L4 | 1,122,832 | 13.6% |
-| L5 | 821,536 | 9.9% |
+| L0 | 7,999,436 | 96.8% |
+| L1 | 7,999,436 | 96.8% |
+| L2 | 7,999,436 | 96.8% |
+| L3 | 7,255,360 | 87.8% |
+| L4 | 1,120,220 | 13.6% |
+| L5 | 818,924 | 9.9% |
 
 L0 byte-exact, L1 no fidelity blockers, L2 typed field access, L3 readable body landed in `src/`, L4 zero pins and placed in a registered module (a modern grouping, so L4 and L5 do not measure readability) with a shared header and current make image proof, L5 nothing left (no fidelity site, goto table, inline asm or `NON_MATCHING`). Full definitions: docs/PLAN.md.
 
 On shared record headers (T7, `include/records/`): 0 rows, 0 bytes (0.0%); records used: 0.
 
-L4 residue (rows below L4, by blocker; a row can carry more than one; parked containers excluded): pins 0 rows (0 B), tail_jump 0 rows (0 B), not_in_module 18,416 rows (6,871,508 B).
+L4 residue (rows below L4, by blocker; a row can carry more than one; parked containers excluded): pins 0 rows (0 B), tail_jump 0 rows (0 B), not_in_module 18,430 rows (6,873,452 B).
 
 ## Code shape: what is left to clean in the C
 
@@ -91,43 +91,42 @@ Defects still present in the current tree (files = source files, bytes = image b
 
 | defect still in the clean tree | files | bytes | % of bytes |
 |---|---:|---:|---:|
-| goto | 79 | 289,196 | 3.5% |
-| inline asm outside macros | 3 | 5,872 | 0.1% |
+| goto | 77 | 285,808 | 3.5% |
+| inline asm outside macros | 2 | 5,228 | 0.1% |
 | any fidelity site | 1 | 84 | 0.0% |
-| any live audit site, unnarrowed | 1,586 | 2,669,648 | 32.3% |
+| any live audit site, unnarrowed | 1,573 | 2,668,036 | 32.3% |
 | do{}while(0) scheduling barrier | 10 | 11,524 | 0.1% |
-| fake dependency x=(e)+a;x-=a / arg+v-v | 1 | 408 | 0.0% |
-| local address-named struct | 18 | 18,776 | 0.2% |
-| clean shape | 7,815 | 7,977,788 | 96.5% |
+| local address-named struct | 14 | 16,800 | 0.2% |
+| clean shape | 7,727 | 7,981,028 | 96.5% |
 
 <details><summary>pinned first-pass text vs current tree, every defect</summary>
 
 | defect | files (pin) | bytes (pin) | % bytes | files (clean) | bytes (clean) | % bytes |
 |---|---:|---:|---:|---:|---:|---:|
 | m2c boilerplate block | 2330 | 509,344 | 6.2% | 0 | 0 | 0.0% |
-| M2C_FIELD raw offsets | 2949 | 1,448,076 | 17.5% | 0 | 0 | 0.0% |
-| m2c local names | 5172 | 2,154,928 | 26.1% | 0 | 0 | 0.0% |
-| ASM_ pins | 2128 | 1,453,092 | 17.6% | 0 | 0 | 0.0% |
-| goto | 1539 | 1,307,276 | 15.8% | 79 | 289,196 | 3.5% |
+| M2C_FIELD raw offsets | 2948 | 1,447,432 | 17.5% | 0 | 0 | 0.0% |
+| m2c local names | 5171 | 2,154,284 | 26.1% | 0 | 0 | 0.0% |
+| ASM_ pins | 2127 | 1,452,448 | 17.6% | 0 | 0 | 0.0% |
+| goto | 1539 | 1,307,276 | 15.8% | 77 | 285,808 | 3.5% |
 | computed-goto jump table | 315 | 435,572 | 5.3% | 0 | 0 | 0.0% |
-| inline asm outside macros (clean: minus the composite-row carve debt, counted on its own line below) | 360 | 242,072 | 2.9% | 3 | 5,872 | 0.1% |
+| inline asm outside macros (clean: minus the composite-row carve debt, counted on its own line below) | 359 | 241,428 | 2.9% | 2 | 5,228 | 0.1% |
 | fidelity blocking site, LABEL_AS_CALL/PASSTHRU_NO_ARGS (pin: baseline audit of the frozen text; clean: live, L5 predicate) | 1489 | 676,096 | 8.2% | 0 | 0 | 0.0% |
 | any fidelity site (pin: any baseline audit class; clean: live L5 `fidelity_site` predicate, = levels.py) | 2648 | 1,273,908 | 15.4% | 1 | 84 | 0.0% |
-| any live audit site, unnarrowed (clean column only; pin column repeats the row above) | 2648 | 1,273,908 | 15.4% | 1586 | 2,669,648 | 32.3% |
-| noreturn tail-call spelling (scaffolding, docs/FIDELITY.md) | 668 | 489,140 | 5.9% | 0 | 0 | 0.0% |
+| any live audit site, unnarrowed (clean column only; pin column repeats the row above) | 2648 | 1,273,908 | 15.4% | 1573 | 2,668,036 | 32.3% |
+| noreturn tail-call spelling (scaffolding, docs/FIDELITY.md) | 667 | 488,496 | 5.9% | 0 | 0 | 0.0% |
 | do{}while(0) scheduling barrier (scaffolding, pure C) | 226 | 155,656 | 1.9% | 10 | 11,524 | 0.1% |
-| fake dependency x=(e)+a;x-=a / arg+v-v (scaffolding, pure C) | 1 | 408 | 0.0% | 1 | 408 | 0.0% |
-| local address-named struct | 617 | 336,268 | 4.1% | 18 | 18,776 | 0.2% |
-| clean shape (none of boiler/M2C_FIELD/pins/goto/m2c names) | 610 | 144,940 | 1.8% | 7815 | 7,977,788 | 96.5% |
+| fake dependency x=(e)+a;x-=a / arg+v-v (scaffolding, pure C) | 1 | 408 | 0.0% | 0 | 0 | 0.0% |
+| local address-named struct | 617 | 336,268 | 4.1% | 14 | 16,800 | 0.2% |
+| clean shape (none of boiler/M2C_FIELD/pins/goto/m2c names) | 610 | 144,940 | 1.8% | 7727 | 7,981,028 | 96.5% |
 
 </details>
 
-Pin sites now: 0 in 0 rows; none left.  At the pin: 25,904; REG 12,804, KEEP 6,935, KEEP_NV 2,505, SCHED_BARRIER 1,354, TAILSLOT_PIN 506, USE 294, USE_NV 260, KEEP_DEP_NV 190.
+Pin sites now: 0 in 0 rows; none left.  At the pin: 25,858; REG 12,786, KEEP 6,921, KEEP_NV 2,496, SCHED_BARRIER 1,352, TAILSLOT_PIN 505, USE 294, USE_NV 260, KEEP_DEP_NV 190.
 
 
 ## Image proof
 
-`make check`: 1493/1493 images exact; 8279 overlay recipes checked. L4/L5 use current image proof and registered module shared headers. Module certificates are retired from this rule.
+`make check`: 1493/1493 images exact; 8244 overlay recipes checked. L4/L5 use current image proof and registered module shared headers. Module certificates are retired from this rule.
 
 
 
@@ -135,24 +134,21 @@ Pin sites now: 0 in 0 rows; none left.  At the pin: 25,904; REG 12,804, KEEP 6,9
 
 The game is one `2.7.2-cdk -G0 -O2` build plus a town -O1 debug family and stock Sony/devkit/minigame objects. A row is listed when its recipe differs from the one its module's pin-free rows use. Module recipe = ledger/module_recipe_census.jsonl `best_recipe`; per row see src/<container>/INDEX.md.
 
-**Compilers are aligned: 0 rows differ from their module's recipe.** 65 rows sit at a registered recipe backed by per-row compiler evidence; 621 attributions are unconfirmed; 33 are Sony SDK library objects (not the game build); 228 rows sit at a recipe the module census cannot separate from the best one.
-
-
-<details><summary>class table</summary>
+**2 rows** differ from their module's recipe. 65 rows sit at a registered recipe backed by per-row compiler evidence; 621 attributions are unconfirmed; 33 are Sony SDK library objects (not the game build); 226 rows sit at a recipe the module census cannot separate from the best one.
 
 | class | rows | slus / ovmovie / dungeon / town / main |
 |---|---:|---|
 | late cell (2.8.x / egcs / 2.95.2: fitted) | 0 | 0 / 0 / 0 / 0 / 0 |
 | cdk cell + crutch flags, module is plain | 0 | 0 / 0 / 0 / 0 / 0 |
 | stock cell inside a cdk module | 0 | 0 / 0 / 0 / 0 / 0 |
-| other mismatch with the module recipe (-G, stock flavour, -O1) | 0 | 0 / 0 / 0 / 0 / 0 |
-| **total** | **0** | |
+| other mismatch with the module recipe (-G, stock flavour, -O1) | 2 | 0 / 0 / 2 / 0 / 0 |
+| **total** | **2** | |
 
-</details>
+- other mismatch with the module recipe (-G, stock flavour, -O1): dungeon/func_808B16A0 2.6.3-G0 (yardstick 2.7.2-G0); dungeon/func_808B1704 2.6.3-G0 (yardstick 2.7.2-G0)
 
-<details><summary>rows whose recipe the module census cannot separate from best_recipe (tie_with): 228</summary>
+<details><summary>rows whose recipe the module census cannot separate from best_recipe (tie_with): 226</summary>
 
-main/func_80019948 2.6.3-G0 (best 2.7.2), main/func_80019998 2.6.3-G0 (best 2.7.2), main/func_800199C0 2.6.3-G0 (best 2.7.2), main/func_800199D4 2.6.3-G0 (best 2.7.2), main/func_800199E8 2.6.3-G0 (best 2.7.2), main/func_800199FC 2.6.3-G0 (best 2.7.2), main/func_80019A10 2.6.3-G0 (best 2.7.2), main/func_80019E34 2.6.3-G0 (best 2.7.2), main/func_80019EF8 2.6.3-G0 (best 2.7.2), main/func_8001A0E0 2.6.3-G0 (best 2.7.2), main/func_8001B508 2.6.3-G0 (best 2.6.3), main/func_8001B5B8 2.6.3-G0 (best 2.6.3), main/func_8001B670 2.6.3-G0 (best 2.6.3), main/func_8001B74C 2.6.3-G0 (best 2.6.3), main/func_8001B7F8 2.6.3-G0 (best 2.6.3), main/func_8001B93C 2.6.3-G0 (best 2.6.3), main/func_8001B974 2.6.3-G0 (best 2.6.3), main/func_8001BA1C 2.6.3-G0 (best 2.6.3), main/func_8001BBB8 2.6.3-G0 (best 2.6.3), main/func_8001BBE0 2.6.3-G0 (best 2.6.3), main/func_8001BCD4 2.6.3-G0 (best 2.6.3), main/func_8001BD90 2.6.3-G0 (best 2.6.3), main/func_8001BDC8 2.6.3-G0 (best 2.6.3), main/func_8001BDF0 2.6.3-G0 (best 2.6.3), main/func_8001BEA4 2.6.3-G0 (best 2.6.3), main/func_8001BF04 2.6.3-G0 (best 2.6.3), main/func_8001BF84 2.6.3-G0 (best 2.6.3), main/func_8001C0CC 2.6.3-G0 (best 2.6.3), main/func_8001C0F4 2.6.3-G0 (best 2.6.3), main/func_8001C11C 2.6.3-G0 (best 2.6.3), main/func_8001C144 2.6.3-G0 (best 2.6.3), main/func_8001C16C 2.6.3-G0 (best 2.6.3), main/func_8001C194 2.6.3-G0 (best 2.6.3), main/func_8001C1BC 2.6.3-G0 (best 2.6.3), main/func_8001C1E4 2.6.3-G0 (best 2.6.3), main/func_8001C20C 2.6.3-G0 (best 2.6.3), main/func_8001C234 2.6.3-G0 (best 2.6.3), main/func_8001C25C 2.6.3-G0 (best 2.6.3), main/func_8001C284 2.6.3-G0 (best 2.6.3), main/func_8001C2AC 2.6.3-G0 (best 2.6.3), main/func_8001C2D4 2.6.3-G0 (best 2.6.3), main/func_8001C2FC 2.6.3-G0 (best 2.6.3), main/func_8001C324 2.6.3-G0 (best 2.6.3), main/func_8001C34C 2.6.3-G0 (best 2.6.3), main/func_8001C374 2.6.3-G0 (best 2.6.3), main/func_8001C39C 2.6.3-G0 (best 2.6.3), main/func_8001C3C4 2.6.3-G0 (best 2.6.3), main/func_8001C3EC 2.6.3-G0 (best 2.6.3), main/func_8001C43C 2.6.3-G0 (best 2.6.3), main/func_8001C4D8 2.6.3-G0 (best 2.7.2-G0), main/func_8001C698 2.6.3-G0 (best 2.7.2-G0), main/func_8001C738 2.6.3-G0 (best 2.7.2-G0), main/func_8001C7F4 2.6.3-G0 (best 2.7.2-G0), main/func_8001C8C8 2.6.3-G0 (best 2.7.2-G0), main/func_8001CAA0 2.6.3-G0 (best 2.7.2-G0), main/func_8001CB7C 2.6.3-G0 (best 2.7.2-G0), main/func_8001CBC4 2.6.3-G0 (best 2.7.2-G0), main/func_8001CD24 2.6.3-G0 (best 2.7.2-G0), main/func_8001CD7C 2.6.3-G0 (best 2.6.3), main/func_8001CDA0 2.6.3-G0 (best 2.6.3), main/func_8001CE54 2.6.3-G0 (best 2.6.3), main/func_8001CF7C 2.6.3-G0 (best 2.6.3), main/func_8001D0C8 2.6.3-G0 (best 2.6.3), main/func_8001D178 2.6.3-G0 (best 2.6.3), main/func_8001D224 2.6.3-G0 (best 2.6.3), main/func_8001D22C 2.6.3-G0 (best 2.6.3), main/func_8001D364 2.6.3-G0 (best 2.6.3), main/func_8001D54C 2.6.3-G0 (best 2.6.3), main/func_8001D5C8 2.6.3-G0 (best 2.6.3), main/func_8001D668 2.6.3-G0 (best 2.6.3), main/func_8001D6C8 2.6.3-G0 (best 2.7.2), main/func_8001D7B0 2.6.3-G0 (best 2.7.2), main/func_8001D818 2.6.3-G0 (best 2.7.2), main/func_8001D8F8 2.6.3-G0 (best 2.7.2), main/func_8001DA3C 2.6.3-G0 (best 2.7.2), main/func_8001DB10 2.6.3-G0 (best 2.7.2), main/func_8001DB5C 2.6.3-G0 (best 2.7.2), main/func_8001DB84 2.6.3-G0 (best 2.7.2), main/func_8001DC3C 2.6.3-G0 (best 2.7.2), main/func_8001DC84 2.6.3-G0 (best 2.7.2), main/func_8001DDBC 2.6.3-G0 (best 2.7.2), main/func_8001DDEC 2.6.3-G0 (best 2.6.3), main/func_8001DEA0 2.6.3-G0 (best 2.6.3), main/func_8001E6CC 2.6.3-G0 (best 2.6.3), main/func_8001E7A8 2.6.3-G0 (best 2.6.3), main/func_8001E7F0 2.6.3-G0 (best 2.6.3), main/func_8001EA00 2.6.3-G0 (best 2.6.3), main/func_8001EA3C 2.6.3-G0 (best 2.7.2-G0), main/func_8001EAB4 2.6.3-G0 (best 2.7.2-G0), main/func_8001EAE8 2.6.3-G0 (best 2.7.2-G0), main/func_8001EB98 2.6.3-G0 (best 2.7.2-G0), main/func_8001EC44 2.6.3-G0 (best 2.7.2-G0), main/func_8001EC4C 2.6.3-G0 (best 2.7.2-G0), main/func_8001ECB8 2.6.3-G0 (best 2.7.2-G0), main/func_8001ED2C 2.6.3-G0 (best 2.7.2-G0), main/func_8001ED54 2.6.3-G0 (best 2.7.2-G0), main/func_8001EDE0 2.6.3-G0 (best 2.7.2-G0), main/func_8001EEAC 2.6.3-G0 (best 2.7.2-G0), main/func_8001EF24 2.6.3-G0 (best 2.7.2-G0), main/func_8001EFC4 2.6.3-G0 (best 2.7.2-G0), main/func_8001F150 2.6.3-G0 (best 2.7.2-G0), main/func_8001F1C4 2.6.3-G0 (best 2.7.2-G0), main/func_8001F274 2.6.3-G0 (best 2.7.2-G0), main/func_8001F2F4 2.6.3-G0 (best 2.7.2-G0), main/func_8001F368 2.6.3-G0 (best 2.7.2-G0), main/func_8001F568 2.6.3-G0 (best 2.7.2-G0), main/func_8001F570 2.6.3-G0 (best 2.7.2-G0), main/func_8001F590 2.6.3-G0 (best 2.7.2-G0), main/func_8001F5CC 2.6.3-G0 (best 2.7.2-G0), main/func_8001F678 2.6.3-G0 (best 2.7.2-G0), main/func_8001F720 2.6.3-G0 (best 2.7.2-G0), main/func_80020160 2.6.3-G0 (best 2.6.3), main/func_80020298 2.6.3-G0 (best 2.6.3), main/func_800202CC 2.6.3-G0 (best 2.6.3), main/func_80020458 2.6.3-G0 (best 2.6.3), main/func_800204C4 2.6.3-G0 (best 2.6.3), main/func_80020558 2.6.3-G0 (best 2.6.3), main/func_800205A8 2.6.3-G0 (best 2.6.3), main/func_800206C8 2.6.3-G0 (best 2.6.3), main/func_800207D4 2.6.3-G0 (best 2.6.3), main/func_80020830 2.6.3-G0 (best 2.6.3), main/func_8002087C 2.6.3-G0 (best 2.6.3), main/func_8002089C 2.6.3-G0 (best 2.6.3), main/func_800208D8 2.6.3-G0 (best 2.6.3), main/func_80020AEC 2.6.3-G0 (best 2.6.3), main/func_80020BC8 2.6.3-G0 (best 2.6.3), main/func_80020C10 2.6.3-G0 (best 2.6.3), main/func_80020D0C 2.6.3-G0 (best 2.6.3), main/func_80020D90 2.6.3-G0 (best 2.6.3), town/func_8046C414 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_8046C8C4 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_8046CA24 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_8046CEF0 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_804716D8 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_80471F74 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_80472618 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_80472778 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_80472C44 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_8047339C 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_80477674 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_80477B24 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_80477C84 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_80478150 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_8047BE74 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_8047C324 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_8047C484 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_8047C950 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_8047E8B4 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_8047EA14 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_8047EEE0 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_8065C9D0 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_8065CB30 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_8065CFFC 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_806D2898 2.6.3-G0 (best 2.7.2-G0), town/func_806D2AB0 2.6.3-G0 (best 2.7.2-G0), town/func_806D2BB8 2.6.3-G0 (best 2.7.2-G0), town/func_806D2C3C 2.6.3-G0 (best 2.7.2-G0), town/func_806D2D10 2.6.3-G0 (best 2.7.2-G0), town/func_806D2D84 2.6.3-G0 (best 2.7.2-G0), town/func_806D2EB0 2.6.3-G0 (best 2.7.2-G0), town/func_806D3018 2.6.3-G0 (best 2.7.2-G0), town/func_806D3380 2.6.3-G0 (best 2.7.2-G0), town/func_806D33D4 2.6.3-G0 (best 2.7.2-G0), town/func_806D3434 2.6.3-G0 (best 2.7.2-G0), town/func_806D34B4 2.6.3-G0 (best 2.7.2-G0), town/func_806D34CC 2.6.3-G0 (best 2.7.2-G0), town/func_806D3520 2.6.3-G0 (best 2.7.2-G0), town/func_806D3578 2.6.3-G0 (best 2.7.2-G0), town/func_806D35DC 2.6.3-G0 (best 2.7.2-G0), town/func_80874C9C 2.6.3-G0 (best 2.6.3), town/func_80874D24 2.6.3-G0 (best 2.6.3), town/func_80874D84 2.6.3-G0 (best 2.6.3), town/func_80874E18 2.6.3-G0 (best 2.6.3), town/func_80874F4C 2.6.3-G0 (best 2.6.3), town/func_8087503C 2.6.3-G0 (best 2.6.3), town/func_80875060 2.6.3-G0 (best 2.6.3), town/func_80875124 2.6.3-G0 (best 2.6.3), town/func_8087514C 2.6.3-G0 (best 2.6.3), town/func_80875204 2.6.3-G0 (best 2.6.3), town/func_80875238 2.6.3-G0 (best 2.6.3), town/func_808752CC 2.6.3-G0 (best 2.6.3), town/func_80875364 2.6.3-G0 (best 2.6.3), town/func_80875404 2.6.3-G0 (best 2.6.3), town/func_808755AC 2.6.3-G0 (best 2.6.3), town/func_808757A0 2.6.3-G0 (best 2.6.3), town/func_808785E8 2.6.3-G0 (best 2.6.3), town/func_80878610 2.6.3-G0 (best 2.6.3), town/func_80878640 2.6.3-G0 (best 2.6.3), town/func_80878670 2.6.3-G0 (best 2.6.3), town/func_808786C0 2.6.3-G0 (best 2.6.3), town/func_80878714 2.6.3-G0 (best 2.6.3), town/func_80878924 2.6.3-G0 (best 2.7.2-G0), town/func_80878974 2.6.3-G0 (best 2.7.2-G0), town/func_80878A54 2.6.3-G0 (best 2.7.2-G0), town/func_80878A78 2.6.3-G0 (best 2.7.2-G0), town/func_808B2B98 2.6.3-G0 (best 2.7.2-G0), town/func_808B2CB0 2.6.3-G0 (best 2.7.2-G0), town/func_808B2D70 2.6.3-G0 (best 2.7.2-G0), town/func_808B2D90 2.6.3-G0 (best 2.7.2-G0), town/func_808B2E74 2.6.3-G0 (best 2.7.2-G0), town/func_808B2F58 2.6.3-G0 (best 2.7.2-G0), town/func_808B2FE4 2.6.3-G0 (best 2.7.2-G0), town/func_808B3074 2.6.3-G0 (best 2.7.2-G0), town/func_808B32AC 2.6.3-G0 (best 2.7.2-G0), town/func_808B3490 2.6.3-G0 (best 2.7.2-G0), town/func_808B34B0 2.6.3-G0 (best 2.7.2-G0), town/func_808B3620 2.6.3-G0 (best 2.7.2-G0), town/func_8094D004 2.6.3-G0 (best 2.7.2-G0), town/func_8094D708 2.6.3-G0 (best 2.7.2-G0), town/func_8094E01C 2.6.3-G0 (best 2.7.2-G0), town/func_8094ECC4 2.6.3-G0 (best 2.7.2-G0), town/func_8095001C 2.6.3-G0 (best 2.7.2-G0), town/func_8095013C 2.6.3-G0 (best 2.7.2-G0), town/func_80950CC0 2.6.3-G0 (best 2.7.2-G0), dungeon/func_7FFE7804 2.6.3-G0 (best 2.7.2-G0), dungeon/func_7FFE79F4 2.6.3-G0 (best 2.7.2-G0), dungeon/func_7FFE7BE8 2.6.3-G0 (best 2.7.2-G0), dungeon/func_7FFE7CBC 2.6.3-G0 (best 2.7.2-G0), dungeon/func_7FFE8154 2.6.3-G0 (best 2.7.2-G0), dungeon/func_7FFE89B0 2.6.3-G0 (best 2.7.2-G0), dungeon/func_7FFE9150 2.6.3-G0 (best 2.7.2-G0), dungeon/func_7FFE99BC 2.6.3-G0 (best 2.7.2-G0), dungeon/func_7FFEA1CC 2.6.3-G0 (best 2.7.2-G0), dungeon/func_7FFEA9D4 2.6.3-G0 (best 2.7.2-G0), dungeon/func_7FFEB1CC 2.6.3-G0 (best 2.7.2-G0), dungeon/func_7FFEBA30 2.6.3-G0 (best 2.7.2-G0), dungeon/func_808B16A0 2.7.2-cdk-G0 (best 2.7.2-G0), dungeon/func_808B1704 2.7.2-cdk-G0 (best 2.7.2-G0).
+main/func_80019948 2.6.3-G0 (best 2.7.2), main/func_80019998 2.6.3-G0 (best 2.7.2), main/func_800199C0 2.6.3-G0 (best 2.7.2), main/func_800199D4 2.6.3-G0 (best 2.7.2), main/func_800199E8 2.6.3-G0 (best 2.7.2), main/func_800199FC 2.6.3-G0 (best 2.7.2), main/func_80019A10 2.6.3-G0 (best 2.7.2), main/func_80019E34 2.6.3-G0 (best 2.7.2), main/func_80019EF8 2.6.3-G0 (best 2.7.2), main/func_8001A0E0 2.6.3-G0 (best 2.7.2), main/func_8001B508 2.6.3-G0 (best 2.6.3), main/func_8001B5B8 2.6.3-G0 (best 2.6.3), main/func_8001B670 2.6.3-G0 (best 2.6.3), main/func_8001B74C 2.6.3-G0 (best 2.6.3), main/func_8001B7F8 2.6.3-G0 (best 2.6.3), main/func_8001B93C 2.6.3-G0 (best 2.6.3), main/func_8001B974 2.6.3-G0 (best 2.6.3), main/func_8001BA1C 2.6.3-G0 (best 2.6.3), main/func_8001BBB8 2.6.3-G0 (best 2.6.3), main/func_8001BBE0 2.6.3-G0 (best 2.6.3), main/func_8001BCD4 2.6.3-G0 (best 2.6.3), main/func_8001BD90 2.6.3-G0 (best 2.6.3), main/func_8001BDC8 2.6.3-G0 (best 2.6.3), main/func_8001BDF0 2.6.3-G0 (best 2.6.3), main/func_8001BEA4 2.6.3-G0 (best 2.6.3), main/func_8001BF04 2.6.3-G0 (best 2.6.3), main/func_8001BF84 2.6.3-G0 (best 2.6.3), main/func_8001C0CC 2.6.3-G0 (best 2.6.3), main/func_8001C0F4 2.6.3-G0 (best 2.6.3), main/func_8001C11C 2.6.3-G0 (best 2.6.3), main/func_8001C144 2.6.3-G0 (best 2.6.3), main/func_8001C16C 2.6.3-G0 (best 2.6.3), main/func_8001C194 2.6.3-G0 (best 2.6.3), main/func_8001C1BC 2.6.3-G0 (best 2.6.3), main/func_8001C1E4 2.6.3-G0 (best 2.6.3), main/func_8001C20C 2.6.3-G0 (best 2.6.3), main/func_8001C234 2.6.3-G0 (best 2.6.3), main/func_8001C25C 2.6.3-G0 (best 2.6.3), main/func_8001C284 2.6.3-G0 (best 2.6.3), main/func_8001C2AC 2.6.3-G0 (best 2.6.3), main/func_8001C2D4 2.6.3-G0 (best 2.6.3), main/func_8001C2FC 2.6.3-G0 (best 2.6.3), main/func_8001C324 2.6.3-G0 (best 2.6.3), main/func_8001C34C 2.6.3-G0 (best 2.6.3), main/func_8001C374 2.6.3-G0 (best 2.6.3), main/func_8001C39C 2.6.3-G0 (best 2.6.3), main/func_8001C3C4 2.6.3-G0 (best 2.6.3), main/func_8001C3EC 2.6.3-G0 (best 2.6.3), main/func_8001C43C 2.6.3-G0 (best 2.6.3), main/func_8001C4D8 2.6.3-G0 (best 2.7.2-G0), main/func_8001C698 2.6.3-G0 (best 2.7.2-G0), main/func_8001C738 2.6.3-G0 (best 2.7.2-G0), main/func_8001C7F4 2.6.3-G0 (best 2.7.2-G0), main/func_8001C8C8 2.6.3-G0 (best 2.7.2-G0), main/func_8001CAA0 2.6.3-G0 (best 2.7.2-G0), main/func_8001CB7C 2.6.3-G0 (best 2.7.2-G0), main/func_8001CBC4 2.6.3-G0 (best 2.7.2-G0), main/func_8001CD24 2.6.3-G0 (best 2.7.2-G0), main/func_8001CD7C 2.6.3-G0 (best 2.6.3), main/func_8001CDA0 2.6.3-G0 (best 2.6.3), main/func_8001CE54 2.6.3-G0 (best 2.6.3), main/func_8001CF7C 2.6.3-G0 (best 2.6.3), main/func_8001D0C8 2.6.3-G0 (best 2.6.3), main/func_8001D178 2.6.3-G0 (best 2.6.3), main/func_8001D224 2.6.3-G0 (best 2.6.3), main/func_8001D22C 2.6.3-G0 (best 2.6.3), main/func_8001D364 2.6.3-G0 (best 2.6.3), main/func_8001D54C 2.6.3-G0 (best 2.6.3), main/func_8001D5C8 2.6.3-G0 (best 2.6.3), main/func_8001D668 2.6.3-G0 (best 2.6.3), main/func_8001D6C8 2.6.3-G0 (best 2.7.2), main/func_8001D7B0 2.6.3-G0 (best 2.7.2), main/func_8001D818 2.6.3-G0 (best 2.7.2), main/func_8001D8F8 2.6.3-G0 (best 2.7.2), main/func_8001DA3C 2.6.3-G0 (best 2.7.2), main/func_8001DB10 2.6.3-G0 (best 2.7.2), main/func_8001DB5C 2.6.3-G0 (best 2.7.2), main/func_8001DB84 2.6.3-G0 (best 2.7.2), main/func_8001DC3C 2.6.3-G0 (best 2.7.2), main/func_8001DC84 2.6.3-G0 (best 2.7.2), main/func_8001DDBC 2.6.3-G0 (best 2.7.2), main/func_8001DDEC 2.6.3-G0 (best 2.6.3), main/func_8001DEA0 2.6.3-G0 (best 2.6.3), main/func_8001E6CC 2.6.3-G0 (best 2.6.3), main/func_8001E7A8 2.6.3-G0 (best 2.6.3), main/func_8001E7F0 2.6.3-G0 (best 2.6.3), main/func_8001EA00 2.6.3-G0 (best 2.6.3), main/func_8001EA3C 2.6.3-G0 (best 2.7.2-G0), main/func_8001EAB4 2.6.3-G0 (best 2.7.2-G0), main/func_8001EAE8 2.6.3-G0 (best 2.7.2-G0), main/func_8001EB98 2.6.3-G0 (best 2.7.2-G0), main/func_8001EC44 2.6.3-G0 (best 2.7.2-G0), main/func_8001EC4C 2.6.3-G0 (best 2.7.2-G0), main/func_8001ECB8 2.6.3-G0 (best 2.7.2-G0), main/func_8001ED2C 2.6.3-G0 (best 2.7.2-G0), main/func_8001ED54 2.6.3-G0 (best 2.7.2-G0), main/func_8001EDE0 2.6.3-G0 (best 2.7.2-G0), main/func_8001EEAC 2.6.3-G0 (best 2.7.2-G0), main/func_8001EF24 2.6.3-G0 (best 2.7.2-G0), main/func_8001EFC4 2.6.3-G0 (best 2.7.2-G0), main/func_8001F150 2.6.3-G0 (best 2.7.2-G0), main/func_8001F1C4 2.6.3-G0 (best 2.7.2-G0), main/func_8001F274 2.6.3-G0 (best 2.7.2-G0), main/func_8001F2F4 2.6.3-G0 (best 2.7.2-G0), main/func_8001F368 2.6.3-G0 (best 2.7.2-G0), main/func_8001F568 2.6.3-G0 (best 2.7.2-G0), main/func_8001F570 2.6.3-G0 (best 2.7.2-G0), main/func_8001F590 2.6.3-G0 (best 2.7.2-G0), main/func_8001F5CC 2.6.3-G0 (best 2.7.2-G0), main/func_8001F678 2.6.3-G0 (best 2.7.2-G0), main/func_8001F720 2.6.3-G0 (best 2.7.2-G0), main/func_80020160 2.6.3-G0 (best 2.6.3), main/func_80020298 2.6.3-G0 (best 2.6.3), main/func_800202CC 2.6.3-G0 (best 2.6.3), main/func_80020458 2.6.3-G0 (best 2.6.3), main/func_800204C4 2.6.3-G0 (best 2.6.3), main/func_80020558 2.6.3-G0 (best 2.6.3), main/func_800205A8 2.6.3-G0 (best 2.6.3), main/func_800206C8 2.6.3-G0 (best 2.6.3), main/func_800207D4 2.6.3-G0 (best 2.6.3), main/func_80020830 2.6.3-G0 (best 2.6.3), main/func_8002087C 2.6.3-G0 (best 2.6.3), main/func_8002089C 2.6.3-G0 (best 2.6.3), main/func_800208D8 2.6.3-G0 (best 2.6.3), main/func_80020AEC 2.6.3-G0 (best 2.6.3), main/func_80020BC8 2.6.3-G0 (best 2.6.3), main/func_80020C10 2.6.3-G0 (best 2.6.3), main/func_80020D0C 2.6.3-G0 (best 2.6.3), main/func_80020D90 2.6.3-G0 (best 2.6.3), town/func_8046C414 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_8046C8C4 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_8046CA24 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_8046CEF0 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_804716D8 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_80471F74 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_80472618 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_80472778 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_80472C44 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_8047339C 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_80477674 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_80477B24 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_80477C84 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_80478150 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_8047BE74 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_8047C324 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_8047C484 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_8047C950 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_8047E8B4 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_8047EA14 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_8047EEE0 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_8065C9D0 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_8065CB30 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_8065CFFC 2.7.2-cdk-G0 -O1 (best 2.7.2-cdk-G0), town/func_806D2898 2.6.3-G0 (best 2.7.2-G0), town/func_806D2AB0 2.6.3-G0 (best 2.7.2-G0), town/func_806D2BB8 2.6.3-G0 (best 2.7.2-G0), town/func_806D2C3C 2.6.3-G0 (best 2.7.2-G0), town/func_806D2D10 2.6.3-G0 (best 2.7.2-G0), town/func_806D2D84 2.6.3-G0 (best 2.7.2-G0), town/func_806D2EB0 2.6.3-G0 (best 2.7.2-G0), town/func_806D3018 2.6.3-G0 (best 2.7.2-G0), town/func_806D3380 2.6.3-G0 (best 2.7.2-G0), town/func_806D33D4 2.6.3-G0 (best 2.7.2-G0), town/func_806D3434 2.6.3-G0 (best 2.7.2-G0), town/func_806D34B4 2.6.3-G0 (best 2.7.2-G0), town/func_806D34CC 2.6.3-G0 (best 2.7.2-G0), town/func_806D3520 2.6.3-G0 (best 2.7.2-G0), town/func_806D3578 2.6.3-G0 (best 2.7.2-G0), town/func_806D35DC 2.6.3-G0 (best 2.7.2-G0), town/func_80874C9C 2.6.3-G0 (best 2.6.3), town/func_80874D24 2.6.3-G0 (best 2.6.3), town/func_80874D84 2.6.3-G0 (best 2.6.3), town/func_80874E18 2.6.3-G0 (best 2.6.3), town/func_80874F4C 2.6.3-G0 (best 2.6.3), town/func_8087503C 2.6.3-G0 (best 2.6.3), town/func_80875060 2.6.3-G0 (best 2.6.3), town/func_80875124 2.6.3-G0 (best 2.6.3), town/func_8087514C 2.6.3-G0 (best 2.6.3), town/func_80875204 2.6.3-G0 (best 2.6.3), town/func_80875238 2.6.3-G0 (best 2.6.3), town/func_808752CC 2.6.3-G0 (best 2.6.3), town/func_80875364 2.6.3-G0 (best 2.6.3), town/func_80875404 2.6.3-G0 (best 2.6.3), town/func_808755AC 2.6.3-G0 (best 2.6.3), town/func_808757A0 2.6.3-G0 (best 2.6.3), town/func_808785E8 2.6.3-G0 (best 2.6.3), town/func_80878610 2.6.3-G0 (best 2.6.3), town/func_80878640 2.6.3-G0 (best 2.6.3), town/func_80878670 2.6.3-G0 (best 2.6.3), town/func_808786C0 2.6.3-G0 (best 2.6.3), town/func_80878714 2.6.3-G0 (best 2.6.3), town/func_80878924 2.6.3-G0 (best 2.7.2-G0), town/func_80878974 2.6.3-G0 (best 2.7.2-G0), town/func_80878A54 2.6.3-G0 (best 2.7.2-G0), town/func_80878A78 2.6.3-G0 (best 2.7.2-G0), town/func_808B2B98 2.6.3-G0 (best 2.7.2-G0), town/func_808B2CB0 2.6.3-G0 (best 2.7.2-G0), town/func_808B2D70 2.6.3-G0 (best 2.7.2-G0), town/func_808B2D90 2.6.3-G0 (best 2.7.2-G0), town/func_808B2E74 2.6.3-G0 (best 2.7.2-G0), town/func_808B2F58 2.6.3-G0 (best 2.7.2-G0), town/func_808B2FE4 2.6.3-G0 (best 2.7.2-G0), town/func_808B3074 2.6.3-G0 (best 2.7.2-G0), town/func_808B32AC 2.6.3-G0 (best 2.7.2-G0), town/func_808B3490 2.6.3-G0 (best 2.7.2-G0), town/func_808B34B0 2.6.3-G0 (best 2.7.2-G0), town/func_808B3620 2.6.3-G0 (best 2.7.2-G0), town/func_8094D004 2.6.3-G0 (best 2.7.2-G0), town/func_8094D708 2.6.3-G0 (best 2.7.2-G0), town/func_8094E01C 2.6.3-G0 (best 2.7.2-G0), town/func_8094ECC4 2.6.3-G0 (best 2.7.2-G0), town/func_8095001C 2.6.3-G0 (best 2.7.2-G0), town/func_8095013C 2.6.3-G0 (best 2.7.2-G0), town/func_80950CC0 2.6.3-G0 (best 2.7.2-G0), dungeon/func_7FFE7804 2.6.3-G0 (best 2.7.2-G0), dungeon/func_7FFE79F4 2.6.3-G0 (best 2.7.2-G0), dungeon/func_7FFE7BE8 2.6.3-G0 (best 2.7.2-G0), dungeon/func_7FFE7CBC 2.6.3-G0 (best 2.7.2-G0), dungeon/func_7FFE8154 2.6.3-G0 (best 2.7.2-G0), dungeon/func_7FFE89B0 2.6.3-G0 (best 2.7.2-G0), dungeon/func_7FFE9150 2.6.3-G0 (best 2.7.2-G0), dungeon/func_7FFE99BC 2.6.3-G0 (best 2.7.2-G0), dungeon/func_7FFEA1CC 2.6.3-G0 (best 2.7.2-G0), dungeon/func_7FFEA9D4 2.6.3-G0 (best 2.7.2-G0), dungeon/func_7FFEB1CC 2.6.3-G0 (best 2.7.2-G0), dungeon/func_7FFEBA30 2.6.3-G0 (best 2.7.2-G0).
 
 </details>
 
@@ -188,7 +184,7 @@ Choices the tree keeps on purpose and tracks; none is an assembler pin. The comp
 | one-trip barrier rows | 2 | `ledger/onetrip_barrier_rows.jsonl` |
 | load-bearing one-trip rows | 76 | `ledger/onetrip_loadbearing.jsonl` |
 | carve debt: composite rows | 0 statements in 0 rows | `tools/pin_census.py composite_asm_spans` |
-| hidden scaffolding (not pins) | 3 sites (1 symbol aliases) | `pin_census.hidden_asm` |
+| hidden scaffolding (not pins) | 2 sites (1 symbol aliases) | `pin_census.hidden_asm` |
 | per-row optimization flags | 2,150 rows with one, 0 with two or more | `ledger/rows.jsonl` |
 | site-for-pin trades | 27 | `ledger/recipe_trades.jsonl` |
 | dead-initializer trades | 24 | `ledger/recipe_trades.jsonl` |
@@ -203,7 +199,7 @@ Choices the tree keeps on purpose and tracks; none is an assembler pin. The comp
 
 Tracked, not pins (decision 2026-10-06): oddities 0 (ledger/oddities.jsonl - zero-byte fences retail needs, curiosities, not removal targets: -); one-trip barrier rows 2 (ledger/onetrip_barrier_rows.jsonl); load-bearing one-trip rows 76 (ledger/onetrip_loadbearing.jsonl, statement-macro bodies, not counted in the do{}while(0) row above).
 Carve debt - composite rows (a recorded decision kept the spelling for bytes; it is an artifact of one-row-per-function carving, owned by module placement): the `asm("func_X")` data prefix (another function's jump table / overlay data that retail places before this row's code) and its `.globl/.type/.size func_X` stamp (`pin_census.composite_asm_spans`), 0 statements in 0 rows - counted here, not in the inline-asm row above; still L5 `inline_asm` residue in levels.py until the module TU owns the data.
-Hidden scaffolding, not in the pin count (`pin_census.hidden_asm`): raw asm statements 0, calls of local asm wrappers 0, hand-written asm in function bodies 0 (C that is missing); symbol aliases 1 (a second typed name for one symbol: a missing type); file-scope asm directives 2; file-scope global register variables 0 (`register T g asm("$R")`).
+Hidden scaffolding, not in the pin count (`pin_census.hidden_asm`): raw asm statements 0, calls of local asm wrappers 0, hand-written asm in function bodies 0 (C that is missing); symbol aliases 1 (a second typed name for one symbol: a missing type); file-scope asm directives 1; file-scope global register variables 0 (`register T g asm("$R")`).
 
 Per-row optimization flags (weak evidence about the real build; each switch is undone from the `t30_cellpins` journal's `cell_from`): 2,150 rows carry one flag, 0 carry two or more.
 

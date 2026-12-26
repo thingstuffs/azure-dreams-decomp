@@ -14,6 +14,7 @@
 #include "dungeon/monster/u_boat.h"
 #include "engine/graphics.h"
 #include "shared/actor_status_flags.h"
+#include "shared/audio_commands.h"
 
 /* ActorRecord.action_phase of the way up. */
 enum UBoatSurfacePhase {
@@ -35,7 +36,7 @@ void surface_u_boat(ActorRecord *body, ObjectPosition *motion, SpriteFrameState 
             body->action_timer = 4U;
             SELECT_VIEW_FRAMES(sprite, uboat_surface_frames, entity->facing);
             if (!((sprite->flags & SPRITE_OFFSCREEN)
-                  || (play_sound_if_enabled(0x801), ((sprite->flags & SPRITE_OFFSCREEN) != 0)))) {
+                  || (play_sound_if_enabled(AUDIO_SURFACE), ((sprite->flags & SPRITE_OFFSCREEN) != 0)))) {
                 return;
             }
             /* fallthrough */

@@ -34,7 +34,7 @@ s32 obj_disp23_cancel_sw_set(s32 cancel_switch)
  * texture-page, CLUT, and draw-flag overrides, invokes each node callback after saving the
  * primitive cursor, and restores the matrix stack.
  */
-s32 draw_linked_sprite_nodes(WindowRenderPrefix *first_node, ObjectPosition *first_transform, SpriteFrameState *sprite) {
+s32 draw_linked_sprite_nodes(DRAW_DESC *first_node, ObjectPosition *first_transform, SpriteFrameState *sprite) {
     SpriteLinkedScratch *scratch;
     ObjectPosition *transform;
     SpriteFrameState *context;
@@ -44,10 +44,10 @@ s32 draw_linked_sprite_nodes(WindowRenderPrefix *first_node, ObjectPosition *fir
     GpuContext *render_state;
     GameWork *work;
     ObjectNodeHeader *next_node;
-    void *matrix;
+    MATRIX *matrix;
     void *translation;
     void *work_matrix;
-    WindowRenderPrefix *node;
+    DRAW_DESC *node; /* the bodies without an extra drawer keep the room of its two rectangles unused */
     void (*callback)(struct WindowDrawDescriptor *);
     u8 left_u;
     u8 top_v;
@@ -71,7 +71,7 @@ s32 draw_linked_sprite_nodes(WindowRenderPrefix *first_node, ObjectPosition *fir
         return 0;
     }
 
-    matrix = &scratch->matrix.rotation_row0_xy;
+    matrix = &scratch->matrix.transform;
     translation = &scratch->translation.vx;
     work_matrix = &scratch->work_matrix.m[0][0];
 
@@ -88,8 +88,8 @@ s32 draw_linked_sprite_nodes(WindowRenderPrefix *first_node, ObjectPosition *fir
     PushMatrix();
 
     while (1) {
-        object = node->model;
-        callback = node->draw_callback;
+        object = node->render.model;
+        callback = node->render.draw_callback;
         scratch->ordering_depth = object->ordering_depth;
         context_flags = context->flags;
         part = context->source;
@@ -106,14 +106,14 @@ s32 draw_linked_sprite_nodes(WindowRenderPrefix *first_node, ObjectPosition *fir
             RotMatrix(&object->rotation_x, matrix);
             ScaleMatrix(matrix, &scratch->input);
 
-            object->matrix.rotation_row0_xy = scratch->matrix.rotation_row0_xy;
-            object->matrix.rotation_row0_z_row1_x = scratch->matrix.rotation_row0_z_row1_x;
-            object->matrix.rotation_row1_yz = scratch->matrix.rotation_row1_yz;
-            object->matrix.rotation_row2_xy = scratch->matrix.rotation_row2_xy;
-            object->matrix.rotation_row2_z_pad = scratch->matrix.rotation_row2_z_pad;
-            object->matrix.translation_x = scratch->matrix.translation_x;
-            object->matrix.translation_y = scratch->matrix.translation_y;
-            object->matrix.translation_z = scratch->matrix.translation_z;
+            object->matrix.words.rotation_row0_xy = scratch->matrix.words.rotation_row0_xy;
+            object->matrix.words.rotation_row0_z_row1_x = scratch->matrix.words.rotation_row0_z_row1_x;
+            object->matrix.words.rotation_row1_yz = scratch->matrix.words.rotation_row1_yz;
+            object->matrix.words.rotation_row2_xy = scratch->matrix.words.rotation_row2_xy;
+            object->matrix.words.rotation_row2_z_pad = scratch->matrix.words.rotation_row2_z_pad;
+            object->matrix.words.translation_x = scratch->matrix.words.translation_x;
+            object->matrix.words.translation_y = scratch->matrix.words.translation_y;
+            object->matrix.words.translation_z = scratch->matrix.words.translation_z;
 
             scratch->translation.vx = object->offset_x;
             scratch->translation.vy = object->offset_y;
@@ -128,16 +128,16 @@ s32 draw_linked_sprite_nodes(WindowRenderPrefix *first_node, ObjectPosition *fir
             RotMatrix(&object->rotation_x, matrix);
             ScaleMatrix(matrix, &scratch->input);
             /* The eight cached words are the packed rotation and translation of a MATRIX. */
-            CompMatrix((MATRIX *)&object->parent->matrix, matrix, matrix);
+            CompMatrix(&object->parent->matrix.transform, matrix, matrix);
 
-            object->matrix.rotation_row0_xy = scratch->matrix.rotation_row0_xy;
-            object->matrix.rotation_row0_z_row1_x = scratch->matrix.rotation_row0_z_row1_x;
-            object->matrix.rotation_row1_yz = scratch->matrix.rotation_row1_yz;
-            object->matrix.rotation_row2_xy = scratch->matrix.rotation_row2_xy;
-            object->matrix.rotation_row2_z_pad = scratch->matrix.rotation_row2_z_pad;
-            object->matrix.translation_x = scratch->matrix.translation_x;
-            object->matrix.translation_y = scratch->matrix.translation_y;
-            object->matrix.translation_z = scratch->matrix.translation_z;
+            object->matrix.words.rotation_row0_xy = scratch->matrix.words.rotation_row0_xy;
+            object->matrix.words.rotation_row0_z_row1_x = scratch->matrix.words.rotation_row0_z_row1_x;
+            object->matrix.words.rotation_row1_yz = scratch->matrix.words.rotation_row1_yz;
+            object->matrix.words.rotation_row2_xy = scratch->matrix.words.rotation_row2_xy;
+            object->matrix.words.rotation_row2_z_pad = scratch->matrix.words.rotation_row2_z_pad;
+            object->matrix.words.translation_x = scratch->matrix.words.translation_x;
+            object->matrix.words.translation_y = scratch->matrix.words.translation_y;
+            object->matrix.words.translation_z = scratch->matrix.words.translation_z;
 
             scratch->translation.vx = object->offset_x;
             scratch->translation.vy = object->offset_y;
@@ -166,7 +166,7 @@ s32 draw_linked_sprite_nodes(WindowRenderPrefix *first_node, ObjectPosition *fir
                 scratch->uv_v_extent--;
             }
 
-            if ((part->flags ^ scratch->context_flags) & 1) {
+            if ((part->flags ^ scratch->context_flags) & SPRITE_PART_FLIP_X) {
                 coord = -((s16)(part->offset_x << 1));
                 scratch->vertices[0].vx = scratch->vertices[2].vx = coord;
                 coord -= (u16)scratch->uv_u_extent;
@@ -177,7 +177,7 @@ s32 draw_linked_sprite_nodes(WindowRenderPrefix *first_node, ObjectPosition *fir
             }
             scratch->vertices[1].vx = scratch->vertices[3].vx = coord;
 
-            if ((part->flags ^ scratch->context_flags) & 2) {
+            if ((part->flags ^ scratch->context_flags) & SPRITE_PART_FLIP_Y) {
                 coord = -((s16)(part->offset_y << 1));
                 scratch->vertices[0].vy = scratch->vertices[1].vy = coord;
                 coord -= (u16)scratch->uv_v_extent;
@@ -223,7 +223,7 @@ s32 draw_linked_sprite_nodes(WindowRenderPrefix *first_node, ObjectPosition *fir
                 *(s32 *)&primitive->x2 = *(s32 *)&scratch->projected_vertices[2];
                 /* BYTES: x and y are copied as one word; copied as members they are two halfword stores. */
                 *(s32 *)&primitive->x3 = *(s32 *)&scratch->projected_vertices[3];
-                primitive->tag.len = 9;
+                primitive->tag.len = GPU_POLY_FT4_LENGTH;
                 context->flags &= ~SPRITE_OFFSCREEN;
 
                 sum_u = scratch->uv_u_extent + scratch->uv_u_start;
@@ -243,7 +243,7 @@ s32 draw_linked_sprite_nodes(WindowRenderPrefix *first_node, ObjectPosition *fir
 
                 primitive->tex1.halves.uv = scratch->uv_v_start + scratch->uv_u_extent;
                 if (context->tpage_abr != 0) {
-                    primitive->tex1.halves.attr = context->tpage_abr + (part->tpage & 0xFF9F);
+                    primitive->tex1.halves.attr = context->tpage_abr + (part->tpage & ~BLEND_MASK);
                 } else {
                     primitive->tex1.halves.attr = part->tpage;
                 }
@@ -268,17 +268,17 @@ s32 draw_linked_sprite_nodes(WindowRenderPrefix *first_node, ObjectPosition *fir
                 }
 
                 context->color.c.code = part->code;
-                if (scratch->context_flags & 8) {
-                    if (scratch->context_flags & 4) {
-                        context->color.c.code |= 2;
+                if (scratch->context_flags & SPRITE_SET_SEMI_TRANS) {
+                    if (scratch->context_flags & SPRITE_SEMI_TRANS) {
+                        context->color.c.code |= GPU_CODE_SEMI_TRANS;
                     } else {
-                        context->color.c.code &= ~2;
+                        context->color.c.code &= ~GPU_CODE_SEMI_TRANS;
                     }
                 }
-                if (scratch->context_flags & 0x10) {
-                    context->color.c.code &= ~1;
+                if (scratch->context_flags & SPRITE_SHADE_TEXTURE) {
+                    context->color.c.code &= ~GPU_CODE_RAW_TEXTURE;
                 } else {
-                    context->color.c.code |= 1;
+                    context->color.c.code |= GPU_CODE_RAW_TEXTURE;
                 }
 
                 primitive->color.word = context->color.word;
@@ -295,8 +295,7 @@ s32 draw_linked_sprite_nodes(WindowRenderPrefix *first_node, ObjectPosition *fir
 
         work->draw_buffer->packetCursor = scratch->packet_cursor;
         if (callback != 0) {
-            /* Only nodes with a draw descriptor install this callback. */
-            callback((struct WindowDrawDescriptor *)node);
+            callback(node);
         }
         scratch->packet_cursor = work->draw_buffer->packetCursor;
 

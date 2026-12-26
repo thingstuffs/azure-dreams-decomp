@@ -26,12 +26,13 @@
 #include "dungeon/effect/sprite/rotating_entries.h"
 #include "dungeon/effect/sprite/shared_entries.h"
 #include "dungeon/level/movement_limits.h"
+#include "shared/actor_property_flags.h"
 #include "shared/slus_callbacks.h"
 
 
 /* The module's entry pointer, the first word of its read-only data. The state table of the switch below
  * follows it, and then the code. */
-void (*const dungeon_1876800_entry)(FadingProjectileSpellBody *, ObjectPosition *) = run_fading_sprite_projectile;
+void (*const dungeon_1876800_entry)(FadingProjectileSpellBody *, ObjectPosition *) = update_noarise_spell;
 
 /* spell.phase of the spell. */
 enum FadingSpriteSpellPhase {
@@ -44,7 +45,7 @@ enum FadingSpriteSpellPhase {
 };
 
 /* Updates a staged movement effect, spawning particles and applying its final action. */
-void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosition *motion_arg)
+void update_noarise_spell(FadingProjectileSpellBody *action, ObjectPosition *motion_arg)
 {
     ActorRecord *object;
     SpriteFrameState *owner;
@@ -61,11 +62,6 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
     s32 height_limit;
     s32 timer;
     s32 next_timer;
-    s32 velocity;
-    s32 x_position;
-    s32 quotient;
-    s32 velocity_2;
-    s16 y_position;
     object = action->spell.caster;
     state = action->spell.phase;
     owner = NODE_HEADER(object)->sprite;
@@ -124,7 +120,7 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
                 }
 
                 frame = sprite->frame_entry;
-                source = frame->source;
+                source = frame->source.commands;
                 sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
                 sprite->source = source;
@@ -161,24 +157,11 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
             + coord_offset.vz;
         action->wait_ticks = 8;
 
-        velocity = object->target_tile_x;
-        velocity <<= TILE_SHIFT;
-        x_position = (u16)motion_arg->x.w.i;
-        x_position -= TILE_SIZE / 2;
-        velocity -= x_position;
-        motion_arg->velocity_x.w.i = velocity;
+        motion_arg->velocity_x.w.i = distance_to_tile_center(object->target_tile_x, (u16)motion_arg->x.w.i);
+        motion_arg->velocity_x.v /= action->wait_ticks;
 
-        quotient = motion_arg->velocity_x.v / action->wait_ticks;
-        motion_arg->velocity_x.v = quotient;
-
-        velocity_2 = object->target_tile_y;
-        velocity_2 <<= TILE_SHIFT;
-        y_position = motion_arg->y.w.i;
-        y_position -= TILE_SIZE / 2;
-        motion_arg->velocity_y.w.i = velocity_2 - y_position;
-
-        quotient = motion_arg->velocity_y.v / action->wait_ticks;
-        motion_arg->velocity_y.v = quotient;
+        motion_arg->velocity_y.w.i = distance_to_tile_center(object->target_tile_y, (u16)motion_arg->y.w.i);
+        motion_arg->velocity_y.v /= action->wait_ticks;
         height_limit = (s16)(object_base->position->z.w.i - 48);
         target_height = sample_terrain_surface_height(motion_arg->x.w.i, motion_arg->y.w.i, height_limit);
         motion_arg->velocity_z.w.i = target_height - motion_arg->z.w.i;
@@ -243,7 +226,7 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
                 body->points[0].y =
                     motion_arg->y.w.i + (rand() & 0x3F) - 32;
                 body->points[0].z = motion_arg->z.w.i;
-                body->tpage = GetTPage(0, 3, 0x2C0, 0x100);
+                body->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD_QUARTER, 0x2C0, 0x100);
                 body->value34 = 0x00707070;
                 if (action->wait_ticks & 1) {
                     body->tex_u = 0xA0;
@@ -271,7 +254,7 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
         }
         if (object->target != 0) {
             apply_attack_power_and_element_effects(object->target, 10,
-                          action->spell.variant, 4,
+                          action->spell.variant, ACTOR_ELEMENT_WIND,
                           object->facing, object, 2);
         }
         next_timer = 10;
@@ -297,8 +280,8 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
             effect->position->z.v =
                 motion_arg->z.v -
                 ((rand() & 0x1FF) << 12) + 0xFFE00000;
-            sprite->scale_y = 3072;
-            sprite->scale_x = 3072;
+            sprite->scale_y = ONE * 3 / 4;
+            sprite->scale_x = ONE * 3 / 4;
             sprite->tpage_abr = BLEND_ADD;
             sprite->frame_entry = moving_sprite_entries;
             sprite->color.word = COLOR_NEUTRAL;
@@ -306,7 +289,7 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
             particle_data->fade_step = 8;
 
             frame = sprite->frame_entry;
-            source = frame->source;
+            source = frame->source.commands;
             sprite->frame_index = 0;
             sprite->frame_ticks = 0;
             sprite->source = source;
@@ -327,8 +310,8 @@ void run_fading_sprite_projectile(FadingProjectileSpellBody *action, ObjectPosit
         s32 finish_flags;
 
         finish_flags = (s16)action->flags;
-        if (finish_flags & 0x8000) {
-            action->flags &= 0x7FFF;
+        if (finish_flags & SPELL_PART_ALIVE) {
+            action->flags &= ~SPELL_PART_ALIVE;
             return;
         }
         g_dungeon_status.active_actor = 0;
@@ -344,7 +327,7 @@ void advance_motion_and_fade_sprite(EffectRecord *effect, ObjectPosition *motion
     s32 z_velocity;
     u8 brightness;
 
-    owner->flags |= 0x8000;
+    owner->flags |= SPELL_PART_ALIVE;
 
     z_velocity = motion->velocity_z.v;
     if (z_velocity != 0) {
@@ -413,7 +396,7 @@ s32 project_linked_shape_quads(FivePointProjectionBody *shape_data)
         depth_or_tag_mask /= 5;
         half_width = y_span;
 
-        if ((u32)depth_or_tag_mask < 0x1E0) {
+        if ((u32)depth_or_tag_mask < GPU_ORDER_DEPTH_COUNT) {
             for (point_index = 0; point_index < 4; point_index++) {
                 GpuContext *draw_state = draw_state_p->draw_buffer;
                 POLY_FT4 *primitive = draw_state->packetCursor;
@@ -473,7 +456,7 @@ void animate_jittering_five_point_effect(JitteringFivePointEffect *effect)
     ObjectNodeHeader *entity_base;
     s32 update_value;
 
-    effect->owner->flags |= 0x8000;
+    effect->owner->flags |= SPELL_PART_ALIVE;
     switch (effect->state4A) {
     case 0:
         effect->timer48--;
@@ -483,7 +466,7 @@ void animate_jittering_five_point_effect(JitteringFivePointEffect *effect)
         entity_base = NODE_HEADER(effect);
         register_node(entity_base, project_linked_shape_quads);
         effect->value34 = 0x00C0C0C0;
-        effect->tpage = GetTPage(0, 1, 0x2C0, 0x100);
+        effect->tpage = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0x2C0, 0x100);
         random_value = GetClut(0xA0, 0x1F7);
         point_index = 1;
         effect->clut = random_value;
@@ -551,7 +534,7 @@ void fade_packed_object_color_to_zero(JitteringFivePointEffect *object) {
     FadingProjectileSpellBody *linked_object;
 
     linked_object = object->owner;
-    linked_object->flags |= 0x8000;
+    linked_object->flags |= SPELL_PART_ALIVE;
     object->clut =
         GetClut((rand() & 0xF) * 0x10, 0x1F8);
     fade_state = object->state4A;

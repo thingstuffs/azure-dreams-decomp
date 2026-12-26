@@ -36,7 +36,7 @@ s32 use_item_to_wake_actor(ActorRecord *entity, DungeonItemEntry *event, s16 eve
     if ((u32)entity < KSEG1_BASE) {
         display_item_status_message(entity, event, event_type);
         if (feed_actor_restore_mp(
-                entity, (entity_action_selectors[entity->species] >> 6) & 3, 0) == 0) {
+                entity, (entity_action_selectors[entity->species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
             place_actor_item(entity, event);
             return 1;
         }

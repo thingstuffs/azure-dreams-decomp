@@ -17,7 +17,7 @@ void apply_building_pending_updates(void) {
         }
     }
     for (byte_index = 0; byte_index < 2; byte_index++) {
-        source_value = GAME_STATE->building_palette[1][byte_index];
-        GAME_STATE->building_palette[0][byte_index] = source_value;
+        source_value = GAME_STATE->recent_building_ids[1][byte_index];
+        GAME_STATE->recent_building_ids[0][byte_index] = source_value;
     }
 }

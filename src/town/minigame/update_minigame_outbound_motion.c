@@ -18,7 +18,7 @@ void update_minigame_outbound_motion(SlotValueLabel *label)
     case 0:
         format_decimal_field_space_padded((*label->units) * 100, 5, label->text + 4);
 
-        if (machine->state != 3) {
+        if (machine->state != SLOTS_CLOSE) {
             return;
         }
 

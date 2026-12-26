@@ -12,10 +12,12 @@
 #include "dungeon/level/movement_limits.h"
 #include "shared/audio_commands.h"
 #include "dungeon/actor/ability_eligibility.h"
+#include "shared/actor_property_flags.h"
 #include "dungeon/level/terrain_surface_height_api.h"
+#include "shared/spell_ids.h"
 
 /* The module's entry pointer. The five-state switch table comes after it. */
-void (*const dungeon_184c800_entry)(DirectionalProjectileBody *, ObjectPosition *, SpriteFrameState *) = update_ranged_projectile_spell;
+void (*const dungeon_184c800_entry)(DirectionalProjectileBody *, ObjectPosition *, SpriteFrameState *) = update_neasled_spell;
 
 /* The locals of the launch and trail states: a target point, a launch offset, a particle spec handed to
  * transform_rotated_vertices and the particle's velocity vector.
@@ -61,7 +63,7 @@ enum RangedSpellPhase {
 };
 
 /* Updates a projectile effect through launch, flight, impact particles, and fading. */
-void update_ranged_projectile_spell(DirectionalProjectileBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_neasled_spell(DirectionalProjectileBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     EffectFrame frame;
     ObjectNodeHeader *owner_object;
     s32 direction_x;
@@ -96,11 +98,9 @@ void update_ranged_projectile_spell(DirectionalProjectileBody *effect, ObjectPos
     SpriteFadeCountdownBody *particle;
     ObjectNodeHeader *object;
     ActorRecord *owner;
-    s16 *direction_x_table;
 
     sprite_or_step_x = (long)sprite;
 
-    direction_x_table = dir_step_x;
     owner = effect->spell.caster;
     owner_sprite = NODE_HEADER(owner)->sprite;
 
@@ -112,7 +112,7 @@ void update_ranged_projectile_spell(DirectionalProjectileBody *effect, ObjectPos
     direction_y = sprite_work;
     switch (effect->spell.phase) {
     case RANGED_SPELL_WAIT_RELEASE:
-        if (*effect->spell.context & 0x80) {
+        if (*effect->spell.context & ACTION_SPELL_RELEASED) {
             SpriteFrameState *visual;
 
             if (resolve_record_orientation_or_fallback(owner_object->sprite->source, owner_object->sprite, &frame.launch, 0) == 0) {
@@ -140,12 +140,12 @@ void update_ranged_projectile_spell(DirectionalProjectileBody *effect, ObjectPos
             visual->source = launch_source;
             visual->flags |= SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS;
             owner->target = scan_actor_along_heading(owner, owner_sprite->tile_x, owner_sprite->tile_y, owner->facing,
-                (sprite_work = get_spell_range(5)));
+                (sprite_work = get_spell_range(SPELL_NEASLED)));
             if (owner->target == 0) {
                 distance_sum = 0;
                 step_y = 0;
                 sprite_or_step_x = 0;
-                while (distance_sum < get_spell_range(5)) {
+                while (distance_sum < get_spell_range(SPELL_NEASLED)) {
                     distance_x = tile_center(owner_sprite->tile_x + sprite_or_step_x);
                     motion_extent = tile_center(owner_sprite->tile_y + step_y);
                     probe_y = (u16) motion_extent;
@@ -165,7 +165,7 @@ void update_ranged_projectile_spell(DirectionalProjectileBody *effect, ObjectPos
                 object = NODE_HEADER(owner->target);
                 sprite_work = (long)object->sprite;
                 if ((((SpriteFrameState *)sprite_work)->flags & SPRITE_OFFSCREEN) && (((SpriteFrameState *)sprite_or_step_x)->flags & SPRITE_OFFSCREEN)) {
-                    apply_attack_power_and_element_effects(owner->target, 8, effect->spell.variant, 2,
+                    apply_attack_power_and_element_effects(owner->target, 8, effect->spell.variant, ACTOR_ELEMENT_WATER,
                         owner->facing, owner, 2);
                     effect->spell.phase = RANGED_SPELL_WAIT_PARTS;
                     return;
@@ -357,7 +357,7 @@ spawn_trail:
         advance_sprite_animation_and_textures(visual);
         if (visual->flags & SPRITE_ANIM_DONE) {
             if (owner->target != 0) {
-                apply_attack_power_and_element_effects(owner->target, 0xA, effect->spell.variant, 2,
+                apply_attack_power_and_element_effects(owner->target, 0xA, effect->spell.variant, ACTOR_ELEMENT_WATER,
                     owner->facing, owner, 2);
                 for (distance_x = 0x50; distance_x >= 0; distance_x--) {
                     object = allocate_list_node(NODE_WITH_ANIMATION | NODE_EVICTABLE, &scene_object_list_anchor.next);
@@ -408,8 +408,8 @@ spawn_trail:
         return;
     }
     case RANGED_SPELL_WAIT_PARTS:
-        if (effect->child_flags & 0x8000) {
-            effect->child_flags &= ~0x8000;
+        if (effect->child_flags & SPELL_PART_ALIVE) {
+            effect->child_flags &= ~SPELL_PART_ALIVE;
             return;
         }
         g_dungeon_status.active_actor = 0;
@@ -426,7 +426,7 @@ void update_sprite_fade_countdown_effect(SpriteFadeCountdownBody *effect, Object
     s32 fade_step;
     u8 brightness;
 
-    effect->owner->child_flags |= 0x8000;
+    effect->owner->child_flags |= SPELL_PART_ALIVE;
 
     delta_y = motion->velocity_y.v;
     delta_z = motion->velocity_z.v;
@@ -468,7 +468,7 @@ void update_sprite_fade_countdown_effect(SpriteFadeCountdownBody *effect, Object
 /* Advance motion with damping and downward acceleration, then count down or fade the effect. */
 void update_falling_damped_sprite_effect(SpriteFadeCountdownBody *body, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 fade_step;
-    body->owner->child_flags |= 0x8000;
+    body->owner->child_flags |= SPELL_PART_ALIVE;
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
     motion->z.v += motion->velocity_z.v;

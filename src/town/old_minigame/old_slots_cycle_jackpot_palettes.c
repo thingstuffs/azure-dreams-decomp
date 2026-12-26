@@ -5,6 +5,7 @@
 #include "town/data.h"
 #include "town/devkit/old_minigame_imports.h"
 #include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
 
 /* Animate image strips and signal completion when the timer expires. */
 void old_slots_cycle_jackpot_palettes(MinigameImageAnimationObject *callback)
@@ -76,6 +77,6 @@ void old_slots_cycle_jackpot_palettes(MinigameImageAnimationObject *callback)
         u16 *flags = &NODE_HEADER(callback)->flags;
 
         *flags |= NODE_REMOVE;
-        scene_object_flags |= 0x8000;
+        scene_object_flags |= OBJECT_REMOVE_PENDING;
     }
 }

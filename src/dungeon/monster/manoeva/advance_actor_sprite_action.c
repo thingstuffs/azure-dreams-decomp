@@ -26,7 +26,7 @@ void advance_actor_sprite_action(ActorRecord *body, ObjectPosition *motion, Spri
     state = body->action_phase;
     switch (state) {
     case ACTOR_ATTACK_STEP_ON:
-        body->action_state_flags |= 1;
+        body->action_state_flags |= ACTION_ABILITY_ALLOWED;
         body->action_phase++;
                         /* fall through */
     case ACTOR_ATTACK_WIND_UP:
@@ -61,7 +61,7 @@ void advance_actor_sprite_action(ActorRecord *body, ObjectPosition *motion, Spri
         if (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)) {
             SELECT_VIEW_FRAMES(sprite, manoeva_frame_set_2, actor->facing);
             body->action_phase++;
-            body->action_state_flags &= 0xFFFE;
+            body->action_state_flags &= (0xFFFF & ~ACTION_ABILITY_ALLOWED);
             return;
         }
         break;

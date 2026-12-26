@@ -21,6 +21,7 @@ struct ObjectNodeHeader;
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/level/tile.h"
+#include "shared/monster_ids.h"
 
 
 /* Initialize an entity sprite, its position, and direction-dependent display flags. */
@@ -44,7 +45,7 @@ void initialize_actor_sprite_and_animation(ObjectNodeHeader *node, ObjectPositio
         }
         spell_effect_selector_cache = -1;
     } else {
-        if (entity_data->species != 0x38) {
+        if (entity_data->species != MONSTER_BELDO_LARGE) {
             load_and_upload_sprite_resource(entity_data->species);
         }
         entity_kind = entity_data->species;
@@ -63,7 +64,7 @@ void initialize_actor_sprite_and_animation(ObjectNodeHeader *node, ObjectPositio
                       position->z.w.i - 0x20);
 
     sprite->scale_x = sprite->scale_y = ONE;
-    sprite->color.word = 0x2C808080;
+    sprite->color.word = GPU_COLOR_WORD(GPU_POLY_FT4, 0x808080);
     sprite->flags |= SPRITE_OFFSCREEN;
 
     frame_table = sprite->frameTable;

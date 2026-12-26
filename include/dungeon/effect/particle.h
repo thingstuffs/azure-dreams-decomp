@@ -20,7 +20,7 @@ void try_apply_attached_actor_status(struct ActorRecord *owner);
 struct FadingMotionParticleBody;
 void advance_centered_fading_effect(struct FadingMotionParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void create_offset_half_scale_spark(ObjectPosition *source_position, s16 x_offset, s16 y_offset, s16 z_offset);
-void advance_projectile_burst_and_impact(struct ProjectileBurstImpactBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_neabreath_spell(struct ProjectileBurstImpactBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
 /* Per ribbon, eight samples of two XYZ endpoints. */
 extern s16 ribbon_vertices[][8][2][3];
@@ -89,13 +89,15 @@ void update_timed_effect_animation(struct ScatteredTimedEffectBody *effect, Obje
  * at +0x10 while the controller waits to retire. */
 typedef struct DirectionalEffectWork {
     SpellEffectHeader spell;
+    /* PAD: Bytes 0x0C-0x0F, 0x14-0x4F keep the body layout.
+     * Nothing uses them after the node is cleared. Observed from creation to removal. */
     u8 pad_0C[4];
-    s32 child_flags;
+    s32 child_flags; /* set by the child callbacks through their owner */
     u8 pad_14[0x3C];
     s16 ticks_left;
     s16 frame;
 } DirectionalEffectWork;
-void update_aimed_paralysis_spell(struct DirectionalEffectWork *body, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_lobind_spell(struct DirectionalEffectWork *body, ObjectPosition *motion, SpriteFrameState *sprite);
 
 void create_owner_linked_mirrored_sprite(SpellEffectHeader *spell, ObjectPosition *source_position, SpriteFrameState *source_sprite);
 
@@ -212,11 +214,11 @@ typedef struct EightPartTexturedRibbonBody {
     u16 phase;
     u8 pad_14[0x4];
     s16 ticks_remaining;
-    s16 unk_1A;
+    s16 action_timer; /* of the actor when the ribbon is made; copied, not read */
     s16 segment_index;
     s16 frame_counter;
     u8 pad_20[0x4];
-    ObjectPosition *unk_24;
+    ObjectPosition *view_reference_position; /* stored, not read */
     u8 pad_28[0x34];
     s32 side_step_x;
     s32 side_step_y;
@@ -224,7 +226,7 @@ typedef struct EightPartTexturedRibbonBody {
     u16 vertices[4][3]; /* x, y, z of the corners: [0] and [1] start the last row of the ribbon, [2] and [3] its first */
 } EightPartTexturedRibbonBody;
 
-/* Body of one rippling screen patch the growing target spell leaves on its target: run_growing_target_effect creates it,
+/* Body of one rippling screen patch the growing target spell leaves on its target: update_labind_spell creates it,
  * registers draw_rippled_screen_strips on it and installs ramp_progress_value_over_countdown. The brightness starts at
  * -64 and rises by 8 a tick up to 0x50, then falls to eight times the countdown (from 40) over its last 8 ticks. */
 typedef struct GrowingTargetRipple {
@@ -254,8 +256,8 @@ void fade_linked_display_sprite(struct FreeSlotDisplayEffectBody *effect, Object
 struct JitteringFivePointEffect;
 void fade_packed_object_color_to_zero(struct JitteringFivePointEffect *object);
 void fade_tinted_display_sprite(struct FreeSlotDisplayEffectBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
-void run_fading_sprite_projectile(struct FadingProjectileSpellBody *action, ObjectPosition *motion_arg);
-void run_growing_target_effect(struct TimedSpellBody *effect_state, struct ObjectPosition *motion);
+void update_noarise_spell(struct FadingProjectileSpellBody *action, ObjectPosition *motion_arg);
+void update_labind_spell(struct TimedSpellBody *effect_state, struct ObjectPosition *motion);
 struct ScatteredObjectSpawnerBody;
 void spawn_scattered_timed_objects(struct ScatteredObjectSpawnerBody *owner, ObjectPosition *position);
 void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, ObjectPosition *origin, SpriteFrameState *sprite);
@@ -272,7 +274,7 @@ void create_short_lived_child_particle(struct ObjectNodeHeader *parent, s16 effe
 void create_short_lived_colored_particle(struct ObjectNodeHeader *source, s16 duration, s32 scale, s16 offset_x, s16 offset_y, s16 offset_z, s32 velocity_z);
 void create_ballistic_landing_particle(struct ObjectNodeHeader *source, s16 duration, s32 scale, s16 offset_x, s16 offset_y, s16 offset_z, s32 velocity_z);
 void create_short_lived_red_spark(struct ObjectNodeHeader *source, s16 direction, s32 unused, s16 offset_x, s16 offset_y, s16 offset_z, s32 velocity_z);
-void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_ladown_spell(ParticleCleanupWork *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
 /* Lifetime and original position for a short-lived red spark. */
 typedef struct ShortLivedRedSparkBody {
@@ -330,7 +332,7 @@ void draw_textured_sphere_mesh(struct TexturedSparkSphereBody *mesh, ObjectPosit
 struct RotatingEffectQuadBody;
 void project_textured_quad_or_callback(struct RotatingEffectQuadBody *quad, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
 struct TargetParticleStatusSpellBody;
-void update_animated_effect_sprite(struct TargetParticleStatusSpellBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_dewall_spell(struct TargetParticleStatusSpellBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 void create_eight_part_textured_ribbon(ActorRecord *actor, ObjectPosition *origin, SpriteFrameState *unused_sprite, ObjectPosition *effect_position);
 typedef struct ViperTrailWave {
     s16 amplitude;
@@ -376,7 +378,8 @@ void create_source_positioned_object(ObjectPosition *source_pos, s16 initial_val
 /* Body of the coloured particle emitter the colored-effect creators make (each image's copy of the creator stores
  * the node it follows, the colour and the lifetime): the callbacks increment age and decrement lifetime. */
 typedef struct TimedParticleEmitter {
-    struct EmitterHeightSource *source; /* read only for the height byte that places a spawned particle */
+    struct ActorRecord *source; /* read for its species, whose height places a spawned particle. No creator that was
+                                 * found sets it, so the released game reads the species at address 0x13 */
     u8 pad_04[0x8];
     s32 color; /* the colour its particles take */
     u8 pad_10[0x6];
@@ -418,7 +421,7 @@ void create_targeted_ribbon_trail(ActorRecord *actor, ObjectPosition *origin, Sp
 void advance_rising_quad_countdown(RisingPointEffectBody *body, ObjectPosition *position);
 s32 project_scaled_colored_point(RisingPointEffectBody *body, ObjectPosition *position);
 
-void update_ground_trail_strike_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_nearise_spell(TimedSpellBody *owner, ObjectPosition *motion, SpriteFrameState *sprite);
 
 /* Node callbacks with no C caller: the runtime shows each installed by its creator and called by the node
  * update or draw dispatcher. Declared here so the definitions are checked against one prototype. */

@@ -14,7 +14,7 @@ void init_frame_buffers_for_scene(void)
 {
     GpuContext *frame_data;
 
-    runtime_dispatch_state.status_flags |= 1;
+    runtime_dispatch_state.status_flags |= SCENE_IS_LOADING;
     gpu_scratch_write_pointer = gpu_scratch_buffer_base;
     reset_node_pool();
     reset_scene_frame_callback_list();

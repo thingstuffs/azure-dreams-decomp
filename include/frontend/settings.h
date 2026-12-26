@@ -9,21 +9,23 @@
 #include "shared/sprite_frame_state.h"
 #include "frontend/settings/controller_body.h"
 
-/* Each temporary sprite from update_settings_effect stores its table index. */
-typedef struct SettingsElementBody {
-    u8 unk_00[0x0C];
-    s16 index;
-} SettingsElementBody;
+/* One of the ten light spots that update_title_lens_flare makes anew for every frame. */
+typedef struct LensFlareSpotBody {
+    /* PAD: Bytes 0x00-0x0B keep the body layout.
+     * Nothing uses them after the node is cleared. Observed from creation to removal. */
+    u8 pad_00[0x0C];
+    s16 index; /* place in the row of spots; written, never read */
+} LensFlareSpotBody;
 
-/* Controller body for the settings color and rotation effect. */
-typedef struct SettingsVisualEffectBody {
-    /* 0x00 */ SettingsMenuBody *owner;
+/* The lens flare of the title screen: ten spots on a line through the middle of the screen that turns. */
+typedef struct TitleLensFlareBody {
+    /* 0x00 */ TitleMenuBody *owner;
     /* 0x04 */ s32 color;
     /* 0x08 */ s16 phase;
     /* 0x0A */ u16 ticks;
     /* 0x0C */ u8 pad_0C[2];
     /* 0x0E */ s16 angle;
-} SettingsVisualEffectBody;
+} TitleLensFlareBody;
 
 /* Settings screen body created by initialize_settings_screen and read by its callbacks. */
 typedef struct Menu {
@@ -67,14 +69,14 @@ typedef struct MainTitleValueEntry {
 } MainTitleValueEntry;
 
 struct MainTitleValueEntry;
-struct SettingsControllerBody;
+struct TitleMenuBody;
 struct SettingsPositionPair;
 
 /* build_settings_sprite_tiles.c */
 s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, ObjectPosition *position);
 
 /* create_settings_controller.c */
-void create_settings_controller(void);
+void create_title_menu(void);
 
 struct ObjectNodeHeader;
 /* create_settings_sprite_object.c */
@@ -108,22 +110,22 @@ void update_packed_color_entry(MainTitleValueEntry *dest);
 void remove_value_entry_with_marked_source(MainTitleValueEntry *value_entry);
 
 /* queue_settings_sprite_grid.c */
-s32 queue_settings_sprite_grid(struct SettingsControllerBody *menu, ObjectPosition *position);
+s32 draw_title_background(struct TitleMenuBody *menu, ObjectPosition *position);
 
 /* update_settings_effect.c */
-void update_settings_effect(SettingsVisualEffectBody *effect);
+void update_title_lens_flare(TitleLensFlareBody *effect);
 
 /* update_settings_effect_color.c */
 void update_settings_effect_color(struct ColorEffect *effect);
 
 /* update_settings_effect_object.c */
-void update_settings_effect_object(SettingsEffectObjectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_title_menu_item(TitleMenuSpriteBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
 /* update_settings_menu_animation.c */
-void update_settings_menu_animation(SettingsMenuBody *obj, ObjectPosition *position);
+void update_title_menu(TitleMenuBody *obj, ObjectPosition *position);
 
 /* update_settings_phase_motion.c */
-void update_settings_phase_motion(SettingsEffectObjectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_title_menu_cursor(TitleMenuSpriteBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
 
 /* Remove a callback object when its linked owner is marked. */

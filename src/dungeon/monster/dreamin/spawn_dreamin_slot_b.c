@@ -72,7 +72,7 @@ ActorRecord *spawn_dreamin_slot_b(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 s
                 if (!(state->flags14 & ACTOR_RESIST_SLEEP)) {
                     if (generate_random_value() & 1) {
                         state->flags1C |= ACTOR_ASLEEP;
-                        set_or_clear_actor_status_slot(state, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
+                        set_or_clear_actor_status_slot(state, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
                     }
                 }
             }
@@ -80,7 +80,7 @@ ActorRecord *spawn_dreamin_slot_b(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 s
         initialize_actor_sprite_and_animation(object, base_data, placement, spawn_flags);
         extended_state->action_id = ACTOR_STATE_NONE;
         extended_state->route_room = -1;
-        extended_state->action_callback.address = &dispatch_dreamin_actions;
+        extended_state->action_callback.handler = dispatch_dreamin_actions;
         try_move_actor_to_valid_position(extended_state, base_data, placement, state);
     }
     return state;

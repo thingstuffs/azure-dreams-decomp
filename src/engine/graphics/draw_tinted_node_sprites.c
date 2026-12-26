@@ -35,7 +35,7 @@ typedef struct TintedSpriteWork {
 } TintedSpriteWork;
 
 /* Transform and tint sprites from node lists, then link their packets into the ordering table. */
-void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
+void draw_tinted_node_sprites(void *parent, struct MenuDisplayNode *node)
 {
     TintedSpriteWork work_buf;
     s32 packet_count;
@@ -199,13 +199,13 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
                         packet->tex2.bytes.v = packet->tex3.bytes.v = work->command.v0 + work->command.height;
                         addPrim(work->ordering_table + work->parent_depth + work->block.fields.mode, packet);
                         cmd++;
-                        packet = (SpriteQuadPacket *)((u32 *)packet + packet->tag.len + 1);
+                        packet = (SpriteQuadPacket *)(&packet->tag + packet->tag.len + 1);
                     } else {
                         packet_count = 1;
-                        cmd = apply_command_colors(&work->parent_tint, &work->block, packet, cmd, &work->command, &packet_count);
+                        cmd = apply_command_colors(&work->parent_tint, &work->block.color, packet, cmd, &work->command, &packet_count);
                         while (--packet_count != -1) {
                             addPrim(work->ordering_table + work->parent_depth + work->block.fields.mode, packet);
-                            packet = (SpriteQuadPacket *)((u32 *)packet + packet->tag.len + 1);
+                            packet = (SpriteQuadPacket *)(&packet->tag + packet->tag.len + 1);
                         }
                         cmd++;
                     }

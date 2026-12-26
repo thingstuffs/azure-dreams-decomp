@@ -16,7 +16,7 @@
 void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
 {
     s32 translation;
-    void (*callback)(void *, ObjectPosition *, SpriteFrameState *, SpritePartCommand *);
+    SpritePartCallback callback;
     s32 x;
     s16 matrix_yy;
     s16 matrix_xx;
@@ -69,7 +69,7 @@ void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState 
     scratchpad->sprite_flags = sprite->flags;
 
     for (;;) {
-        if (!(entry->flags & 0x20)) {
+        if (!(entry->flags & SPRITE_PART_CALLBACK)) {
             u8 u_start;
             u8 width;
             u8 v_start;
@@ -91,7 +91,7 @@ void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState 
                 scratchpad->uv_v_extent = height - 1;
             }
 
-            if ((entry->flags ^ scratchpad->sprite_flags) & 1) {
+            if ((entry->flags ^ scratchpad->sprite_flags) & SPRITE_PART_FLIP_X) {
                 sx = -entry->offset_x - scratchpad->extent_x;
                 scratchpad->vertices[0].vx = scratchpad->vertices[2].vx = sx;
                 ex = sx - scratchpad->uv_u_extent;
@@ -103,7 +103,7 @@ void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState 
                 scratchpad->vertices[1].vx = scratchpad->vertices[3].vx = ex;
             }
 
-            if ((entry->flags ^ scratchpad->sprite_flags) & 2) {
+            if ((entry->flags ^ scratchpad->sprite_flags) & SPRITE_PART_FLIP_Y) {
                 sy = -entry->offset_y - scratchpad->extent_y;
                 scratchpad->vertices[0].vy = scratchpad->vertices[1].vy = sy;
                 ey = sy - scratchpad->uv_v_extent;
@@ -123,12 +123,12 @@ void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState 
             depth = depth - depth_bias - 8;
             scratchpad->sort_depth = depth;
 
-            if ((u32)depth < 0x1E0U) {
+            if ((u32)depth < GPU_ORDER_DEPTH_LIMIT) {
                 if (SPRITE_ON_SCREEN(packet->x0, packet->y0) |
                     SPRITE_ON_SCREEN(packet->x1, packet->y1) |
                     SPRITE_ON_SCREEN(packet->x2, packet->y2) |
                     SPRITE_ON_SCREEN(packet->x3, packet->y3)) {
-                    setlen(packet, 9);
+                    setlen(packet, GPU_POLY_FT4_LENGTH);
                     sprite->flags &= ~SPRITE_OFFSCREEN;
 
                     scratchpad->uv_u_extent += scratchpad->uv_u_start;
@@ -136,7 +136,7 @@ void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState 
                     scratchpad->uv_v_start <<= 8;
                     scratchpad->uv_v_extent <<= 8;
 
-                    if (scratchpad->sprite_flags & 0x100) {
+                    if (scratchpad->sprite_flags & SPRITE_OWN_CLUT) {
                         packet->tex0.halves.attr = sprite->clut;
                     } else {
                         packet->tex0.halves.attr = sprite->clut + entry->clut;
@@ -145,7 +145,7 @@ void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState 
                     packet->tex0.halves.uv = scratchpad->uv_v_start + scratchpad->uv_u_start;
                     packet->tex1.halves.uv = scratchpad->uv_v_start + scratchpad->uv_u_extent;
                     packet->tex1.halves.attr = sprite->tpage_abr ?
-                        sprite->tpage_abr + (entry->tpage & 0xFF9F) : entry->tpage;
+                        sprite->tpage_abr + (entry->tpage & ~BLEND_MASK) : entry->tpage;
                     packet->tex2.halves.uv = scratchpad->uv_v_extent + scratchpad->uv_u_start;
                     packet->tex3.halves.uv = scratchpad->uv_v_extent + scratchpad->uv_u_extent;
                     matrix_xx = scratchpad->matrix_50.m[0][0];
@@ -170,12 +170,12 @@ void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState 
                     visible_2 = entry->code;
                     sprite->color.c.code = visible_2;
                     visible_3 = scratchpad->sprite_flags;
-                    if (visible_3 & 8) {
-                        if (visible_3 & 4) {
-                            x = visible_2 | 2;
+                    if (visible_3 & SPRITE_SET_SEMI_TRANS) {
+                        if (visible_3 & SPRITE_SEMI_TRANS) {
+                            x = visible_2 | GPU_CODE_SEMI_TRANS;
                             sprite->color.c.code = x;
                         } else {
-                            x = visible_2 & 0xFD;
+                            x = visible_2 & ~GPU_CODE_SEMI_TRANS;
                             sprite->color.c.code = x;
                         }
                     }
@@ -186,7 +186,7 @@ void draw_sprite_clipped(void *body, ObjectPosition *position, SpriteFrameState 
                 }
             }
         } else {
-            callback = *(void (**)(void *, ObjectPosition *, SpriteFrameState *, SpritePartCommand *)) & entry->data.callback;
+            callback = entry->data.callback;
             if (callback != NULL) {
                 callback(body, position, sprite, entry);
             }

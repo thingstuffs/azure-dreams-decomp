@@ -16,30 +16,30 @@ void update_timed_effect_size_and_position(ViperTimedEffectBody *effect, ObjectP
     effect->timer--;
 
     switch (effect->state) {
-    case 0:
+    case VIPER_SWALLOW_BEGIN:
         if (visual->flags & SPRITE_OFFSCREEN) {
-            effect->state = 3;
+            effect->state = VIPER_SWALLOW_END;
             return;
         }
         effect->timer = 3;
         effect->state++;
                         /* fall through */
-    case 1:
+    case VIPER_SWALLOW_SHRINK:
         scale = visual->scale_y - 0x50;
         visual->scale_x = visual->scale_y = scale;
         if (effect->timer < 0) {
             effect->timer = 2; effect->state++;
         }
         return;
-    case 2:
-        position->z.v += 0x28000;
+    case VIPER_SWALLOW_SINK:
+        position->z.v += WORLD_UNITS(5) / 2;
         scale = visual->scale_y - 0x80;
         visual->scale_x = visual->scale_y = scale;
         if (effect->timer < 0) {
             effect->state++;
         }
         return;
-    case 3:
+    case VIPER_SWALLOW_END:
         NODE_MARK_REMOVE(effect);
         return;
     default:

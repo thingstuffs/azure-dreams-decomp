@@ -1,3 +1,4 @@
+#include "script_symbols.h"
 #include "shared/dungeon_height_query.h"
 #include "shared/object_node.h"
 #include "engine/graphics.h"
@@ -9,6 +10,7 @@
 #include "dungeon/effect/sprite.h"
 #include "dungeon/effect/sprite/fixed_tile_resources.h"
 #include "engine/scene.h"
+#include "script_symbols.h"
 
 
  /* overlays/dungeon/first_pass_matched/func_80D403A8.c */
@@ -19,7 +21,7 @@ void create_fixed_tile_effect_if_available(void) {
     ObjectNodeHeader *object;
     SpriteFrameState *animation;
 
-    if (test_resident_bit(0xA2) == 0) {
+    if (test_resident_bit(F_end_ending) == 0) {
         file_load_com(&fixed_tile_effect_resource_desc);
         object = allocate_flagged_object_node(NODE_WITH_SPRITE);
         if (object != NULL) {

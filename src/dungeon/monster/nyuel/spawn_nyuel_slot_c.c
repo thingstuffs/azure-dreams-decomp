@@ -37,13 +37,13 @@ ActorRecord *spawn_nyuel_slot_c(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_hei
         secondary = result;
 
         if ((flags & 3) == 1) {
-            result->action_callback.address = nyuel_slot_c_action_callback;
+            result->action_callback.handler = nyuel_slot_c_action_callback;
             result->flags14 |= ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER;
             result->flags1C |= ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER;
             part_b->frameTable = nyuel_frame_set_6;
         } else {
             if ((flags & 3) >= 2) {
-                result->action_callback.address = nyuel_slot_c_action_callback;
+                result->action_callback.handler = nyuel_slot_c_action_callback;
                 result->flags14 |= ACTOR_CLASS_ENABLED;
                 result->flags1C |= ACTOR_PLAYER_SIDE;
                 part_b->frameTable = nyuel_frame_set_6;
@@ -56,10 +56,10 @@ ActorRecord *spawn_nyuel_slot_c(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_hei
                             part_b->frameTable = nyuel_slot_c_sleep_direction_frames;
                         }
                     }
-                    secondary->action_callback.address = nyuel_slot_c_action_callback;
+                    secondary->action_callback.handler = nyuel_slot_c_action_callback;
                     part_b->frameTable = nyuel_frame_set_6;
                 } else {
-                    result->action_callback.address = nyuel_slot_c_action_callback;
+                    result->action_callback.handler = nyuel_slot_c_action_callback;
                     part_b->frameTable = nyuel_frame_set_6;
                 }
             }

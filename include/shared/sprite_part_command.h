@@ -2,9 +2,17 @@
 #define SHARED_SPRITE_PART_COMMAND_H
 /* Twelve-byte sprite part command: SpriteFrameState.source points at a list of them, and the sprite part
  * renderers (draw_transformed_sprite_parts, draw_sprite_parts_as_quad_grid, draw_wave_distorted_sprite,
- * render_rotated_effect_quads) advance by 12.  A negative flags byte ends the list; flag values 1 and 2 mirror the
- * part horizontally and vertically against the sprite flags, and flag 0x20 replaces the four texture bytes with an
- * attachment callback word. */
+ * render_rotated_effect_quads) advance by 12. */
+enum SpritePartFlags {
+    SPRITE_PART_FLIP_X = 0x1,      /* mirrored left to right; SPRITE_FLIP_X of the sprite turns it back */
+    SPRITE_PART_FLIP_Y = 0x2,      /* mirrored top to bottom; SPRITE_FLIP_Y of the sprite turns it back */
+    SPRITE_PART_CHANGED = 0x8,     /* in the first command of a list: its pages were changed once already
+                                    * (offset_sprite_part_chains, with the palettes; stamp_sprite_part_chain_values) */
+    SPRITE_PART_CALLBACK = 0x20,   /* data.callback draws the part; there are no texture bytes */
+    SPRITE_PART_OTHER_PAGE = 0x40, /* the texture stands apart from the sprite's own: it is not uploaded with the frame, and
+                                    * offset_sprite_part_chains moves its page by an amount of its own */
+    SPRITE_PART_LAST = 0x80        /* ends the list; the byte is negative then */
+};
 struct ObjectPosition;
 struct SpriteFrameState;
 struct SpritePartCommand;
@@ -14,20 +22,20 @@ struct SpritePartCommand;
  * packet.  It returns an address: the next free packet (a KSEG0 address, negative as an int), or the
  * physical (positive) address of the command to resume at.  draw_transformed_sprite_parts and
  * draw_sprite_parts_as_quad_grid take either (they test the sign and OR 0x80000000 into a positive result to
- * continue the command list); draw_wave_distorted_sprite and render_rotated_effect_quads take the result only as the
- * next packet. */
-typedef void *(*SpritePartCallback)(void *context, struct ObjectPosition *position, struct SpriteFrameState *sprite,
-                                  struct SpritePartCommand *part, void *packet);
+ * continue the command list); draw_wave_distorted_sprite, render_rotated_effect_quads, build_textured_sprite_strips
+ * and project_sprite_entries_to_quads take the result only as the next packet. transform_sprite_parts_to_quads,
+ * render_textured_effect_parts, project_textured_quad_or_callback and draw_sprite_clipped pass no packet and drop
+ * the result, so the type has no parameter list. */
+typedef void *(*SpritePartCallback)();
 
 typedef struct SpritePartCommand {
     unsigned char flags, code;
     signed char offset_x, offset_y; /* signed offsets of the part from the sprite origin */
-    unsigned short tpage, clut;
-    /* UNION: src/dungeon/effect/screen/menu.c:980-983, src/dungeon/effect/dispatch.c:1115-1118,
-     * src/dungeon/effect/mesh/wave.c:130-133 and src/dungeon/effect/sprite/render_rotated_effect_quads.c:130-133 read
-     * the texture bytes when flag 0x20 is clear, menu.c:1189, dispatch.c:1302, wave.c:341 and
-     * render_rotated_effect_quads.c:327 read the callback word of the same command when it is set - all four renderers
-     * walk the SpriteFrameState.source list and test flag 0x20 on each command first. */
+    unsigned short tpage, clut; /* with flag 0x20, clut is the number of the attachment point (find_flagged_record_by_id) */
+    /* UNION: flag 0x20 of the command says which member it holds. draw_transformed_sprite_parts,
+     * draw_sprite_parts_as_quad_grid, draw_wave_distorted_sprite and render_rotated_effect_quads walk the command list
+     * of a sprite, test the flag of each command first, and read the texture bytes when it is clear and the callback
+     * when it is set. */
     union {
         struct { unsigned char u0, v0, width, height; } texture; /* texture page coordinates of the part and its size */
         SpritePartCallback callback;
@@ -41,6 +49,10 @@ typedef struct SpritePartTexture {
     unsigned short tpage, clut;
     unsigned char u0, v0, width, height;
 } SpritePartTexture;
+
+/* Flags, code and offsets of the one part of a terrain tile effect: the last part of its list, a textured quad 8 units left of
+ * and above the origin. The three creators store it as one number; a store for each of the four members gives other code. */
+#define TILE_PART_HEAD 0xF8F82CC0
 
 /* Texture corner and size of a part on its own, as glyph_id_to_rect writes them. */
 typedef struct SpritePartTextureRect {

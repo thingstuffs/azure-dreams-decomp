@@ -21,7 +21,7 @@
 /* Creates a dungeon actor and initializes its parts and state from the spawn flags. */
 /* Creates Battnel with default frames at battnel_slot_f_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
-ActorRecord *create_dungeon_actor_from_spawn_flags(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_battnel_slot_f(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     ObjectNodeHeader *obj;
@@ -61,7 +61,7 @@ ActorRecord *create_dungeon_actor_from_spawn_flags(s16 spawn_flags, s16 tile_x, 
         } else if ((spawn_flags & ~3) == 0 && !(work->flags14 & ACTOR_RESIST_SLEEP)) {
             if (generate_random_value() & 1) {
                 work->flags1C |= ACTOR_ASLEEP;
-                set_or_clear_actor_status_slot(work, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
+                set_or_clear_actor_status_slot(work, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
                 part_b->frameTable = battnel_slot_f_sleep_direction_frames;
             }
         }

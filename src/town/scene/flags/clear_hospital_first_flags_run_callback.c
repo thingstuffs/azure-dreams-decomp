@@ -9,6 +9,6 @@
 s32 clear_hospital_first_flags_run_callback(void) {
     clear_script_flag_bit(F_hos_first_cheriru);
     clear_script_flag_bit(F_hos_first_hush);
-    town_scene_root->services->callback_2F8(0x10, 0x200);
+    town_scene_root->services->town_seq_reserve(0x10, 0x200);
     return 0;
 }

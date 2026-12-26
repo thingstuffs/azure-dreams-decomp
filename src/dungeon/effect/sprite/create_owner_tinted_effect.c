@@ -40,7 +40,7 @@ void *create_owner_tinted_effect(FacingTravelSpell *owner, ObjectPosition *origi
 
         render->angle_z = rand() % 0x1000;
         call_obj = object;
-        render->scale_x = render->scale_y = 0x400;
+        render->scale_x = render->scale_y = ONE / 4;
         register_node(call_obj, project_sprite_chain);
         object_data = object->position;
         *object_data = *origin;

@@ -37,7 +37,7 @@ void create_short_lived_colored_particle(ObjectNodeHeader *source, s16 duration,
         effect_state->total_ticks = 8;
         register_node(effect, project_sprite_chain);
         sprite = effect->sprite;
-        sprite->scale_x = sprite->scale_y = 0x200;
+        sprite->scale_x = sprite->scale_y = ONE / 8;
         sprite->color.word = scale;
         sprite->flags = sprite->flags & (~(SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS));
         effect_state->launch_color.word = scale;

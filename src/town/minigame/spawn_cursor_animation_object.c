@@ -41,10 +41,10 @@ void spawn_cursor_animation_object(TownObjectRecord *caller_data, ObjectPosition
         render_state->angle_z = 0;
         render_state->source = 0x4A;
         position = object->position;
-        position->x.v = 0x02C00000;
-        position->y.v = 0x02300000;
+        position->x.v = WORLD_UNITS(0x2C0);
+        position->y.v = WORLD_UNITS(0x230);
         interaction_script = cursor_animation_interaction_script_pointer[0];
-        position->z.v = -0x400000;
+        position->z.v = WORLD_UNITS(-64);
         transform->interaction_script = interaction_script;
         init_scene_node_mode_1(&transform->scene, position, cursor_animation_object_bounds);
     }

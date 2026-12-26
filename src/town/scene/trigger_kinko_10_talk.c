@@ -8,7 +8,7 @@
 /* Triggers 0xA6 when the state callback returns zero and 0xA6 is inactive. */
 s32 trigger_kinko_10_talk(void)
 {
-    if (town_scene_root->services->callback_2D4(0) == 0) {
+    if (town_scene_root->services->get_player_homerank(0) == 0) {
         if (get_script_flag_mask(F_10kinko_talk) == 0) {
             set_script_flag_bit(F_10kinko_talk);
             return 1;

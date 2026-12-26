@@ -298,7 +298,7 @@ void advance_actor_command_grid_opening(CachedLinkedActorPanel *panel)
 s32 prepare_actor_command_parts(CachedLinkedActorPanel *panel, s32 count)
 {
     s32 ready = 0;
-    u16 **resources = panel->resources;
+    void **resources = panel->resources;
 
     panel->parts = rebuild_pointer_pool(resources, count, 12);
     if (panel->parts != 0) {
@@ -349,10 +349,10 @@ void *create_actor_command_description(s32 action, ActorRecord *actor)
     slot = action - 1;
     if ((u32)slot < 3) {
         strcpy(text, cached_actor_command_descriptions[0]);
-        strcat(text, item_action_definitions[actor->abilities[slot].id].normal_name);
+        strcat(text, spell_definitions[actor->abilities[slot].id].normal_name);
     } else if ((u32)(slot = action - 5) < 3) {
         strcpy(text, cached_actor_command_descriptions[1]);
-        strcat(text, item_action_definitions[actor->abilities[slot].id].normal_name);
+        strcat(text, spell_definitions[actor->abilities[slot].id].normal_name);
     } else if (action == 0) {
         strcpy(text, cached_actor_command_descriptions[2]);
     } else if (action == 12) {
@@ -553,13 +553,13 @@ const char *get_actor_command_hint(s32 action, ActorRecord *actor)
     s32 slot = action - 1;
 
     if ((u32)slot < 3) {
-        const DefEntry *definitions = item_action_definitions;
+        const SpellDefinition *definitions = spell_definitions;
         return definitions[actor->abilities[slot].id].normal_description;
     }
     slot = action - 5;
     if ((u32)slot < 3) {
-        const DefEntry *definitions = item_action_definitions;
-        s32 alternate = resolve_alternate_spell_id(actor->abilities[slot].id);
+        const SpellDefinition *definitions = spell_definitions;
+        s32 alternate = get_weapon_spell_id(actor->abilities[slot].id);
         return definitions[alternate].alternate_description;
     }
     if (action == 8) {
@@ -717,9 +717,9 @@ void apply_actor_command(CachedLinkedActorPanel *panel)
 
     actor->action_flags = action & 0x3F;
     slot = panel->actor_index;
-    selection->request = 12;
-    /* Request 12 passes the familiar slot in the item word. */
-    selected_item_record_alias.item = (DungeonItemEntry *)(long)slot;
+    selection->request = MENU_REQUEST_COMMAND;
+    /* This request passes the familiar slot in the item word. */
+    selected_item_record_alias.subject.familiar_slot = slot;
     if (action != 0) {
         append_packed_action_record(actor, LOG_ACTION_FAMILIAR_ACTION, (s16)panel->actor_index, actor->action_flags);
         actor->action_flags |= ACTOR_ACTION_PENDING;

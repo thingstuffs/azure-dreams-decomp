@@ -10,11 +10,11 @@ void set_spu_cd_or_ext_volume(s32 mode, s16 value_1, s16 value_2)
     s32 scaled_right = (value_2 << 16) >> 8;
 
     if ((s16)mode == 0) {
-        command.mask = 0xC0;
+        command.mask = SPU_COMMON_CDVOLL | SPU_COMMON_CDVOLR;
         command.cd.volume.left = scaled_left;
         command.cd.volume.right = scaled_right;
     } else {
-        command.mask = 0xC00;
+        command.mask = SPU_COMMON_EXTVOLL | SPU_COMMON_EXTVOLR;
         command.ext.volume.left = scaled_left;
         command.ext.volume.right = scaled_right;
     }

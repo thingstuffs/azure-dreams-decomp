@@ -18,7 +18,7 @@ struct TownPlayerRecord;
 #include "town/map/position.h"
 #include "town/player/input.h"
 #include "town.h"
-extern void submit_object_resource_data();
+#include "town/scene/resource/resource_install_g00520.h"
 struct TownObjectRecord; struct ObjectPosition;
 #include "town/player/store_the_valid_shared_angle_in_offset_hex_10_api.h"
 #include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"
@@ -28,6 +28,7 @@ struct TownObjectRecord; struct ObjectPosition;
 #include "town/player/motion.h"
 #include "town/player/position.h"
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
+#include "shared/pad_state.h"
 
 
 
@@ -55,12 +56,12 @@ void dispatch_actor_input_actions(TownPlayerRecord *actor, ObjectPosition *posit
     }
 
     input_flags = input_state->pressed_buttons;
-    if (input_flags & 0x10) {
+    if (input_flags & PAD_TRIANGLE) {
         initialize_actor_action_state(actor, (position), sprite);
         return;
     }
 
-    if (input_flags & 0x40) {
+    if (input_flags & PAD_CROSS) {
         action_result = select_adjacent_source_entry(actor, &town_actor_control.collider);
         if (action_result != 0) {
             if (action_result == 2) {
@@ -93,7 +94,7 @@ void dispatch_actor_input_actions(TownPlayerRecord *actor, ObjectPosition *posit
     }
 
     input_flags = input_state->buttons;
-    if (input_flags & 0x20) {
+    if (input_flags & PAD_CIRCLE) {
         if (actor->sprite_mode == 1) {
             tile_id = read_map_cell_at_world_position(position->x.w.i, position->y.w.i);
             if (check_masked_value_in_current_range(tile_id) != 0 && position->z.v > 0) {
@@ -112,7 +113,7 @@ void dispatch_actor_input_actions(TownPlayerRecord *actor, ObjectPosition *posit
         return;
     }
 
-    if (input_flags & 0xF000) {
+    if (input_flags & PAD_DIRECTIONS) {
         remaining_count = --actor->step_sound_timer;
         play_periodic_sound(remaining_count, 12);
         store_input_angle(actor);

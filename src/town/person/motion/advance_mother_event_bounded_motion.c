@@ -1,7 +1,7 @@
 #include "common.h"
 #include "shared/entity.h"
 
-extern s16 query_lowered_transform_position();
+#include "town/person/position.h"
 #include "town/person/object_setup.h"
 #include "sdk/libc.h"
 #include "town/person/motion.h"
@@ -12,30 +12,14 @@ extern s16 query_lowered_transform_position();
 /* Advance motion, clamp it to the directional bound, and update velocity. */
 void advance_mother_event_bounded_motion(TownObjectRecord *entity, ObjectPosition *motion_state, SpriteFrameState *sprite)
 {
-    s32 pos_x;
-    s32 step_y;
     s32 quadrant;
-    s32 angle;
     s32 speed;
     s32 step_x;
-    s32 pos_y;
 
-    pos_y = entity->heading;
-    angle = 0x400 - pos_y;
-    if (angle < 0) {
-        angle += 0x3ff;
-    }
-
-    pos_x = motion_state->x.v;
-    step_x = motion_state->velocity_x.v;
-    pos_y = motion_state->y.v;
-    step_y = motion_state->velocity_y.v;
-    pos_x += step_x;
-    pos_y += step_y;
-    motion_state->x.v = pos_x;
-    quadrant = (angle >> 10) & 3;
-    motion_state->y.v = pos_y;
-    motion_state->z.w.i = query_lowered_transform_position(motion_state, step_x, step_y, angle);
+    quadrant = ((0x400 - entity->heading) / 0x400) & 3;
+    motion_state->x.v += motion_state->velocity_x.v;
+    motion_state->y.v += motion_state->velocity_y.v;
+    motion_state->z.w.i = query_lowered_transform_position(motion_state);
 
     if (select_object_setup_path(entity, motion_state, sprite) != 0) {
         return;

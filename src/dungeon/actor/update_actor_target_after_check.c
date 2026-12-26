@@ -9,8 +9,9 @@
 
 
 #include "dungeon/actor/spend_actor_mp_api.h"
-                /* Updates the target and resets state after a successful check or a reset flag. */
-void update_actor_target_after_check(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
+/* Walks the actor to its tile. On arrival the step costs MP, the status timers advance and the tile is checked for a hidden trap; unless one goes off,
+ * the walk ends with the height back at 0. Fast turns also clear the whole part of the height. */
+void walk_actor_to_tile_and_reset_height(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     if (update_actor_movement_to_tile(body, motion, sprite, actor) != 0) {
         spend_actor_mp(actor, MP_PER_STEP_OR_WAIT);
         advance_status_timers(actor);

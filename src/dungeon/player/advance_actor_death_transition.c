@@ -50,14 +50,14 @@ void advance_actor_death_transition(ActorRecord *body, ObjectPosition *unused_po
         if (GAME_STATE->log.head.flags & LOG_DEMO_FLOOR) {
             if (dungeon_button_latch == 0) {
                 dungeon_button_latch = 1;
-                request_scene_dispatch_state(3);
+                request_scene_dispatch_state(SCENE_TITLE);
                 break;
             }
         } else {
             snapshot_inventory_and_familiars(body);
             snapshot_inventory_familiar_records();
-            runtime_dispatch_state.flags16 = 0xC000;
-            request_scene_state_with_parameters(6, 0, 0, 0, 0xC000);
+            runtime_dispatch_state.flags16 = TOWN_ENTRY_FROM_DUNGEON | TOWN_ENTRY_DEFEATED;
+            request_scene_state_with_parameters(SCENE_TOWN_ENTRY, 0, 0, 0, TOWN_ENTRY_FROM_DUNGEON | TOWN_ENTRY_DEFEATED);
             body->action_phase++;
             break;
         }

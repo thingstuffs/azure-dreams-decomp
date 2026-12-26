@@ -4,7 +4,7 @@
 
 /* Invoke the display payload's selection-delay callback when present. */
 void invoke_item_menu_node_callback(ItemMenuTransition *transition) {
-    if (transition->callback != 0) {
-        transition->callback(transition);
+    if (transition->motion.callback != 0) {
+        transition->motion.callback(transition);
     }
 }

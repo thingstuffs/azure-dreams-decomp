@@ -48,7 +48,6 @@ include/town/map/sound_sequence_replay_g00650.h	inferred (adjacency/recipe/local
 include/town/map/target_interpolation_g00573.h	inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800A7198, CL:town/func_800A7434, CL:town/func_800A74B0, CL:town/func_800A7588.
 include/town/map/textured_resource_strips_g00571.h	inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800A6420, CL:town/func_800A6A78, PD:town/engine:80100D88, PD:town/engine:80100D8A.
 include/town/map/town_map_entry_processor_g00524.h	inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_8008E9D4, CL:town/func_8008EA64, CL:town/func_8008EAB4, CL:town/func_8008EB2C, PD:town/engine:800CFCA8, PD:town/engine:800FC428.
-include/town/map/town_map_set_g01113.h	inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_8008E0B8.
 include/town/menu/alternate_page_records_g00619.h	inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_80035C0C, CL:town/func_800B5978, CL:town/func_800B5B74.
 include/town/menu/flower_part_positions_g00582.h	inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800AA910.
 include/town/menu/indexed_effect_vectors_g00583.h	inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800AAAE8.
@@ -210,7 +209,6 @@ src/town/map/sound_sequence_load_g00649.c	inferred (adjacency/recipe/locality), 
 src/town/map/sound_sequence_replay_g00650.c	inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800C3E80.
 src/town/map/target_interpolation_g00573.c	inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800A7198, CL:town/func_800A7434, CL:town/func_800A74B0, CL:town/func_800A7588.
 src/town/map/textured_resource_strips_g00571.c	inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800A6420, CL:town/func_800A6A78, PD:town/engine:80100D88, PD:town/engine:80100D8A.
-src/town/map/town_map_set_g01113.c	inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_8008E0B8.
 src/town/menu/alternate_page_records_g00619.c	inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_80035C0C, CL:town/func_800B5978, CL:town/func_800B5B74.
 src/town/menu/flower_part_positions_g00582.c	inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800AA910.
 src/town/menu/indexed_effect_vectors_g00583.c	inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800AAAE8.
@@ -288,8 +286,6 @@ src/town/scene/interface_setup_g00740.c	inferred (adjacency/recipe/locality), in
 src/town/scene/object/prepend_scene_list_node_g01118.c	inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_80091840.
 src/town/scene/paired_value_dispatch_g00647.c	inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800C3620, PD:town/engine:800D25C0.
 src/town/scene/progress_interaction_g00708.c	inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_80470808, PD:town/image_3ef000:8001B718.
-src/town/scene/resource/resource_install_g00520.c	inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_8008D588, CL:town/func_8008D5BC, CL:town/func_8008D630, CL:town/func_8008D6EC, CL:town/func_8008D7CC, CL:town/func_8008D850, CL:town/func_8008D988, PD:town/engine:800CF720.
-src/town/scene/resource/resource_value_table_contains_g01112.c	inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_8008DB84, CL:town/func_8008DBC8, CL:town/func_8008DC4C, PD:town/engine:800CF828, PD:town/engine:800CF838.
 src/town/scene/scene_choice_g00709.c	inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_80470C64, CL:town/func_80470D04.
 src/town/scene/scene_slot_context_initialization_g00669.c	inferred (adjacency/recipe/locality), inferred-strong - PD:town/engine:800D5EF4, PD:town/engine:800D5EFC, PD:town/engine:800D5F24, PD:town/engine:800D5F28.
 src/town/scene/scene_slot_initialization_g00668.c	inferred (adjacency/recipe/locality), inferred-strong - PD:town/engine:800D5E0C, PD:town/engine:800D5E14, PD:town/engine:800D5E3C, PD:town/engine:800D5E40.

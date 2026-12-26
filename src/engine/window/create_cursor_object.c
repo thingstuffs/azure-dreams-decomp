@@ -19,23 +19,23 @@ void create_cursor_object(ObjectNodeHeader *task_buffer, WindowModel *model, Win
     SpriteFrameState *render_data;
     ObjectNodeHeader *task;
 
-    task = initialize_runtime_node_storage(0x11, task_buffer, 0x49, &window_node_list_storage);
+    task = initialize_runtime_node_storage(0x11, task_buffer, 0x49, &window_node_list_storage.task.header.next);
     task->update_callback = update_cursor_callback;
     register_node(task, &draw_linked_sprite_nodes);
     state = NODE_BODY(task);
     render_data = task->sprite;
-    state->overlay = window;
-    state->enabled = 1;
-    state->cursor_offset = state_value;
-    init_unit_scale_record(model, window->draw.render.model);
-    state->render.model = model;
+    state->head.parent = &window->head;
+    state->head.active = 1;
+    state->head.index = state_value;
+    init_unit_scale_record(model, window->head.draw.render.model);
+    state->head.draw.render.model = model;
     model->ordering_depth = 6;
-    state->render.model->offset_x = 0x10C;
-    state->render.model->offset_y =
+    state->head.draw.render.model->offset_x = 0x10C;
+    state->head.draw.render.model->offset_y =
         cursor_variant_values[window->message->controller->mode];
-    state->render.image = 0;
-    state->render.draw_callback = 0;
-    prepend_embedded_object_node(owner, state);
+    state->head.draw.render.image = 0;
+    state->head.draw.render.draw_callback = 0;
+    prepend_embedded_object_node(owner, &state->head);
     render_data->color.word = COLOR_NEUTRAL;
     select_record_entry_and_value(render_data, &cursor_sprite_source, 0);
 }

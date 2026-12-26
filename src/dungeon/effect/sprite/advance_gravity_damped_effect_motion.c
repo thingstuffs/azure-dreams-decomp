@@ -15,7 +15,7 @@ void advance_damped_animated_sprite(void *entry, ObjectPosition *motion, SpriteF
 
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
-    motion->z.v += -0x18000;
+    motion->z.v += WORLD_UNITS(-3) / 2;
     velocity_x = motion->velocity_x.v;
     velocity_y = motion->velocity_y.v;
     motion->velocity_x.v = (velocity_x * 4) / 5;

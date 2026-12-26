@@ -140,7 +140,7 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
         return;
     }
 
-    effect->unk_12++;
+    effect->elapsed_ticks++;
 }
 
 /* Creates a gray sprite with the supplied image and installs the callback that follows its source and
@@ -359,7 +359,7 @@ enum ThreeWaySpellPhase {
 };
 
 /* Sends three effects toward a monster or forward tile, tints and attacks the target, then waits for cleanup. */
-void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectPosition *position) {
+void update_heat_wave_spell(ThreeWayTargetSpellBody *effect_arg, ObjectPosition *position) {
     ObjectPosition fallback_pos;
     SVECTOR direction;
     MATRIX transform;

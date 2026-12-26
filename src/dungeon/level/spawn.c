@@ -1,3 +1,5 @@
+#include "script_symbols.h"
+#include "shared/monster_ids.h"
 #include "shared/dungeon_item_entries.h"
 #include "engine/graphics/sprite_list.h"
 #include "dungeon/level/tile.h"
@@ -15,6 +17,7 @@
 #include "shared/item_ids.h"
 #include "dungeon/level/floor_flags.h"
 #include "dungeon/level/movement_limits.h"
+#include "script_symbols.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/level.h"
 #include "dungeon/actor.h"
@@ -54,7 +57,7 @@ void populate_floor_item_records(void)
     s32 slot_limit;
     s32 empty_slot;
 
-    if (floor_loaded_content_flags[0] & 2) {
+    if (floor_loaded_content_flags[0] & FLOOR_ITEMS_COMPLETE) {
         for (slot = 0; slot < 0x40; slot++) {
             if (dungeon_ground_items[slot].subtype != 0) {
                 cycle_map_cell_flags(dungeon_ground_item_positions[slot].x,
@@ -85,7 +88,7 @@ void populate_floor_item_records(void)
         egg_pending = (s16)GAME_STATE->egg_counter >= 0x101;
     }
 
-    if (GAME_STATE->dungeon_mode_state == 0 && count_matching_packed_entity_keys(6, 3) < 2
+    if (GAME_STATE->dungeon_mode_state == DUNGEON_MODE_STORY && count_carried_items(ITEM_KIND_CRYSTAL, ITEM_WIND_CRYSTAL) < 2
         && (generate_random_value() & 3) == 0) {
         empty_slot = find_first_empty_floor_item_slot();
         if (empty_slot >= 0) {
@@ -94,7 +97,7 @@ void populate_floor_item_records(void)
                 } while ((s16)select_dungeon_spawn_tile(&tile_x, &tile_y) < 0);
             } while (is_floor_item_tile_occupied(empty_slot, tile_x, tile_y) != 0);
 
-            *(s32 *)&dungeon_ground_items[empty_slot] = 0x603;
+            *(s32 *)&dungeon_ground_items[empty_slot] = ITEM_KIND_CRYSTAL << 8 | ITEM_WIND_CRYSTAL;
             dungeon_ground_item_positions[empty_slot].x = tile_x;
             dungeon_ground_item_positions[empty_slot].y = tile_y;
             cycle_map_cell_flags(dungeon_ground_item_positions[empty_slot].x,
@@ -121,9 +124,9 @@ void populate_floor_item_records(void)
                 } else if (egg_pending != 0) {
                     item_category = ITEM_KIND_EGG;
                     item_subtype = floor_species_pool[generate_random_value() & 0x1F];
-                    if ((item_category_groups[ITEM_KIND_EGG].records.full[item_subtype].flags & 0x10) != 0 &&
+                    if ((item_category_groups[ITEM_KIND_EGG].records.full[item_subtype].flags & ITEM_NEVER_RANDOM) != 0 &&
                         (item_category_groups[ITEM_KIND_FAMILIAR].records.full[item_subtype].flags & 0x80) != 0 &&
-                        item_subtype >= 2) {
+                        item_subtype >= MONSTER_KEWNE) {
                         item_subtype++;
                     }
                     egg_pending = 0;
@@ -165,32 +168,32 @@ void populate_floor_item_records(void)
 
 /* Selects a floor-specific special item once when eligible, otherwise uses the weighted item table. */
 s16 select_floor_item_with_special_overrides(s8 *out_group, s8 *out_index, s32 unused, s32 skip_special) {
-    if ((floor_special_item_selected[0] == 0) && (skip_special == 0) && (GAME_STATE->dungeon_mode_state == 0)) {
+    if ((floor_special_item_selected[0] == 0) && (skip_special == 0) && (GAME_STATE->dungeon_mode_state == DUNGEON_MODE_STORY)) {
         if (current_dungeon_floor == 12) {
             if (((PlayerRecord *)dungeon_actor_ring_anchor)->familiar_slot_state[1] == 0) {
-                *out_group = 12;
+                *out_group = ITEM_KIND_GOODS;
                 *out_index = ITEM_BLUE_COLLAR;
                 floor_special_item_selected[0] = 1;
                 return 1;
             }
         } else if (current_dungeon_floor == 15) {
-            if ((test_resident_bit(0x145E) != 0) && (test_resident_bit(0x1460) == 0)
-                && (has_recorded_value_pair(0xD, ITEM_GURUS_POT) == 0)) {
-                *out_group = 0xD;
+            if ((test_resident_bit(Ftt_fkoya_isaku_scene00_first) != 0) && (test_resident_bit(Ftt_fkoya_isaku_scene01_ok) == 0)
+                && (player_has_item(ITEM_KIND_TOWN_ITEM, ITEM_GURUS_POT) == 0)) {
+                *out_group = ITEM_KIND_TOWN_ITEM;
                 *out_index = ITEM_GURUS_POT;
                 floor_special_item_selected[0] = 1;
                 return 1;
             }
         } else if (current_dungeon_floor == 28) {
-            if ((test_resident_bit(0xFC3) != 0) && (test_resident_bit(0xFAD) == 0) && (has_recorded_value_pair(ITEM_KIND_HERB, ITEM_HEALING_HERB) == 0)) {
+            if ((test_resident_bit(Fr_cheriru_scene06) != 0) && (test_resident_bit(Fr_hospital_scene04) == 0) && (player_has_item(ITEM_KIND_HERB, ITEM_HEALING_HERB) == 0)) {
                 *out_group = ITEM_KIND_HERB;
                 *out_index = ITEM_HEALING_HERB;
                 floor_special_item_selected[0] = 1;
                 return 1;
             }
         } else if (current_dungeon_floor == 20) {
-            if ((test_resident_bit(0xAC) != 0) && (test_resident_bit(0x12C6) == 0) && (has_recorded_value_pair(0xD, ITEM_BLUE_CAPE) == 0)) {
-                *out_group = 0xD;
+            if ((test_resident_bit(F_okami_talk_00) != 0) && (test_resident_bit(F_okami_give_cape) == 0) && (player_has_item(ITEM_KIND_TOWN_ITEM, ITEM_BLUE_CAPE) == 0)) {
+                *out_group = ITEM_KIND_TOWN_ITEM;
                 *out_index = ITEM_BLUE_CAPE;
                 floor_special_item_selected[0] = 1;
                 return 1;
@@ -284,10 +287,11 @@ void build_cumulative_item_weights(void)
     for (category_index = 1; category_index < 0x13; category_index++) {
         for (item_index = 1; item_index < item_category_groups[category_index].count; item_index++) {
             item_flags = item_category_groups[category_index].records.full[item_index].flags;
-            if ((item_flags & 0x10) || ((item_flags & 0x40) && GAME_STATE->dungeon_mode_state != 2)) {
+            if ((item_flags & ITEM_NEVER_RANDOM) ||
+                ((item_flags & ITEM_ONLY_IN_SECOND_TOWER) && GAME_STATE->dungeon_mode_state != DUNGEON_MODE_SECOND_TOWER)) {
                 item_weight = 0;
             } else {
-                rarity_bits = item_category_groups[category_index].records.full[item_index].flags & 0x3000;
+                rarity_bits = item_category_groups[category_index].records.full[item_index].flags & ITEM_RARITY_MASK;
                 rarity = (rarity_bits / 0x1000) & 3;
                 if (rarity == 0) {
                     item_weight = 0x80;
@@ -330,10 +334,11 @@ s32 select_weighted_floor_item(s8 *category_out, s8 *item_out) {
     cumulative_weight = spawn_category_weight_totals[category_index - 1];
     for (item_index = 1; item_index < item_category_groups[category_index].count; item_index++) {
         item_flags = item_category_groups[category_index].records.full[item_index].flags;
-        if ((item_flags & 0x10) || ((item_flags & 0x40) && GAME_STATE->dungeon_mode_state != 2)) {
+        if ((item_flags & ITEM_NEVER_RANDOM) ||
+            ((item_flags & ITEM_ONLY_IN_SECOND_TOWER) && GAME_STATE->dungeon_mode_state != DUNGEON_MODE_SECOND_TOWER)) {
             item_weight = 0;
         } else {
-            rarity_bits = item_category_groups[category_index].records.full[item_index].flags & 0x3000;
+            rarity_bits = item_category_groups[category_index].records.full[item_index].flags & ITEM_RARITY_MASK;
             rarity = (rarity_bits / 0x1000) & 3;
             if (rarity == 0) {
                 item_weight = 0x80;
@@ -370,7 +375,7 @@ void generate_random_dungeon_item_drops(void)
     s32 slot;
     s32 i;
 
-    if (GAME_STATE->dungeon_mode_state == 2) {
+    if (GAME_STATE->dungeon_mode_state == DUNGEON_MODE_SECOND_TOWER) {
         budget = current_dungeon_floor * 200;
     } else if (current_dungeon_floor < 12) {
         budget = 75;
@@ -459,15 +464,15 @@ void restore_spawns_and_place_floor_traps(void) {
     for (slot = 0; slot < 32; slot++) {
         if (floor_objects[slot].kind == ITEM_KIND_FAMILIAR) {
             species = floor_objects[slot].subtype;
-            resource = find_or_retain_sprite_resource_slot(species, 1);
+            resource = find_or_retain_sprite_resource_slot(species, MONSTER_SLOT_FLOOR);
             if (resource != NULL) {
                 actor = load_monster_code_module(species, resource, 1)(0, dungeon_floor_object_positions[slot].x,
                                                                       dungeon_floor_object_positions[slot].y, -0x400);
                 if (actor != NULL) {
-                    retain_spawn_resource(species, 1);
+                    retain_spawn_resource(species, MONSTER_SLOT_FLOOR);
                     func_80042640(actor, species);
-                    actor->town_monster_slot = 0xFF;
-                    actor->ai_mode = 0;
+                    actor->town_monster_slot = TOWN_MONSTER_NONE;
+                    actor->ai_mode = FAMILIAR_USES_ALL;
                     actor->experience = level_experience_table[floor_objects[slot].amount];
                     if (actor->experience >= level_experience_table[actor->level + 1]) {
                         do {
@@ -498,7 +503,7 @@ void restore_spawns_and_place_floor_traps(void) {
             object_flags = floor_objects[slot].flags;
             height = TERRAIN_FROM_TOP;
         } else {
-            if ((floor_loaded_content_flags[0] & 8) || slot >= spawn_limit) {
+            if ((floor_loaded_content_flags[0] & FLOOR_OBJECTS_COMPLETE) || slot >= spawn_limit) {
                 continue;
             }
             floor_objects[slot].kind = 0;
@@ -516,7 +521,7 @@ void restore_spawns_and_place_floor_traps(void) {
             }
             trap_budget -= trap_cost;
             if (!(dungeon_floor_flags & FLOOR_CAN_FLATTEN) &&
-                (trap_type >= 15 && trap_type <= 16)) {
+                (trap_type >= TRAP_ID_CRACK && trap_type <= TRAP_ID_UPHEAVAL)) {
                 continue;
             }
             floor_objects[slot].kind = ITEM_KIND_TRAP;
@@ -538,15 +543,15 @@ void restore_spawns_and_place_floor_traps(void) {
         sprite_source = floor_object_sprite_sources[trap_type];
         if (sprite_source < 0) {
             select_record_entry_and_value(&dungeon_floor_object_positions[slot], sprite_source, 0);
-            dungeon_floor_object_positions[slot].flags |= 0x840;
+            dungeon_floor_object_positions[slot].flags |= SPRITE_ANIM_PAUSED | FLOOR_OBJECT_ANIMATED;
             if (sprite_source & 0x20000000) {
-                dungeon_floor_object_positions[slot].flags |= 0x100;
+                dungeon_floor_object_positions[slot].flags |= FLOOR_OBJECT_LIES_FLAT;
             }
         } else {
             if (sprite_source != 0) {
-                dungeon_floor_object_positions[slot].sprite_source_word = sprite_source | 0x80000000;
+                dungeon_floor_object_positions[slot].sprite_source = (SpritePartTexture *)(sprite_source | 0x80000000);
             }
-            dungeon_floor_object_positions[slot].flags |= 0x800;
+            dungeon_floor_object_positions[slot].flags |= SPRITE_ANIM_PAUSED;
         }
         dungeon_floor_object_positions[slot].attached_node = 0;
     }
@@ -607,8 +612,8 @@ void draw_dungeon_value_and_label(void)
     s32 blank_code;
     u8 digit;
     special_label = 0;
-    if (GAME_STATE->dungeon_mode_state != 2) {
-        if (current_dungeon_floor == 0x28) {
+    if (GAME_STATE->dungeon_mode_state != DUNGEON_MODE_SECOND_TOWER) {
+        if (current_dungeon_floor == DUNGEON_TOP_FLOOR) {
             special_label = special_floor_label_sprite_source;
         }
         draw_mode = 0;

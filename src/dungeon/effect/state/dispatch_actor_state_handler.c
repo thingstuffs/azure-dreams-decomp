@@ -11,7 +11,7 @@ void dispatch_actor_state_handler(PlayerRecord *player, ObjectPosition *position
     s16 state_value;
 
     state_value = actor->hp_delta;
-    if ((state_value < 0) || (player->damage_reaction_flags & 1)) {
+    if ((state_value < 0) || (player->damage_reaction_flags & PLAYER_DAMAGE_REACTION_DUE)) {
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
         begin_player_damage_reaction(player, position, sprite, actor);
         return;

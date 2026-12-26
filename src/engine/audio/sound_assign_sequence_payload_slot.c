@@ -3,10 +3,9 @@
 #include "engine/audio.h"
 #include "engine/audio/data.h"
 #include "slus.h"
-#include "slus/data.h"
 
-/* Store the fetched value in the global selected by the low 16 bits. */
-void sound_assign_sequence_payload_slot(s32 selector) {
+/* Keeps the samples just read for the sound bank whose event this is: 17, 18, 20 and 24 are banks 0 to 3. */
+void sound_assign_bank_payload(s32 selector) {
     s32 slot_id;
     void *payload;
 
@@ -17,13 +16,13 @@ void sound_assign_sequence_payload_slot(s32 selector) {
         audio_bank_owner_payloads[0] = payload;
         return;
     case 18:
-        sequence_payload_slot_18[0] = payload;
+        audio_bank_owner_payloads[1] = payload;
         return;
     case 20:
-        sequence_payload_slot_20[0] = payload;
+        audio_bank_owner_payloads[2] = payload;
         return;
     case 24:
-        sequence_payload_slot_24[0] = payload;
+        audio_bank_owner_payloads[3] = payload;
         return;
     }
 }

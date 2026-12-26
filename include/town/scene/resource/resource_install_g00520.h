@@ -16,7 +16,7 @@
 CdReadDescriptor *find_packed_resource_descriptor(s32 flag_bit, s32 high_key, s32 low_key);
 s32 install_resource_descriptor_at_front(s32 kind, s32 group, s32 id, s32 start_index);
 void ensure_resource_at_front(s32 kind, s32 state, s32 value);
-struct TownObjectRecord;
-void submit_object_resource_data(struct TownObjectRecord *object);
+struct SceneCollider;
+void submit_object_resource_data(struct SceneCollider *collider);
 
 #endif

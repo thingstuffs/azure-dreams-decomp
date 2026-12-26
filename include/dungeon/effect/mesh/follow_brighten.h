@@ -34,7 +34,7 @@ typedef struct FollowTargetWork {
     ObjectPosition target;
     SVECTOR distance;
 } FollowTargetWork;
-/* Body of the spell update_radial_effect_toward_target runs (the module entry): the spell effect header, then the
+/* Body of the spell update_deoheal_spell runs (the module entry): the spell effect header, then the
  * routine's own state. dispatch_effect_state_handler, installed on the same node, and the three ring drawers it calls
  * read it too. */
 typedef struct RadialTargetSpellBody {
@@ -70,5 +70,5 @@ s32 queue_height_offset_rings(RadialTargetSpellBody *body, ObjectPosition *posit
 s32 queue_phase_shifted_rings(RadialTargetSpellBody *body, ObjectPosition *position, SpriteFrameState *sprite);
 s32 draw_remaining_shaded_rings(RadialTargetSpellBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 s32 dispatch_effect_state_handler(RadialTargetSpellBody *state_ptr, ObjectPosition *position, SpriteFrameState *sprite);
-void update_radial_effect_toward_target(RadialTargetSpellBody *state_arg, ObjectPosition *motion, SpriteFrameState *draw_info);
+void update_deoheal_spell(RadialTargetSpellBody *state_arg, ObjectPosition *motion, SpriteFrameState *draw_info);
 #endif

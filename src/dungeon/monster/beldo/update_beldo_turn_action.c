@@ -35,8 +35,6 @@ void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteF
     u32 entry_status = g_dungeon_status.flags;
     s32 state_flags;
     s32 query_result;
-    s32 action_kind;
-    s32 jump_index;
     s32 entry_index;
     s16 distance;
     void *callback_state;
@@ -149,33 +147,31 @@ void update_beldo_turn_action(ActorRecord *body, ObjectPosition *motion, SpriteF
             }
         }
 
-        action_kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
-        jump_index = action_kind - 1;
-        switch (jump_index) {
-        case TURN_ACTION_WAIT - 1:
+        switch (actor->action_flags & ACTOR_ACTION_CODE_MASK) {
+        case TURN_ACTION_WAIT:
             update_actor_status_and_mp(actor);
             return;
 
-        case TURN_ACTION_COMBINED_1 - 1:
-        case TURN_ACTION_COMBINED_2 - 1:
-        case TURN_ACTION_COMBINED_3 - 1:
-        case TURN_ACTION_ATTACK - 1:
-        case TURN_ACTION_SPECIAL - 1:
+        case TURN_ACTION_COMBINED_1:
+        case TURN_ACTION_COMBINED_2:
+        case TURN_ACTION_COMBINED_3:
+        case TURN_ACTION_ATTACK:
+        case TURN_ACTION_SPECIAL:
             callback_state = actor;
             body->action_callback.handler = update_beldo_turn_action;
             update_actor_status_and_mp(callback_state);
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
             return;
 
-        case TURN_ACTION_ABILITY_1 - 1:
-        case TURN_ACTION_ABILITY_2 - 1:
-        case TURN_ACTION_ABILITY_3 - 1:
+        case TURN_ACTION_ABILITY_1:
+        case TURN_ACTION_ABILITY_2:
+        case TURN_ACTION_ABILITY_3:
             begin_actor_spell_action(body, motion, part, 0, update_beldo_turn_action);
             return;
 
-        case TURN_ACTION_UNUSED - 1:
-        case TURN_ACTION_SPECIAL_2 - 1:
-        case TURN_ACTION_MOVE - 1:
+        case TURN_ACTION_UNUSED:
+        case TURN_ACTION_SPECIAL_2:
+        case TURN_ACTION_MOVE:
         default:
             func_80171BE0(body, motion, part, actor);
             return;

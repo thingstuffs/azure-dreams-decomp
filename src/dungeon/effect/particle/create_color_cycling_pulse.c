@@ -35,8 +35,8 @@ void create_color_cycling_pulse(ObjectPosition *origin)
 
         control = object->sprite;
 
-        control->scale_x = 0x1400;
-        control->scale_y = 0x1400;
+        control->scale_x = ONE * 5 / 4;
+        control->scale_y = ONE * 5 / 4;
         control->color.c.b = 0;
         control->color.c.g = 0;
         control->color.c.r = 0;

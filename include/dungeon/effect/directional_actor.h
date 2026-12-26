@@ -28,6 +28,6 @@ typedef struct SpiralingSpriteEffectBody {
 /* Advances effect motion and sprite appearance, marking completion after 32 ticks. */
 ObjectNodeHeader *allocate_list_node(s32, void *);
 #include "dungeon/data.h"
-void update_spiraling_paralysis_spell(TimedSpellBody *body, ObjectPosition *motion_arg, SpriteFrameState *effect_sprite);
+void update_lebind_spell(TimedSpellBody *body, ObjectPosition *motion_arg, SpriteFrameState *effect_sprite);
 void shrink_spiraling_sprite_effect(SpiralingSpriteEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 #endif

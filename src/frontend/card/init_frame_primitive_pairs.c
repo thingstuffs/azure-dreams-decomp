@@ -21,7 +21,7 @@ ColorCommand *init_frame_primitive_pairs(ColorCommand *buffer, struct CardDevDia
     for (i = 0; i < 4; i++) {
         record->width = (width + 8) >> 1;
         record->height = (height + 8) >> 1;
-        record->code = 0x48;
+        record->code = GPU_LINE_F3;
         record->color = 0x101010;
         record->flags = values[i];
         record++;
@@ -30,11 +30,11 @@ ColorCommand *init_frame_primitive_pairs(ColorCommand *buffer, struct CardDevDia
         outer_height = height + 10;
         outer_height &= 0xFFFF;
         record->height = outer_height >> 1;
-        record->code = 0x48;
+        record->code = GPU_LINE_F3;
         record->color = 0x101010;
         record->flags = values[i];
         record++;
     }
-    record[-2].flags |= 0x80;
+    record[-2].flags |= DISPLAY_LAST;
     return record;
 }

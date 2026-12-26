@@ -4,10 +4,10 @@
 
 #include "common.h"
 
-struct TownObjectSet;
+struct SceneObjectSet;
 struct DungeonItemEntry;
 
-/* advance_delayed_panel_line.c */
+/* old_snowball_show_tile_until_complete.c */
 struct MenuLineBody;
 void old_snowball_show_tile_until_complete(struct MenuLineBody *panel);
 
@@ -17,7 +17,7 @@ void old_snowball_retire_text_on_completion(struct TextGlyphBody *text);
 /* append_string.c */
 u8 *append_string(u8 *dst, u8 *src);
 
-/* build_visible_item_line_packets.c */
+/* old_slots_draw_pay_lines.c */
 struct PairedIndicators;
 s32 old_slots_draw_pay_lines(struct PairedIndicators *indicators);
 
@@ -31,7 +31,7 @@ s32 start_event_message(void);
 s32 install_scene_handler_and_close_dialogue(void);
 
 /* install_scene_handler_and_close_dialogue_second.c */
-void *select_response_if_entry_flag_set(struct TownObjectSet *set, s32 unused, s32 mode);
+void *select_response_if_entry_flag_set(struct SceneObjectSet *set, s32 unused, s32 mode);
 
 /* prepare_shared_text_buffer.c */
 void *prepare_shared_text_buffer(const char *source);
@@ -40,7 +40,7 @@ void *prepare_shared_text_buffer(const char *source);
 s32 reserve_town_seq_when_sbs32_pad08_clear(void);
 
 /* select_dialogue_with_override.c */
-void *select_dialogue_with_flag_override(struct TownObjectSet *set, s32 check_value, s32 selector);
+void *select_dialogue_with_flag_override(struct SceneObjectSet *set, s32 check_value, s32 selector);
 
 /* select_text_by_current_message.c */
 u8 *select_text_by_current_message(void);
@@ -49,10 +49,10 @@ u8 *select_text_by_current_message(void);
 s8 *select_next_dialogue_line(void);
 
 /* select_message_text_marking_pad08.c */
-char *select_message_text_marking_pad08(s32 unused_0, s32 unused_1, s32 selector);
+char *select_message_text_marking_pad08(s32 unused_0, s32 unused_1, s32 person_id);
 
 /* process_entry_or_start_message.c */
-s32 process_entry_or_start_message(struct TownObjectSet *set, s32 entry_index);
+s32 process_entry_or_start_message(struct SceneObjectSet *set, s32 entry_index);
 
 
 /* The shop registration uses the same record array for each initializer. */

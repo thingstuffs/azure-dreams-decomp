@@ -19,7 +19,7 @@ typedef struct CachedFusionMenu {
     u8 actor_preview[0x8C];
     ObjectNodeHeader *owner;
     ObjectNodeHeader *actor_choice;
-    ObjectNodeHeader *confirmation_panel;
+    struct AnimatedSelectionEntry *confirmation_panel;
     ObjectNodeHeader *result_node;
 } CachedFusionMenu;
 
@@ -80,7 +80,7 @@ typedef struct CachedStoragePanel {
     ItemMenuDisplayLinks links;
     ItemMenuPart *draw_chain;
     ItemMenuPart **parts;
-    u16 *resources[8];
+    void *resources[8];
     ObjectNodeHeader *owner;
     CachedItemList *list;
     void (*saved_update)();

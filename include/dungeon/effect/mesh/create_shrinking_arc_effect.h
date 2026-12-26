@@ -37,5 +37,5 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
 void draw_screen_overlay_fade(ScreenOverlayFadeBody *effect, ObjectPosition *unused_position, SpriteFrameState *sprite);
 void create_screen_overlay_effect(FivePointOrbitBody *orbit);
 void update_five_point_orbit_effect(FivePointOrbitBody *effect, ObjectPosition *position);
-void update_approaching_impact_effect(ApproachingImpactSpellBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_lagrave_spell(ApproachingImpactSpellBody *body, ObjectPosition *motion, SpriteFrameState *sprite);
 #endif

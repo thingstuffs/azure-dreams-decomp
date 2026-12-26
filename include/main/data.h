@@ -9,6 +9,7 @@
 #include "shared/sprite_part_command.h"
 #include "frontend/card/server_text.h"
 #include "shared/timed_stream.h"
+#include "slus/display_commands.h"
 #include "frontend/settings.h"
 
 /* Data declarations. */
@@ -25,7 +26,8 @@ struct CardChooserBody;
 
 
 
-extern u8 card_message_window_fill_template[ ];
+/* Declared without alignment: the copies of the two templates load them as unaligned words. */
+extern ShadedQuadCommand card_message_window_fill_template __attribute__((aligned(1)));
 extern u8 card_shaded_panel_packet_tags[ ];
 extern u8 card_boot_slot_details_chain_indices;
 extern s16 card_saved_flag_bit_indices[ 8 ];
@@ -61,11 +63,11 @@ extern s32 card_dev_selected_slot_marker_commands[ ];
 extern s32 card_dev_slot_option_sprite_commands;
 extern s32 card_dev_selected_slot_sprite_commands;
 extern s32 card_dev_title_layout_sprite_commands;
-extern SpritePartCommand settings_effect_sprite_entries[23];
+extern SpritePartCommand title_screen_sprite_parts[23];
 
 
-extern SpriteSourceEntry settings_phase_right_child_frames[];
-extern SpriteSourceEntry settings_phase_left_child_frames[];
+extern SpriteSourceEntry title_cursor_right_frames[];
+extern SpriteSourceEntry title_cursor_left_frames[];
 extern s32 settings_screen_title_text_pointer;
 extern s32 settings_top_section_label_pointers;
 extern s32 settings_top_choice_label_pointers;
@@ -159,7 +161,7 @@ extern u16 card_options_object_flags;
 extern ObjectNodeHeader card_dev_slot_object[];
 extern u16 card_slot_object_flags;
 extern u16 card_slot_screen_effect_flags;
-extern u8 card_dev_dialog_quad_template[0x18]; /* a ShadedQuadCommand, copied as bytes */
+extern ShadedQuadCommand card_dev_dialog_quad_template __attribute__((aligned(1)));
 extern u8 attract_scene_index[ ];
 extern s32 dev_card_directory_counts[ ];
 extern u8 save_heading_chain_indices[];

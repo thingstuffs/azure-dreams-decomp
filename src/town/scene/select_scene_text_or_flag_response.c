@@ -1,3 +1,4 @@
+#include "shared/town_person_ids.h"
 #include "slus/data.h"
 #include "common.h"
 #include "town/scene/milestone_rewards.h"
@@ -10,19 +11,19 @@
 
 
 /* Returns the data pointer for the given selector and lookup ID. */
-char *select_scene_text_or_flag_response(struct TownObjectSet *set, s32 entry_index, s32 data_selector)
+char *select_scene_text_or_flag_response(struct SceneObjectSet *set, s32 entry_index, s32 person_id)
 {
-    switch (data_selector) {
-    case 12:
-        return select_response_selector_status_flags(set, entry_index, data_selector);
-    case 19:
+    switch (person_id) {
+    case TOWN_PERSON_VIVIAN:
+        return select_response_selector_status_flags(set, entry_index, person_id);
+    case TOWN_PERSON_BARTEN:
         return scene_choice_text;
-    case 18:
+    case TOWN_PERSON_OKAMI:
         return bar_choice_eighteen_message;
-    case 52:
-    case 53:
-    case 54:
-        return award_next_unearned_milestone(data_selector);
+    case TOWN_PERSON_HUNTER_52:
+    case TOWN_PERSON_HUNTER_53:
+    case TOWN_PERSON_HUNTER_54:
+        return award_next_unearned_milestone(person_id);
     default:
         return scene_string_fallback;
     }

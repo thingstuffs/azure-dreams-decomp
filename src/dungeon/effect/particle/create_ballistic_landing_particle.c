@@ -45,8 +45,8 @@ void create_ballistic_landing_particle(ObjectNodeHeader *source, s16 duration, s
         sprite->color.word = scale;
         sprite->scale_x = sprite->scale_y = sprite_scale;
         effect_state->launch_color = scale;
-        effect_state->unk_04 = scale;
-        effect_state->unk_08 = scale;
+        effect_state->launch_color_copy = scale;
+        effect_state->launch_color_copy_2 = scale;
         effect_state->sprite_template = particle_sprite_template;
         sprite->source = &effect_state->sprite_template;
     }

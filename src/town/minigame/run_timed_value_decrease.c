@@ -19,7 +19,7 @@ void run_timed_value_decrease(TimedValueDecreaseObject *sequence, ObjectPosition
     case 0:
     {
 
-        if ((s16)owner->stage != 3) {
+        if ((s16)owner->stage != KEIMA_RACE_GALLOP) {
             break;
         }
         sequence->timer = 0x18; sequence->state++;
@@ -27,7 +27,7 @@ void run_timed_value_decrease(TimedValueDecreaseObject *sequence, ObjectPosition
     }
 
     case 1:
-        position->y.v += -0x100000;
+        position->y.v += WORLD_UNITS(-16);
         if (!(rand() & 7)) {
             spawn_person_radial_effects(position);
         }
@@ -39,9 +39,9 @@ void run_timed_value_decrease(TimedValueDecreaseObject *sequence, ObjectPosition
         break;
 
     case 2:
-        if ((s16)owner->stage < 3) {
+        if ((s16)owner->stage < KEIMA_RACE_GALLOP) {
             sequence->state = 0;
-            position->y.v += 0x01400000;
+            position->y.v += WORLD_UNITS(0x140);
         }
         break;
     }

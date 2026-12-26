@@ -68,26 +68,26 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
             u16 action_kind;
 
             action_kind = actor->action_flags & ACTOR_ACTION_CODE_MASK;
-            switch (action_kind - 1) {
-            case TURN_ACTION_COMBINED_3 - 1:
+            switch (action_kind) {
+            case TURN_ACTION_COMBINED_3:
                 special = 1;
             /* fallthrough */
-            case TURN_ACTION_ABILITY_3 - 1:
+            case TURN_ACTION_ABILITY_3:
                 selector = &actor->abilities[2].id;
                 break;
-            case TURN_ACTION_COMBINED_2 - 1:
+            case TURN_ACTION_COMBINED_2:
                 special = 1;
             /* fallthrough */
-            case TURN_ACTION_ABILITY_2 - 1:
+            case TURN_ACTION_ABILITY_2:
                 selector = &actor->abilities[1].id;
                 break;
-            case TURN_ACTION_COMBINED_1 - 1:
+            case TURN_ACTION_COMBINED_1:
                 special = 1;
             /* fallthrough */
-            case TURN_ACTION_ABILITY_1 - 1:
+            case TURN_ACTION_ABILITY_1:
                 selector = &actor->abilities[0].id;
                 break;
-            case TURN_ACTION_UNUSED - 1:
+            case TURN_ACTION_UNUSED:
             default:
                 selector = 0;
             }
@@ -125,7 +125,7 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
                 actor->target_tile_y = move_result->tile_y;
             } else {
                 dir_offset = *selector;
-                if (item_action_definitions[dir_offset].kind == SPELL_AIM_TARGET) {
+                if (spell_definitions[dir_offset].kind == SPELL_AIM_TARGET) {
                     owner = actor->target;
                     if (owner != 0) {
                         move_result = NODE_HEADER(owner)->sprite;
@@ -172,7 +172,7 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
                 motion->velocity_y.v =
                     (back_y << 18) + (back_y << 19);
             }
-            motion->velocity_z.v = -0xD0000;
+            motion->velocity_z.v = WORLD_UNITS(-13);
             {
                 body->action_phase++;
                 return;
@@ -207,7 +207,7 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
             motion->velocity_z.v = 0;
             motion->velocity_x.v = dir_x << 18;
             motion->velocity_y.v = dir_y << 18;
-            motion->velocity_z.v = -0xD0000;
+            motion->velocity_z.v = WORLD_UNITS(-13);
             {
                 body->action_phase++;
                 return;
@@ -227,7 +227,7 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
 
     /* fallthrough */
     case PICKET_SPELL_RISE:
-        motion->velocity_z.v += 0x30000;
+        motion->velocity_z.v += WORLD_UNITS(3);
         if (!((sprite->frame_index == 4 && (sprite->flags & SPRITE_ANIM_STEPPED)) ||
               (sprite->flags & (SPRITE_ANIM_DONE | SPRITE_OFFSCREEN)))) {
             return;
@@ -241,7 +241,7 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
         }
 
     case PICKET_SPELL_FALL:
-        motion->velocity_z.v += 0x20000;
+        motion->velocity_z.v += WORLD_UNITS(2);
         if (!((actor->flags1C & ACTOR_GROUNDED) && (motion->z.w.i <= body->tail.scratch.picket.launch_height))) {
             if (motion->z.w.i <= body->tail.scratch.picket.launch_height) {
                 return;
@@ -252,8 +252,8 @@ void update_picket_spell_leap(ActorRecord *body, ObjectPosition *motion, SpriteF
 
             motion->velocity_x.v = motion->velocity_y.v = motion->velocity_z.v = 0;
             body->action_timer = 4;
-            sprite->scale_x = 0x1400;
-            sprite->scale_y = 0x0C00;
+            sprite->scale_x = ONE * 5 / 4;
+            sprite->scale_y = ONE * 3 / 4;
             effect = picket_frame_set_1;
             SELECT_VIEW_FRAMES(sprite, effect, actor->facing);
             body->action_state_flags &= ~ACTION_NO_GRAVITY;

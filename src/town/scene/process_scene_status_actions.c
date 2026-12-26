@@ -6,7 +6,7 @@
 #include "town/scene.h"
 
 /* Save the selected choice and switch the scene flags according to the row flag. */
-s32 process_scene_status_actions(TownObjectSet *row, s32 entry_index)
+s32 process_scene_status_actions(SceneObjectSet *row, s32 entry_index)
 {
     set_global_entry_pair(row, entry_index);
     if (get_script_flag_mask(row->entry_flag) != 0) {

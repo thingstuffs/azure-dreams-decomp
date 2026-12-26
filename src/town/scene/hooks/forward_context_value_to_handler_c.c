@@ -3,6 +3,6 @@
 #include "town/scene/hooks.h"
 
 /* Calls func_80019928 with context, value. */
-void forward_context_value_to_handler_c(TownObjectSet *set, s32 entry_index) {
-    process_checked_entry(set, entry_index);
+s32 forward_context_value_to_handler_c(SceneObjectSet *set, s32 entry_index) {
+    return process_checked_entry(set, entry_index);
 }

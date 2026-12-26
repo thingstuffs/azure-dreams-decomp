@@ -27,7 +27,7 @@ typedef struct ArcingEffectBody {
     s16 phase;
     u8 pad_22[0x4];
     s16 arc_steps;
-    u16 unk_28;
+    u16 elapsed_ticks; /* counted, not read */
     u8 pad_2A[0x8];
     s16 target_height;
 } ArcingEffectBody;
@@ -52,18 +52,6 @@ typedef struct FamiliarMarkerWork {
     s16 frames_left;
 } FamiliarMarkerWork;
 
-
-/* POLY_FT4 packet view preserving word, halfword and seam-byte operations. */
-typedef struct SpritePartQuad {
-    struct { u8 addr[3], length; } tag;
-    s32 color;
-    struct {
-        s32 xy; /* packed screen x (low) and y (high) */
-        /* UNION: draw_transformed_sprite_parts writes each vertex uv pair of the packet it takes from the
-         cursor as one halfword and then exchanges the u and v bytes of the same packet's vertices. */
-        union { s16 pair; struct { u8 u, v; u16 attr; } bytes; } uv;
-    } vertex[4];
-} SpritePartQuad;
 
 /* Wrapped VRAM scroll state stored after the object-node header. */
 typedef struct WrappedTextureScrollBody {
@@ -118,6 +106,7 @@ typedef struct DungeonParameters {
 } DungeonParameters;
 
 extern DungeonParameters shared_effect_ellipse_parameters;
+extern DungeonParameters target_tint_ellipse_parameters;
 extern DungeonParameters wave_projectile_ellipse_parameters;
 extern DungeonParameters pulsing_bolt_ellipse_parameters;
 extern DungeonParameters pulsing_orb_ellipse_parameters;
@@ -133,7 +122,7 @@ typedef struct ScreenLinePacket {
 /* Growing five-point effect and the state it uses to emit orbiting particles. */
 typedef struct FivePointEffectBody {
     u8 pad_00[0xC];
-    /* Inline sprite beginning at +0x0C. Its tile fields overlap the radii at +0x30. */
+    /* The sprite that the effect draws begins here and ends at the radii: 0x24 bytes, without the members after them. */
     u8 animation_header[0xC];
     SpriteColor initial_color;
     u8 pad_1C[0xC];
@@ -179,7 +168,7 @@ s32 is_selectable_menu_target(ActorRecord *actor);
 void create_timed_model_effect(ObjectNodeHeader *owner, u16 *launch_flags, SpritePartCommand *child, SpritePartCommand *tail);
 
 extern void *screen_effect_target[];
-s32 draw_linked_menu_sprites(u8 *buffer, ObjectPosition *position, SpriteFrameState *sprite);
+s32 draw_linked_menu_sprites(struct FivePointEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 s32 draw_linked_quad_chain(PulsingTileSpriteBody *node_payload, ObjectPosition *position, SpriteFrameState *sprite);
 void draw_projected_quad_with_depth_bias(PulsingTileSpriteBody *unused, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
 s32 draw_shaded_quad_chain(OrbitingColorParticleBody *initial_state, ObjectPosition *position, SpriteFrameState *sprite);

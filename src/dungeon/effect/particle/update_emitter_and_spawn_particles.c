@@ -5,6 +5,8 @@
 #include "dungeon/effect/head_bank_imports.h"
 #include "dungeon/globals.h"
 #include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
+#include "shared/object_node.h"
 
 
 /* Update the emitter position, spawn particles, and mark it for removal when its lifetime expires. */
@@ -20,7 +22,7 @@ void update_emitter_and_spawn_particles(TimedParticleEmitter *emitter, ObjectPos
     position->z.w.i = parent->position->z.w.i + emitter->offset_z;
     if (++emitter->age < 20) {
         for (spawn_count = 0; spawn_count < 4; spawn_count++) {
-            particle = func_7003CF18(0x212);
+            particle = func_7003CF18(NODE_WITH_SPRITE | NODE_EVICTABLE);
             if (particle != NULL) {
                 func_7010AE28(particle, emitter, position, sprite);
                 particle->body.remaining_ticks = 40;
@@ -41,7 +43,7 @@ void update_emitter_and_spawn_particles(TimedParticleEmitter *emitter, ObjectPos
         u16 *flag_word = &NODE_HEADER(emitter)->flags;
 
         *flag_word |= NODE_REMOVE;
-        particle_object_flags |= 0x8000;
+        particle_object_flags |= OBJECT_REMOVE_PENDING;
         emitted_effect_counter[0]--;
     }
 }

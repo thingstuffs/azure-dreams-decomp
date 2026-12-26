@@ -61,6 +61,8 @@ typedef struct SelectionBlinkBody {
 
 /* Body of the main sprite node, linked to the selection menu at +0x58. */
 typedef struct DirectionalPreview {
+    /* PAD: Bytes 0x00-0x45, 0x48-0x57, 0x5C-0x71 keep the body layout.
+     * Nothing uses them after the node is cleared. Observed from creation to removal. */
     u8 pad_00[0x46];
     s16 direction;
     u8 pad_48[0x10];
@@ -70,13 +72,13 @@ typedef struct DirectionalPreview {
     s8 fade_ticks;
 } DirectionalPreview;
 
-/* Once detached from the actor list, the preview reuses the links for its menu
- * and saved update callback. The preview passes its body in both actor slots. */
+/* A familiar's own actor record while the direction menu shows it. It is out of the actor list, so the two list
+ * links hold the menu and the saved update callback; the other members stand where ActorRecord has them. */
 typedef struct SelectionPreview {
     u8 pad_00[0x14];
     u32 flags14;
     u8 pad_18[0x12];
-    s16 draw_scale;
+    s16 facing; /* the selected familiar turns one direction step per blink tick */
     u8 pad_2C[0x2C];
     Objects *owner;
     void (*draw)(void *, void *, void *, void *); /* the actor's own update callback, saved by the selection setup */

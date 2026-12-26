@@ -1,13 +1,12 @@
 #include "common.h"
 #include "town/shop/state.h"
-
-void update_cd_queue_head_entry();
+#include "engine/scene/cd_cohort_types.h"
 
 
 /* Processes and clears both nonzero handles, returning whether either was set. */
 s32 release_monster_status_request_handles(ShopFirstCallbackObject *owner) {
-    s32 firstHandle;
-    s32 secondHandle;
+    CdQueueEntry *firstHandle;
+    CdQueueEntry *secondHandle;
     s32 hadHandle;
 
     firstHandle = owner->read_handle;

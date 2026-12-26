@@ -1,4 +1,5 @@
 /* Configure this callback using its own slot, table addresses and state constants. */
+#include "shared/town_person_ids.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "town/person.h"
@@ -6,12 +7,12 @@
 #include "town/person/object_slots.h"
 
 /*
- * Registers the object in scene slot 72 with shared tables, sets the sprite palette to 4 and
+ * Registers the object as TOWN_PERSON_DANCER_72 with shared tables, sets the sprite palette to 4 and
  * clears SPRITE_OWN_CLUT.
  */
 
-void configure_actor_slot_72_and_render_state(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
-    register_object_slot_with_tables(object, 0x48, town_actor_slots_70_to_73_shared_state_handlers, town_actor_slots_70_to_73_shared_indexed_handlers, town_actor_slots_70_to_73_shared_animation_tables,
+void init_dancer_72_person(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
+    register_object_slot_with_tables(object, TOWN_PERSON_DANCER_72, town_actor_slots_70_to_73_shared_state_handlers, town_actor_slots_70_to_73_shared_indexed_handlers, town_actor_slots_70_to_73_shared_animation_tables,
                   town_actor_slots_70_to_73_shared_descriptor);
     sprite->clut = 0x4;
     sprite->flags &= ~SPRITE_OWN_CLUT;

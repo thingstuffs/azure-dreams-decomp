@@ -13,7 +13,7 @@ void advance_delayed_sprite_animation(DelayedSpellSprite *state_data, ObjectPosi
     DirectionalSpell *linked_data;
 
     linked_data = state_data->owner;
-    linked_data->flags |= 0x8000;
+    linked_data->flags |= SPELL_PART_ALIVE;
     switch (state_data->phase) {
     case 0: {
         state_data->delay--;

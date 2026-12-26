@@ -74,32 +74,9 @@ void card_boot_update_save_slot_menu_input(struct CardSaveMenuBody *menu);
 
 /* The slot details panel stores a 12-byte setup command, four 24-byte
  * shaded commands and a 12-byte end command in its 0x78-byte buffer. */
-typedef struct CardPanelBoundary {
-    u8 id;
-    u8 opcode;
-    u8 pad_02[2];
-    s16 command_value;
-    s16 end;
-    u8 pad_08[4];
-} CardPanelBoundary;
-
-typedef struct CardShadedPanelQuad {
-    u8 id;
-    u8 opcode;
-    u8 pad_02[2];
-    s32 color0;
-    u8 pad_08[2];
-    s8 half_width;
-    s8 half_height;
-    s32 color1;
-    s32 color2;
-    s32 color3;
-} CardShadedPanelQuad;
-
+/* The four quads of a shaded panel, each with its colours, between two draw modes. */
 typedef struct CardShadedPanelPackets {
-    CardPanelBoundary begin;
-    CardShadedPanelQuad quads[4];
-    CardPanelBoundary end;
+    CommandSlot slots[10];
 } CardShadedPanelPackets;
 
 /* Display entries of the panel that shows the details of the selected slot; they share its position vector. */

@@ -10,7 +10,7 @@ void stop_timer_2_updates(void)
 {
     audio_timer_setup_guard = 1;
     EnterCriticalSection();
-    StopRCnt(0xF2000002);
+    StopRCnt(RCntCNT2);
     ExitCriticalSection();
     audio_update_guard = 0;
     audio_timer_setup_guard = 0;

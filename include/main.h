@@ -3,6 +3,7 @@
 /* Prototypes of the functions defined in src/main/. */
 
 #include "common.h"
+#include "frontend/card/card_status.h"
 
 struct CardSaveImage;
 

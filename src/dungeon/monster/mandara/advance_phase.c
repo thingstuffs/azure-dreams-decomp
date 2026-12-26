@@ -107,7 +107,7 @@ s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPos
         low = max_xy.word >> 16;
         height = low - top;
         bounds.h = height;
-        if ((u32)depth < 0x1E0) {
+        if ((u32)depth < GPU_ORDER_DEPTH_COUNT) {
             crop = object->ticks_remaining - 0x34;
             if (crop < 0) {
                 crop = 0;
@@ -131,7 +131,7 @@ s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPos
                     memcpy(&quad->r0, &sprite->color, sizeof(sprite->color));
                     SetPolyFT4(quad);
                     SetSemiTrans(quad, 1);
-                    quad->tpage = GetTPage(2, sprite->color.c.r != COLOR_NEUTRAL_LEVEL, 0x340, 0x100);
+                    quad->tpage = GetTPage(TEXTURE_16BIT, sprite->color.c.r != COLOR_NEUTRAL_LEVEL, 0x340, 0x100);
                     quad->u0 = quad->u1 = 0;
                     quad->u2 = quad->u3 = texture.w;
                     quad->x0 = bottom - first;

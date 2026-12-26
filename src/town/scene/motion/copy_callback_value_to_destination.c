@@ -9,5 +9,5 @@
 void copy_callback_value_to_destination(TownSpawnEntry *destination, const void *offset_list) {
     const TownSpawnOffset *const *values = offset_list;
 
-    copy_town_record_pair_fields(destination, values[town_scene_root->services->callback_2D4(0)]);
+    copy_town_record_pair_fields(destination, values[town_scene_root->services->get_player_homerank(0)]);
 }

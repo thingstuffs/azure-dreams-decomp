@@ -28,13 +28,13 @@ typedef struct SpritePackTile {
 void process_sprite_scroll_and_texture_uploads(SpritePackTile *records, struct SpriteBundle **image_ref, s32 operation_flags);
 
 /* allocate_entry_slots.c */
-union StorageVector **allocate_entry_slots(u16 **entries, u32 size, s32 skip_limit);
+union StorageVector **allocate_entry_slots(void **entries, u32 size, s32 skip_limit);
 
 /* get_item_name_with_fallback_pair.c */
 void get_item_name_with_fallback_pair(struct DungeonItemEntry *item);
 
 /* count_nonzero_word_prefix.c */
-void *append_allocated_node_body(u16 **buffers, s32 lookup_key);
+void *append_allocated_node_body(void **buffers, s32 lookup_key);
 
 /* allocate_selection_menu_entry_buffers.c */
 s32 allocate_selection_menu_entry_buffers(struct MenuSelectionBody *menu, s32 allocation_arg);

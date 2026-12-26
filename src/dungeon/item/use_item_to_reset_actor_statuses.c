@@ -35,7 +35,7 @@ s32 use_item_to_reset_actor_statuses(ActorRecord *actor, DungeonItemEntry *cause
     }
     if ((u32)actor < KSEG1_BASE) {
         display_item_status_message(actor, cause, amount);
-        if (feed_actor_restore_mp(actor, (entity_action_selectors[actor->species] >> 6) & 3, 0) == 0) {
+        if (feed_actor_restore_mp(actor, (entity_action_selectors[actor->species] >> FEED_MEDICINE_SHIFT) & FEED_GAIN_MASK, 0) == 0) {
             place_actor_item(actor, cause);
             return 1;
         }

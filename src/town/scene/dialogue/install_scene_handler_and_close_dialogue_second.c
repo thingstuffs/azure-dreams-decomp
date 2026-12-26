@@ -11,7 +11,7 @@
 
 
 /* Selects a result for the context, applying an override when both checks pass. */
-void *select_response_if_entry_flag_set(TownObjectSet *set, s32 unused, s32 mode)
+void *select_response_if_entry_flag_set(SceneObjectSet *set, s32 unused, s32 mode)
 {
     void *result;
 

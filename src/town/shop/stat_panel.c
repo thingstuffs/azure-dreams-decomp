@@ -73,7 +73,8 @@ void initialize_three_display_entries(ActorRecord *actor, ItemMenuPart **entries
 
 /* Returns the global in mode 1, otherwise calls the default handler. */
 char *get_monster_status_label(ActorRecord *actor) {
-    if (runtime_dispatch_state.mode != 1) {
+    if (runtime_dispatch_state.mode != SCENE_CATEGORY_TOWN) {
+        /* linked against the dungeon program; no path to it found in the town */
         return select_status_text(actor);
     }
     return shop_mode_one_status_labels[0];
@@ -90,12 +91,12 @@ void draw_formatted_monster_status_text(ActorRecord *actor, ItemMenuPart **displ
     set_display_entry_text_and_position(display[4], text, 0, 0x47, 0x88);
 }
 
-/* Maps value 0x39 to 2 and returns other values unchanged. */
+/* Gives Kewne for the guide of the first visit and every other species unchanged. */
 s32 normalize_monster_status_species_code(s32 species) {
     s32 mapped_value;
 
     mapped_value = MONSTER_KEWNE;
-    if (species != 0x39) {
+    if (species != MONSTER_KEWNE_FIRST_VISIT) {
         mapped_value = species;
     }
     return mapped_value;
@@ -103,32 +104,32 @@ s32 normalize_monster_status_species_code(s32 species) {
 
 /* Formats and draws entity stats and detail text in the panel. */
 void draw_entity_stats_panel(ActorRecord *entity, ItemMenuPart **panel) {
-    u8 number_text[0x40];
-    u8 text[0x40];
+    char number_text[0x40];
+    char text[0x40];
     const char *display_value;
     s32 text_style;
 
     memcpy(text, level_line_indent, 5);
-    format_int_space_padded(entity->level, 2, &number_text);
-    remap_flagged_string_bytes(&number_text);
-    strcat(&text, &number_text);
-    strcat(&text, level_line_break_text);
-    strcat(&text, hp_label_text);
+    format_int_space_padded(entity->level, 2, number_text);
+    remap_flagged_string_bytes(number_text);
+    strcat(text, number_text);
+    strcat(text, level_line_break_text);
+    strcat(text, hp_label_text);
 
-    format_int_space_padded(entity->hp, 3, &number_text);
-    strcat(&text, &number_text);
-    strcat(&text, stat_pair_separator);
+    format_int_space_padded(entity->hp, 3, number_text);
+    strcat(text, number_text);
+    strcat(text, stat_pair_separator);
 
-    format_int_space_padded(entity->max_hp, 3, &number_text);
-    strcat(&text, &number_text);
-    strcat(&text, hp_mp_stat_line_separator);
+    format_int_space_padded(entity->max_hp, 3, number_text);
+    strcat(text, number_text);
+    strcat(text, hp_mp_stat_line_separator);
 
-    format_int_space_padded(entity->mp, 3, &number_text);
-    strcat(&text, &number_text);
-    strcat(&text, stat_pair_separator);
+    format_int_space_padded(entity->mp, 3, number_text);
+    strcat(text, number_text);
+    strcat(text, stat_pair_separator);
 
-    format_int_space_padded(entity->max_mp, 3, &number_text);
-    strcat(&text, &number_text);
+    format_int_space_padded(entity->max_mp, 3, number_text);
+    strcat(text, number_text);
 
     set_storage_entry_text(panel[5], text, 0, 0x6C, 0x98);
     display_value = monster_get_species_name_text(normalize_monster_status_species_code(entity->species));
@@ -138,6 +139,6 @@ void draw_entity_stats_panel(ActorRecord *entity, ItemMenuPart **panel) {
     }
     set_display_entry_text_and_position(panel[6], display_value, text_style, 0x68, 0x98);
     set_storage_entry_text(panel[19], attack_defense_labels, 0, 0x48, 0xB8);
-    set_storage_entry_text(panel[7], format_gauge_text(&text, entity), 0, 0x48, 0xC8);
-    set_storage_entry_text(panel[18], format_compared_stat_pairs(&text, entity), 0, 0x48, 0xB8);
+    set_storage_entry_text(panel[7], format_gauge_text(text, entity), 0, 0x48, 0xC8);
+    set_storage_entry_text(panel[18], format_compared_stat_pairs(text, entity), 0, 0x48, 0xB8);
 }

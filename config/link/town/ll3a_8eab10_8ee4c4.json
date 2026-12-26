@@ -17,6 +17,94 @@
       "evidence": "docs/evidence/town_prototypes_run7/real_loads.json; SLUS 0x80080B9C loads the enclosing 49-sector image"
     },
     {
+      "row": "town/func_8096B154",
+      "tu": "src/town/menu/store_cached_value_at_pointer.c",
+      "home": "town/func_8096B154",
+      "foff": "0x8EB154",
+      "vma": "0x801235EC",
+      "size": 24
+    },
+    {
+      "row": "town/func_8096B16C",
+      "tu": "src/town/menu/initialize_catalog_slot_records.c",
+      "home": "town/func_8096B16C",
+      "foff": "0x8EB16C",
+      "vma": "0x80123604",
+      "size": 252
+    },
+    {
+      "row": "town/func_8096B268",
+      "tu": "src/town/menu/initialize_linked_value_records.c",
+      "home": "town/func_8096B268",
+      "foff": "0x8EB268",
+      "vma": "0x80123700",
+      "size": 84
+    },
+    {
+      "row": "town/func_8096B2BC",
+      "tu": "src/town/menu/reset_linked_value_records.c",
+      "home": "town/func_8096B2BC",
+      "foff": "0x8EB2BC",
+      "vma": "0x80123754",
+      "size": 80
+    },
+    {
+      "row": "town/func_8096B30C",
+      "tu": "src/town/menu/select_paired_value_tables.c",
+      "home": "town/func_8096B30C",
+      "foff": "0x8EB30C",
+      "vma": "0x801237A4",
+      "size": 68
+    },
+    {
+      "row": "town/func_8096B350",
+      "tu": "src/town/menu/object/swap_catalog_paired_entries.c",
+      "home": "town/func_8096B350",
+      "foff": "0x8EB350",
+      "vma": "0x801237E8",
+      "size": 176
+    },
+    {
+      "row": "town/func_8096B400",
+      "tu": "src/town/menu/backup_and_clear_linked_values.c",
+      "home": "town/func_8096B400",
+      "foff": "0x8EB400",
+      "vma": "0x80123898",
+      "size": 76
+    },
+    {
+      "row": "town/func_8096B44C",
+      "tu": "src/town/menu/restore_linked_values_from_backup.c",
+      "home": "town/func_8096B44C",
+      "foff": "0x8EB44C",
+      "vma": "0x801238E4",
+      "size": 68
+    },
+    {
+      "row": "town/func_8096B490",
+      "tu": "src/town/menu/draw_vram_glyph_text.c",
+      "home": "town/func_8096B490",
+      "foff": "0x8EB490",
+      "vma": "0x80123928",
+      "size": 144
+    },
+    {
+      "row": "town/func_8096B520",
+      "tu": "src/town/menu/draw_cached_catalog_text.c",
+      "home": "town/func_8096B520",
+      "foff": "0x8EB520",
+      "vma": "0x801239B8",
+      "size": 168
+    },
+    {
+      "row": "town/func_8096B5C8",
+      "tu": "src/town/menu/draw_catalog_entry_page.c",
+      "home": "town/func_8096B5C8",
+      "foff": "0x8EB5C8",
+      "vma": "0x80123A60",
+      "size": 440
+    },
+    {
       "row": "town/func_8096C87C",
       "home": "town/func_8096C87C",
       "tu": "src/town/menu/finish_catalog_grid_transition.c",

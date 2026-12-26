@@ -38,7 +38,7 @@ void create_owner_offset_sprite_effect(PlacedEffectSpellBody *owner, ObjectPosit
         body->owner = owner;
         sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = color;
         select_record_entry_and_value(sprite, sprite_data, 0);
-        sprite->scale_x = sprite->scale_y = 0x1800;
+        sprite->scale_x = sprite->scale_y = ONE * 3 / 2;
         sprite->flags = sprite->flags | (SPRITE_SET_SEMI_TRANS | SPRITE_SEMI_TRANS);
         sprite->tpage_abr |= BLEND_ADD;
         effect_pos = effect->position;

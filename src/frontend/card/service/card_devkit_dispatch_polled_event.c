@@ -27,13 +27,13 @@ s32 card_devkit_dispatch_polled_event(void)
     result = 0;
     state = card_ui_event_mode;
     tables = &callbacks;
-    if (state == 0) {
+    if (state == CARD_EVENTS_SOFTWARE) {
         result = card_devkit_poll_first_software_event();
         if (result != 0) {
             callback = tables->software.slot[result];
             result = callback();
         }
-    } else if (state == 1) {
+    } else if (state == CARD_EVENTS_HARDWARE) {
         result = card_devkit_poll_hardware_status_8040153C();
         if (result != 0) {
             callback = tables->hardware.slot[result];

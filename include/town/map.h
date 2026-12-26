@@ -37,7 +37,6 @@ typedef struct WhitePointScratch {
 
 struct SpriteLinkedScratch;
 struct GameWork;
-struct ScratchQuad;
 struct SpriteFrameState;
 struct TownCameraState;
 struct TownMapSpawnState;
@@ -70,13 +69,20 @@ void blit_tile_block_with_origin(s32 dst_x, s32 dst_y, u16 *src, u16 *dst);
 void build_current_event_entry_list(void);
 
 /* build_land_building.c */
-void BuildLandBuilding(s32 slot, s16 palette);
+void BuildLandBuilding(s32 lot, s16 building_id);
 
 /* build_map_variant_entry_list.c */
 void build_map_variant_entry_list(void);
 
 /* building.c */
 s32 CheckBuildBuildingLandNo(u8 record_key, s8 *slots_out);
+
+/* Halfword of a town map cell */
+enum TownMapCell {
+    TOWN_CELL_MODEL_MASK = 0x3FFF, /* number of the cell's faces; 0 is nothing */
+    TOWN_CELL_SEE_THROUGH = 0x4000, /* set by the scan of the cells in front of the camera; with TOWN_CELL_CAN_FADE the faces are drawn translucent */
+    TOWN_CELL_CAN_FADE = 0x8000,
+};
 
 /* building_grid_g00638.c */
 void clear_building_grid(u16 *grid);
@@ -96,9 +102,6 @@ s32 CheckBuildBuildingLand(s32 record_key);
 
 /* get_item_name_with_fallback_pair.c */
 s32 check_required_building_slots(void);
-
-/* check_scratch_quad_half_turn_gaps.c */
-s32 check_scratch_quad_half_turn_gaps(struct ScratchQuad *scratch);
 
 /* reset_tile_coordinate_records.c */
 void reset_tile_coordinate_records(void);
@@ -351,6 +354,8 @@ s32 town_sd_sq_callagain(void);
 
 /* State stored in the body of a burst-particle spawner node. */
 typedef struct BurstParticleSpawnerObject {
+    /* PAD: Bytes 0x00-0x47, 0x4A-0x4B keep the body layout.
+     * Nothing uses them after the node is cleared. Observed from creation to removal. */
     /* 0x00 */ u8 pad_00[0x48];
     /* 0x48 */ u16 timer;
     /* 0x4A */ u8 pad_4A[2];
@@ -397,7 +402,7 @@ void create_resource_display_object(s16 resource_index);
 /* town_map_mod_yorozu_item.c */
 void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value);
 
-/* town_map_set_g01113.c */
+/* townmap.c */
 s32 town_map_set(u8 *entries, s32 entry_count);
 #include "town/map/town_map_calls.h"
 

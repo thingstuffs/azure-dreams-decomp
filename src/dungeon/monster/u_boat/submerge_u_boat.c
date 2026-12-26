@@ -16,6 +16,7 @@
 #include "engine/graphics.h"
 #include "shared/actor_action_flags.h"
 #include "dungeon/level/movement_limits.h"
+#include "shared/audio_commands.h"
 
 /* ActorRecord.action_phase of the dive. */
 enum UboatDivePhase {
@@ -74,7 +75,7 @@ void submerge_u_boat(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
                 effect_position->y.w.i = position->y.w.i;
                 effect_position->z.w.i = actor->ground_height;
                 effect_sprite = effect->sprite;
-                effect_sprite->scale_x = effect_sprite->scale_y = 0xA00;
+                effect_sprite->scale_x = effect_sprite->scale_y = ONE * 5 / 8;
                 effect_sprite->color.c.r = effect_sprite->color.c.g = effect_sprite->color.c.b = 0;
                 effect_sprite->source = uboat_dark_spot_sprite_source;
             }
@@ -84,7 +85,7 @@ void submerge_u_boat(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
             body->action_timer = 2;
             body->action_phase++;
             if (!(sprite->flags & SPRITE_OFFSCREEN)) {
-                play_sound_if_enabled(0x800);
+                play_sound_if_enabled(AUDIO_DIVE);
             }
         }
         if (!(sprite->flags & SPRITE_OFFSCREEN)) {

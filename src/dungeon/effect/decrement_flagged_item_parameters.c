@@ -7,13 +7,21 @@
 #include "shared/audio_commands.h"
 #include "dungeon/system.h"
 
-TintedSpriteActionEntry const dungeon_1966800_entry = update_caster_sprite_copy_spell;
+TintedSpriteActionEntry const dungeon_1966800_entry = update_flame_sword_spell;
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_status.h"
 
+/* SpellEffectHeader.phase of update_caster_sprite_copy_spell. */
+enum CasterCopyPhase {
+    CASTER_COPY_BEGIN = 0,
+    CASTER_COPY_WAIT_RELEASE = 1, /* wait until the caster lets the spell go, then create the burst */
+    CASTER_COPY_DELAY = 2, /* ten ticks */
+    CASTER_COPY_WAIT_PARTS = 3, /* eight ticks, then until no part is left, then remove */
+};
+
 /* Creates a tinted sprite copy at the actor's attachment offset, plays its sound, and waits for
    completion. */
-void update_caster_sprite_copy_spell(TintedSpriteCopySpell *action, ObjectPosition *saved_position)
+void update_flame_sword_spell(TintedSpriteCopySpell *action, ObjectPosition *saved_position)
 {
     ActorRecord *owner_work;
     ObjectNodeHeader *owner;
@@ -38,7 +46,7 @@ void update_caster_sprite_copy_spell(TintedSpriteCopySpell *action, ObjectPositi
     owner = NODE_HEADER(owner_work);
     action->ticks_left = timer;
     switch (state) {
-    case 0:
+    case CASTER_COPY_BEGIN:
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = 0;
 
         saved_position->x.v = owner->position->x.v;
@@ -46,8 +54,8 @@ void update_caster_sprite_copy_spell(TintedSpriteCopySpell *action, ObjectPositi
         saved_position->z.v = owner->position->z.v;
         action->effect.phase++;
     /* fallthrough */
-    case 1:
-        if ((*action->effect.context & 0x80) == 0) {
+    case CASTER_COPY_WAIT_RELEASE:
+        if ((*action->effect.context & ACTION_SPELL_RELEASED) == 0) {
             return;
         }
 
@@ -105,7 +113,7 @@ void update_caster_sprite_copy_spell(TintedSpriteCopySpell *action, ObjectPositi
             coord_integer = owner_position->z.w.i;
             effect_work->origin_z = coord_integer;
             effect_position->z.w.i = coord_integer;
-            if (read_sound_mode_blocking_status(4) != 2) {
+            if (read_sound_mode_blocking_status(SOUND_KIND_STREAM) != SOUND_STATUS_PAUSED) {
                 event_code = AUDIO_PLAY_CD_CUE;
             }
             else {
@@ -115,7 +123,7 @@ void update_caster_sprite_copy_spell(TintedSpriteCopySpell *action, ObjectPositi
         }
         action->effect.phase++;
         return;
-    case 2:
+    case CASTER_COPY_DELAY:
         if (timer > 0) {
             return;
         }
@@ -123,14 +131,14 @@ void update_caster_sprite_copy_spell(TintedSpriteCopySpell *action, ObjectPositi
         action->ticks_left = 8;
         action->effect.phase++;
         return;
-    case 3:
+    case CASTER_COPY_WAIT_PARTS:
         if (((reference_tile_object.flags & SPRITE_OFFSCREEN) == 0) && (timer >= 0)) {
             return;
         }
 
         action_flags = action->flags;
-        if ((s16)action->flags & 0x8000) {
-            action->flags = action_flags & 0x7FFF;
+        if ((s16)action->flags & SPELL_PART_ALIVE) {
+            action->flags = action_flags & ~SPELL_PART_ALIVE;
             return;
         }
         shared_state = &g_dungeon_status;

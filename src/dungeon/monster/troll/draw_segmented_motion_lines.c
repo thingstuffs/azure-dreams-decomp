@@ -12,7 +12,7 @@
 
 /* Project the effect's motion vector from its position in 16-unit segments
  * (at least one), queue one LINE_F2 packet per segment in the ordering
- * table, then queue a draw-mode packet. Sprite flags 8/4 select the
+ * table, then queue a draw-mode packet. SPRITE_SET_SEMI_TRANS and SPRITE_SEMI_TRANS select the
  * semi-transparency bit of both the sprite and the line color command. */
 void draw_segmented_motion_lines(FlashLineBody *body,
     ObjectPosition *position, SpriteFrameState *sprite, s32 depth_bias)
@@ -34,7 +34,7 @@ void draw_segmented_motion_lines(FlashLineBody *body,
     scratch->rotation.t[2] = position->z.w.i;
     sprite->flags |= SPRITE_OFFSCREEN;
     PushMatrix();
-    scratch->scale.vx = scratch->scale.vy = scratch->scale.vz = 0x2000;
+    scratch->scale.vx = scratch->scale.vy = scratch->scale.vz = ONE * 2;
     scratch->angles.vx = sprite->angle_x;
     scratch->angles.vz = sprite->angle_z;
     scratch->angles.vy = sprite->angle_y;
@@ -63,22 +63,22 @@ void draw_segmented_motion_lines(FlashLineBody *body,
             &line->first_xy, &line->second_xy, &scratch->projection,
             &scratch->projection_flags) - saved_depth_bias - 6;
         if (scratch->flags & 8) {
-            if (scratch->flags & 4) sprite->color.c.code |= 2;
-            else sprite->color.c.code &= 0xFD;
+            if (scratch->flags & 4) sprite->color.c.code |= GPU_CODE_SEMI_TRANS;
+            else sprite->color.c.code &= ~GPU_CODE_SEMI_TRANS;
         }
         color = sprite->color.word;
-        setlen(line, 3);
+        setlen(line, GPU_LINE_F2_LENGTH);
         line->color.word = color;
-        line->color.c.code = 0x40;
+        line->color.c.code = GPU_LINE_F2;
         if (scratch->flags & 8) {
-            if (scratch->flags & 4) line->color.c.code |= 2;
-            else line->color.c.code &= 0xFD;
+            if (scratch->flags & 4) line->color.c.code |= GPU_CODE_SEMI_TRANS;
+            else line->color.c.code &= ~GPU_CODE_SEMI_TRANS;
         }
         addPrim(&scratch->ordering_table[scratch->depth], line);
     }
     draw_mode = (*context_ref)->packetCursor;
     (*context_ref)->packetCursor = draw_mode + 1;
-    draw_page = GetTPage(0, 1, 0, 0);
+    draw_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0);
     SetDrawMode(draw_mode, 0, 0, draw_page, 0);
     addPrim(&scratch->ordering_table[scratch->depth], draw_mode);
     PopMatrix();

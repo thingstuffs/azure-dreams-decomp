@@ -24,7 +24,7 @@
 
 /* Creates a Hikewne actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-ActorRecord *spawn_hikewne_actor(s16 mask, s16 tile_x, s16 tile_y, s16 spawn_height)
+ActorRecord *spawn_hikewne(s16 mask, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;
     s32 flags14;
@@ -66,7 +66,7 @@ ActorRecord *spawn_hikewne_actor(s16 mask, s16 tile_x, s16 tile_y, s16 spawn_hei
             actor->flags14 = flags14;
             actor->flags1C = flags1c;
         } else if ((mask & ~3) == 0 && !(actor->flags14 & ACTOR_RESIST_SLEEP) && (generate_random_value() & 1)) {
-            set_or_clear_actor_status_slot(actor, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
+            set_or_clear_actor_status_slot(actor, STATUS_SLEEP, NEW_MONSTER_SLEEP_TIME());
             part_b->frameTable = hikewne_frame_set_2;
         }
 

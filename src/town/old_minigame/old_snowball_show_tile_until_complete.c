@@ -5,6 +5,7 @@
 #include "town/data.h"
 #include "town/minigame/position.h"
 #include "shared/object_node_flags.h"
+#include "shared/object_flags.h"
 
 /* Clears panel flag 2 after a delay, then marks the panel for removal when the linked flag is set. */
 void old_snowball_show_tile_until_complete(MenuLineBody *panel) {
@@ -23,7 +24,7 @@ void old_snowball_show_tile_until_complete(MenuLineBody *panel) {
             next_state = panel->state;
             flags = panel->panel.flags;
             next_state++;
-            flags &= 0xFFFD;
+            flags &= ~MENU_LINE_HIDDEN;
             panel->panel.flags = flags;
             panel->state = next_state;
             return;
@@ -33,7 +34,7 @@ void old_snowball_show_tile_until_complete(MenuLineBody *panel) {
         if (sequence->flags & TOWN_COLLECTION_FINISHED) {
             u16 *node_flags = &NODE_HEADER(panel)->flags;
             *node_flags |= NODE_REMOVE;
-            scene_object_flags |= 0x8000;
+            scene_object_flags |= OBJECT_REMOVE_PENDING;
         }
     /* fallthrough */
     default:

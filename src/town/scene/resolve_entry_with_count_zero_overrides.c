@@ -1,3 +1,4 @@
+#include "shared/town_person_ids.h"
 #include "town/scene/position_entries.h"
 #include "town/scene/monster_shop_entries.h"
 #include "town/scene/flags.h"
@@ -7,18 +8,18 @@
 #include "town/data.h"
 
 
-void *resolve_entry_with_count_zero_overrides(TownObjectSet *set, s32 unused, s32 selection) {
-    void *result = apply_entry_position(monster_shop_count_zero_response_entries, &monster_shop_required_entry_flags, set, selection);
+void *resolve_entry_with_count_zero_overrides(SceneObjectSet *set, s32 unused, s32 person_id) {
+    void *result = apply_entry_position(monster_shop_count_zero_response_entries, monster_shop_required_entry_flags, set, person_id);
 
-    if (resolve_entry_flag(monster_shop_count_zero_response_entries, set, selection) && selection == 0x26) {
+    if (resolve_entry_flag(monster_shop_count_zero_response_entries, set, person_id) && person_id == TOWN_PERSON_MASTER) {
         result = monster_shop_count_zero_entry_38_response;
     }
     if (get_deepest_floor() == 0) {
-        if (selection == 0x34) {
+        if (person_id == TOWN_PERSON_HUNTER_52) {
             result = monster_shop_count_zero_52_response;
-        } else if (selection == 0x35) {
+        } else if (person_id == TOWN_PERSON_HUNTER_53) {
             result = monster_shop_count_zero_53_response;
-        } else if (selection == 0x36) {
+        } else if (person_id == TOWN_PERSON_HUNTER_54) {
             result = monster_shop_count_zero_54_response;
         }
     }

@@ -55,7 +55,7 @@ s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, ObjectPosition *p
                     draw_mode = ctx->packetCursor;
                     ctx->packetCursor = draw_mode + 1;
                     SetDrawMode(draw_mode, 0, 0,
-                                  GetTPage(1, 3, (0x200 + tile_col * 0x80), tile_y) & 0xFFFF, 0);
+                                  GetTPage(TEXTURE_8BIT, BLEND_RATE_ADD_QUARTER, (0x200 + tile_col * 0x80), tile_y) & 0xFFFF, 0);
                     tile_col -= 1;
                     addPrim(&draw_work->draw_buffer->orderTag[495], draw_mode);
                 } while (tile_col >= 0);

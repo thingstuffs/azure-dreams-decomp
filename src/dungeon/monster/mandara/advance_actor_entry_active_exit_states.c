@@ -52,7 +52,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *body, ObjectPosition *p
         body->tail.scratch.mandara.palette = sprite->clut;
         record = sprite->source;
         while (1) {
-            if (!(record[record_index].flags & 0x20)) {
+            if (!(record[record_index].flags & SPRITE_PART_CALLBACK)) {
                 record = sprite->source;
                 body->tail.scratch.mandara.angle = record[record_index].clut & 0xFFC0;
                 break;
@@ -125,7 +125,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *body, ObjectPosition *p
             record_index = 0;
             record = sprite->source;
             while (1) {
-                if (!(record[record_index].flags & 0x20)) {
+                if (!(record[record_index].flags & SPRITE_PART_CALLBACK)) {
                     record = sprite->source;
                     body->tail.scratch.mandara.angle = record[record_index].clut & 0xFFC0;
                     break;
@@ -277,7 +277,7 @@ second_call:
 
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         actor->flags1C &= ~ACTOR_ASLEEP;
-        body->action_callback.address = update_mandara_behavior;
+        body->action_callback.handler = update_mandara_behavior;
         sprite->clut = body->tail.scratch.mandara.palette;
     }
     }

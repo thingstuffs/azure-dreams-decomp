@@ -38,8 +38,9 @@ typedef struct CardDevSaveWork {
         char title_and_reserved[0x1FC];
     } header;
     u8 slot_header[4]; /* the marker word of the slot's 128-byte header (CardSaveSlot), which runs on from here */
-    s32 checksum;
-    s32 words[6018];
+    s32 checksum; /* over the record from the next member on */
+    s32 dungeon_save_marker; /* 1 for a save made in the dungeon; the card program of the release keeps two halfwords here (GameState) */
+    s32 words[6017];
 } CardDevSaveWork;
 
 /* A save file is the first part of the resident game state (shared/game_state.h): the card screens load it there and

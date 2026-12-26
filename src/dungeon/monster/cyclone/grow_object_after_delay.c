@@ -41,7 +41,7 @@ void grow_object_after_delay(DirectionalRenderObjectBody *animation, ObjectPosit
     }
     scale = sprite->scale_y + 0x100;
     sprite->scale_x = sprite->scale_y = scale;
-    if (scale >= 0x1000 || sprite->scale_y >= 0x1000) {
+    if (scale >= 0x1000 || sprite->scale_y >= ONE) {
         sprite->scale_x = sprite->scale_y = ONE;
         animation->phase++;
     }

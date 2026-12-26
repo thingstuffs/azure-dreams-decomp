@@ -12,17 +12,17 @@ void layout_menu_backdrop_display_entries(SevenEntryMenuBackdropBody *host)
     slot = host->node_pointers[0];
     slot->block->fields.x = 6;
     slot->block->fields.y = 0x10;
-    slot->draw_commands = &host->ellipse_glow.commands;
+    slot->draw_commands = host->ellipse_glow;
 
     slot = host->node_pointers[5];
     slot->block->fields.x = 0;
     slot->block->fields.y = 0;
-    slot->draw_commands = &host->upper_glow.commands;
+    slot->draw_commands = host->upper_glow;
 
     slot = host->node_pointers[6];
     slot->block->fields.x = 0x68;
     slot->block->fields.y = 0;
-    slot->draw_commands = &host->lower_glow.commands;
+    slot->draw_commands = host->lower_glow;
 
     slot = host->node_pointers[1];
     right_x = 0xA0;

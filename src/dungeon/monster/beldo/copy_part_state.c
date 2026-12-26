@@ -50,7 +50,7 @@ void copy_part_state(AttachedSpriteWithOffsetBody *root, ObjectPosition *out_pos
     dst_part->scale_x = owner_sprite->scale_x;
     dst_part->scale_y = owner_sprite->scale_y;
     dst_part->flags = owner_sprite->flags;
-    command->code &= 0xFE;
+    command->code &= ~GPU_CODE_RAW_TEXTURE;
 
     if (root->offset_id == 1) {
         phase = owner_sprite->frame_index;

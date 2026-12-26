@@ -2,6 +2,10 @@
 #include "dungeon/system.h"
 #include "shared/direction.h"
 
+/* Turn check for the corners of a quad.
+ * Code of the town program. The copy in DUNGEON.BIN is what the build left in the last sectors of a part of that file:
+ * no caller, table or load record of the dungeon was found that enters it (link/leftovers/README.md, "Old copies"). */
+
 
 /* Checks angular gaps between four stored vectors, returning 0 for a gap over half a turn and 1 for a
    zero vector. */

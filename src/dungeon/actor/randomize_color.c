@@ -11,7 +11,7 @@
 /* Randomize color and mark the owner complete when the render flags request it. */
 void randomize_color(struct FallingParticleImpactBody *action, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     FallingParticleFieldSpellBody *owner = action->owner;
-    owner->particle_flags |= 0x8000;
+    owner->particle_flags |= SPELL_PART_ALIVE;
     advance_sprite_animation_and_textures(sprite);
     sprite->color.c.r = (rand() & 0x7F) + 0x20;
     sprite->color.c.g = (rand() & 0x7F) + 0x20;

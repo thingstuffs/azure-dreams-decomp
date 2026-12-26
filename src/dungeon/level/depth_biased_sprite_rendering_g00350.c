@@ -94,7 +94,7 @@ void render_projected_sprite_with_depth_bias(ObjectPosition *position, SpriteFra
     ot_index = biased_depth - depth_bias;
     scratch_view->sort_depth = ot_index;
 
-    if (ot_index < 0x1E0U) {
+    if (ot_index < GPU_ORDER_DEPTH_LIMIT) {
         PushMatrix();
 
         sprite_z = scratch_view->position.vz; scratch_view->screen_origin.x -= 0xA0;
@@ -121,7 +121,7 @@ void render_projected_sprite_with_depth_bias(ObjectPosition *position, SpriteFra
         SetRotMatrix(&scratch_view->matrix_50);
 
         for (;;) {
-            if (!(part->flags & 0x20)) {
+            if (!(part->flags & SPRITE_PART_CALLBACK)) {
                 u16 bottom_y;
                 u16 screen_y;
                 s32 bottom_right_uv;
@@ -140,7 +140,7 @@ void render_projected_sprite_with_depth_bias(ObjectPosition *position, SpriteFra
                 AddPrim(scratch_view->ordering_table + scratch_view->sort_depth, &change->priority);
                 packet = &change->quad;
 
-                if ((part->flags ^ scratch_view->sprite_flags) & 1) {
+                if ((part->flags ^ scratch_view->sprite_flags) & SPRITE_PART_FLIP_X) {
                     coord_x = -part->offset_x;
                     scratch_view->vertices[0].vx = scratch_view->vertices[2].vx = coord_x;
                     coord_x -= scratch_view->uv_u_extent;
@@ -152,7 +152,7 @@ void render_projected_sprite_with_depth_bias(ObjectPosition *position, SpriteFra
                     scratch_view->vertices[1].vx = scratch_view->vertices[3].vx = coord_x;
                 }
 
-                if ((part->flags ^ scratch_view->sprite_flags) & 2) {
+                if ((part->flags ^ scratch_view->sprite_flags) & SPRITE_PART_FLIP_Y) {
                     coord_y = -part->offset_y;
                     scratch_view->vertices[0].vy = scratch_view->vertices[1].vy = coord_y;
                     coord_y -= scratch_view->uv_v_extent;
@@ -243,7 +243,7 @@ void render_projected_sprite_with_depth_bias(ObjectPosition *position, SpriteFra
 
                 /* BYTES: Sprite RGB and command are copied with one word load and store. Separate members copy four individual bytes. */
                 *(s32 *)&packet->r0 = sprite->color.word;
-                packet->code = 0x2E;
+                packet->code = GPU_POLY_FT4 | GPU_CODE_SEMI_TRANS;
                 AddPrim(scratch_view->ordering_table + scratch_view->sort_depth, packet);
                 packet++;
                 change = (PriorityAndQuad *)packet;

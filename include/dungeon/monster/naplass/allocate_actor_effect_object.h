@@ -22,5 +22,5 @@ struct ObjectNodeHeader;
 
 
 
-struct ActorRecord *allocate_actor_effect_object(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+struct ActorRecord *spawn_naplass_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 #endif

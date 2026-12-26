@@ -10,7 +10,7 @@ typedef void (*MapChangeCallback)(struct MapRuntimeState *, struct CdReadCommand
 struct TownRectangle;
 
 struct InputRecord {
-    s16 scene_selector;
+    s16 scene_selector; /* SCENE_TOWN: map_index selects a row of town_building_records; SCENE_PLACE: of town_map_variants */
     s16 map_index;
     u16 x_offset;
     u16 y_offset;

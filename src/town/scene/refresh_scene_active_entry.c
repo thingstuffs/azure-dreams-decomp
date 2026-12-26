@@ -12,7 +12,7 @@
 #include "town/data.h"
 
 /* Refresh the active entry value and apply its corresponding table record. */
-void *refresh_scene_active_entry(TownObjectSet *set, s32 unused, s32 entry_key)
+void *refresh_scene_active_entry(SceneObjectSet *set, s32 unused, s32 entry_key)
 {
     apply_entry_keyed_values(library_active_entry_response_entries, set, entry_key);
     if (get_script_flag_mask(scene_request_flag_id) == 0 &&
@@ -22,5 +22,5 @@ void *refresh_scene_active_entry(TownObjectSet *set, s32 unused, s32 entry_key)
     }
     return apply_entry_position(
         &library_active_entry_response_entries[town_scene_root->event_data[town_scene_root->entry_index].status.countdown],
-        &library_lookup_context, set, entry_key);
+        library_lookup_context, set, entry_key);
 }

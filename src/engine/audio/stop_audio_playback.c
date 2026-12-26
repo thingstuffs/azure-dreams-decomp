@@ -4,16 +4,13 @@
 #include "slus.h"
 #include "engine/audio.h"
 
-/* Sibling struct (matches src/w_8005440C.c / w_80054C58.c's SoundPlaybackState for the
- * fields touched here): flags1 at 0x0. */
-
 /* Stops active playback, releases all four channels, and runs audio cleanup. */
 void stop_audio_playback(void)
 {
     s16 channel;
 
-    if (sound_playback_state.flags00 & 0x100) {
-        handle_sequence_control_code(0x71);
+    if (sound_playback_state.flags00 & SOUND_SEQUENCE_PLAYING) {
+        handle_sequence_control_code(AUDIO_STOP_SEQUENCE);
     }
 
     key_off_active_voices(0);

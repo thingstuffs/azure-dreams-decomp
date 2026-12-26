@@ -80,7 +80,7 @@ void initialize_orbiting_object(TownObjectRecord *object, ObjectPosition *unused
  * (+0x58, +0x5C, +0x7C and the descriptor at +0x80) and register the object in
  * object_index_slots[slot]. */
 void func_800C3050(struct TownObjectRecord *object, s32 slot_index, TownStateHandler *state_handlers, TownIndexedHandler *indexed_handlers, void ***animation_tables, PersonDescriptor *descriptor);
-void register_object_slot_with_tables(struct TownObjectRecord *object, s32 slot_index, TownStateHandler *state_handlers, TownIndexedHandler *indexed_handlers, void ***animation_tables, PersonDescriptor *descriptor);
+void register_object_slot_with_tables(struct TownObjectRecord *object, s32 person_id, TownStateHandler *state_handlers, TownIndexedHandler *indexed_handlers, void ***animation_tables, PersonDescriptor *descriptor);
 
 /* reset_heading_and_update_object.c */
 void reset_heading_and_update_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
@@ -108,7 +108,7 @@ void initialize_object_referenced_data_pointers(struct TownObjectRecord *object,
 
 /* initialize_object_resources_g01178.c */
 void initialize_camera_chase_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *display_state);
-void set_camera_chase_data(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *unused_sprite, s32 check_param);
+void set_camera_chase_data(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *unused_sprite);
 void clear_slot_flag_and_update(struct TownObjectRecord *obj, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void accelerate_to_lower_limit(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite);
 void init_actor_handler_state(struct TownObjectRecord *actor, ObjectPosition *motion);
@@ -133,16 +133,16 @@ void init_reaction_object_with_z_velocity(TownObjectRecord *object, ObjectPositi
 /* initialize_reaction_object_type.c */
 void init_reaction_object_with_timer(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
-/* initialize_reaction_object_type_a.c */
+/* init_aunt_74_person.c */
 
-/* initialize_reaction_object_type_f.c */
+/* init_shiela_person.c */
 
 /* initialize_transform_object.c */
 
 /* initialize_transform_object_values.c */
 void initialize_transform_object_values(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *unused_sprite);
 
-/* initialize_variant_object.c */
+/* init_patty_carrying_person.c */
 
 /* is_default_object_data.c */
 s32 is_default_object_data(TownObjectRecord *object);
@@ -196,13 +196,13 @@ void store_object_slot_and_dispatch(TownObjectRecord *object, ObjectPosition *po
 void update_entity_countdown_completion(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* update_object_orbit_and_timer.c */
-void update_object_orbit_and_timer(struct TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite, s32 check_param);
+void update_object_orbit_and_timer(struct TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* update_person_object.c */
 void update_person_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *display);
 
 /* update_transform_object_on_request.c */
-void update_transform_object_on_request(TownObjectRecord *object, s32 request_data, s32 request_param, s32 check_param);
+void update_transform_object_on_request(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
 
 /* Functions and data declared for other files. */
 void initialize_object_entries(TownObjectRecord *object, SpriteFrameState *sprite, void **entries);

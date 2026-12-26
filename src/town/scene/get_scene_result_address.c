@@ -5,7 +5,7 @@
 
 
 /* Returns the response for a player inside the target region, or the one for a player outside it. */
-void *get_scene_result_address(TownObjectSet *unused_set, s32 unused, s32 unused_entry_index) {
+void *get_scene_result_address(SceneObjectSet *unused_set, s32 unused, s32 unused_entry_index) {
     if (is_player_in_target_region() != 0) {
         return theater_in_region_response;
     }

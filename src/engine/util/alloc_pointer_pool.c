@@ -10,19 +10,19 @@
 void *alloc_pointer_pool(void **storage, s32 record_count)
 {
     MenuDisplayNode **pool;
-    u8 *cursor;
-    s32 record_index;
+    MenuDisplayNode *nodes;
+    MenuDisplayBlock *blocks;
+    s32 i;
 
     pool = (*storage = allocate_node_body(0x104));
     if (pool != 0) {
-        cursor = (u8 *)&pool[record_count];
-        for (record_index = 0; record_index < record_count; record_index++) {
-            pool[record_index] = (MenuDisplayNode *)cursor;
-            cursor += sizeof(MenuDisplayNode);
+        nodes = (MenuDisplayNode *)(pool + record_count);
+        for (i = 0; i < record_count; i++) {
+            pool[i] = nodes++;
         }
-        for (record_index = 0; record_index < record_count; record_index++) {
-            pool[record_index]->block = (MenuDisplayBlock *)cursor;
-            cursor += sizeof(MenuDisplayBlock);
+        blocks = (MenuDisplayBlock *)nodes;
+        for (i = 0; i < record_count; i++) {
+            pool[i]->block = &blocks[i];
         }
         apply_display_block_defaults(pool, record_count);
     }

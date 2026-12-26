@@ -42,7 +42,7 @@ s32 apply_familiar_call_item(ActorRecord *target, DungeonItemEntry *action, s16 
 
     if ((u32)target < KSEG1_BASE) {
         display_actor_item_status_message(target, action);
-        if (feed_actor_restore_mp(target, entity_action_selectors[target->species] & 3, action) == 0) {
+        if (feed_actor_restore_mp(target, entity_action_selectors[target->species] & FEED_GAIN_MASK, action) == 0) {
             place_actor_item(target, action);
             return 1;
         }

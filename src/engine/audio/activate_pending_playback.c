@@ -18,7 +18,7 @@ void activate_pending_playback(void) {
     state->pending_xa_channel = 0;
     state->pending_xa_file = 0;
 
-    sound_stream_task.ramp_mode = 3;
+    sound_stream_task.ramp_mode = SOUND_FADE_DONE;
     sound_stream_task.ramp_level = 0x80;
 
     state->stream_start_sector = pending_word_a;
@@ -26,7 +26,7 @@ void activate_pending_playback(void) {
     state->stream_xa_channel = pending_byte_a;
     state->stream_xa_file = pending_byte_b;
 
-    state->flags00 &= ~0x400;
-    state->flags00 &= ~0x4000;
-    state->flags04 &= ~0x200;
+    state->flags00 &= ~SOUND_STREAM_PLAYING;
+    state->flags00 &= ~SOUND_STREAM_PAUSED;
+    state->flags04 &= ~SOUND_STREAM_STARTING;
 }

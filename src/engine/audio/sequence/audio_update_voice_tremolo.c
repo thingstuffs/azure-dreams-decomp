@@ -63,7 +63,7 @@ void audio_update_voice_tremolo(SoundVoiceRecord *voice)
         }
         if (voice->applied_tremolo_offset != voice->tremolo_offset) {
             voice->applied_tremolo_offset = voice->tremolo_offset;
-            audio_voice_request.mask = 0xF;
+            audio_voice_request.mask = SPU_VOICE_VOLL | SPU_VOICE_VOLR | SPU_VOICE_VOLMODEL | SPU_VOICE_VOLMODER;
             audio_voice_request.voice = audio_voice_masks[voice->index];
             volume = voice->left_volume + voice->tremolo_offset;
             if (volume < 0) {
@@ -81,8 +81,8 @@ void audio_update_voice_tremolo(SoundVoiceRecord *voice)
                 volume = 0x3FFF;
             }
             audio_voice_request.volume.right = volume;
-            audio_voice_request.volmode.left = 0;
-            audio_voice_request.volmode.right = 0;
+            audio_voice_request.volmode.left = SPU_VOICE_DIRECT;
+            audio_voice_request.volmode.right = SPU_VOICE_DIRECT;
             apply_spu_voice_attributes(&audio_voice_request);
         }
     }

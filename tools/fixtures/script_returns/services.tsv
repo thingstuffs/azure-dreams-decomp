@@ -1,6 +1,6 @@
 callee	function	source	evidence
 svc9	close_twin_shop	src/town/shop/close_twin_shop.c	retail town service table 0x800ae30c
-svc17	town_map_del	src/town/map/town_map_set_g01113.c	retail town service table 0x8008b7f4
+svc17	town_map_del	src/dungeon/level/townmap.c	retail town service table 0x8008b7f4
 svc20	get_item_buy_money	src/slus/code.c	retail town service table 0x8004a638
 svc21	rand_sn	src/town/scene/rand_sn.c	retail town service table 0x800c0e7c
 svc30	plt_carry_item_del_ext	src/town/player/item/plt_carry_item_del_ext.c	retail town service table 0x80093744

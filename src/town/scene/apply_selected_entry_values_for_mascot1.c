@@ -4,7 +4,7 @@
 #include "town/scene/record_actions.h"
 #include "town/scene.h"
 
-s32 apply_selected_entry_values_for_mascot1(TownObjectSet *set, s32 entry_index) {
+s32 apply_selected_entry_values_for_mascot1(SceneObjectSet *set, s32 entry_index) {
     if (get_script_flag_mask(F_set_mascot1) != 0) {
         set_current_entry_script_flag();
     }

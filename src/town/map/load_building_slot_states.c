@@ -18,7 +18,7 @@ void load_building_slot_states(void)
     }
 
     for (entry_index = 0; entry_index < 2; entry_index++) {
-        GAME_STATE->building_palette[0][entry_index] = 0;
-        GAME_STATE->building_palette[1][entry_index] = 0;
+        GAME_STATE->recent_building_ids[0][entry_index] = 0;
+        GAME_STATE->recent_building_ids[1][entry_index] = 0;
     }
 }

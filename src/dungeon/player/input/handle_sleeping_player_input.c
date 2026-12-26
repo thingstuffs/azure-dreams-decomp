@@ -26,7 +26,7 @@ void handle_sleeping_player_input(PlayerRecord *controller, ObjectPosition *moti
     motion->velocity_x.v = motion->velocity_y.v = 0;
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
     action_state = actor->hp_delta;
-    if ((action_state < 0) || (controller->damage_reaction_flags & 1)) {
+    if ((action_state < 0) || (controller->damage_reaction_flags & PLAYER_DAMAGE_REACTION_DUE)) {
         sprite->flags &= ~SPRITE_ANIM_PAUSED;
         begin_player_damage_reaction(controller, motion, sprite, actor);
         return;
@@ -38,7 +38,7 @@ void handle_sleeping_player_input(PlayerRecord *controller, ObjectPosition *moti
         actor->action_param = 2;
         dungeon_menu_action_state.argument = 2;
         begin_player_menu_action(&controller->actor, motion, sprite, &create_animated_selection_menu_owner);
-        selected_item_record_alias.item = NULL;
+        selected_item_record_alias.subject.item = NULL;
         controller->wait_object = 0;
         controller->selected_familiar = 0;
         return;

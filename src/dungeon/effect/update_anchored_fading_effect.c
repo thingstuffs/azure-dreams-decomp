@@ -43,8 +43,8 @@ void update_anchored_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
         effect->anchor_z = effect->anchor_position->z.w.i;
     }
     switch (effect->phase) {
-    case 0:
-        motion->velocity_z.v = 0x200000;
+    case VALUE_POPUP_BEGIN:
+        motion->velocity_z.v = WORLD_UNITS(32);
         motion->z.w.i -= 0x40;
         effect->bounce_velocity.at00.v = 0x200000;
         sprite->scale_x = sprite->scale_y = ONE;
@@ -52,7 +52,7 @@ void update_anchored_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
         effect->phase_ticks = 0x10;
         effect->phase++;
     /* fallthrough */
-    case 1:
+    case VALUE_POPUP_FADE_IN:
         fade_in_ticks = --effect->phase_ticks;
         if (fade_in_ticks > 0) {
             fade_in_brightness = sprite->color.c.b;
@@ -62,7 +62,7 @@ void update_anchored_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
             effect->phase++;
         }
         break;
-    case 3:
+    case VALUE_POPUP_REST:
         effect->phase_ticks--;
         if (effect->phase_ticks <= 0) {
             update_value = 8;
@@ -70,7 +70,7 @@ void update_anchored_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
             effect->phase++;
         }
         break;
-    case 4:
+    case VALUE_POPUP_LEAVE:
         fade_out_ticks = --effect->phase_ticks;
         if (fade_out_ticks > 0) {
             fade_out_brightness = sprite->color.c.b;
@@ -80,7 +80,7 @@ void update_anchored_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
             NODE_MARK_REMOVE(effect);
         }
         break;
-    case 2:
+    case VALUE_POPUP_BOUNCE:
     default:
         break;
     }
@@ -103,17 +103,17 @@ void update_anchored_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
                 rebound_speed = 0 - rebound_speed;
             }
             if (rebound_speed < 2) {
-                if (effect->phase < 3) {
-                    effect->phase = 3;
+                if (effect->phase < VALUE_POPUP_REST) {
+                    effect->phase = VALUE_POPUP_REST;
                     effect->phase_ticks = 8;
                 }
             }
         }
     }
     if (effect->flashing != 0) {
-        update_value = 0x2CF0F0F0;
+        update_value = GPU_COLOR_WORD(GPU_POLY_FT4, 0xF0F0F0);
         if (effect->frame_count & 3) {
-            update_value = 0x2C404040;
+            update_value = GPU_COLOR_WORD(GPU_POLY_FT4, 0x404040);
         }
         sprite->color.word = update_value;
     }

@@ -105,7 +105,7 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
             child_pos = child_obj->position;
             child_pos->x.v = origin->x.v;
             sprite_y = origin->y.v;
-            child_pos->z.v = -0xD40000;
+            child_pos->z.v = WORLD_UNITS(-212);
             sprite_y += 0x200000;
             child_pos->y.v = sprite_y;
         }
@@ -130,7 +130,7 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
         child_pos = child_obj->position;
         child_pos->x.v = origin->x.v;
         center_sprite_y = origin->y.v;
-        child_pos->z.v = -0xD40000;
+        child_pos->z.v = WORLD_UNITS(-212);
         center_sprite_y += 0x200000;
         child_pos->y.v = center_sprite_y;
     }

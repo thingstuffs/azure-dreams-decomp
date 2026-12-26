@@ -4,7 +4,7 @@
 #include "town/scene/state_data.h"
 #include "town/scene.h"
 
-s32 apply_entry_values_marking_request(TownObjectSet *row, s32 entry_index) {
+s32 apply_entry_values_marking_request(SceneObjectSet *row, s32 entry_index) {
     if (get_script_flag_mask(scene_request_flag_id) == 0) {
         set_script_flag_bit(F_sbs07_pad26);
     }

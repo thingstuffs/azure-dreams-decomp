@@ -29,7 +29,7 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/data.h"
 
-void (*const dungeon_183a800_entry)(ProjectileBurstImpactBody *, ObjectPosition *, SpriteFrameState *) = advance_projectile_burst_and_impact;
+void (*const dungeon_183a800_entry)(ProjectileBurstImpactBody *, ObjectPosition *, SpriteFrameState *) = update_neabreath_spell;
 const SpriteDirectionSteps textured_particle_direction_offsets = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,-32},{0,-32},{32,-32}}};
 
 /* Decrement the record counter, process update data, and flag depletion. */
@@ -75,7 +75,7 @@ void create_offset_paletted_sprite(ProjectileBurstImpactBody *unused_context, Ob
         position->y.w.i += origin->y.w.i;
         position->z.w.i += origin->z.w.i;
         asset = object->sprite;
-        asset->scale_x = asset->scale_y = 0x400;
+        asset->scale_x = asset->scale_y = ONE / 4;
         asset->color.c.r = asset->color.c.g = asset->color.c.b = COLOR_NEUTRAL_LEVEL;
         asset->clut = CLUT_ID(240, 503);
         asset->flags |= SPRITE_OWN_CLUT;
@@ -111,25 +111,25 @@ s32 draw_shaded_point_chain(PointRecord *first_point, ObjectPosition *first_posi
         scratch->position.vy = position->y.w.i;
         scratch->position.vz = position->z.w.i;
         scratch->packet_cursor = tile + 1;
-        scratch->sort_depth = RotTransPers(&scratch->position, &tile->data,
+        scratch->sort_depth = RotTransPers(&scratch->position, &tile->xy,
                                        &scratch->depth_cue, &scratch->gte_flag);
 
-        if (scratch->sort_depth < 0x1E0U) {
-            *(u32 *)&tile->r = point->color; /* BYTES: Channel stores change brightness scaling. */
+        if (scratch->sort_depth < GPU_ORDER_DEPTH_LIMIT) {
+            tile->color.word = point->color;
 
-            tile->r = tile->r * point->brightness / 256;
+            tile->color.c.r = tile->color.c.r * point->brightness / 256;
 
-            tile->g = tile->g * point->brightness / 256;
+            tile->color.c.g = tile->color.c.g * point->brightness / 256;
 
-            tile->b = tile->b * point->brightness / 256;
+            tile->color.c.b = tile->color.c.b * point->brightness / 256;
 
-            setlen(tile, 2);
-            tile->code = 0x6A;
+            setlen(tile, GPU_TILE_1_LENGTH);
+            tile->color.c.code = GPU_TILE_1 | GPU_CODE_SEMI_TRANS;
             addPrim(&scratch->ordering_table[scratch->sort_depth], tile);
 
             draw_mode = scratch->packet_cursor;
             scratch->packet_cursor = draw_mode + 1;
-            draw_page = GetTPage(0, 1, 0, 0);
+            draw_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_ADD, 0, 0);
             SetDrawMode(draw_mode, 0, 0, draw_page, 0);
 
             addPrim(&scratch->ordering_table[scratch->sort_depth], draw_mode);
@@ -247,7 +247,7 @@ void spawn_scattered_point_particle(ObjectNodeHeader *parent, s16 field_34, s32 
     ObjectPosition *dest_z;
 
     /* the parent's next slot is the list head the new node links behind */
-    spawned = allocate_list_node(0x211, &parent->next);
+    spawned = allocate_list_node(NODE_WITH_PLAIN_SPRITE | NODE_EVICTABLE, &parent->next);
     if (spawned != 0) {
         spawned->update_callback = advance_scattered_directional_particle;
         jitter_x = rand() & 0x1F;
@@ -382,7 +382,7 @@ enum TexturedBurstSpellPhase {
 };
 
 /* Updates a projectile effect through travel, impact, particles, and cleanup. */
-void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_neabreath_spell(ProjectileBurstImpactBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     SVECTOR offset;
     SpriteDirectionSteps velocity_table;
     ActorRecord *source;
@@ -405,7 +405,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
     switch (effect->spell.phase) {
     case TEXTURED_BURST_BEGIN:
         sprite->color.word = COLOR_NEUTRAL;
-        sprite->scale_x = sprite->scale_y = 0x400;
+        sprite->scale_x = sprite->scale_y = ONE / 4;
         sprite->clut = CLUT_ID(240, 503);
         sprite->flags |= SPRITE_OWN_CLUT;
         effect->animation_tick = 0;
@@ -431,7 +431,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
                 motion->z.w.i -= 0x40;
             }
 
-            if (*effect->spell.context & 0x80) {
+            if (*effect->spell.context & ACTION_SPELL_RELEASED) {
                 if (!(effect->render_flags & 4)) {
                     register_node(NODE_HEADER(effect), project_sprite_chain);
                     sprite->tpage_abr = BLEND_ADD_QUARTER;
@@ -655,7 +655,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
             target_graphics->color.c.r = COLOR_NEUTRAL_LEVEL;
             target_graphics->color.c.g = COLOR_NEUTRAL_LEVEL;
             target_graphics->color.c.b = COLOR_NEUTRAL_LEVEL;
-            apply_attack_power_and_element_effects(source->target, 0x10, effect->spell.variant, 2,
+            apply_attack_power_and_element_effects(source->target, 0x10, effect->spell.variant, ACTOR_ELEMENT_WATER,
                 effect->direction_index << 9, source, 2);
         }
         break;

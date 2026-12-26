@@ -18,6 +18,7 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/player/action_handlers_data.h"
 #include "shared/action_log_codes.h"
+#include "shared/audio_commands.h"
 
 
 
@@ -35,7 +36,7 @@ void update_player_jump(PlayerRecord *action, ObjectPosition *motion, SpriteFram
     switch (action->actor.action_phase) {
     case PLAYER_JUMP_TAKE_OFF:
         if (sprite->flags & SPRITE_ANIM_DONE) {
-            motion->velocity_z.v = -0x160000;
+            motion->velocity_z.v = WORLD_UNITS(-22);
             if (entity->flags1C & ACTOR_CARRYING) {
                 sprite->frameTable = player_throw_frame_set;
             } else {
@@ -89,7 +90,7 @@ void update_player_jump(PlayerRecord *action, ObjectPosition *motion, SpriteFram
                     sprite->frameTable = player_jump_frame_set;
                     saved_held_item_word = saved_state;
                     set_sprite_animation_frame(sprite, player_jump_frame_set[VIEW_DIRECTION(entity->facing)], 5, 1);
-                    play_sound_if_enabled(0x512);
+                    play_sound_if_enabled(AUDIO_THROW);
                     return;
                 }
             }

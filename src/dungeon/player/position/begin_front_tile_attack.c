@@ -15,13 +15,12 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/actor/state_ids.h"
 #include "dungeon/level/movement_limits.h"
+#include "modules/dungeon_engine_tile_map_fragment_b5d50.h"
 #include "shared/action_log_codes.h"
 #include "shared/direction.h"
 typedef struct Ent Ent;
 
 typedef long long s64;
-
-ActorRecord *find_eligible_actor_at_tile_and_height(ActorRecord *actor, s32 x, s32 y_in, s16 height);
 
 /* Selects a target in the facing direction and initializes the entity action state. */
 s16 begin_front_tile_attack(PlayerRecord *player, ObjectPosition *unused_position, SpriteFrameState *sprite, ActorRecord *actor) {

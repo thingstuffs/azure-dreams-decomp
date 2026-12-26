@@ -29,7 +29,7 @@ s32 find_entry_index_or_assert(ScenePositionEntry *entries, s32 key)
         }
     }
 
-    town_scene_root->services->callback_168(scene_entry_lookup_assert_format, scene_entry_lookup_assert_filename, 39);
-    town_scene_root->services->callback_174(1);
+    town_scene_root->services->assert_printf(scene_entry_lookup_assert_format, scene_entry_lookup_assert_filename, 39);
+    town_scene_root->services->assert_exit(1);
     return index;
 }

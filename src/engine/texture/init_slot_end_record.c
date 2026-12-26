@@ -12,14 +12,14 @@ AnimationFrameEntry *init_slot_end_record(SpriteFrameState *sprite, s16 slot_ind
     AnimationFrameEntry *base;
 
     if ((u32)(slot_index + 1) < table->index) {
-        record = table->list[slot_index + 1];
+        record = table->list.groups[slot_index + 1].entries;
     } else {
-        record = table->listEnd;
+        record = table->listEnd.entry;
     }
 
     record--;
-    base = (*sprite->animation_resource)->parts.list[base_index];
+    base = (*sprite->animation_resource)->parts.list.groups[base_index].entries;
     record->kind = 1;
-    record->source = (struct SpritePartCommand *)(base + entry_index);
+    record->source.commands = (struct SpritePartCommand *)(base + entry_index);
     return record;
 }

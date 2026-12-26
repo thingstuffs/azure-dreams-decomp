@@ -37,7 +37,7 @@ s32 draw_translucent_gradient_line_list(TownCollectionLine *first_entry) {
         arena = arena_ptr->draw_buffer;
         mode_packet = arena->packetCursor;
         arena->packetCursor = mode_packet + 1;
-        texture_page = GetTPage(0, 0, 0, 0);
+        texture_page = GetTPage(TEXTURE_4BIT, BLEND_RATE_HALF, 0, 0);
         SetDrawMode(mode_packet, 0, 0, texture_page & 0xFFFF, 0);
         line_packet->color0.word = entry->colors[0].word;
         line_packet->color1.word = entry->colors[1].word;

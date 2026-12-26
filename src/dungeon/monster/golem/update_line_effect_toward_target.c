@@ -52,7 +52,7 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
     }
 
     switch (motion->phase) {
-    case 0:
+    case GOLEM_LINE_BEGIN:
     {
         ActorRecord *actor = motion->owner;
         u32 direction_offset;
@@ -125,7 +125,7 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
         break;
     }
 
-    case 1:
+    case GOLEM_LINE_FLY_OUT:
     {
         ActorRecord *actor;
 
@@ -153,7 +153,7 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
             return_dz = (base.z.v - position->z.v) >> (motion->travel_steps + 1);
 
             position->velocity_z.v = return_dz;
-            motion->phase = 3;
+            motion->phase = GOLEM_LINE_RETURN;
         } else {
             motion->phase++;
         }
@@ -161,7 +161,7 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
         break;
     }
 
-    case 2:
+    case GOLEM_LINE_WHIRL:
     {
         s32 random_angle;
 
@@ -194,7 +194,7 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
         break;
     }
 
-    case 3:
+    case GOLEM_LINE_RETURN:
     {
         SpriteFrameState *sprite;
         u16 flags;
@@ -223,7 +223,7 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
     }
 
     /* fallthrough */
-    case 4:
+    case GOLEM_LINE_WAIT:
     {
         SpriteFrameState *sprite = motion->owner_sprite;
         if (sprite->frameTable != golem_frame_set_1) {
@@ -237,7 +237,7 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Object
     }
     }
 
-    if (motion->phase != 0) {
+    if (motion->phase != GOLEM_LINE_BEGIN) {
         select_nearby_target_and_initialize_slot(NODE_HEADER(motion), position, CAMERA_FOLLOW_FRAMES, CAMERA_FOLLOW_DEPTH);
     }
 #undef base

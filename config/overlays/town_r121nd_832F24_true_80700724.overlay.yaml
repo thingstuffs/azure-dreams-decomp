@@ -21,8 +21,8 @@ standalone_build:
   window:
     file_start: 0x832F24
     file_end: 0x832F58
-    vram_start: 0x80700724
-    true_vram_start: 0x80700724
+    vram_start: 0xA0700724
+    true_vram_start: 0xA0700724
     base_confidence: proven-rowbase
   split_results: overlays/town/overlay_first_pass_results.json
   matched_sources:

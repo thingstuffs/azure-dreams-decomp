@@ -21,7 +21,7 @@ s16 check_familiar_deployment_placement(PlayerRecord *actor, ObjectPosition *unu
     s16 saved_y;
     s16 next_x;
     s16 probe_result;
-    s32 direction_offset;
+    s32 direction;
     s32 blocked_result;
     ActorRecord *actor_base;
     ActorRecord *status;
@@ -35,9 +35,9 @@ s16 check_familiar_deployment_placement(PlayerRecord *actor, ObjectPosition *unu
         if (record->flags1C & 0x04000000) {
             return blocked_result;
         }
-        direction_offset = (actor->actor.facing >> 8) & 0xE;
-        next_x = sprite->tile_x + dir_step_x[direction_offset >> 1];
-        next_y = sprite->tile_y + dir_step_y[direction_offset >> 1];
+        direction = FACING_DIRECTION(actor->actor.facing);
+        next_x = sprite->tile_x + dir_step_x[direction];
+        next_y = sprite->tile_y + dir_step_y[direction];
         if (((probe_result = find_valid_nearby_position(0, next_x, next_y, out_x, out_y)) == 0) ||
             ((actor->actor.flags1C & ACTOR_CARRYING) &&
              (status = actor->carried_or_pushed_object, (status != NULL)) &&

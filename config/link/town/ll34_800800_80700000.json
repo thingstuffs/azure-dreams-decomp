@@ -128,7 +128,7 @@
       "vma": "0x80700CD0",
       "size": 80,
       "bindings": {
-        "0x807030a4": "0x80700ff8"
+        "0x807030a0": "0x80700ff4"
       },
       "evidence": "Recorded in the production link map."
     },
@@ -140,7 +140,7 @@
       "vma": "0x80700D20",
       "size": 84,
       "bindings": {
-        "0x807030A4": "0x80700FF8"
+        "0x807030A0": "0x80700FF4"
       },
       "evidence": "placement: re-homed from relinked copy town/func_808B356C onto town/func_808786C0; tools/tu/copy_place.py derive (dependent object == home object modulo relocation targets)"
     },
@@ -153,7 +153,7 @@
       "size": 96,
       "evidence": "The complete 96-byte home links at TOWN +0x801574 in the Town devkit build linked at 0x80700000. The image operands at +0x8015a4 identify its local imports.",
       "bindings": {
-        "0x807030A4": "0x80700FF8"
+        "0x807030A0": "0x80700FF4"
       }
     },
     {

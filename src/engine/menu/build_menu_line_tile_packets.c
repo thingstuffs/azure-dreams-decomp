@@ -27,17 +27,17 @@ s32 build_menu_line_tile_packets(MenuLineBody *first_node)
         tile->h = node->panel.height;
         __builtin_memcpy(&tile->r0, &node->panel.color, sizeof(node->panel.color));
         SetTile(tile);
-        if (node->panel.flags & 1) {
+        if (node->panel.flags & MENU_LINE_SEMI_TRANS) {
             SetSemiTrans(tile, 1);
         }
-        if (!(node->panel.flags & 2)) {
+        if (!(node->panel.flags & MENU_LINE_HIDDEN)) {
             addPrim(&work->draw_buffer->orderTag[1], tile);
         }
         draw_base = work->draw_buffer;
         draw_mode = draw_base->packetCursor;
         draw_base->packetCursor = draw_mode + 1;
-        SetDrawMode(draw_mode, 0, 0, GetTPage(0, node->panel.blend_mode, 0, 0) & 0xFFFF, 0);
-        if (!(node->panel.flags & 2)) {
+        SetDrawMode(draw_mode, 0, 0, GetTPage(TEXTURE_4BIT, node->panel.blend_mode, 0, 0) & 0xFFFF, 0);
+        if (!(node->panel.flags & MENU_LINE_HIDDEN)) {
             addPrim(&work->draw_buffer->orderTag[1], draw_mode);
         }
         next = NODE_HEADER(node)->chain_next;

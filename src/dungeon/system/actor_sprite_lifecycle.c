@@ -105,13 +105,13 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *positi
                         if ((g_dungeon_status.pending_display_owner == 0) && (active_entity == 0) &&
                             (g_dungeon_status.activity_counts.parts.pending_movement_count == 0) &&
                             !(g_dungeon_status.flags & (TURN_ACTORS_CHOOSE | TURN_PLAYER_STEP)) &&
-                            (entity->town_monster_slot == 0xFD)) {
+                            (entity->town_monster_slot == TOWN_MONSTER_SPLIT_BODY)) {
                             g_dungeon_status.active_actor = entity;
                         } else {
                             return 0;
                         }
                     }
-                    if (entity->town_monster_slot != 0xFD) {
+                    if (entity->town_monster_slot != TOWN_MONSTER_SPLIT_BODY) {
                         return 0;
                     }
                 }

@@ -11,6 +11,17 @@
 #include "town/person.h"
 
 
+/* TownObjectRecord.phase of update_random_idle_wander, also kept as the previous state. */
+enum WanderPhase {
+    WANDER_CHOOSE = 0,
+    WANDER_IDLE_A = 0x40, /* never entered, see the choice */
+    WANDER_IDLE_B = 0x60,
+    WANDER_IDLE_B_FINISH = 0x61,
+    WANDER_IDLE_C = 0x80,
+    WANDER_WALK = 0xA0, /* one tile */
+    WANDER_FINISH = 0xF0, /* wait for the end of the animation */
+};
+
 /* Updates random idle actions, bounded wandering, and sprite animation. */
 void update_random_idle_wander(TownObjectRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, s32 update_context) {
     SpriteSourceEntry *anim_script;
@@ -41,26 +52,26 @@ void update_random_idle_wander(TownObjectRecord *actor, ObjectPosition *motion, 
     timer = --actor->timer;
 
     switch (state) {
-    case 0:
+    case WANDER_CHOOSE:
         choice = rand() & 0xF;
-        if ((choice < 4) && (actor->tail.wander.previous_state == 0x40)) {
+        if ((choice < 4) && (actor->tail.wander.previous_state == WANDER_IDLE_A)) {
             choice += 4;
         }
         actor->timer = (rand() & 0x1F) + 0x28;
         if (choice < 4) {
             anim_script = town_wander_state_64_start_sprites;
-            actor->phase = 0x40;
+            actor->phase = WANDER_IDLE_A;
         }
         /* BUG: an else is missing before this test. A choice of 0 to 3 also takes the arm below 8, which replaces
-         * the state and sprites just set, so state 0x40 is never entered here. */
+         * the state and sprites just set, so WANDER_IDLE_A is never entered here. */
         if (choice == 4) {
             actor->tail.wander.direction = rand() & 1;
             anim_script = town_wander_state_96_start_sprites;
-            actor->phase = 0x60;
+            actor->phase = WANDER_IDLE_B;
         } else if (choice < 8) {
             actor->tail.wander.direction = rand() & 1;
             anim_script = town_wander_state_128_start_sprites;
-            actor->phase = 0x80;
+            actor->phase = WANDER_IDLE_C;
         } else {
             x_steps = dir_step_x;
             y_steps = dir_step_y;
@@ -86,8 +97,8 @@ void update_random_idle_wander(TownObjectRecord *actor, ObjectPosition *motion, 
             actor->tail.wander.tile_offset_y += *step_y;
             motion->velocity_x.v = *step_x << 16;
             motion->velocity_y.v = *step_y << 16;
-            actor->phase = 0xA0;
-            if ((actor->tail.wander.previous_state != 0xA0) ||
+            actor->phase = WANDER_WALK;
+            if ((actor->tail.wander.previous_state != WANDER_WALK) ||
                 ((choice >> 1) != actor->tail.wander.direction)) {
                 actor->tail.wander.direction = choice >> 1;
                 anim_script = town_wander_walk_sprite_sources[choice >> 1];
@@ -95,7 +106,7 @@ void update_random_idle_wander(TownObjectRecord *actor, ObjectPosition *motion, 
         }
         actor->tail.wander.previous_state = actor->phase;
         break;
-    case 0x40:
+    case WANDER_IDLE_A:
         if (sprite->flags & SPRITE_ANIM_DONE) {
             anim_script = town_wander_state_64_repeat_sprites;
         }
@@ -103,23 +114,23 @@ void update_random_idle_wander(TownObjectRecord *actor, ObjectPosition *motion, 
             break;
         }
         anim_script = town_wander_state_64_finish_sprites;
-        actor->phase = 0;
+        actor->phase = WANDER_CHOOSE;
         break;
-    case 0x60:
+    case WANDER_IDLE_B:
         if (timer > 0) {
             break;
         }
         anim_script = town_wander_state_96_finish_sprites;
-        actor->phase = 0x61;
+        actor->phase = WANDER_IDLE_B_FINISH;
         break;
-    case 0x61:
+    case WANDER_IDLE_B_FINISH:
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
         anim_script = town_wander_state_97_finish_sprites;
-        actor->phase = 0xF0;
+        actor->phase = WANDER_FINISH;
         break;
-    case 0x80:
+    case WANDER_IDLE_C:
         if (sprite->flags & SPRITE_ANIM_DONE) {
             anim_script = town_wander_state_128_repeat_sprites;
         }
@@ -127,21 +138,21 @@ void update_random_idle_wander(TownObjectRecord *actor, ObjectPosition *motion, 
             break;
         }
         anim_script = town_wander_state_128_finish_sprites;
-        actor->phase = 0xF0;
+        actor->phase = WANDER_FINISH;
         break;
-    case 0xA0:
+    case WANDER_WALK:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         if (actor->timer > 0) {
             break;
         }
-        actor->phase = 0;
+        actor->phase = WANDER_CHOOSE;
         break;
-    case 0xF0:
+    case WANDER_FINISH:
         if (!(sprite->flags & SPRITE_ANIM_DONE)) {
             break;
         }
-        actor->phase = 0;
+        actor->phase = WANDER_CHOOSE;
         break;
     }
 

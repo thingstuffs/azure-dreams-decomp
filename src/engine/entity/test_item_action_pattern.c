@@ -8,7 +8,7 @@
  * Look up a byte field (offset 0x10) in a 20-byte-per-entry table indexed by a signed 16-bit id,
  * then test a 2-bit hash of (val ^ (val>>4)) for zero.
  */
-s32 test_item_action_pattern(s16 entry_id) {
-    u32 value = item_action_definitions[entry_id].element_flags;
+s32 test_spell_element_pattern(s16 entry_id) {
+    u32 value = spell_definitions[entry_id].element_flags;
     return ((value ^ (value >> 4)) & 3) == 0;
 }
