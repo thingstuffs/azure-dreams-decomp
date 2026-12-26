@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "town/func_803DF3E0",
-      "tu": "src/town/scene/object/init_object_set_runtime_pointers.c",
+      "tu": "src/town/scene/library_of_scenes/init_object_set_runtime_pointers.c",
       "home": "town/func_8032FC84",
       "foff": "0x3ff3e0",
       "vma": "0x800173e0",

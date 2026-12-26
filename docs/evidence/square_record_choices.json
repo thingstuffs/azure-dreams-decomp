@@ -14,9 +14,9 @@
     }
   ],
   "consumers": [
-    "src/town/scene/find_eligible_entry.c",
-    "src/town/scene/save_context_and_dispatch_entry_type.c",
-    "src/town/scene/apply_selected_entry_values.c"
+    "src/town/scene/library_of_scenes/find_eligible_entry.c",
+    "src/town/scene/library_of_scenes/save_context_and_dispatch_entry_type.c",
+    "src/town/scene/library_of_scenes/apply_selected_entry_values.c"
   ],
   "basis": [
     "Parent scene record +0x10 references the exact array base; scene records have a 28-byte stride.",

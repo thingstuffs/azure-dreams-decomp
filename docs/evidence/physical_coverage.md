@@ -474,7 +474,7 @@ trips lack an independent digest of the decoded output. They locate possible str
 without establishing ownership. Alignment bytes are omitted.
 
 **`relinked_scene_script` (0 bytes checked, 23,246 structural only).** The table passed
-in `src/town/scene/flgtst.c:36-48` bounds a set of Town draft scenes. For scripts
+in `src/town/script/flgtst.c:36-48` bounds a set of Town draft scenes. For scripts
 beginning with two absolute jumps (`src/engine/script/vm/vm_op_jump_absolute.c:5-9`),
 the check seeks a unique separate sector with the same target pair linked at zero. Every
 32-bit address on page 0x8070, including unaligned words, must point inside the image
@@ -533,13 +533,13 @@ matches in 1,536 trials over the three pairs.
 
 **`home_side_room_read` (286 bytes checked).** The home event handler selects either of
 two tables through service 0x2D4
-(`src/town/scene/flags/call_reset_dispatch_state_flags_g01229.c:29-47,83-90`). It calls
-`src/town/shop/get_player_homerank.c:9-23` using the building in slot 11. Both tables
-agree on a direct spawn list for each rank. Each has a single variant-0 interior door
-with a constant true bitmap entry. `src/town/map/door.c:231-269` passes its map record
-directly to the same scene loader as the hut. Check all three transfers, plus the short
-cache at rank 1 through the object-set reader. Two empty choice lists provide no such
-cache evidence.
+(`src/town/scene/player_home/flags/call_reset_dispatch_state_flags_g01229.c:29-47,83-90`).
+It calls `src/town/shop/get_player_homerank.c:9-23` using the building in slot 11. Both
+tables agree on a direct spawn list for each rank. Each has a single variant-0 interior
+door with a constant true bitmap entry. `src/town/map/door.c:231-269` passes its map
+record directly to the same scene loader as the hut. Check all three transfers, plus the
+short cache at rank 1 through the object-set reader. Two empty choice lists provide no
+such cache evidence.
 
 **`relative_script_sector` (1,394 bytes checked including 928 opaque, 231 structural
 only).** The optional selectors in `src/slus/code2.c:264-269,309-315` and
@@ -616,13 +616,13 @@ between separate entries out. None of 2,560 shifted entry addresses passed. This
 identifies stored versions only.
 
 **`stored_choice_program` (0 bytes checked, 28 structural only).** In one room selected
-by a checked map change, follow `src/town/scene/hooks/init_keima2_scene.c:4-6`, the
-object-set table and `src/town/scene/dispatch_first.c:7-9` to a second sector and
+by a checked map change, follow `src/town/scene/race_track/init_keima2_scene.c:4-6`, the
+object-set table and `src/town/scene/common/dispatch_first.c:7-9` to a second sector and
 position key 21. Both addresses, the cache key and the length must fit the two adjacent
 choice arms and their terminators. None of 443 body rotations passed. The spawn list
 contains only a terminator.
-`src/town/scene/object/build_object_set_and_select_lists.c:89-95` skips installation for
-that count. This checks stored structure.
+`src/town/scene/library_of_scenes/build_object_set_and_select_lists.c:89-95` skips
+installation for that count. This checks stored structure.
 
 **`scene_reporter_copy` (36 bytes checked).** Resolve the six diagnostic strings used
 under `src/town/devkit/` in `dev_report_kind_mode_sno.c:8-13` and
@@ -974,27 +974,27 @@ home map by rank (`src/engine/object/dispatch_town_transition.c:45-55` and
 `src/engine/scene/change_map_by_home_rank_secondary.c:11-12`). The three map records
 share the checked transition scene. `src/town/menu/window.c:413-440` copies the
 one-based map index and invokes its initializer.
-`src/town/scene/process_history_and_copy_entry_value.c:11-15` uses that index to select
-an object-set table. Check three distinct, terminated tables with matching keys and
-require the same cache extent through each nonempty spawn list and the masked-key
-installer.
+`src/town/scene/player_home/process_history_and_copy_entry_value.c:11-15` uses that
+index to select an object-set table. Check three distinct, terminated tables with
+matching keys and require the same cache extent through each nonempty spawn list and the
+masked-key installer.
 
 **`room_script_map_change` (1,829 bytes checked).** Three checked rooms link choices to
 eight-byte position records. The lookup in
-`src/town/scene/find_eight_byte_entry_or_assert.c:14-34` returns an index. Use the
-corresponding result field as a candidate cache address. Parse both sides of branches,
-subroutine calls and inline choice tables (`include/engine/script.h:16-108`,
-`src/slus/konami_runtime_w_80038AB8.c:121-151` and
+`src/town/scene/library_of_scenes/find_eight_byte_entry_or_assert.c:14-34` returns an
+index. Use the corresponding result field as a candidate cache address. Parse both sides
+of branches, subroutine calls and inline choice tables
+(`include/engine/script.h:16-108`, `src/slus/konami_runtime_w_80038AB8.c:121-151` and
 `src/engine/message/render_message_glyphs.c:18-40`). Require at least two distinct
 direct destinations, a choice table, no overlapping instructions and complete coverage
 from entry to native call. Opcode 0x4C reads the function address
 (`src/engine/script/vm/vm_op_call_absolute_function.c:7-21`). Each linked wrapper calls
 service 0x218 with a local map record
-(`src/town/scene/service/run_scene_service_218_g.c:6`). Check its area, descriptor, load
-window and any supported child cache as for the home doors. Replay only the descriptor
-reads and installed bytes. Event reachability depends on the selector and game state.
-Keeping the cache ID fixed and rotating the rest of each payload gave 0 matches over all
-58,537 nonzero shifts of the three payloads.
+(`src/town/scene/common/service/run_scene_service_218_g.c:6`). Check its area,
+descriptor, load window and any supported child cache as for the home doors. Replay only
+the descriptor reads and installed bytes. Event reachability depends on the selector and
+game state. Keeping the cache ID fixed and rotating the rest of each payload gave 0
+matches over all 58,537 nonzero shifts of the three payloads.
 
 **`town_hut_scene_read` (4,353 bytes checked).** From the verified room 1 image, both
 direct home object sets have a variant-1 door
@@ -1004,27 +1004,27 @@ destination table using the capacity-building ID in slot 33
 upgrades. All five maps name the same sector transfer to the scene base, via
 `src/engine/object/change_map.c:50-68`, `src/slus/code2.c:309-315` and
 `src/slus/code.c:900-904`. The five hut tables selected by
-`src/town/scene/select_scene_data_table_by_entry_index.c:11-26` also agree on a short
-cache record. Check its sector count against the installed length and count just that
-length, following the same masked-key installer as for the other object sets
+`src/town/scene/monster_hut/select_scene_data_table_by_entry_index.c:11-26` also agree
+on a short cache record. Check its sector count against the installed length and count
+just that length, following the same masked-key installer as for the other object sets
 (`src/town/menu/window.c:435-440` and `src/dungeon/system/resource.c:205-219`).
 
 **`object_set_cache_payload` (5,671 bytes checked).** Starting from the checked Town
 Square and door modules, the census follows each supported initializer to the object-set
 table and cache buffer
-(`src/town/scene/object/init_object_set_runtime_pointers.c:18-25`). It checks the linked
-instruction patterns and the agreement of separately bound pointers. In the 28-byte
-table it follows choices to a nonempty spawn list ending in flag 0x80
-(`src/town/scene/object/build_object_set_and_select_lists.c:68-107`,
-`src/town/scene/populate_and_dispatch_entry_records.c:32-54`).
-`src/town/scene/find_masked_record_and_initialize.c:19-25` installs the byte count from
-the end pointer and buffer origin. The sector address comes from the second descriptor
-word. The first payload word must match the descriptor ordinal starting at eight. The
-check follows the cache allocation (`src/dungeon/system/resource.c:105-148`) up to the
-installed byte count, excluding extra bytes transferred by
-`src/engine/cd/start_cd_read.c:19-25`. Reject choices blocked by flag 1
-(`src/town/player/state/get_script_flag_mask.c:14-29`). Which other choice is active
-depends on game state.
+(`src/town/scene/library_of_scenes/init_object_set_runtime_pointers.c:18-25`). It checks
+the linked instruction patterns and the agreement of separately bound pointers. In the
+28-byte table it follows choices to a nonempty spawn list ending in flag 0x80
+(`src/town/scene/library_of_scenes/build_object_set_and_select_lists.c:68-107`,
+`src/town/scene/library_of_scenes/populate_and_dispatch_entry_records.c:32-54`).
+`src/town/scene/library_of_scenes/find_masked_record_and_initialize.c:19-25` installs
+the byte count from the end pointer and buffer origin. The sector address comes from the
+second descriptor word. The first payload word must match the descriptor ordinal
+starting at eight. The check follows the cache allocation
+(`src/dungeon/system/resource.c:105-148`) up to the installed byte count, excluding
+extra bytes transferred by `src/engine/cd/start_cd_read.c:19-25`. Reject choices blocked
+by flag 1 (`src/town/player/state/get_script_flag_mask.c:14-29`). Which other choice is
+active depends on game state.
 
 **`status_portrait_payload` (31,452 bytes checked).** The decoded menu selects a player
 status code or a species for each status slot.

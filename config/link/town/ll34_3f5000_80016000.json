@@ -10,7 +10,7 @@
     {
       "row": "town/func_804773E8",
       "home": "town/func_8046C188",
-      "tu": "src/town/scene/history/group_history.c",
+      "tu": "src/town/scene/common/history/group_history.c",
       "foff": "0x003F73E8",
       "vma": "0x800183E8",
       "size": 248,
@@ -29,7 +29,7 @@
     },
     {
       "row": "town/func_803D74E0",
-      "tu": "src/town/scene/history/group_history.c",
+      "tu": "src/town/scene/common/history/group_history.c",
       "home": "town/func_8046C280",
       "foff": "0x3F74E0",
       "vma": "0x800184E0",
@@ -61,7 +61,7 @@
     },
     {
       "row": "town/func_80478710",
-      "tu": "src/town/scene/copy_words.c",
+      "tu": "src/town/scene/library_of_scenes/copy_words.c",
       "home": "town/func_8032EC1C",
       "foff": "0x3F8710",
       "vma": "0x80019710",
@@ -73,7 +73,7 @@
     },
     {
       "row": "town/func_8047873C",
-      "tu": "src/town/scene/dialogue/copy_string.c",
+      "tu": "src/town/scene/library_of_scenes/copy_string.c",
       "home": "town/func_8032EC48",
       "foff": "0x3F873C",
       "vma": "0x8001973C",
@@ -85,7 +85,7 @@
     },
     {
       "row": "town/func_80478778",
-      "tu": "src/town/scene/dialogue/append_string.c",
+      "tu": "src/town/scene/library_of_scenes/append_string.c",
       "home": "town/func_8032EC84",
       "foff": "0x3F8778",
       "vma": "0x80019778",

@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "town/func_8051EE50",
-      "tu": "src/town/scene/update_scene_and_select_action.c",
+      "tu": "src/town/scene/theater/update_scene_and_select_action.c",
       "home": "town/func_8051EE50",
       "foff": "0x49ee50",
       "vma": "0x80016650",
@@ -17,7 +17,7 @@
     },
     {
       "row": "town/func_8047F068",
-      "tu": "src/town/scene/update_scene_and_select_action.c",
+      "tu": "src/town/scene/theater/update_scene_and_select_action.c",
       "home": "town/func_8051EE50",
       "foff": "0x49f068",
       "vma": "0x80016868",
@@ -31,7 +31,7 @@
     },
     {
       "row": "town/func_8047F0E0",
-      "tu": "src/town/scene/update_scene_and_select_action.c",
+      "tu": "src/town/scene/theater/update_scene_and_select_action.c",
       "home": "town/func_8051EE50",
       "foff": "0x49f0e0",
       "vma": "0x800168e0",
@@ -45,7 +45,7 @@
     },
     {
       "row": "town/func_8047F158",
-      "tu": "src/town/scene/update_scene_and_select_action.c",
+      "tu": "src/town/scene/theater/update_scene_and_select_action.c",
       "home": "town/func_8051EE50",
       "foff": "0x49f158",
       "vma": "0x80016958",
@@ -59,7 +59,7 @@
     },
     {
       "row": "town/func_8051F1F8",
-      "tu": "src/town/scene/apply_record_code_from_d_80018e30_table.c",
+      "tu": "src/town/scene/theater/apply_record_code_from_d_80018e30_table.c",
       "home": "town/func_8051F1F8",
       "foff": "0x49F1F8",
       "vma": "0x800169f8",
@@ -67,7 +67,7 @@
     },
     {
       "row": "town/func_8051F26C",
-      "tu": "src/town/scene/apply_record_code_from_d_80018e30_table.c",
+      "tu": "src/town/scene/theater/apply_record_code_from_d_80018e30_table.c",
       "home": "town/func_8051F1F8",
       "foff": "0x49F26C",
       "vma": "0x80016a6c",
@@ -80,7 +80,7 @@
     },
     {
       "row": "town/func_8051F294",
-      "tu": "src/town/scene/apply_record_code_from_d_80018e30_table.c",
+      "tu": "src/town/scene/theater/apply_record_code_from_d_80018e30_table.c",
       "home": "town/func_8051F1F8",
       "foff": "0x49F294",
       "vma": "0x80016a94",
@@ -93,7 +93,7 @@
     },
     {
       "row": "town/func_8051F304",
-      "tu": "src/town/scene/apply_record_code_from_d_80018e30_table.c",
+      "tu": "src/town/scene/theater/apply_record_code_from_d_80018e30_table.c",
       "home": "town/func_8051F1F8",
       "foff": "0x49F304",
       "vma": "0x80016b04",
@@ -106,7 +106,7 @@
     },
     {
       "row": "town/func_8051F4AC",
-      "tu": "src/town/scene/get_scene_result_address.c",
+      "tu": "src/town/scene/theater/get_scene_result_address.c",
       "home": "town/func_8051F4AC",
       "foff": "0x49F4AC",
       "vma": "0x80016cac",
@@ -114,7 +114,7 @@
     },
     {
       "row": "town/func_8051F4E4",
-      "tu": "src/town/scene/get_scene_result_address.c",
+      "tu": "src/town/scene/theater/get_scene_result_address.c",
       "home": "town/func_8051F4AC",
       "foff": "0x49F4E4",
       "vma": "0x80016ce4",

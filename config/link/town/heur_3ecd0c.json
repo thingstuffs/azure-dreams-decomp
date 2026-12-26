@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "town/func_803ECD0C",
-      "tu": "src/town/scene/flags/query_referenced_flag_table_entry.c",
+      "tu": "src/town/scene/library_of_scenes/query_referenced_flag_table_entry.c",
       "home": "town/func_80481B84",
       "foff": "0x3ecd0c",
       "vma": "0x8001dd0c",

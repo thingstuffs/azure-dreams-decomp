@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "town/func_8094E01C",
-      "tu": "src/town/scene/set_first_data_slot_pointer.c",
+      "tu": "src/town/scene/draft/set_first_data_slot_pointer.c",
       "home": "town/func_8094D004",
       "foff": "0x8CE01C",
       "vma": "0x8001601C",
@@ -19,12 +19,12 @@
         "0x80016D08": "0x80016D08",
         "0x8001601C": "0x8001601C"
       },
-      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/set_first_data_slot_pointer.c."
+      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/draft/set_first_data_slot_pointer.c."
     },
     {
       "row": "town/func_8094E140",
       "home": "town/func_8095013C",
-      "tu": "src/town/scene/find_entry_index_or_assert.c",
+      "tu": "src/town/scene/draft/find_entry_index_or_assert.c",
       "foff": "0x8CE140",
       "vma": "0x80016140",
       "size": 196,
@@ -37,7 +37,7 @@
     },
     {
       "row": "town/func_8094E204",
-      "tu": "src/town/scene/find_entry_28_index_or_assert_rev_b.c",
+      "tu": "src/town/scene/draft/find_entry_28_index_or_assert_rev_b.c",
       "home": "town/func_806D2AB0",
       "foff": "0x8CE204",
       "vma": "0x80016204",
@@ -48,11 +48,11 @@
         "0x80016170": "0x800160AC",
         "0x806D2AB0": "0x80016204"
       },
-      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/find_entry_28_index_or_assert_rev_b.c."
+      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/draft/find_entry_28_index_or_assert_rev_b.c."
     },
     {
       "row": "town/func_8094E2D0",
-      "tu": "src/town/scene/find_entry_by_paired_key.c",
+      "tu": "src/town/scene/library_of_scenes/find_entry_by_paired_key.c",
       "home": "town/func_8032EEA8",
       "foff": "0x8CE2D0",
       "vma": "0x800162D0",
@@ -60,11 +60,11 @@
       "bindings": {
         "0x800196A8": "0x800162D0"
       },
-      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/find_entry_by_paired_key.c."
+      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/library_of_scenes/find_entry_by_paired_key.c."
     },
     {
       "row": "town/func_8094E30C",
-      "tu": "src/town/scene/get_or_init_masked_entry.c",
+      "tu": "src/town/scene/draft/get_or_init_masked_entry.c",
       "home": "town/func_806D2BB8",
       "foff": "0x8CE30C",
       "vma": "0x8001630C",
@@ -74,11 +74,11 @@
         "0x80017008": "0x80016ED0",
         "0x806D2BB8": "0x8001630C"
       },
-      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/get_or_init_masked_entry.c."
+      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/draft/get_or_init_masked_entry.c."
     },
     {
       "row": "town/func_8094E390",
-      "tu": "src/town/scene/copy_records_with_control_bits.c",
+      "tu": "src/town/scene/draft/copy_records_with_control_bits.c",
       "home": "town/func_806D2C3C",
       "foff": "0x8CE390",
       "vma": "0x80016390",
@@ -87,11 +87,11 @@
         "0x80016DDC": "0x80016C9C",
         "0x806D2C3C": "0x80016390"
       },
-      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/copy_records_with_control_bits.c."
+      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/draft/copy_records_with_control_bits.c."
     },
     {
       "row": "town/func_8094E464",
-      "tu": "src/town/scene/flags/copy_flag_state_to_target.c",
+      "tu": "src/town/scene/draft/copy_flag_state_to_target.c",
       "home": "town/func_806D2D10",
       "foff": "0x8CE464",
       "vma": "0x80016464",
@@ -102,11 +102,11 @@
         "0x80016D20": "0x80016BE0",
         "0x80016510": "0x80016464"
       },
-      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/flags/copy_flag_state_to_target.c."
+      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/draft/copy_flag_state_to_target.c."
     },
     {
       "row": "town/func_8094E4D8",
-      "tu": "src/town/scene/flags/check_record_flag_if_global_clear.c",
+      "tu": "src/town/scene/draft/check_record_flag_if_global_clear.c",
       "home": "town/func_8094D4D8",
       "foff": "0x8CE4D8",
       "vma": "0x800164D8",
@@ -117,7 +117,7 @@
         "0x800164D8": "0x800164D8",
         "0x80016D78": "0x80016C38"
       },
-      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/flags/check_record_flag_if_global_clear.c."
+      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/draft/check_record_flag_if_global_clear.c."
     },
     {
       "row": "town/func_8094E530",
@@ -178,7 +178,7 @@
     },
     {
       "row": "town/func_8094E708",
-      "tu": "src/town/scene/run_callbacks_until_zero.c",
+      "tu": "src/town/scene/draft/run_callbacks_until_zero.c",
       "home": "town/func_8094D708",
       "foff": "0x8CE708",
       "vma": "0x80016708",
@@ -188,11 +188,11 @@
         "0x8094D708": "0x80016708",
         "0x800167B4": "0x800166A4"
       },
-      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/run_callbacks_until_zero.c."
+      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/draft/run_callbacks_until_zero.c."
     },
     {
       "row": "town/func_8094E774",
-      "tu": "src/town/scene/object/build_object_set_and_select_lists_rev_b_second.c",
+      "tu": "src/town/scene/draft/build_object_set_and_select_lists_rev_b_second.c",
       "home": "town/func_806D30B4",
       "foff": "0x8CE774",
       "vma": "0x80016774",
@@ -211,11 +211,11 @@
         "0x800161E0": "0x8001611C",
         "0x800168B4": "0x80016774"
       },
-      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/object/build_object_set_and_select_lists_rev_b_second.c."
+      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/draft/build_object_set_and_select_lists_rev_b_second.c."
     },
     {
       "row": "town/func_8094EA40",
-      "tu": "src/town/scene/mark_indexed_records_rev_b.c",
+      "tu": "src/town/scene/draft/mark_indexed_records_rev_b.c",
       "home": "town/func_806D3380",
       "foff": "0x8CEA40",
       "vma": "0x80016A40",
@@ -223,11 +223,11 @@
       "bindings": {
         "0x80016B80": "0x80016A40"
       },
-      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/mark_indexed_records_rev_b.c."
+      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/draft/mark_indexed_records_rev_b.c."
     },
     {
       "row": "town/func_8094EA94",
-      "tu": "src/town/scene/flags/dispatch_flag_test_state.c",
+      "tu": "src/town/scene/draft/dispatch_flag_test_state.c",
       "home": "town/func_806D33D4",
       "foff": "0x8CEA94",
       "vma": "0x80016A94",
@@ -237,11 +237,11 @@
         "0x80016E40": "0x80016D08",
         "0x80016BD4": "0x80016A94"
       },
-      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/flags/dispatch_flag_test_state.c."
+      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/draft/dispatch_flag_test_state.c."
     },
     {
       "row": "town/func_8094EAF4",
-      "tu": "src/town/scene/object/init_runtime_pointers_from_shared_buffer.c",
+      "tu": "src/town/scene/draft/init_runtime_pointers_from_shared_buffer.c",
       "home": "town/func_806D3434",
       "foff": "0x8CEAF4",
       "vma": "0x80016AF4",
@@ -260,11 +260,11 @@
         "0x8001700C": "0x80016ED4",
         "0x80016C34": "0x80016AF4"
       },
-      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/object/init_runtime_pointers_from_shared_buffer.c."
+      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/draft/init_runtime_pointers_from_shared_buffer.c."
     },
     {
       "row": "town/func_8094EB74",
-      "tu": "src/town/scene/hooks/get_shared_entry_buffer_ab.c",
+      "tu": "src/town/scene/draft/get_shared_entry_buffer_ab.c",
       "home": "town/func_8094EB74",
       "foff": "0x8CEB74",
       "vma": "0x80016B74",
@@ -284,7 +284,7 @@
     },
     {
       "row": "town/func_8094EB8C",
-      "tu": "src/town/scene/flags/set_object_bitmap_bit.c",
+      "tu": "src/town/scene/draft/set_object_bitmap_bit.c",
       "home": "town/func_806D34CC",
       "foff": "0x8CEB8C",
       "vma": "0x80016B8C",
@@ -293,11 +293,11 @@
         "0x80016000": "0x80016000",
         "0x80016CCC": "0x80016B8C"
       },
-      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/flags/set_object_bitmap_bit.c."
+      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/draft/set_object_bitmap_bit.c."
     },
     {
       "row": "town/func_8094EBE0",
-      "tu": "src/town/scene/flags/clear_indexed_flag_unless_identifier_second.c",
+      "tu": "src/town/scene/draft/clear_indexed_flag_unless_identifier_second.c",
       "home": "town/func_806D3520",
       "foff": "0x8CEBE0",
       "vma": "0x80016BE0",
@@ -306,11 +306,11 @@
         "0x80016000": "0x80016000",
         "0x80016D20": "0x80016BE0"
       },
-      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/flags/clear_indexed_flag_unless_identifier_second.c."
+      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/draft/clear_indexed_flag_unless_identifier_second.c."
     },
     {
       "row": "town/func_8094EC38",
-      "tu": "src/town/scene/flags/test_object_bitmap_bit.c",
+      "tu": "src/town/scene/draft/test_object_bitmap_bit.c",
       "home": "town/func_806D3578",
       "foff": "0x8CEC38",
       "vma": "0x80016C38",
@@ -319,11 +319,11 @@
         "0x80016000": "0x80016000",
         "0x80016D78": "0x80016C38"
       },
-      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/flags/test_object_bitmap_bit.c."
+      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/draft/test_object_bitmap_bit.c."
     },
     {
       "row": "town/func_8094EC9C",
-      "tu": "src/town/scene/copy_words_rev_b.c",
+      "tu": "src/town/scene/draft/copy_words_rev_b.c",
       "home": "town/func_806D35DC",
       "foff": "0x8CEC9C",
       "vma": "0x80016C9C",
@@ -331,7 +331,7 @@
       "bindings": {
         "0x806D35DC": "0x80016C9C"
       },
-      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/copy_words_rev_b.c."
+      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/draft/copy_words_rev_b.c."
     }
   ],
   "load_evidence": {

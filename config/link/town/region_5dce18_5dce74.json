@@ -10,7 +10,7 @@
     {
       "row": "town/func_8065CE18",
       "home": "town/func_80481B84",
-      "tu": "src/town/scene/flags/query_referenced_flag_table_entry.c",
+      "tu": "src/town/scene/library_of_scenes/query_referenced_flag_table_entry.c",
       "foff": "0x5dce18",
       "vma": "0x80017618",
       "size": 92,

@@ -10,7 +10,7 @@
     {
       "row": "town/func_8070E240",
       "home": "town/func_8070E240",
-      "tu": "src/town/scene/flags/advance_town_scene_flag_step.c",
+      "tu": "src/town/scene/bar/advance_town_scene_flag_step.c",
       "foff": "0x0068E240",
       "vma": "0x80017240",
       "size": 156
@@ -18,7 +18,7 @@
     {
       "row": "town/func_8070E3E0",
       "home": "town/func_8070E240",
-      "tu": "src/town/scene/flags/advance_town_scene_flag_step.c",
+      "tu": "src/town/scene/bar/advance_town_scene_flag_step.c",
       "foff": "0x0068E3E0",
       "vma": "0x800173E0",
       "size": 156,
@@ -40,7 +40,7 @@
     {
       "row": "town/func_8070F25C",
       "home": "town/func_8070F25C",
-      "tu": "src/town/scene/dialogue/select_text_with_milestone_awards.c",
+      "tu": "src/town/scene/bar/select_text_with_milestone_awards.c",
       "foff": "0x0068F25C",
       "vma": "0x8001825C",
       "size": 160
@@ -48,7 +48,7 @@
     {
       "row": "town/func_8070F404",
       "home": "town/func_8070F25C",
-      "tu": "src/town/scene/dialogue/select_text_with_milestone_awards.c",
+      "tu": "src/town/scene/bar/select_text_with_milestone_awards.c",
       "foff": "0x0068F404",
       "vma": "0x80018404",
       "size": 160,

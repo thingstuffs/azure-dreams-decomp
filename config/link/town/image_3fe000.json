@@ -113,7 +113,7 @@
     },
     {
       "row": "town/func_803DE440",
-      "tu": "src/town/scene/find_eight_byte_entry_or_assert.c",
+      "tu": "src/town/scene/library_of_scenes/find_eight_byte_entry_or_assert.c",
       "home": "town/func_8032ECE4",
       "foff": "0x3FE440",
       "vma": "0x80016440",
@@ -121,7 +121,7 @@
     },
     {
       "row": "town/func_803DE514",
-      "tu": "src/town/scene/find_entry_index_assert_b.c",
+      "tu": "src/town/scene/library_of_scenes/find_entry_index_assert_b.c",
       "home": "town/func_8032EDB8",
       "foff": "0x3FE514",
       "vma": "0x80016514",
@@ -129,7 +129,7 @@
     },
     {
       "row": "town/func_803DE604",
-      "tu": "src/town/scene/find_entry_by_paired_key.c",
+      "tu": "src/town/scene/library_of_scenes/find_entry_by_paired_key.c",
       "home": "town/func_8032EEA8",
       "foff": "0x3FE604",
       "vma": "0x80016604",
@@ -137,7 +137,7 @@
     },
     {
       "row": "town/func_803DE640",
-      "tu": "src/town/scene/find_masked_record_and_initialize.c",
+      "tu": "src/town/scene/library_of_scenes/find_masked_record_and_initialize.c",
       "home": "town/func_8032EEE4",
       "foff": "0x3FE640",
       "vma": "0x80016640",
@@ -159,7 +159,7 @@
     },
     {
       "row": "town/func_803DE850",
-      "tu": "src/town/scene/apply_entry_keyed_values.c",
+      "tu": "src/town/scene/library_of_scenes/apply_entry_keyed_values.c",
       "home": "town/func_8032F0F4",
       "foff": "0x3FE850",
       "vma": "0x80016850",
@@ -202,7 +202,7 @@
     },
     {
       "row": "town/func_803DEA38",
-      "tu": "src/town/scene/find_carried_item_index.c",
+      "tu": "src/town/scene/library_of_scenes/find_carried_item_index.c",
       "home": "town/func_8032F2DC",
       "foff": "0x3FEA38",
       "vma": "0x80016A38",
@@ -294,7 +294,7 @@
     },
     {
       "row": "town/func_803DF300",
-      "tu": "src/town/scene/mark_indexed_records.c",
+      "tu": "src/town/scene/library_of_scenes/mark_indexed_records.c",
       "home": "town/func_8032FBA4",
       "foff": "0x3FF300",
       "vma": "0x80017300",
@@ -302,7 +302,7 @@
     },
     {
       "row": "town/func_803DF358",
-      "tu": "src/town/scene/save_context_and_dispatch_entry_type.c",
+      "tu": "src/town/scene/library_of_scenes/save_context_and_dispatch_entry_type.c",
       "home": "town/func_8032FBFC",
       "foff": "0x3FF358",
       "vma": "0x80017358",

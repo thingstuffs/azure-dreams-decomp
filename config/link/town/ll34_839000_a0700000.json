@@ -302,7 +302,7 @@
     },
     {
       "row": "town/func_808B98D0",
-      "tu": "src/town/scene/load_record_list_by_index.c",
+      "tu": "src/town/devkit/load_record_list_by_index.c",
       "home": "town/func_808B98D0",
       "foff": "0x8398D0",
       "vma": "0xA07008D0",

@@ -10,7 +10,7 @@
     {
       "row": "town/func_8065D0BC",
       "home": "town/func_8032F844",
-      "tu": "src/town/scene/object/build_object_set_and_select_lists.c",
+      "tu": "src/town/scene/library_of_scenes/build_object_set_and_select_lists.c",
       "foff": "0x5dd0bc",
       "vma": "0x800178BC",
       "size": 864,

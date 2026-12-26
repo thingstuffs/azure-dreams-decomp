@@ -10,7 +10,7 @@
     {
       "row": "town/func_8051EEC8",
       "home": "town/func_8051EE50",
-      "tu": "src/town/scene/update_scene_and_select_action.c",
+      "tu": "src/town/scene/theater/update_scene_and_select_action.c",
       "foff": "0x0049EEC8",
       "vma": "0x800166C8",
       "size": 120,
@@ -30,14 +30,14 @@
     {
       "row": "town/func_8051F32C",
       "home": "town/func_8051F32C",
-      "tu": "src/town/scene/scene_always_true.c",
+      "tu": "src/town/scene/common/scene_always_true.c",
       "foff": "0x0049F32C",
       "vma": "0x80016B2C",
       "size": 8
     },
     {
       "row": "town/func_8047F598",
-      "tu": "src/town/scene/motion/scale_scene_position.c",
+      "tu": "src/town/scene/common/motion/scale_scene_position.c",
       "home": "town/func_804B865C",
       "foff": "0x49F598",
       "vma": "0x80016D98",

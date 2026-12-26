@@ -87,9 +87,9 @@ class	file	function	message	sites	lines
 -Wcomma	src/town/player/effect/initialize_effect_and_adjust_value_g01140.c	update_actor_effect_transition	possible misuse of comma operator here	2	336,336
 -Wcomma	src/town/player/effect/initialize_effect_and_adjust_value_g01140.c	update_object_view_transition	possible misuse of comma operator here	2	175,175
 -Wcomma	src/town/player/step_x_toward_fixed_target.c	step_x_toward_fixed_target	possible misuse of comma operator here	4	19,20,22,23
--Wcomma	src/town/scene/active_object_overlap_g00529.c	offset_boxes_overlap	possible misuse of comma operator here	6	16,16,18,18,20,20
--Wcomma	src/town/scene/award_next_unearned_milestone_second.c	award_next_unearned_milestone	possible misuse of comma operator here	2	43,44
--Wcomma	src/town/scene/update_entry_state_and_clear.c	update_entry_state_and_clear	possible misuse of comma operator here	1	22
+-Wcomma	src/town/system/collision/active_object_overlap_g00529.c	offset_boxes_overlap	possible misuse of comma operator here	6	16,16,18,18,20,20
+-Wcomma	src/town/scene/bar/award_next_unearned_milestone_second.c	award_next_unearned_milestone	possible misuse of comma operator here	2	43,44
+-Wcomma	src/town/scene/restaurant/update_entry_state_and_clear.c	update_entry_state_and_clear	possible misuse of comma operator here	1	22
 -Wcomma	src/town/shop/floating_number_widget_g00612.c	initialize_four_anchored_nodes	possible misuse of comma operator here	1	66
 -Wcomma	src/town/shop/resource_entry_initialization_g01156.c	open_twin_souko	possible misuse of comma operator here	6	114,115,117,118,120,121
 -Wconditional-uninitialized	src/dungeon/actor/state/merge_creature_abilities_and_state.c	merge_creature_abilities_and_state	variable 'ability_data' may be uninitialized when used here	1	287

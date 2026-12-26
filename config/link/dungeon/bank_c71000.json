@@ -132,7 +132,7 @@
     },
     {
       "row": "dungeon/func_80C52A04",
-      "tu": "src/dungeon/actor/update_actor_target_after_check.c",
+      "tu": "src/dungeon/actor/walk_actor_to_tile_and_reset_height.c",
       "home": "dungeon/func_800D4124",
       "foff": "0xC72A04",
       "vma": "0x80160204",

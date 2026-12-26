@@ -99,7 +99,7 @@
     },
     {
       "row": "town/func_8008DB7C",
-      "tu": "src/town/scene/resource/jyotyu_set_reserve_dngn.c",
+      "tu": "src/town/system/resource/jyotyu_set_reserve_dngn.c",
       "home": "town/func_8008DB7C",
       "foff": "0xDB7C",
       "vma": "0x8008B2DC",
@@ -152,7 +152,7 @@
     },
     {
       "row": "town/func_8008DDF0",
-      "tu": "src/town/scene/resource/reserve_tw_mon_load.c",
+      "tu": "src/town/system/resource/reserve_tw_mon_load.c",
       "home": "town/func_8008DDF0",
       "foff": "0xDDF0",
       "vma": "0x8008B550",
@@ -398,7 +398,7 @@
     },
     {
       "row": "town/func_80091CBC",
-      "tu": "src/town/scene/motion/min_sampled_position_minus_x_offset.c",
+      "tu": "src/town/system/collision/min_sampled_position_minus_x_offset.c",
       "home": "town/func_80091C6C",
       "foff": "0x11CBC",
       "vma": "0x8008f41c",
@@ -411,7 +411,7 @@
     },
     {
       "row": "town/func_80091D5C",
-      "tu": "src/town/scene/motion/min_sampled_position_minus_y_offset.c",
+      "tu": "src/town/system/collision/min_sampled_position_minus_y_offset.c",
       "home": "town/func_80091D0C",
       "foff": "0x11D5C",
       "vma": "0x8008f4bc",
@@ -894,7 +894,7 @@
     {
       "row": "town/func_800BC490",
       "home": "town/func_800BC490",
-      "tu": "src/town/scene/init_lit_mesh_sprite.c",
+      "tu": "src/town/map/init_lit_mesh_sprite.c",
       "foff": "0x3C490",
       "vma": "0x800B9BF0",
       "size": 200,
@@ -919,7 +919,7 @@
     {
       "row": "town/func_800BCD08",
       "home": "town/func_800BCD08",
-      "tu": "src/town/scene/create_map_particle_effect.c",
+      "tu": "src/town/map/create_map_particle_effect.c",
       "foff": "0x3CD08",
       "vma": "0x800BA468",
       "size": 1116,
@@ -936,7 +936,7 @@
     {
       "row": "town/func_800C44BC",
       "home": "town/func_800C44BC",
-      "tu": "src/town/scene/store_scene_image_pair.c",
+      "tu": "src/town/script/store_scene_image_pair.c",
       "foff": "0x444BC",
       "vma": "0x800C1C1C",
       "size": 76,
@@ -1253,7 +1253,7 @@
     {
       "row": "town/func_800C8934",
       "home": "town/func_800C8934",
-      "tu": "src/town/scene/init_cherrl_everyday_person.c",
+      "tu": "src/town/person/init_cherrl_everyday_person.c",
       "foff": "0x48934",
       "vma": "0x800C6094",
       "size": 72,
@@ -1503,7 +1503,7 @@
     {
       "row": "town/func_800CA8F8",
       "home": "town/func_8004CF44",
-      "tu": "src/town/scene/event/init_mother_event_countdown.c",
+      "tu": "src/town/person/init_mother_event_countdown.c",
       "foff": "0x4a8f8",
       "vma": "0x800c8058",
       "size": 88,
@@ -1642,7 +1642,7 @@
     {
       "row": "town/func_800CB180",
       "home": "town/func_800CB180",
-      "tu": "src/town/scene/init_mia_on_floor_person.c",
+      "tu": "src/town/person/init_mia_on_floor_person.c",
       "foff": "0x4B180",
       "vma": "0x800C88E0",
       "size": 72,
@@ -1674,7 +1674,7 @@
     {
       "row": "town/func_800CB5D4",
       "home": "town/func_800CB5D4",
-      "tu": "src/town/scene/initialize_falling_object_sprite.c",
+      "tu": "src/town/person/initialize_falling_object_sprite.c",
       "foff": "0x4B5D4",
       "vma": "0x800C8D34",
       "size": 140,
@@ -1683,7 +1683,7 @@
     {
       "row": "town/func_800CBA04",
       "home": "town/func_800CBA04",
-      "tu": "src/town/scene/init_boy_person.c",
+      "tu": "src/town/person/init_boy_person.c",
       "foff": "0x4ba04",
       "vma": "0x800c9164",
       "size": 72,
@@ -1873,7 +1873,7 @@
     },
     {
       "row": "town/func_8004CF44",
-      "tu": "src/town/scene/event/init_mother_event_countdown.c",
+      "tu": "src/town/person/init_mother_event_countdown.c",
       "home": "town/func_8004CF44",
       "foff": "0x4cf44",
       "vma": "0x800ca6a4",
@@ -2025,7 +2025,7 @@
     {
       "row": "town/func_800CE520",
       "home": "town/func_800CE520",
-      "tu": "src/town/scene/init_kay_person.c",
+      "tu": "src/town/person/init_kay_person.c",
       "foff": "0x4E520",
       "vma": "0x800CBC80",
       "size": 104,

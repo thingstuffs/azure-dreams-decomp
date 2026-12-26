@@ -10,7 +10,7 @@
     {
       "row": "town/func_8065D41C",
       "home": "town/func_8032FBA4",
-      "tu": "src/town/scene/mark_indexed_records.c",
+      "tu": "src/town/scene/library_of_scenes/mark_indexed_records.c",
       "foff": "0x5dd41c",
       "vma": "0x80017c1c",
       "size": 88,

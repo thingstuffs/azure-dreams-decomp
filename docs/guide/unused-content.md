@@ -207,8 +207,8 @@ unusual way would be missed. The grouping below was made by name and folder.
 
 | Kind, largest group first | Examples |
 | --- | --- |
-| Small setters and getters that many scenes have as their own copy | [set_scene_entry_value_a](../../src/town/scene/set_scene_entry_value_a.c), [get_scene_entry_buffer_d](../../src/town/scene/get_scene_entry_buffer_d.c) |
-| Other town routines: flag tests, player positions, list searches | [give_healing_herb](../../src/town/scene/event/give_healing_herb.c) |
+| Small setters and getters that many scenes have as their own copy | [set_scene_entry_value_a](../../src/town/scene/casino/set_scene_entry_value_a.c), [get_scene_entry_buffer_d](../../src/town/scene/general_store/get_scene_entry_buffer_d.c) |
+| Other town routines: flag tests, player positions, list searches | [give_healing_herb](../../src/town/scene/cherrl_house/give_healing_herb.c) |
 | Tower routines, mostly visual effects that are never made | [fade_countdown_color](../../src/dungeon/monster/hikewne/fade_countdown_color.c) |
 | Empty routines | [return_zero_hook](../../src/dungeon/actor/return_zero_hook.c) |
 | Starts of the older town games (six) | see above |

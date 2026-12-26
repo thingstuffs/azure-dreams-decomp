@@ -9,7 +9,7 @@
     {
       "row": "town/func_806D8140",
       "home": "town/func_806D8140",
-      "tu": "src/town/scene/lookup_entry_with_kind_overrides.c",
+      "tu": "src/town/scene/grandpa_house/lookup_entry_with_kind_overrides.c",
       "foff": "0x658140",
       "vma": "0x80016940",
       "size": 188,

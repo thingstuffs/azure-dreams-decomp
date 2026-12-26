@@ -10,7 +10,7 @@
     {
       "row": "town/func_8065D4FC",
       "home": "town/func_8032FC84",
-      "tu": "src/town/scene/object/init_object_set_runtime_pointers.c",
+      "tu": "src/town/scene/library_of_scenes/init_object_set_runtime_pointers.c",
       "foff": "0x5dd4fc",
       "vma": "0x80017cfc",
       "size": 132,

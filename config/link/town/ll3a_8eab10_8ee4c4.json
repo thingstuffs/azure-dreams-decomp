@@ -10,7 +10,7 @@
     {
       "row": "town/func_8096AD44",
       "home": "town/func_8096AD44",
-      "tu": "src/town/scene/remove_scene_runtime_callback.c",
+      "tu": "src/town/menu/remove_scene_runtime_callback.c",
       "foff": "0x8ead44",
       "size": 36,
       "vma": "0x801231dc",
@@ -160,7 +160,7 @@
     {
       "row": "town/func_8096D93C",
       "home": "town/func_8008DB5C",
-      "tu": "src/town/scene/resource/jyotyu_set_reserve_all.c",
+      "tu": "src/town/system/resource/jyotyu_set_reserve_all.c",
       "foff": "0x008ED93C",
       "vma": "0x80125DD4",
       "size": 8,
@@ -185,7 +185,7 @@
     },
     {
       "row": "town/func_8096DB00",
-      "tu": "src/town/scene/motion/refresh_catalog_scroll_indicators.c",
+      "tu": "src/town/menu/refresh_catalog_scroll_indicators.c",
       "home": "town/func_8096DB00",
       "foff": "0x8EDB00",
       "vma": "0x80125f98",
@@ -194,7 +194,7 @@
     {
       "row": "town/func_8096DFC4",
       "home": "town/func_8008DB5C",
-      "tu": "src/town/scene/resource/jyotyu_set_reserve_all.c",
+      "tu": "src/town/system/resource/jyotyu_set_reserve_all.c",
       "foff": "0x008EDFC4",
       "vma": "0x8012645C",
       "size": 8,
@@ -205,7 +205,7 @@
     },
     {
       "row": "town/func_8096DFCC",
-      "tu": "src/town/scene/motion/refresh_catalog_scroll_indicators.c",
+      "tu": "src/town/menu/refresh_catalog_scroll_indicators.c",
       "home": "town/func_8096DB00",
       "foff": "0x8EDFCC",
       "vma": "0x80126464",
@@ -217,7 +217,7 @@
     },
     {
       "row": "town/func_8096DFEC",
-      "tu": "src/town/scene/motion/refresh_catalog_scroll_indicators.c",
+      "tu": "src/town/menu/refresh_catalog_scroll_indicators.c",
       "home": "town/func_8096DB00",
       "foff": "0x8EDFEC",
       "vma": "0x80126484",
@@ -230,7 +230,7 @@
     {
       "row": "town/func_8096E00C",
       "home": "town/func_8008DB5C",
-      "tu": "src/town/scene/resource/jyotyu_set_reserve_all.c",
+      "tu": "src/town/system/resource/jyotyu_set_reserve_all.c",
       "foff": "0x008EE00C",
       "vma": "0x801264A4",
       "size": 8,

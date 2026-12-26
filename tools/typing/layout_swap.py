@@ -10,7 +10,7 @@ A *family* lists the generated views that census evidence identifies as views of
 (tools/typing/layout_census.py `assign` writes candidate files).  family.json:
 
     {"groups": [{"type": "TownPositionState", "header": "shared/town_pointees.h",
-                 "views": ["src/town/scene/toggle.c:S_8077DC0C_1", "include/town/bar.h:S_800B0000_2"]}],
+                 "views": ["src/town/scene/player_home/toggle.c:S_8077DC0C_1", "include/town/bar.h:S_800B0000_2"]}],
      "retype_fields": [{"header": "shared/resident_resources.h", "struct": "TownResourceContext", "field": "position",
                         "type": "TownPositionState *"}],
      "pointer_locals": true,                    (plain local copying a pointer between records)

@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "town/func_803D2814",
-      "tu": "src/town/scene/apply_selected_entry_values.c",
+      "tu": "src/town/scene/library_of_scenes/apply_selected_entry_values.c",
       "home": "town/func_8032F354",
       "foff": "0x3f2814",
       "vma": "0x80019814",

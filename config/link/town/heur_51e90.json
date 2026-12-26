@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "town/func_800D1E90",
-      "tu": "src/town/scene/init_selfi_pool_person.c",
+      "tu": "src/town/person/init_selfi_pool_person.c",
       "home": "town/func_800D1E90",
       "foff": "0x51e90",
       "vma": "0x800cf5f0",

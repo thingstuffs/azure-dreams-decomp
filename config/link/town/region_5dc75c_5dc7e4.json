@@ -10,7 +10,7 @@
     {
       "row": "town/func_8065C75C",
       "home": "town/func_8032EEE4",
-      "tu": "src/town/scene/find_masked_record_and_initialize.c",
+      "tu": "src/town/scene/library_of_scenes/find_masked_record_and_initialize.c",
       "foff": "0x5dc75c",
       "vma": "0x80016f5c",
       "size": 136,

@@ -22,7 +22,7 @@
     {
       "row": "town/func_806D2898",
       "home": "town/func_806D2898",
-      "tu": "src/town/scene/hooks/install_object_set_table.c",
+      "tu": "src/town/scene/draft/install_object_set_table.c",
       "foff": "0x652898",
       "size": 24,
       "vma": "0x80016098",
@@ -31,7 +31,7 @@
     {
       "row": "town/func_806D29EC",
       "home": "town/func_8095013C",
-      "tu": "src/town/scene/find_entry_index_or_assert.c",
+      "tu": "src/town/scene/draft/find_entry_index_or_assert.c",
       "foff": "0x6529EC",
       "vma": "0x800161EC",
       "size": 196,
@@ -44,7 +44,7 @@
     },
     {
       "row": "town/func_806D2AB0",
-      "tu": "src/town/scene/find_entry_28_index_or_assert_rev_b.c",
+      "tu": "src/town/scene/draft/find_entry_28_index_or_assert_rev_b.c",
       "home": "town/func_806D2AB0",
       "foff": "0x652AB0",
       "vma": "0x800162B0",
@@ -52,7 +52,7 @@
     },
     {
       "row": "town/func_806D2B7C",
-      "tu": "src/town/scene/find_entry_by_paired_key.c",
+      "tu": "src/town/scene/library_of_scenes/find_entry_by_paired_key.c",
       "home": "town/func_8032EEA8",
       "foff": "0x652B7C",
       "vma": "0x8001637C",
@@ -64,7 +64,7 @@
     },
     {
       "row": "town/func_806D2BB8",
-      "tu": "src/town/scene/get_or_init_masked_entry.c",
+      "tu": "src/town/scene/draft/get_or_init_masked_entry.c",
       "home": "town/func_806D2BB8",
       "foff": "0x652BB8",
       "vma": "0x800163B8",
@@ -72,7 +72,7 @@
     },
     {
       "row": "town/func_806D2C3C",
-      "tu": "src/town/scene/copy_records_with_control_bits.c",
+      "tu": "src/town/scene/draft/copy_records_with_control_bits.c",
       "home": "town/func_806D2C3C",
       "foff": "0x652C3C",
       "vma": "0x8001643C",
@@ -80,7 +80,7 @@
     },
     {
       "row": "town/func_806D35DC",
-      "tu": "src/town/scene/copy_words_rev_b.c",
+      "tu": "src/town/scene/draft/copy_words_rev_b.c",
       "home": "town/func_806D35DC",
       "foff": "0x6535DC",
       "vma": "0x80016DDC",

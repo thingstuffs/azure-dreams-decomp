@@ -37,4 +37,4 @@ src/town/devkit/set_stage_flag_two_if_ready.c	assembled with ASPSX 2.34, which c
 src/town/devkit/state/dev_dispatch_flag_test_and_get_result.c	assembled with ASPSX 2.34, which confirms it; it runs only where dosemu and Psy-Q 3.5 are present
 src/town/devkit/test_indexed_flag.c	assembled with ASPSX 2.34, which confirms it; it runs only where dosemu and Psy-Q 3.5 are present
 src/town/devkit/update_input_flag_and_selection.c	assembled with ASPSX 2.34, which confirms it; it runs only where dosemu and Psy-Q 3.5 are present
-src/town/scene/advance_stage_2_when_ready.c	assembled with ASPSX 2.34, which confirms it; it runs only where dosemu and Psy-Q 3.5 are present
+src/town/devkit/advance_stage_2_when_ready.c	assembled with ASPSX 2.34, which confirms it; it runs only where dosemu and Psy-Q 3.5 are present

@@ -10,7 +10,7 @@
     {
       "row": "town/func_805D232C",
       "home": "town/func_805D232C",
-      "tu": "src/town/scene/select_mode_response_by_kind.c",
+      "tu": "src/town/scene/restaurant/select_mode_response_by_kind.c",
       "foff": "0x0055232C",
       "vma": "0x8001632C",
       "size": 152
@@ -18,7 +18,7 @@
     {
       "row": "town/func_805D23C4",
       "home": "town/func_805D23C4",
-      "tu": "src/town/scene/select_data_by_cell_code.c",
+      "tu": "src/town/scene/restaurant/select_data_by_cell_code.c",
       "foff": "0x005523C4",
       "vma": "0x800163C4",
       "size": 72
@@ -26,7 +26,7 @@
     {
       "row": "town/func_805D240C",
       "home": "town/func_805D240C",
-      "tu": "src/town/scene/process_entry_and_clear_cell_code.c",
+      "tu": "src/town/scene/restaurant/process_entry_and_clear_cell_code.c",
       "foff": "0x0055240C",
       "vma": "0x8001640C",
       "size": 116
@@ -34,7 +34,7 @@
     {
       "row": "town/func_805D2480",
       "home": "town/func_805D232C",
-      "tu": "src/town/scene/select_mode_response_by_kind.c",
+      "tu": "src/town/scene/restaurant/select_mode_response_by_kind.c",
       "foff": "0x00552480",
       "vma": "0x80016480",
       "size": 152,
@@ -53,7 +53,7 @@
     {
       "row": "town/func_805D2518",
       "home": "town/func_805D232C",
-      "tu": "src/town/scene/select_mode_response_by_kind.c",
+      "tu": "src/town/scene/restaurant/select_mode_response_by_kind.c",
       "foff": "0x00552518",
       "vma": "0x80016518",
       "size": 152,
@@ -72,7 +72,7 @@
     {
       "row": "town/func_805D25B0",
       "home": "town/func_805D23C4",
-      "tu": "src/town/scene/select_data_by_cell_code.c",
+      "tu": "src/town/scene/restaurant/select_data_by_cell_code.c",
       "foff": "0x005525B0",
       "vma": "0x800165B0",
       "size": 72,
@@ -88,7 +88,7 @@
     {
       "row": "town/func_805D25F8",
       "home": "town/func_805D240C",
-      "tu": "src/town/scene/process_entry_and_clear_cell_code.c",
+      "tu": "src/town/scene/restaurant/process_entry_and_clear_cell_code.c",
       "foff": "0x005525F8",
       "vma": "0x800165F8",
       "size": 116,
@@ -105,7 +105,7 @@
     {
       "row": "town/func_805D266C",
       "home": "town/func_805D232C",
-      "tu": "src/town/scene/select_mode_response_by_kind.c",
+      "tu": "src/town/scene/restaurant/select_mode_response_by_kind.c",
       "foff": "0x0055266C",
       "vma": "0x8001666C",
       "size": 152,
@@ -124,7 +124,7 @@
     {
       "row": "town/func_805D2704",
       "home": "town/func_805D232C",
-      "tu": "src/town/scene/select_mode_response_by_kind.c",
+      "tu": "src/town/scene/restaurant/select_mode_response_by_kind.c",
       "foff": "0x00552704",
       "vma": "0x80016704",
       "size": 152,
@@ -143,7 +143,7 @@
     {
       "row": "town/func_805D279C",
       "home": "town/func_805D23C4",
-      "tu": "src/town/scene/select_data_by_cell_code.c",
+      "tu": "src/town/scene/restaurant/select_data_by_cell_code.c",
       "foff": "0x0055279C",
       "vma": "0x8001679C",
       "size": 72,
@@ -158,7 +158,7 @@
     },
     {
       "row": "town/func_805D29B4",
-      "tu": "src/town/scene/event/select_mode_response_or_none.c",
+      "tu": "src/town/scene/restaurant/event/select_mode_response_or_none.c",
       "home": "town/func_805D29B4",
       "foff": "0x5529b4",
       "vma": "0x800169b4",
@@ -166,7 +166,7 @@
     },
     {
       "row": "town/func_80532A00",
-      "tu": "src/town/scene/event/select_mode_response_or_none.c",
+      "tu": "src/town/scene/restaurant/event/select_mode_response_or_none.c",
       "home": "town/func_805D29B4",
       "foff": "0x552a00",
       "vma": "0x80016a00",

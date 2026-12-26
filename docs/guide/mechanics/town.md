@@ -29,9 +29,9 @@ when the entry passes its price-display eligibility check. A complete stock
 and category-callback price catalog requires reading those data bindings too.
 
 Verified by reading
-[`has_money_at_least`](../../../src/town/scene/money/has_money_at_least.c),
-[`has_money_for_progress_step`](../../../src/town/scene/has_money_for_progress_step.c)
-and [`subtract_money`](../../../src/town/scene/money/subtract_money.c).
+[`has_money_at_least`](../../../src/town/scene/pool/has_money_at_least.c),
+[`has_money_for_progress_step`](../../../src/town/scene/common/has_money_for_progress_step.c)
+and [`subtract_money`](../../../src/town/scene/pool/subtract_money.c).
 Ordinary wallet checks compare the town state's +0x2d5c word against an
 unsigned amount; the subtraction helper directly subtracts its argument and
 does not itself clamp or check affordability. The stored-price helpers use
@@ -75,7 +75,7 @@ real-time building timer or an automatic money deduction in the setter.
 ## Events are ordered state/flag decisions
 
 Verified by reading
-[`select_next_dialogue_line`](../../../src/town/scene/dialogue/select_next_dialogue_line.c)
+[`select_next_dialogue_line`](../../../src/town/scene/player_home/dialogue/select_next_dialogue_line.c)
 alongside [`script_symbols.h`](../../../include/script_symbols.h)
 and [`TownEventState`](../../../include/shared/town_event_state.h).
 The selector checks branches in order and returns the first matching text

@@ -47,11 +47,9 @@ is not a guarantee of one function or one original object file. Some folders
 and names remain provisional; use the cited implementation and evidence to
 assess their meaning.
 
-A few files at the top of `src/town/` and `src/dungeon/` keep an address name
-(`func_<address>.c`) on purpose. Those of the town return zero or do nothing, so
-nothing shows what they are for. The one of the dungeon,
-[func_80F90A60.c](../src/dungeon/func_80F90A60.c), is a second copy of other
-code that refers to other symbols.
+The routines of the town's scenes stand in one folder for each place, such as
+`src/town/scene/library/`; the [town guide](guide/town.md#the-folders-of-the-scenes)
+lists the folders.
 
 ## Rows, translation units and placements
 

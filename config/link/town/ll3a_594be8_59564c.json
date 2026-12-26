@@ -10,7 +10,7 @@
     {
       "row": "town/func_80614F74",
       "home": "town/func_8032BFE8",
-      "tu": "src/town/scene/dispatch_first.c",
+      "tu": "src/town/scene/common/dispatch_first.c",
       "foff": "0x00594F74",
       "vma": "0x80016774",
       "size": 56,
@@ -25,7 +25,7 @@
     {
       "row": "town/func_806150F8",
       "home": "town/func_8032BFE8",
-      "tu": "src/town/scene/dispatch_first.c",
+      "tu": "src/town/scene/common/dispatch_first.c",
       "foff": "0x005950F8",
       "vma": "0x800168F8",
       "size": 56,
@@ -40,7 +40,7 @@
     {
       "row": "town/func_80615130",
       "home": "town/func_80615130",
-      "tu": "src/town/scene/flags/clear_hospital_first_flags_run_callback.c",
+      "tu": "src/town/scene/hospital/clear_hospital_first_flags_run_callback.c",
       "foff": "0x00595130",
       "vma": "0x80016930",
       "size": 76
@@ -48,7 +48,7 @@
     {
       "row": "town/func_8061517C",
       "home": "town/func_8032BFE8",
-      "tu": "src/town/scene/dispatch_first.c",
+      "tu": "src/town/scene/common/dispatch_first.c",
       "foff": "0x0059517C",
       "vma": "0x8001697C",
       "size": 56,
@@ -63,7 +63,7 @@
     {
       "row": "town/func_80615230",
       "home": "town/func_8032BFE8",
-      "tu": "src/town/scene/dispatch_first.c",
+      "tu": "src/town/scene/common/dispatch_first.c",
       "foff": "0x00595230",
       "vma": "0x80016A30",
       "size": 56,
@@ -77,7 +77,7 @@
     },
     {
       "row": "town/func_806152B4",
-      "tu": "src/town/scene/hooks/forward_request_with_tables_d.c",
+      "tu": "src/town/scene/common/hooks/forward_request_with_tables_d.c",
       "home": "town/func_806C5968",
       "foff": "0x5952B4",
       "vma": "0x80016ab4",
@@ -91,7 +91,7 @@
     },
     {
       "row": "town/func_806153B0",
-      "tu": "src/town/scene/hooks/forward_request_with_tables_d.c",
+      "tu": "src/town/scene/common/hooks/forward_request_with_tables_d.c",
       "home": "town/func_806C5968",
       "foff": "0x5953B0",
       "vma": "0x80016bb0",
@@ -105,7 +105,7 @@
     },
     {
       "row": "town/func_8061547C",
-      "tu": "src/town/scene/hooks/forward_request_with_tables_d.c",
+      "tu": "src/town/scene/common/hooks/forward_request_with_tables_d.c",
       "home": "town/func_806C5968",
       "foff": "0x59547C",
       "vma": "0x80016c7c",
@@ -120,7 +120,7 @@
     {
       "row": "town/func_806154B4",
       "home": "town/func_80615130",
-      "tu": "src/town/scene/flags/clear_hospital_first_flags_run_callback.c",
+      "tu": "src/town/scene/hospital/clear_hospital_first_flags_run_callback.c",
       "foff": "0x005954B4",
       "vma": "0x80016CB4",
       "size": 76,

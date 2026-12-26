@@ -3560,7 +3560,7 @@ def cache_record_binding(image, *, exit_rank=None, empty_choice=False):
         return None
     op = struct.unpack_from('<8I', image, setter)
     if empty_choice:
-        # src/town/scene/hooks/init_keima2_scene.c:4-6 installs the table after the service call.
+        # src/town/scene/race_track/init_keima2_scene.c:4-6 installs the table after the service call.
         if not linked(setter, 68, (), (), '1c53152647bc24a9910d89fc061128b35eeb061b800023095a6f89ffc4156393'):
             return None
         table, slot = address(setter + 44), address(setter + 40, 16)
@@ -8326,7 +8326,7 @@ RECORD_CHECKS = {
         'These round trips lack an independent digest of the decoded output. They locate '
         'possible streams without establishing ownership. Alignment bytes are omitted.'),
     RELINKED_SCRIPT: (
-        'The table passed in `src/town/scene/flgtst.c:36-48` bounds a set of Town draft scenes. '
+        'The table passed in `src/town/script/flgtst.c:36-48` bounds a set of Town draft scenes. '
         'For scripts beginning with two absolute jumps (`src/engine/script/vm/vm_op_jump_absolute.c:5-9`), '
         'the check seeks a unique separate sector with the same target pair linked at zero. '
         'Every 32-bit address on page 0x8070, including unaligned words, must point inside the '
@@ -8384,7 +8384,7 @@ RECORD_CHECKS = {
         'by 1 to 512 bytes gave 0 matches in 1,536 trials over the three pairs.'),
     HOME_SIDE: (
         'The home event handler selects either of two tables through service 0x2D4 '
-        '(`src/town/scene/flags/call_reset_dispatch_state_flags_g01229.c:29-47,83-90`). '
+        '(`src/town/scene/player_home/flags/call_reset_dispatch_state_flags_g01229.c:29-47,83-90`). '
         'It calls `src/town/shop/get_player_homerank.c:9-23` using the building in '
         'slot 11. Both tables agree on a direct spawn list for each rank. Each has a '
         'single variant-0 interior door with a constant true bitmap entry. '
@@ -8477,13 +8477,13 @@ RECORD_CHECKS = {
         'addresses passed. This identifies stored versions only.'),
     EMPTY_CHOICE: (
         'In one room selected by a checked map change, follow '
-        '`src/town/scene/hooks/init_keima2_scene.c:4-6`, the object-set '
-        'table and `src/town/scene/dispatch_first.c:7-9` to a second '
+        '`src/town/scene/race_track/init_keima2_scene.c:4-6`, the object-set '
+        'table and `src/town/scene/common/dispatch_first.c:7-9` to a second '
         'sector and position key 21. Both addresses, the cache key and '
         'the length must fit the two adjacent choice arms and their '
         'terminators. None of 443 body rotations passed. The spawn list '
         'contains only a terminator. '
-        '`src/town/scene/object/build_object_set_and_select_lists.c:89-95` '
+        '`src/town/scene/library_of_scenes/build_object_set_and_select_lists.c:89-95` '
         'skips installation for that count. This checks stored structure.'),
     SCENE_DIAGNOSTICS: (
         'Resolve the six diagnostic strings used under '
@@ -8890,13 +8890,13 @@ RECORD_CHECKS = {
         '`src/engine/scene/change_map_by_home_rank_secondary.c:11-12`). '
         'The three map records share the checked transition scene. '
         '`src/town/menu/window.c:413-440` copies the one-based map index '
-        'and invokes its initializer. `src/town/scene/process_history_and_copy_entry_value.c:11-15` '
+        'and invokes its initializer. `src/town/scene/player_home/process_history_and_copy_entry_value.c:11-15` '
         'uses that index to select an object-set table. Check three distinct, '
         'terminated tables with matching keys and require the same cache '
         'extent through each nonempty spawn list and the masked-key installer.'),
     ROOM_SCRIPT: (
         'Three checked rooms link choices to eight-byte position records. The lookup in '
-        '`src/town/scene/find_eight_byte_entry_or_assert.c:14-34` returns an index. Use '
+        '`src/town/scene/library_of_scenes/find_eight_byte_entry_or_assert.c:14-34` returns an index. Use '
         'the corresponding result field as a candidate cache address. Parse '
         'both sides of branches, subroutine '
         'calls and inline choice tables (`include/engine/script.h:16-108`, '
@@ -8907,7 +8907,7 @@ RECORD_CHECKS = {
         'Opcode 0x4C reads the function address '
         '(`src/engine/script/vm/vm_op_call_absolute_function.c:7-21`). Each '
         'linked wrapper calls service 0x218 with a local map record '
-        '(`src/town/scene/service/run_scene_service_218_g.c:6`). Check its area, '
+        '(`src/town/scene/common/service/run_scene_service_218_g.c:6`). Check its area, '
         'descriptor, load window and any supported child cache as for the home '
         'doors. Replay only the descriptor reads and installed bytes. Event reachability '
         'depends on the selector and game state. Keeping the cache ID fixed '
@@ -8921,7 +8921,7 @@ RECORD_CHECKS = {
         'The five IDs match the possible upgrades. All five maps name the same sector '
         'transfer to the scene base, via `src/engine/object/change_map.c:50-68`, '
         '`src/slus/code2.c:309-315` and `src/slus/code.c:900-904`. '
-        'The five hut tables selected by `src/town/scene/select_scene_data_table_by_entry_index.c:11-26` '
+        'The five hut tables selected by `src/town/scene/monster_hut/select_scene_data_table_by_entry_index.c:11-26` '
         'also agree on a short cache record. Check its sector count against the '
         'installed length and count just that length, following the same masked-key '
         'installer as for the other object sets (`src/town/menu/window.c:435-440` and '
@@ -8929,12 +8929,12 @@ RECORD_CHECKS = {
     OBJECT_CACHE: (
         'Starting from the checked Town Square and door modules, the census follows each '
         'supported initializer to the object-set table and cache buffer '
-        '(`src/town/scene/object/init_object_set_runtime_pointers.c:18-25`). It checks the '
+        '(`src/town/scene/library_of_scenes/init_object_set_runtime_pointers.c:18-25`). It checks the '
         'linked instruction patterns and the agreement of separately bound pointers. In '
         'the 28-byte table it follows choices to a nonempty spawn list ending in flag 0x80 '
-        '(`src/town/scene/object/build_object_set_and_select_lists.c:68-107`, '
-        '`src/town/scene/populate_and_dispatch_entry_records.c:32-54`). '
-        '`src/town/scene/find_masked_record_and_initialize.c:19-25` installs the byte '
+        '(`src/town/scene/library_of_scenes/build_object_set_and_select_lists.c:68-107`, '
+        '`src/town/scene/library_of_scenes/populate_and_dispatch_entry_records.c:32-54`). '
+        '`src/town/scene/library_of_scenes/find_masked_record_and_initialize.c:19-25` installs the byte '
         'count from the end pointer and buffer origin. The sector address comes from the '
         'second descriptor word. The first payload word must match the descriptor ordinal '
         'starting at eight. The check follows the cache allocation '

@@ -686,7 +686,7 @@
     },
     {
       "row": "dungeon/func_812A20F0",
-      "tu": "src/town/scene/hooks/noop_at_ffc.c",
+      "tu": "src/town/player/motion/noop_at_ffc.c",
       "home": "town/func_80092860",
       "foff": "0x12C20F0",
       "vma": "0x8014e8f0",
@@ -815,7 +815,7 @@
     },
     {
       "row": "dungeon/func_812A23E8",
-      "tu": "src/town/scene/hooks/noop_at_ffc.c",
+      "tu": "src/town/player/motion/noop_at_ffc.c",
       "home": "town/func_80092860",
       "foff": "0x12C23E8",
       "vma": "0x8014ebe8",

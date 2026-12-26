@@ -13,11 +13,11 @@ You may come from a debugger or an old note with an address. The row ID leads to
 python3 tools/source_layout.py path town/func_8059E6D8
 ```
 
-It prints a path that ends in `src/town/scene/money/has_money_at_least.c`. The other direction works too, and shows
+It prints a path that ends in `src/town/scene/pool/has_money_at_least.c`. The other direction works too, and shows
 whether the file holds more than one row:
 
 ```sh
-python3 tools/source_layout.py ids src/town/scene/money/has_money_at_least.c
+python3 tools/source_layout.py ids src/town/scene/pool/has_money_at_least.c
 ```
 
 Here it is one row, so nothing else depends on the inside of this file.
@@ -45,7 +45,7 @@ string, a table or the callers ([choosing a name](EVIDENCE.md#choosing-a-name)).
 ```sh
 mkdir -p build/review
 nice -n 10 python3 tools/typing/tu_identity.py snapshot \
-    --edit src/town/scene/money/has_money_at_least.c --workers 4 --receipt build/review/before.jsonl
+    --edit src/town/scene/pool/has_money_at_least.c --workers 4 --receipt build/review/before.jsonl
 ```
 
 This compiles every file that includes the one you want to edit and keeps the results. For a C file that is the file
@@ -88,7 +88,7 @@ price minus one":
 The same command now ends with exit status 1 and names the file:
 
 ```text
-{"tus": 1, "identical": 0, "changed_or_error": ["src/town/scene/money/has_money_at_least.c"]}
+{"tus": 1, "identical": 0, "changed_or_error": ["src/town/scene/pool/has_money_at_least.c"]}
 ```
 
 The compiler makes different code from the two lines, so the second one no longer gives the bytes of the game. This

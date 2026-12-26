@@ -10,10 +10,10 @@
     "The predicate is the exact registered zero-return entry; the action is a complete zero-return entry."
   ],
   "consumers": [
-    "src/town/scene/find_eligible_entry.c",
-    "src/town/scene/save_context_and_dispatch_entry_type.c",
-    "src/town/scene/apply_selected_entry_values.c",
-    "src/town/scene/attach_scene_event_data_and_run_callback.c"
+    "src/town/scene/library_of_scenes/find_eligible_entry.c",
+    "src/town/scene/library_of_scenes/save_context_and_dispatch_entry_type.c",
+    "src/town/scene/library_of_scenes/apply_selected_entry_values.c",
+    "src/town/scene/player_home/attach_scene_event_data_and_run_callback.c"
   ],
   "references": [
     {

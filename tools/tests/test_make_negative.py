@@ -212,7 +212,7 @@ class TreeNegatives(unittest.TestCase):
     def test_h_switch_table_contents_compared(self):
         old = '    case 13:\n        return D_8001C018;\n    case 12:\n        return D_800227FB;'
         new = '    case 12:\n        return D_8001C018;\n    case 13:\n        return D_800227FB;'
-        with mutated('src/town/scene/select_data_for_selector.c', old, new):
+        with mutated('src/town/scene/bar/select_data_for_selector.c', old, new):
             self.expect_fail(r'compiler-local table differs from retail in \S+: \S+: local \.rodata')
 
     def test_i_included_c_file_is_a_dependency(self):

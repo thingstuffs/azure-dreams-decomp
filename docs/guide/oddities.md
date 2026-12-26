@@ -91,9 +91,9 @@ makes every later game faster, also when you play badly.
 **14. Records start above zero.** The game raises low records to a minimum: mole
 game 20, tako 40, snowball 30, gym 20. The race starts at 20 seconds. You must
 beat these to get a "new record".
-[Mole](../../src/town/scene/hooks/init_sbs09_scene.c),
-[tako](../../src/town/scene/init_town_event_counter.c),
-[snowball](../../src/town/scene/hooks/invoke_callback_and_set_shared_pointer_second.c),
+[Mole](../../src/town/scene/monster_bash/init_sbs09_scene.c),
+[tako](../../src/town/scene/monster_bash/init_town_event_counter.c),
+[snowball](../../src/town/scene/bowling/invoke_callback_and_set_shared_pointer_second.c),
 [gym](../../src/town/minigame/initialize_gym_minigame.c),
 [race](../../src/town/minigame/initialize_keima_interface.c)
 
@@ -149,7 +149,7 @@ it for 8 to 15 turns, its own side too.
 **22. A talk about money that probably never happens.** The home dialogue
 compares an amount with 10,000 and 20,000. The only code found that writes this
 amount sets it to 0, so the lines seem out of reach (inferred).
-[Dialogue](../../src/town/scene/dialogue/select_next_dialogue_line.c),
+[Dialogue](../../src/town/scene/player_home/dialogue/select_next_dialogue_line.c),
 [reset](../../src/engine/entity/reset_state_defaults.c)
 
 **23. The first visit is special by number.** Visit number 1 starts on a guided
@@ -271,7 +271,7 @@ programs; the third is the best candidate.
 monsters are separate programs that replace each other. The same address
 therefore means different things at different times, and many scenes have their
 own copy of the same small routine.
-[An example that exists twice](../../src/town/scene/load_record_list_by_index.c),
+[An example that exists twice](../../src/town/devkit/load_record_list_by_index.c),
 [loading](engine.md)
 
 **37. Dialogue calls program routines by number.** The story is not in the
@@ -288,7 +288,7 @@ are inferred: `mogura` mole, `tako` octopus, `funsui` fountain, `huusya` windmil
 **39. Error checks for developers stayed in the game.** The code still has checks
 that print a source file name and a line number. They show, for example, that a
 scene program came from a file called `main.c`.
-[Example](../../src/town/scene/find_entry_28_index_or_assert_rev_b.c),
+[Example](../../src/town/scene/draft/find_entry_28_index_or_assert_rev_b.c),
 [full list](../evidence/konami_assertion_sites.md)
 
 **40. The same memory under a second address.** The console shows its memory again

@@ -10,7 +10,7 @@
     {
       "row": "town/func_80353E5C",
       "home": "town/func_80353E5C",
-      "tu": "src/town/scene/service/set_event11_camera_brightness_2.c",
+      "tu": "src/town/scene/outside/service/set_event11_camera_brightness_2.c",
       "foff": "0x2d3e5c",
       "vma": "0x8001fb2c",
       "size": 56,

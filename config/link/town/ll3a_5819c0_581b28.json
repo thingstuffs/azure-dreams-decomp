@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "town/func_806019C0",
-      "tu": "src/town/scene/select_handler_state_code.c",
+      "tu": "src/town/scene/common/select_handler_state_code.c",
       "home": "town/func_80481098",
       "foff": "0x5819C0",
       "vma": "0x800169C0",
@@ -52,7 +52,7 @@
     },
     {
       "row": "town/func_80601AE4",
-      "tu": "src/town/scene/flagged_entry_followup_g00725.c",
+      "tu": "src/town/scene/common/flagged_entry_followup_g00725.c",
       "home": "town/func_804811BC",
       "foff": "0x581AE4",
       "vma": "0x80016AE4",
@@ -65,7 +65,7 @@
     },
     {
       "row": "town/func_80601B04",
-      "tu": "src/town/scene/flagged_entry_followup_g00725.c",
+      "tu": "src/town/scene/common/flagged_entry_followup_g00725.c",
       "home": "town/func_804811DC",
       "foff": "0x581B04",
       "vma": "0x80016B04",

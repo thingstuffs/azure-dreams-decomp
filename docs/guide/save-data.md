@@ -190,7 +190,7 @@ last until the console is switched off.
 | `0x35C0` | 2 | s16 | Best score, snowball | Raised to 30 by its scene; 64 is a perfect game |
 | `0x35C2` | 2 | s16 | Best score, gym | Raised to 20 when the game starts; the score stops at 9,999. **A higher record makes the game faster**, see [Oddities](oddities.md) |
 | `0x35C4` | 68 | 4 bytes × 17 | One record for each group of speakers | Byte 0 counts questions about an item (0 to 3), byte 2 is the current voice, byte 3 the voice to go back to |
-| `0x3608` | 2 | u8 × 2 | The two newest finished buildings | [Sets event flags](../../src/town/scene/event/set_event_flags_for_entry_codes.c) for the town |
+| `0x3608` | 2 | u8 × 2 | The two newest finished buildings | [Sets event flags](../../src/town/scene/grandpa_house/set_event_flags_for_entry_codes.c) for the town |
 | `0x360A` | 2 | u8 × 2 | The two newest orders | Copied to `0x3608` together with the lots |
 | `0x360C` | 4 | u8 × 4 | unknown | Three small routines of the Ghosh program can change it |
 | `0x3610` | 2 | u16 **high byte first** | Wins against Ghosh | Up to 9,999. Ghosh's level is this number / 4, at most 25 |
@@ -201,7 +201,7 @@ last until the console is switched off.
 | `0x3628` | 4 | s32 | Random seed of the visit | Decides how unknown items look in this visit |
 | `0x362C` | 4 | s32 | Turn counter, copy | Its only writer has no caller that was found |
 | `0x3630` | 16 | record | Rectangle, centre and scale of the tower map | Reset in a new game |
-| `0x3640` | 192 | u8, 16 × 12 | Last twelve goods of each of 16 groups | [Newest first](../../src/town/scene/history/group_history.c). In group 10 (`0x36B8`) the values 11, 12 and 13 [change the picture](../../src/town/map/build_map_variant_entry_list.c) of some places on the town map |
+| `0x3640` | 192 | u8, 16 × 12 | Last twelve goods of each of 16 groups | [Newest first](../../src/town/scene/common/history/group_history.c). In group 10 (`0x36B8`) the values 11, 12 and 13 [change the picture](../../src/town/map/build_map_variant_entry_list.c) of some places on the town map |
 | `0x3700` | 16 | u8 × 16 | Position counter of each group | |
 | `0x3710` | 16 | record | Recording header | Seed, flags, length, two counters; the last word (`0x371C`) is a **RAM address** |
 | `0x3720` | 8,192 | u8 pairs × 4,096 | Recording of the player's actions on this floor | See [Oddities](oddities.md) |
@@ -268,7 +268,7 @@ creatures, the hut, and the player in the floor copy.
 | `0x34` | 13 | Name |
 | `0x41` | 2 | Experience that waits, high byte first in the live record |
 | `0x43` | 1 | Entry in the monster hut; 253 to 255 mark creatures without one |
-| `0x44` | 1 | Not 0: marked as newly returned (inferred from [this test](../../src/town/scene/paired_value_dispatch_g00647.c)) |
+| `0x44` | 1 | Not 0: marked as newly returned (inferred from [this test](../../src/town/script/paired_value_dispatch_g00647.c)) |
 | `0x45` | 7 | Rest of the live record |
 | `0x4C` | 2 | Player only: index of the weapon and the shield in the items, 255 for none |
 | `0x4E` | 2 | padding |

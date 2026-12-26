@@ -157,7 +157,7 @@
     },
     {
       "row": "town/func_808B8108",
-      "tu": "src/town/scene/select_entry_and_run_setup.c",
+      "tu": "src/town/devkit/select_entry_and_run_setup.c",
       "home": "town/func_808B8108",
       "foff": "0x838108",
       "vma": "0x80003908",
@@ -193,7 +193,7 @@
     },
     {
       "row": "town/func_808B8360",
-      "tu": "src/town/scene/call_adjustment_add_base.c",
+      "tu": "src/town/devkit/call_adjustment_add_base.c",
       "home": "town/func_808B8360",
       "foff": "0x838360",
       "vma": "0x80003B60",
@@ -275,7 +275,7 @@
     },
     {
       "row": "town/func_808B85F0",
-      "tu": "src/town/scene/load_record_list_by_mode.c",
+      "tu": "src/town/devkit/load_record_list_by_mode.c",
       "home": "town/func_808B85F0",
       "foff": "0x8385F0",
       "vma": "0x80003DF0",

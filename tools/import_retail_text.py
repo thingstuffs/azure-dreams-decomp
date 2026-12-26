@@ -23,7 +23,7 @@ FAMILIES = {
     'mandara': 'src/dungeon/monster/mandara/',
     'tyrant': 'src/dungeon/monster/tyrant/',
     'picket': 'src/dungeon/monster/picket/',
-    'devkit': 'src/town/scene/resource/',
+    'devkit': 'src/town/devkit/',
 }
 TEXT_KINDS = {'text', 'message', 'message_text', 'message_with_tail', 'asset_path'}
 MIXED_TEXT_ROWS = {

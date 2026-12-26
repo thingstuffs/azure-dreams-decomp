@@ -199,7 +199,7 @@
     {
       "row": "town/func_808B3220",
       "home": "town/func_808B3220",
-      "tu": "src/town/scene/refresh_status_when_gate_passes.c",
+      "tu": "src/town/devkit/refresh_status_when_gate_passes.c",
       "foff": "0x833220",
       "vma": "0xA0700A20",
       "size": 140,

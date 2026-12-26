@@ -67762,7 +67762,7 @@
           "function": "func_800160C0",
           "id": "town/func_806C90C0",
           "size": 56,
-          "source": "src/town/scene/dispatch.c",
+          "source": "src/town/scene/uncle_house/dispatch.c",
           "vma": 2147573952
         }
       ],
@@ -67787,7 +67787,7 @@
         "docs/evidence/town_ovl_6490c0.recipe.json",
         "docs/evidence/town_scene_loader_receipt.json"
       ],
-      "source": "src/town/scene/dispatch.c"
+      "source": "src/town/scene/uncle_house/dispatch.c"
     },
     {
       "container": "town",
@@ -67833,7 +67833,7 @@
           "function": "func_800160C0",
           "id": "town/func_806CB0C0",
           "size": 56,
-          "source": "src/town/scene/event/apply_selected_scene_entry.c",
+          "source": "src/town/scene/aunt_house/apply_selected_scene_entry.c",
           "vma": 2147573952
         }
       ],
@@ -67858,7 +67858,7 @@
         "docs/evidence/town_ovl_64b0c0.recipe.json",
         "docs/evidence/town_scene_loader_receipt.json"
       ],
-      "source": "src/town/scene/event/apply_selected_scene_entry.c"
+      "source": "src/town/scene/aunt_house/apply_selected_scene_entry.c"
     },
     {
       "container": "town",
@@ -67904,7 +67904,7 @@
           "function": "func_800160C0",
           "id": "town/func_806CF0C0",
           "size": 56,
-          "source": "src/town/scene/event/forward_value_with_fixed_tables_b.c",
+          "source": "src/town/scene/pop_house/forward_value_with_fixed_tables_b.c",
           "vma": 2147573952
         }
       ],
@@ -67929,7 +67929,7 @@
         "docs/evidence/town_ovl_64f0c0.recipe.json",
         "docs/evidence/town_scene_loader_receipt.json"
       ],
-      "source": "src/town/scene/event/forward_value_with_fixed_tables_b.c"
+      "source": "src/town/scene/pop_house/forward_value_with_fixed_tables_b.c"
     },
     {
       "container": "town",
@@ -67982,7 +67982,7 @@
           "function": "func_80016118",
           "id": "town/func_806CF118",
           "size": 112,
-          "source": "src/town/scene/select_count_cycled_response.c",
+          "source": "src/town/scene/pop_house/select_count_cycled_response.c",
           "vma": 2147574040
         }
       ],
@@ -68007,7 +68007,7 @@
         "docs/evidence/town_ovl_64f118.recipe.json",
         "docs/evidence/town_scene_loader_receipt.json"
       ],
-      "source": "src/town/scene/select_count_cycled_response.c"
+      "source": "src/town/scene/pop_house/select_count_cycled_response.c"
     },
     {
       "container": "town",
@@ -68053,7 +68053,7 @@
           "function": "func_800160C0",
           "id": "town/func_806D10C0",
           "size": 56,
-          "source": "src/town/scene/event/forward_value_with_fixed_tables_c.c",
+          "source": "src/town/scene/house_29/forward_value_with_fixed_tables_c.c",
           "vma": 2147573952
         }
       ],
@@ -68078,7 +68078,7 @@
         "docs/evidence/town_ovl_6510c0.recipe.json",
         "docs/evidence/town_scene_loader_receipt.json"
       ],
-      "source": "src/town/scene/event/forward_value_with_fixed_tables_c.c"
+      "source": "src/town/scene/house_29/forward_value_with_fixed_tables_c.c"
     },
     {
       "container": "town",
@@ -68133,7 +68133,7 @@
           "function": "func_80016100",
           "id": "town/func_80500100",
           "size": 88,
-          "source": "src/town/scene/hooks/init_sbs09_scene.c",
+          "source": "src/town/scene/monster_bash/init_sbs09_scene.c",
           "vma": 2147574016
         },
         {
@@ -68141,7 +68141,7 @@
           "function": "func_80016158",
           "id": "town/func_80500158",
           "size": 32,
-          "source": "src/town/scene/hooks/init_sbs09_scene.c",
+          "source": "src/town/scene/monster_bash/init_sbs09_scene.c",
           "vma": 2147574104
         }
       ],
@@ -68166,7 +68166,7 @@
         "docs/evidence/town_ovl_480100.recipe.json",
         "docs/evidence/town_scene_loader_receipt.json"
       ],
-      "source": "src/town/scene/hooks/init_sbs09_scene.c"
+      "source": "src/town/scene/monster_bash/init_sbs09_scene.c"
     },
     {
       "container": "town",
@@ -68230,7 +68230,7 @@
           "function": "func_80016100",
           "id": "town/func_80579100",
           "size": 104,
-          "source": "src/town/scene/hooks/invoke_callback_and_set_shared_pointer_second.c",
+          "source": "src/town/scene/bowling/invoke_callback_and_set_shared_pointer_second.c",
           "vma": 2147574016
         }
       ],
@@ -68255,7 +68255,7 @@
         "docs/evidence/town_ovl_4f9100.recipe.json",
         "docs/evidence/town_scene_loader_receipt.json"
       ],
-      "source": "src/town/scene/hooks/invoke_callback_and_set_shared_pointer_second.c"
+      "source": "src/town/scene/bowling/invoke_callback_and_set_shared_pointer_second.c"
     },
     {
       "container": "town",
@@ -68304,7 +68304,7 @@
           "function": "func_80016100",
           "id": "town/func_806A9100",
           "size": 104,
-          "source": "src/town/scene/hooks/init_scene_camera_preset.c",
+          "source": "src/town/scene/fortune_teller/init_scene_camera_preset.c",
           "vma": 2147574016
         }
       ],
@@ -68329,7 +68329,7 @@
         "docs/evidence/town_ovl_629100.recipe.json",
         "docs/evidence/town_scene_loader_receipt.json"
       ],
-      "source": "src/town/scene/hooks/init_scene_camera_preset.c"
+      "source": "src/town/scene/fortune_teller/init_scene_camera_preset.c"
     },
     {
       "container": "town",
@@ -68384,7 +68384,7 @@
           "function": "func_8001627C",
           "id": "town/func_804F027C",
           "size": 80,
-          "source": "src/town/scene/start_gym_minigame.c",
+          "source": "src/town/scene/common/start_gym_minigame.c",
           "vma": 2147574396
         }
       ],
@@ -68409,7 +68409,7 @@
         "docs/evidence/town_ovl_47027c.recipe.json",
         "docs/evidence/town_scene_loader_receipt.json"
       ],
-      "source": "src/town/scene/start_gym_minigame.c"
+      "source": "src/town/scene/common/start_gym_minigame.c"
     },
     {
       "container": "town",
@@ -68458,7 +68458,7 @@
           "function": "func_80016308",
           "id": "town/func_80647308",
           "size": 68,
-          "source": "src/town/scene/call_helper_with_fixed_id.c",
+          "source": "src/town/scene/temple/call_helper_with_fixed_id.c",
           "vma": 2147574536
         }
       ],
@@ -68483,7 +68483,7 @@
         "docs/evidence/town_ovl_5c7308.recipe.json",
         "docs/evidence/town_scene_loader_receipt.json"
       ],
-      "source": "src/town/scene/call_helper_with_fixed_id.c"
+      "source": "src/town/scene/temple/call_helper_with_fixed_id.c"
     },
     {
       "container": "town",
@@ -68514,7 +68514,7 @@
           "function": "func_80016134",
           "id": "town/func_806DB134",
           "size": 72,
-          "source": "src/town/scene/get_scene_command_cost.c",
+          "source": "src/town/scene/stable/get_scene_command_cost.c",
           "vma": 2147574068
         },
         {
@@ -68522,7 +68522,7 @@
           "function": "func_8001617C",
           "id": "town/func_806DB17C",
           "size": 64,
-          "source": "src/town/scene/get_scene_command_cost.c",
+          "source": "src/town/scene/stable/get_scene_command_cost.c",
           "vma": 2147574140
         }
       ],
@@ -68546,7 +68546,7 @@
         "docs/evidence/r121m_ovl_65b134.rowbase.json",
         "docs/evidence/town_ovl_65b134.recipe.json"
       ],
-      "source": "src/town/scene/get_scene_command_cost.c"
+      "source": "src/town/scene/stable/get_scene_command_cost.c"
     },
     {
       "container": "town",
@@ -68585,7 +68585,7 @@
           "function": "func_80016298",
           "id": "town/func_806CD298",
           "size": 84,
-          "source": "src/town/scene/run_threshold_handler_at_thirty.c",
+          "source": "src/town/scene/jacof_house/run_threshold_handler_at_thirty.c",
           "vma": 2147574424
         }
       ],
@@ -68610,7 +68610,7 @@
         "docs/evidence/town_ovl_64d298.recipe.json",
         "docs/evidence/town_scene_loader_receipt.json"
       ],
-      "source": "src/town/scene/run_threshold_handler_at_thirty.c"
+      "source": "src/town/scene/jacof_house/run_threshold_handler_at_thirty.c"
     },
     {
       "container": "town",
@@ -68659,7 +68659,7 @@
           "function": "func_80016158",
           "id": "town/func_804D0958",
           "size": 68,
-          "source": "src/town/scene/start_casino_scene.c",
+          "source": "src/town/scene/casino/start_casino_scene.c",
           "vma": 2147574104
         }
       ],
@@ -68683,7 +68683,7 @@
         "docs/evidence/r121m_ovl_450958.rowbase.json",
         "docs/evidence/town_ovl_450958.recipe.json"
       ],
-      "source": "src/town/scene/start_casino_scene.c"
+      "source": "src/town/scene/casino/start_casino_scene.c"
     },
     {
       "container": "town",
@@ -68732,7 +68732,7 @@
           "function": "func_80016100",
           "id": "town/func_80559100",
           "size": 68,
-          "source": "src/town/scene/hooks/init_keima2_scene.c",
+          "source": "src/town/scene/race_track/init_keima2_scene.c",
           "vma": 2147574016
         }
       ],
@@ -68756,7 +68756,7 @@
         "docs/evidence/r121m_ovl_4d9100.rowbase.json",
         "docs/evidence/town_ovl_4d9100.recipe.json"
       ],
-      "source": "src/town/scene/hooks/init_keima2_scene.c"
+      "source": "src/town/scene/race_track/init_keima2_scene.c"
     },
     {
       "container": "town",
@@ -68833,7 +68833,7 @@
           "function": "func_800161EC",
           "id": "town/func_8079A1EC",
           "size": 84,
-          "source": "src/town/scene/attach_scene_event_data_and_run_callback.c",
+          "source": "src/town/scene/player_home/attach_scene_event_data_and_run_callback.c",
           "vma": 2147574252
         }
       ],
@@ -68856,20 +68856,20 @@
         "docs/evidence/town_ovl_71a1ec.imports.json",
         "docs/evidence/r121m_ovl_71a1ec.rowbase.json",
         "docs/evidence/town_ovl_71a1ec.recipe.json",
-        "src/town/scene/attach_scene_event_data_and_run_callback.c",
+        "src/town/scene/player_home/attach_scene_event_data_and_run_callback.c",
         "docs/evidence/terminal_choice_71a000.json",
         "docs/evidence/r124w_carve1_run13.md",
-        "src/town/scene/find_eligible_entry.c",
-        "src/town/scene/save_context_and_dispatch_entry_type.c",
-        "src/town/scene/apply_selected_entry_values.c",
+        "src/town/scene/library_of_scenes/find_eligible_entry.c",
+        "src/town/scene/library_of_scenes/save_context_and_dispatch_entry_type.c",
+        "src/town/scene/library_of_scenes/apply_selected_entry_values.c",
         "docs/evidence/town_scene_loader_receipt.json"
       ],
-      "source": "src/town/scene/attach_scene_event_data_and_run_callback.c",
+      "source": "src/town/scene/player_home/attach_scene_event_data_and_run_callback.c",
       "allocation_model": "separated-symbolic-allocations-v1",
       "data_members": [
         {
           "id": "town/D_8079A074",
-          "source": "src/town/scene/attach_scene_event_data_and_run_callback.c",
+          "source": "src/town/scene/player_home/attach_scene_event_data_and_run_callback.c",
           "symbol": "D_80016074",
           "foff": 7446644,
           "vma": 2147573876,
@@ -68896,7 +68896,7 @@
               "symbol": "D_80016074",
               "offset": 0,
               "size": 16,
-              "source": "src/town/scene/attach_scene_event_data_and_run_callback.c",
+              "source": "src/town/scene/player_home/attach_scene_event_data_and_run_callback.c",
               "type": "TownTerminalChoice",
               "declaration": "include/town/scene.h",
               "owner": "town/func_8079A1EC",
@@ -68981,7 +68981,7 @@
           "function": "func_80016114",
           "id": "town/func_80952114",
           "size": 16,
-          "source": "src/town/scene/get_scene_event_data.c",
+          "source": "src/town/scene/draft/get_scene_event_data.c",
           "vma": 2147574036
         }
       ],
@@ -69005,7 +69005,7 @@
         "docs/evidence/town_ovl_8d2114.recipe.json",
         "docs/evidence/r121m_ovl_8d2114.rowbase.json"
       ],
-      "source": "src/town/scene/get_scene_event_data.c"
+      "source": "src/town/scene/draft/get_scene_event_data.c"
     },
     {
       "key": "dungeon_ovl_51e800",
@@ -69126,7 +69126,7 @@
       "key": "town_ovl_2d3f0c",
       "container": "town",
       "name": "ovl_2d3f0c.c",
-      "source": "src/town/scene/blend_position_trace_positive.c",
+      "source": "src/town/scene/outside/blend_position_trace_positive.c",
       "region": "r121_town_2d3f0c",
       "headers": [
         "include/town/scene/blend_position_trace_positive.h"
@@ -69138,7 +69138,7 @@
       "members": [
         {
           "id": "town/func_80353F0C",
-          "source": "src/town/scene/blend_position_trace_positive.c",
+          "source": "src/town/scene/outside/blend_position_trace_positive.c",
           "function": "func_8001FBDC",
           "foff": 2965260,
           "vma": 2147613660,
@@ -69146,7 +69146,7 @@
         },
         {
           "id": "town/func_80353F38",
-          "source": "src/town/scene/blend_position_trace_positive.c",
+          "source": "src/town/scene/outside/blend_position_trace_positive.c",
           "function": "func_8001FC08",
           "foff": 2965304,
           "vma": 2147613704,
@@ -69154,7 +69154,7 @@
         },
         {
           "id": "town/func_80353F64",
-          "source": "src/town/scene/blend_position_trace_positive.c",
+          "source": "src/town/scene/outside/blend_position_trace_positive.c",
           "function": "func_8001FC34",
           "foff": 2965348,
           "vma": 2147613748,
@@ -69196,7 +69196,7 @@
       "key": "town_ovl_2da5e4",
       "container": "town",
       "name": "ovl_2da5e4.c",
-      "source": "src/town/scene/invoke_callback_with_zero.c",
+      "source": "src/town/scene/common/invoke_callback_with_zero.c",
       "region": "r121_town_2da5e4",
       "headers": [
         "include/town/scene/invoke_callback_with_zero.h"
@@ -69208,7 +69208,7 @@
       "members": [
         {
           "id": "town/func_8035A5E4",
-          "source": "src/town/scene/invoke_callback_with_zero.c",
+          "source": "src/town/scene/common/invoke_callback_with_zero.c",
           "function": "func_8001EAB4",
           "foff": 2991588,
           "vma": 2147609268,
@@ -75429,7 +75429,7 @@
       "container": "town",
       "name": "secondary_object_list_g00528.c",
       "region": "xfer_town_B000",
-      "source": "src/town/scene/secondary_object_list_g00528.c",
+      "source": "src/town/system/collision/secondary_object_list_g00528.c",
       "headers": [
         "include/town/scene/secondary_object_list_g00528.h",
         "include/common.h"
@@ -75441,7 +75441,7 @@
       "members": [
         {
           "id": "town/func_80092594",
-          "source": "src/town/scene/secondary_object_list_g00528.c",
+          "source": "src/town/system/collision/secondary_object_list_g00528.c",
           "function": "func_8008FCF4",
           "foff": 75156,
           "vma": 2148072692,
@@ -75449,7 +75449,7 @@
         },
         {
           "id": "town/func_800925C0",
-          "source": "src/town/scene/secondary_object_list_g00528.c",
+          "source": "src/town/system/collision/secondary_object_list_g00528.c",
           "function": "func_8008FD20",
           "foff": 75200,
           "vma": 2148072736,
@@ -75457,7 +75457,7 @@
         },
         {
           "id": "town/func_800925E8",
-          "source": "src/town/scene/secondary_object_list_g00528.c",
+          "source": "src/town/system/collision/secondary_object_list_g00528.c",
           "function": "func_8008FD48",
           "foff": 75240,
           "vma": 2148072776,
@@ -75499,7 +75499,7 @@
       "container": "town",
       "name": "active_object_overlap_g00529.c",
       "region": "xfer_town_B000",
-      "source": "src/town/scene/active_object_overlap_g00529.c",
+      "source": "src/town/system/collision/active_object_overlap_g00529.c",
       "headers": [
         "include/town/scene/active_object_overlap_g00529.h",
         "include/common.h"
@@ -75511,7 +75511,7 @@
       "members": [
         {
           "id": "town/func_8009263C",
-          "source": "src/town/scene/active_object_overlap_g00529.c",
+          "source": "src/town/system/collision/active_object_overlap_g00529.c",
           "function": "func_8008FD9C",
           "foff": 75324,
           "vma": 2148072860,
@@ -75519,7 +75519,7 @@
         },
         {
           "id": "town/func_80092718",
-          "source": "src/town/scene/active_object_overlap_g00529.c",
+          "source": "src/town/system/collision/active_object_overlap_g00529.c",
           "function": "func_8008FE78",
           "foff": 75544,
           "vma": 2148073080,
@@ -75527,7 +75527,7 @@
         },
         {
           "id": "town/func_80092730",
-          "source": "src/town/scene/active_object_overlap_g00529.c",
+          "source": "src/town/system/collision/active_object_overlap_g00529.c",
           "function": "func_8008FE90",
           "foff": 75568,
           "vma": 2148073104,
@@ -75560,7 +75560,7 @@
       "container": "town",
       "name": "scene_slot_initialization_g00668.c",
       "region": "xfer_town_B000",
-      "source": "src/town/scene/scene_slot_initialization_g00668.c",
+      "source": "src/town/person/scene_slot_initialization_g00668.c",
       "headers": [
         "include/town/scene/scene_slot_initialization_g00668.h",
         "include/common.h"
@@ -75572,7 +75572,7 @@
       "members": [
         {
           "id": "town/func_800C9C64",
-          "source": "src/town/scene/scene_slot_initialization_g00668.c",
+          "source": "src/town/person/scene_slot_initialization_g00668.c",
           "function": "func_800C73C4",
           "foff": 302180,
           "vma": 2148299716,
@@ -75580,7 +75580,7 @@
         },
         {
           "id": "town/func_800C9CAC",
-          "source": "src/town/scene/scene_slot_initialization_g00668.c",
+          "source": "src/town/person/scene_slot_initialization_g00668.c",
           "function": "func_800C740C",
           "foff": 302252,
           "vma": 2148299788,
@@ -75588,7 +75588,7 @@
         },
         {
           "id": "town/func_800C9CF4",
-          "source": "src/town/scene/scene_slot_initialization_g00668.c",
+          "source": "src/town/person/scene_slot_initialization_g00668.c",
           "function": "func_800C7454",
           "foff": 302324,
           "vma": 2148299860,
@@ -75659,7 +75659,7 @@
       "container": "town",
       "name": "scene_slot_context_initialization_g00669.c",
       "region": "xfer_town_B000",
-      "source": "src/town/scene/scene_slot_context_initialization_g00669.c",
+      "source": "src/town/person/scene_slot_context_initialization_g00669.c",
       "headers": [
         "include/town/scene/scene_slot_context_initialization_g00669.h",
         "include/common.h"
@@ -75671,7 +75671,7 @@
       "members": [
         {
           "id": "town/func_800C9D84",
-          "source": "src/town/scene/scene_slot_context_initialization_g00669.c",
+          "source": "src/town/person/scene_slot_context_initialization_g00669.c",
           "function": "func_800C74E4",
           "foff": 302468,
           "vma": 2148300004,
@@ -75679,7 +75679,7 @@
         },
         {
           "id": "town/func_800C9DCC",
-          "source": "src/town/scene/scene_slot_context_initialization_g00669.c",
+          "source": "src/town/person/scene_slot_context_initialization_g00669.c",
           "function": "func_800C752C",
           "foff": 302540,
           "vma": 2148300076,
@@ -75750,7 +75750,7 @@
       "container": "town",
       "name": "scene_slot_pair_initialization_g00694.c",
       "region": "xfer_town_B000",
-      "source": "src/town/scene/scene_slot_pair_initialization_g00694.c",
+      "source": "src/town/person/scene_slot_pair_initialization_g00694.c",
       "headers": [
         "include/town/scene/scene_slot_pair_initialization_g00694.h",
         "include/common.h"
@@ -75762,7 +75762,7 @@
       "members": [
         {
           "id": "town/func_800D1C28",
-          "source": "src/town/scene/scene_slot_pair_initialization_g00694.c",
+          "source": "src/town/person/scene_slot_pair_initialization_g00694.c",
           "function": "func_800CF388",
           "foff": 334888,
           "vma": 2148332424,
@@ -75770,7 +75770,7 @@
         },
         {
           "id": "town/func_800D1C84",
-          "source": "src/town/scene/scene_slot_pair_initialization_g00694.c",
+          "source": "src/town/person/scene_slot_pair_initialization_g00694.c",
           "function": "func_800CF3E4",
           "foff": 334980,
           "vma": 2148332516,
@@ -76198,7 +76198,7 @@
       "container": "town",
       "name": "paired_value_dispatch_g00647.c",
       "region": "xfer_town_B000",
-      "source": "src/town/scene/paired_value_dispatch_g00647.c",
+      "source": "src/town/script/paired_value_dispatch_g00647.c",
       "headers": [
         "include/town/scene/paired_value_dispatch_g00647.h",
         "include/common.h"
@@ -76210,7 +76210,7 @@
       "members": [
         {
           "id": "town/func_800C34E8",
-          "source": "src/town/scene/paired_value_dispatch_g00647.c",
+          "source": "src/town/script/paired_value_dispatch_g00647.c",
           "function": "func_800C0C48",
           "foff": 275688,
           "vma": 2148273224,
@@ -76218,7 +76218,7 @@
         },
         {
           "id": "town/func_800C3528",
-          "source": "src/town/scene/paired_value_dispatch_g00647.c",
+          "source": "src/town/script/paired_value_dispatch_g00647.c",
           "function": "func_800C0C88",
           "foff": 275752,
           "vma": 2148273288,
@@ -76226,7 +76226,7 @@
         },
         {
           "id": "town/func_800C3620",
-          "source": "src/town/scene/paired_value_dispatch_g00647.c",
+          "source": "src/town/script/paired_value_dispatch_g00647.c",
           "function": "func_800C0D80",
           "foff": 276000,
           "vma": 2148273536,
@@ -86861,7 +86861,7 @@
       "container": "town",
       "name": "progress_interaction_g00708.c",
       "region": "link_image_3ef000",
-      "source": "src/town/scene/progress_interaction_g00708.c",
+      "source": "src/town/scene/general_store/progress_interaction_g00708.c",
       "headers": [
         "include/town/scene/progress_interaction_g00708.h",
         "include/common.h"
@@ -86873,7 +86873,7 @@
       "members": [
         {
           "id": "town/func_80470808",
-          "source": "src/town/scene/progress_interaction_g00708.c",
+          "source": "src/town/scene/general_store/progress_interaction_g00708.c",
           "function": "func_80017808",
           "foff": 4130824,
           "vma": 2147579912,
@@ -86881,7 +86881,7 @@
         },
         {
           "id": "town/func_80470824",
-          "source": "src/town/scene/progress_interaction_g00708.c",
+          "source": "src/town/scene/general_store/progress_interaction_g00708.c",
           "function": "func_80017824",
           "foff": 4130852,
           "vma": 2147579940,
@@ -86889,7 +86889,7 @@
         },
         {
           "id": "town/func_804708B4",
-          "source": "src/town/scene/progress_interaction_g00708.c",
+          "source": "src/town/scene/general_store/progress_interaction_g00708.c",
           "function": "func_800178B4",
           "foff": 4130996,
           "vma": 2147580084,
@@ -86980,7 +86980,7 @@
       "container": "town",
       "name": "scene_choice_g00709.c",
       "region": "link_image_3ef000",
-      "source": "src/town/scene/scene_choice_g00709.c",
+      "source": "src/town/scene/general_store/scene_choice_g00709.c",
       "headers": [
         "include/town/scene/scene_choice_g00709.h",
         "include/common.h"
@@ -86992,7 +86992,7 @@
       "members": [
         {
           "id": "town/func_80470D04",
-          "source": "src/town/scene/scene_choice_g00709.c",
+          "source": "src/town/scene/general_store/scene_choice_g00709.c",
           "function": "func_80017D04",
           "foff": 4132100,
           "vma": 2147581188,
@@ -87000,7 +87000,7 @@
         },
         {
           "id": "town/func_80470D24",
-          "source": "src/town/scene/scene_choice_g00709.c",
+          "source": "src/town/scene/general_store/scene_choice_g00709.c",
           "function": "func_80017D24",
           "foff": 4132132,
           "vma": 2147581220,
@@ -87097,7 +87097,7 @@
       "container": "town",
       "name": "active_object_records_g00710.c",
       "region": "link_image_3ef000",
-      "source": "src/town/scene/active_object_records_g00710.c",
+      "source": "src/town/scene/common/active_object_records_g00710.c",
       "headers": [
         "include/town/scene/active_object_records_g00710.h",
         "include/common.h"
@@ -87109,7 +87109,7 @@
       "members": [
         {
           "id": "town/func_80470EB8",
-          "source": "src/town/scene/active_object_records_g00710.c",
+          "source": "src/town/scene/common/active_object_records_g00710.c",
           "function": "func_80017EB8",
           "foff": 4132536,
           "vma": 2147581624,
@@ -87117,7 +87117,7 @@
         },
         {
           "id": "town/func_80470F3C",
-          "source": "src/town/scene/active_object_records_g00710.c",
+          "source": "src/town/scene/common/active_object_records_g00710.c",
           "function": "func_80017F3C",
           "foff": 4132668,
           "vma": 2147581756,
@@ -87125,7 +87125,7 @@
         },
         {
           "id": "town/func_8047109C",
-          "source": "src/town/scene/active_object_records_g00710.c",
+          "source": "src/town/scene/common/active_object_records_g00710.c",
           "function": "func_8001809C",
           "foff": 4133020,
           "vma": 2147582108,
@@ -87133,7 +87133,7 @@
         },
         {
           "id": "town/func_80471108",
-          "source": "src/town/scene/active_object_records_g00710.c",
+          "source": "src/town/scene/common/active_object_records_g00710.c",
           "function": "func_80018108",
           "foff": 4133128,
           "vma": 2147582216,
@@ -87141,7 +87141,7 @@
         },
         {
           "id": "town/func_80471174",
-          "source": "src/town/scene/active_object_records_g00710.c",
+          "source": "src/town/scene/common/active_object_records_g00710.c",
           "function": "func_80018174",
           "foff": 4133236,
           "vma": 2147582324,
@@ -87239,7 +87239,7 @@
       "container": "town",
       "name": "flagged_entry_actions_g00711.c",
       "region": "link_image_3ef000",
-      "source": "src/town/scene/flagged_entry_actions_g00711.c",
+      "source": "src/town/scene/general_store/flagged_entry_actions_g00711.c",
       "headers": [
         "include/town/scene/flagged_entry_actions_g00711.h",
         "include/common.h"
@@ -87251,7 +87251,7 @@
       "members": [
         {
           "id": "town/func_80471198",
-          "source": "src/town/scene/flagged_entry_actions_g00711.c",
+          "source": "src/town/scene/general_store/flagged_entry_actions_g00711.c",
           "function": "func_80018198",
           "foff": 4133272,
           "vma": 2147582360,
@@ -87259,7 +87259,7 @@
         },
         {
           "id": "town/func_804711DC",
-          "source": "src/town/scene/flagged_entry_actions_g00711.c",
+          "source": "src/town/scene/general_store/flagged_entry_actions_g00711.c",
           "function": "func_800181DC",
           "foff": 4133340,
           "vma": 2147582428,
@@ -87326,7 +87326,7 @@
       "container": "town",
       "name": "value_handler_modes_g00712.c",
       "region": "link_image_3ef000",
-      "source": "src/town/scene/value_handler_modes_g00712.c",
+      "source": "src/town/scene/general_store/value_handler_modes_g00712.c",
       "headers": [
         "include/town/scene/value_handler_modes_g00712.h",
         "include/common.h"
@@ -87338,7 +87338,7 @@
       "members": [
         {
           "id": "town/func_80472098",
-          "source": "src/town/scene/value_handler_modes_g00712.c",
+          "source": "src/town/scene/general_store/value_handler_modes_g00712.c",
           "function": "func_80019098",
           "foff": 4137112,
           "vma": 2147586200,
@@ -87346,7 +87346,7 @@
         },
         {
           "id": "town/func_804720B8",
-          "source": "src/town/scene/value_handler_modes_g00712.c",
+          "source": "src/town/scene/general_store/value_handler_modes_g00712.c",
           "function": "func_800190B8",
           "foff": 4137144,
           "vma": 2147586232,
@@ -87386,7 +87386,7 @@
       "container": "town",
       "name": "context_callback_g00713.c",
       "region": "w4t2_bank_3fe0d0",
-      "source": "src/town/scene/context_callback_g00713.c",
+      "source": "src/town/scene/opening/context_callback_g00713.c",
       "headers": [
         "include/town/scene/context_callback_g00713.h",
         "include/common.h"
@@ -87398,7 +87398,7 @@
       "members": [
         {
           "id": "town/func_8047E0D8",
-          "source": "src/town/scene/context_callback_g00713.c",
+          "source": "src/town/scene/opening/context_callback_g00713.c",
           "function": "func_800160D8",
           "foff": 4186328,
           "vma": 2147573976,
@@ -87406,7 +87406,7 @@
         },
         {
           "id": "town/func_8047E130",
-          "source": "src/town/scene/context_callback_g00713.c",
+          "source": "src/town/scene/opening/context_callback_g00713.c",
           "function": "func_80016130",
           "foff": 4186416,
           "vma": 2147574064,
@@ -87477,7 +87477,7 @@
       "container": "town",
       "name": "event_selection_g00721.c",
       "region": "link_ll34_3e5000_80016000",
-      "source": "src/town/scene/event_selection_g00721.c",
+      "source": "src/town/scene/player_home/event_selection_g00721.c",
       "headers": [
         "include/town/scene/event_selection_g00721.h",
         "include/common.h"
@@ -87489,7 +87489,7 @@
       "members": [
         {
           "id": "town/func_8046AC60",
-          "source": "src/town/scene/event_selection_g00721.c",
+          "source": "src/town/scene/player_home/event_selection_g00721.c",
           "function": "func_8001BC60",
           "foff": 4107360,
           "vma": 2147597408,
@@ -87497,7 +87497,7 @@
         },
         {
           "id": "town/func_8046AC98",
-          "source": "src/town/scene/event_selection_g00721.c",
+          "source": "src/town/scene/player_home/event_selection_g00721.c",
           "function": "func_8001BC98",
           "foff": 4107416,
           "vma": 2147597464,
@@ -87505,7 +87505,7 @@
         },
         {
           "id": "town/func_8046AD20",
-          "source": "src/town/scene/event_selection_g00721.c",
+          "source": "src/town/scene/player_home/event_selection_g00721.c",
           "function": "func_8001BD20",
           "foff": 4107552,
           "vma": 2147597600,
@@ -87580,7 +87580,7 @@
         "reviewer": "project review"
       },
       "review_inputs": [
-        "src/town/scene/event_selection_g00721.c",
+        "src/town/scene/player_home/event_selection_g00721.c",
         "docs/evidence/town_scene_event_selection_g00721.md",
         "docs/evidence/town_scene_event_selection_g00721.membership.json",
         "docs/evidence/town_scene_event_selection_g00721.recipe.json"
@@ -87608,7 +87608,7 @@
               "consumers": [
                 "func_8001BD20"
               ],
-              "source": "src/town/scene/event_selection_g00721.c"
+              "source": "src/town/scene/player_home/event_selection_g00721.c"
             }
           ]
         },
@@ -87632,7 +87632,7 @@
       "container": "town",
       "name": "flagged_entry_followup_g00725.c",
       "region": "r121o_40050C",
-      "source": "src/town/scene/flagged_entry_followup_g00725.c",
+      "source": "src/town/scene/common/flagged_entry_followup_g00725.c",
       "headers": [
         "include/town/scene/flagged_entry_followup_g00725.h",
         "include/common.h"
@@ -87644,7 +87644,7 @@
       "members": [
         {
           "id": "town/func_804811BC",
-          "source": "src/town/scene/flagged_entry_followup_g00725.c",
+          "source": "src/town/scene/common/flagged_entry_followup_g00725.c",
           "function": "func_800171BC",
           "foff": 4198844,
           "vma": 2147578300,
@@ -87652,7 +87652,7 @@
         },
         {
           "id": "town/func_804811DC",
-          "source": "src/town/scene/flagged_entry_followup_g00725.c",
+          "source": "src/town/scene/common/flagged_entry_followup_g00725.c",
           "function": "func_800171DC",
           "foff": 4198876,
           "vma": 2147578332,
@@ -87691,7 +87691,7 @@
       "container": "town",
       "name": "event_state_dispatch_g00731.c",
       "region": "link_ll34_51e000_80016000",
-      "source": "src/town/scene/event_state_dispatch_g00731.c",
+      "source": "src/town/scene/pool/event_state_dispatch_g00731.c",
       "headers": [
         "include/town/scene/event_state_dispatch_g00731.h",
         "include/common.h"
@@ -87703,7 +87703,7 @@
       "members": [
         {
           "id": "town/func_8059E8A0",
-          "source": "src/town/scene/event_state_dispatch_g00731.c",
+          "source": "src/town/scene/pool/event_state_dispatch_g00731.c",
           "function": "func_800168A0",
           "foff": 5367968,
           "vma": 2147575968,
@@ -87711,7 +87711,7 @@
         },
         {
           "id": "town/func_8059E8E0",
-          "source": "src/town/scene/event_state_dispatch_g00731.c",
+          "source": "src/town/scene/pool/event_state_dispatch_g00731.c",
           "function": "func_800168E0",
           "foff": 5368032,
           "vma": 2147576032,
@@ -87719,7 +87719,7 @@
         },
         {
           "id": "town/func_8059E948",
-          "source": "src/town/scene/event_state_dispatch_g00731.c",
+          "source": "src/town/scene/pool/event_state_dispatch_g00731.c",
           "function": "func_80016948",
           "foff": 5368136,
           "vma": 2147576136,
@@ -87787,7 +87787,7 @@
       "container": "town",
       "name": "global_mode_dispatch_g00734.c",
       "region": "link_ll34_552000_80016000",
-      "source": "src/town/scene/global_mode_dispatch_g00734.c",
+      "source": "src/town/scene/restaurant/global_mode_dispatch_g00734.c",
       "headers": [
         "include/town/scene/global_mode_dispatch_g00734.h",
         "include/common.h"
@@ -87799,7 +87799,7 @@
       "members": [
         {
           "id": "town/func_805D2A4C",
-          "source": "src/town/scene/global_mode_dispatch_g00734.c",
+          "source": "src/town/scene/restaurant/global_mode_dispatch_g00734.c",
           "function": "func_80016A4C",
           "foff": 5581388,
           "vma": 2147576396,
@@ -87807,7 +87807,7 @@
         },
         {
           "id": "town/func_805D2AAC",
-          "source": "src/town/scene/global_mode_dispatch_g00734.c",
+          "source": "src/town/scene/restaurant/global_mode_dispatch_g00734.c",
           "function": "func_80016AAC",
           "foff": 5581484,
           "vma": 2147576492,
@@ -87885,7 +87885,7 @@
       "container": "town",
       "name": "interface_setup_g00740.c",
       "region": "link_ll34_594800_80016000",
-      "source": "src/town/scene/interface_setup_g00740.c",
+      "source": "src/town/scene/hospital/interface_setup_g00740.c",
       "headers": [
         "include/town/scene/interface_setup_g00740.h",
         "include/common.h"
@@ -87897,7 +87897,7 @@
       "members": [
         {
           "id": "town/func_80615500",
-          "source": "src/town/scene/interface_setup_g00740.c",
+          "source": "src/town/scene/hospital/interface_setup_g00740.c",
           "function": "func_80016D00",
           "foff": 5854464,
           "vma": 2147577088,
@@ -87905,7 +87905,7 @@
         },
         {
           "id": "town/func_80615574",
-          "source": "src/town/scene/interface_setup_g00740.c",
+          "source": "src/town/scene/hospital/interface_setup_g00740.c",
           "function": "func_80016D74",
           "foff": 5854580,
           "vma": 2147577204,
@@ -87983,7 +87983,7 @@
       "container": "town",
       "name": "event_cycle_reset_g00753.c",
       "region": "link_ll34_657800_80016000",
-      "source": "src/town/scene/event_cycle_reset_g00753.c",
+      "source": "src/town/scene/grandpa_house/event_cycle_reset_g00753.c",
       "headers": [
         "include/town/scene/event_cycle_reset_g00753.h",
         "include/common.h"
@@ -87995,7 +87995,7 @@
       "members": [
         {
           "id": "town/func_806D81FC",
-          "source": "src/town/scene/event_cycle_reset_g00753.c",
+          "source": "src/town/scene/grandpa_house/event_cycle_reset_g00753.c",
           "function": "func_800169FC",
           "foff": 6652412,
           "vma": 2147576316,
@@ -88003,7 +88003,7 @@
         },
         {
           "id": "town/func_806D8308",
-          "source": "src/town/scene/event_cycle_reset_g00753.c",
+          "source": "src/town/scene/grandpa_house/event_cycle_reset_g00753.c",
           "function": "func_80016B08",
           "foff": 6652680,
           "vma": 2147576584,
@@ -89844,7 +89844,7 @@
       "container": "town",
       "name": "call_reset_dispatch_state_flags_g01229.c",
       "region": "link_ll34_3e5000_80016000",
-      "source": "src/town/scene/flags/call_reset_dispatch_state_flags_g01229.c",
+      "source": "src/town/scene/player_home/flags/call_reset_dispatch_state_flags_g01229.c",
       "headers": [
         "include/town/scene/flags/call_reset_dispatch_state_flags_g01229.h",
         "include/common.h"
@@ -89856,7 +89856,7 @@
       "members": [
         {
           "id": "town/func_804683DC",
-          "source": "src/town/scene/flags/call_reset_dispatch_state_flags_g01229.c",
+          "source": "src/town/scene/player_home/flags/call_reset_dispatch_state_flags_g01229.c",
           "function": "func_800193DC",
           "foff": 4096988,
           "vma": 2147587036,
@@ -89864,7 +89864,7 @@
         },
         {
           "id": "town/func_80468418",
-          "source": "src/town/scene/flags/call_reset_dispatch_state_flags_g01229.c",
+          "source": "src/town/scene/player_home/flags/call_reset_dispatch_state_flags_g01229.c",
           "function": "func_80019418",
           "foff": 4097048,
           "vma": 2147587096,
@@ -89872,7 +89872,7 @@
         },
         {
           "id": "town/func_8046847C",
-          "source": "src/town/scene/flags/call_reset_dispatch_state_flags_g01229.c",
+          "source": "src/town/scene/player_home/flags/call_reset_dispatch_state_flags_g01229.c",
           "function": "func_8001947C",
           "foff": 4097148,
           "vma": 2147587196,
@@ -89880,7 +89880,7 @@
         },
         {
           "id": "town/func_80468514",
-          "source": "src/town/scene/flags/call_reset_dispatch_state_flags_g01229.c",
+          "source": "src/town/scene/player_home/flags/call_reset_dispatch_state_flags_g01229.c",
           "function": "func_80019514",
           "foff": 4097300,
           "vma": 2147587348,
@@ -89888,7 +89888,7 @@
         },
         {
           "id": "town/func_80468560",
-          "source": "src/town/scene/flags/call_reset_dispatch_state_flags_g01229.c",
+          "source": "src/town/scene/player_home/flags/call_reset_dispatch_state_flags_g01229.c",
           "function": "func_80019560",
           "foff": 4097376,
           "vma": 2147587424,
@@ -89896,7 +89896,7 @@
         },
         {
           "id": "town/func_804686A4",
-          "source": "src/town/scene/flags/call_reset_dispatch_state_flags_g01229.c",
+          "source": "src/town/scene/player_home/flags/call_reset_dispatch_state_flags_g01229.c",
           "function": "func_800196A4",
           "foff": 4097700,
           "vma": 2147587748,
@@ -90023,7 +90023,7 @@
       "container": "town",
       "name": "start_dispatch_event_g01230.c",
       "region": "link_ll34_3e5000_80016000",
-      "source": "src/town/scene/event/start_dispatch_event_g01230.c",
+      "source": "src/town/scene/player_home/event/start_dispatch_event_g01230.c",
       "headers": [
         "include/town/scene/event/start_dispatch_event_g01230.h",
         "include/common.h"
@@ -90035,7 +90035,7 @@
       "members": [
         {
           "id": "town/func_8046875C",
-          "source": "src/town/scene/event/start_dispatch_event_g01230.c",
+          "source": "src/town/scene/player_home/event/start_dispatch_event_g01230.c",
           "function": "func_8001975C",
           "foff": 4097884,
           "vma": 2147587932,
@@ -90043,7 +90043,7 @@
         },
         {
           "id": "town/func_80468800",
-          "source": "src/town/scene/event/start_dispatch_event_g01230.c",
+          "source": "src/town/scene/player_home/event/start_dispatch_event_g01230.c",
           "function": "func_80019800",
           "foff": 4098048,
           "vma": 2147588096,
@@ -90051,7 +90051,7 @@
         },
         {
           "id": "town/func_8046888C",
-          "source": "src/town/scene/event/start_dispatch_event_g01230.c",
+          "source": "src/town/scene/player_home/event/start_dispatch_event_g01230.c",
           "function": "func_8001988C",
           "foff": 4098188,
           "vma": 2147588236,
@@ -90059,7 +90059,7 @@
         },
         {
           "id": "town/func_804688AC",
-          "source": "src/town/scene/event/start_dispatch_event_g01230.c",
+          "source": "src/town/scene/player_home/event/start_dispatch_event_g01230.c",
           "function": "func_800198AC",
           "foff": 4098220,
           "vma": 2147588268,
@@ -90152,7 +90152,7 @@
       "container": "town",
       "name": "apply_global_pointer_deltas_a_g01232.c",
       "region": "link_ll34_3e5000_80016000",
-      "source": "src/town/scene/apply_global_pointer_deltas_a_g01232.c",
+      "source": "src/town/scene/player_home/apply_global_pointer_deltas_a_g01232.c",
       "headers": [
         "include/town/scene/apply_global_pointer_deltas_a_g01232.h",
         "include/common.h"
@@ -90164,7 +90164,7 @@
       "members": [
         {
           "id": "town/func_80468F10",
-          "source": "src/town/scene/apply_global_pointer_deltas_a_g01232.c",
+          "source": "src/town/scene/player_home/apply_global_pointer_deltas_a_g01232.c",
           "function": "func_80019F10",
           "foff": 4099856,
           "vma": 2147589904,
@@ -90172,7 +90172,7 @@
         },
         {
           "id": "town/func_80468F34",
-          "source": "src/town/scene/apply_global_pointer_deltas_a_g01232.c",
+          "source": "src/town/scene/player_home/apply_global_pointer_deltas_a_g01232.c",
           "function": "func_80019F34",
           "foff": 4099892,
           "vma": 2147589940,
@@ -90180,7 +90180,7 @@
         },
         {
           "id": "town/func_80468F58",
-          "source": "src/town/scene/apply_global_pointer_deltas_a_g01232.c",
+          "source": "src/town/scene/player_home/apply_global_pointer_deltas_a_g01232.c",
           "function": "func_80019F58",
           "foff": 4099928,
           "vma": 2147589976,
@@ -90188,7 +90188,7 @@
         },
         {
           "id": "town/func_80468F7C",
-          "source": "src/town/scene/apply_global_pointer_deltas_a_g01232.c",
+          "source": "src/town/scene/player_home/apply_global_pointer_deltas_a_g01232.c",
           "function": "func_80019F7C",
           "foff": 4099964,
           "vma": 2147590012,
@@ -90258,7 +90258,7 @@
       "container": "town",
       "name": "apply_global_delta_record_b_g01233.c",
       "region": "link_ll34_3e5000_80016000",
-      "source": "src/town/scene/apply_global_delta_record_b_g01233.c",
+      "source": "src/town/scene/player_home/apply_global_delta_record_b_g01233.c",
       "headers": [
         "include/town/scene/apply_global_delta_record_b_g01233.h",
         "include/common.h"
@@ -90270,7 +90270,7 @@
       "members": [
         {
           "id": "town/func_80468FA0",
-          "source": "src/town/scene/apply_global_delta_record_b_g01233.c",
+          "source": "src/town/scene/player_home/apply_global_delta_record_b_g01233.c",
           "function": "func_80019FA0",
           "foff": 4100000,
           "vma": 2147590048,
@@ -90278,7 +90278,7 @@
         },
         {
           "id": "town/func_80468FC4",
-          "source": "src/town/scene/apply_global_delta_record_b_g01233.c",
+          "source": "src/town/scene/player_home/apply_global_delta_record_b_g01233.c",
           "function": "func_80019FC4",
           "foff": 4100036,
           "vma": 2147590084,
@@ -90286,7 +90286,7 @@
         },
         {
           "id": "town/func_80468FE8",
-          "source": "src/town/scene/apply_global_delta_record_b_g01233.c",
+          "source": "src/town/scene/player_home/apply_global_delta_record_b_g01233.c",
           "function": "func_80019FE8",
           "foff": 4100072,
           "vma": 2147590120,
@@ -90294,7 +90294,7 @@
         },
         {
           "id": "town/func_8046900C",
-          "source": "src/town/scene/apply_global_delta_record_b_g01233.c",
+          "source": "src/town/scene/player_home/apply_global_delta_record_b_g01233.c",
           "function": "func_8001A00C",
           "foff": 4100108,
           "vma": 2147590156,
@@ -90364,7 +90364,7 @@
       "container": "town",
       "name": "apply_global_delta_record_f_g01234.c",
       "region": "link_ll34_3e5000_80016000",
-      "source": "src/town/scene/apply_global_delta_record_f_g01234.c",
+      "source": "src/town/scene/player_home/apply_global_delta_record_f_g01234.c",
       "headers": [
         "include/town/scene/apply_global_delta_record_f_g01234.h",
         "include/common.h"
@@ -90376,7 +90376,7 @@
       "members": [
         {
           "id": "town/func_80469030",
-          "source": "src/town/scene/apply_global_delta_record_f_g01234.c",
+          "source": "src/town/scene/player_home/apply_global_delta_record_f_g01234.c",
           "function": "func_8001A030",
           "foff": 4100144,
           "vma": 2147590192,
@@ -90384,7 +90384,7 @@
         },
         {
           "id": "town/func_80469054",
-          "source": "src/town/scene/apply_global_delta_record_f_g01234.c",
+          "source": "src/town/scene/player_home/apply_global_delta_record_f_g01234.c",
           "function": "func_8001A054",
           "foff": 4100180,
           "vma": 2147590228,
@@ -90392,7 +90392,7 @@
         },
         {
           "id": "town/func_80469078",
-          "source": "src/town/scene/apply_global_delta_record_f_g01234.c",
+          "source": "src/town/scene/player_home/apply_global_delta_record_f_g01234.c",
           "function": "func_8001A078",
           "foff": 4100216,
           "vma": 2147590264,
@@ -90400,7 +90400,7 @@
         },
         {
           "id": "town/func_8046909C",
-          "source": "src/town/scene/apply_global_delta_record_f_g01234.c",
+          "source": "src/town/scene/player_home/apply_global_delta_record_f_g01234.c",
           "function": "func_8001A09C",
           "foff": 4100252,
           "vma": 2147590300,
@@ -90470,7 +90470,7 @@
       "container": "town",
       "name": "apply_global_delta_record_j_g01235.c",
       "region": "link_ll34_3e5000_80016000",
-      "source": "src/town/scene/apply_global_delta_record_j_g01235.c",
+      "source": "src/town/scene/player_home/apply_global_delta_record_j_g01235.c",
       "headers": [
         "include/town/scene/apply_global_delta_record_j_g01235.h",
         "include/common.h"
@@ -90482,7 +90482,7 @@
       "members": [
         {
           "id": "town/func_804690C0",
-          "source": "src/town/scene/apply_global_delta_record_j_g01235.c",
+          "source": "src/town/scene/player_home/apply_global_delta_record_j_g01235.c",
           "function": "func_8001A0C0",
           "foff": 4100288,
           "vma": 2147590336,
@@ -90490,7 +90490,7 @@
         },
         {
           "id": "town/func_804690E4",
-          "source": "src/town/scene/apply_global_delta_record_j_g01235.c",
+          "source": "src/town/scene/player_home/apply_global_delta_record_j_g01235.c",
           "function": "func_8001A0E4",
           "foff": 4100324,
           "vma": 2147590372,
@@ -90498,7 +90498,7 @@
         },
         {
           "id": "town/func_80469108",
-          "source": "src/town/scene/apply_global_delta_record_j_g01235.c",
+          "source": "src/town/scene/player_home/apply_global_delta_record_j_g01235.c",
           "function": "func_8001A108",
           "foff": 4100360,
           "vma": 2147590408,
@@ -90506,7 +90506,7 @@
         },
         {
           "id": "town/func_8046912C",
-          "source": "src/town/scene/apply_global_delta_record_j_g01235.c",
+          "source": "src/town/scene/player_home/apply_global_delta_record_j_g01235.c",
           "function": "func_8001A12C",
           "foff": 4100396,
           "vma": 2147590444,
@@ -92477,7 +92477,7 @@
       "container": "town",
       "name": "build_selected_entry_output_g01237.c",
       "region": "link_ll34_3e5000_80016000",
-      "source": "src/town/scene/build_selected_entry_output_g01237.c",
+      "source": "src/town/scene/player_home/build_selected_entry_output_g01237.c",
       "headers": [
         "include/town/scene/build_selected_entry_output_g01237.h",
         "include/common.h"
@@ -92489,7 +92489,7 @@
       "members": [
         {
           "id": "town/func_8046986C",
-          "source": "src/town/scene/build_selected_entry_output_g01237.c",
+          "source": "src/town/scene/player_home/build_selected_entry_output_g01237.c",
           "function": "func_8001A86C",
           "foff": 4102252,
           "vma": 2147592300,
@@ -92497,7 +92497,7 @@
         },
         {
           "id": "town/func_804699B4",
-          "source": "src/town/scene/build_selected_entry_output_g01237.c",
+          "source": "src/town/scene/player_home/build_selected_entry_output_g01237.c",
           "function": "func_8001A9B4",
           "foff": 4102580,
           "vma": 2147592628,
@@ -92505,7 +92505,7 @@
         },
         {
           "id": "town/func_80469A80",
-          "source": "src/town/scene/build_selected_entry_output_g01237.c",
+          "source": "src/town/scene/player_home/build_selected_entry_output_g01237.c",
           "function": "func_8001AA80",
           "foff": 4102784,
           "vma": 2147592832,
@@ -92513,7 +92513,7 @@
         },
         {
           "id": "town/func_80469AFC",
-          "source": "src/town/scene/build_selected_entry_output_g01237.c",
+          "source": "src/town/scene/player_home/build_selected_entry_output_g01237.c",
           "function": "func_8001AAFC",
           "foff": 4102908,
           "vma": 2147592956,
@@ -92521,7 +92521,7 @@
         },
         {
           "id": "town/func_80469B68",
-          "source": "src/town/scene/build_selected_entry_output_g01237.c",
+          "source": "src/town/scene/player_home/build_selected_entry_output_g01237.c",
           "function": "func_8001AB68",
           "foff": 4103016,
           "vma": 2147593064,
@@ -92529,7 +92529,7 @@
         },
         {
           "id": "town/func_80469BB4",
-          "source": "src/town/scene/build_selected_entry_output_g01237.c",
+          "source": "src/town/scene/player_home/build_selected_entry_output_g01237.c",
           "function": "func_8001ABB4",
           "foff": 4103092,
           "vma": 2147593140,
@@ -93559,7 +93559,7 @@
       "container": "town",
       "name": "set_scaled_record_coordinates_g00704.c",
       "region": "sweep_2AB9C0",
-      "source": "src/town/scene/set_scaled_record_coordinates_g00704.c",
+      "source": "src/town/scene/common/set_scaled_record_coordinates_g00704.c",
       "headers": [
         "include/town/scene/set_scaled_record_coordinates_g00704.h",
         "include/common.h"
@@ -93571,7 +93571,7 @@
       "members": [
         {
           "id": "town/func_8032FE28",
-          "source": "src/town/scene/set_scaled_record_coordinates_g00704.c",
+          "source": "src/town/scene/common/set_scaled_record_coordinates_g00704.c",
           "function": "func_8001A628",
           "foff": 2817576,
           "vma": 2147591720,
@@ -93579,7 +93579,7 @@
         },
         {
           "id": "town/func_8032FE58",
-          "source": "src/town/scene/set_scaled_record_coordinates_g00704.c",
+          "source": "src/town/scene/common/set_scaled_record_coordinates_g00704.c",
           "function": "func_8001A658",
           "foff": 2817624,
           "vma": 2147591768,
@@ -93587,7 +93587,7 @@
         },
         {
           "id": "town/func_8032FE78",
-          "source": "src/town/scene/set_scaled_record_coordinates_g00704.c",
+          "source": "src/town/scene/common/set_scaled_record_coordinates_g00704.c",
           "function": "func_8001A678",
           "foff": 2817656,
           "vma": 2147591800,
@@ -93595,7 +93595,7 @@
         },
         {
           "id": "town/func_8032FEDC",
-          "source": "src/town/scene/set_scaled_record_coordinates_g00704.c",
+          "source": "src/town/scene/common/set_scaled_record_coordinates_g00704.c",
           "function": "func_8001A6DC",
           "foff": 2817756,
           "vma": 2147591900,
@@ -93603,7 +93603,7 @@
         },
         {
           "id": "town/func_8032FF04",
-          "source": "src/town/scene/set_scaled_record_coordinates_g00704.c",
+          "source": "src/town/scene/common/set_scaled_record_coordinates_g00704.c",
           "function": "func_8001A704",
           "foff": 2817796,
           "vma": 2147591940,
@@ -93611,7 +93611,7 @@
         },
         {
           "id": "town/func_8032FF60",
-          "source": "src/town/scene/set_scaled_record_coordinates_g00704.c",
+          "source": "src/town/scene/common/set_scaled_record_coordinates_g00704.c",
           "function": "func_8001A760",
           "foff": 2817888,
           "vma": 2147592032,
@@ -93619,7 +93619,7 @@
         },
         {
           "id": "town/func_8032FFF4",
-          "source": "src/town/scene/set_scaled_record_coordinates_g00704.c",
+          "source": "src/town/scene/common/set_scaled_record_coordinates_g00704.c",
           "function": "func_8001A7F4",
           "foff": 2818036,
           "vma": 2147592180,
@@ -93739,7 +93739,7 @@
       "container": "town",
       "name": "cache_scaled_service_result_g00738.c",
       "region": "link_ll34_581000_80016000",
-      "source": "src/town/scene/service/cache_scaled_service_result_g00738.c",
+      "source": "src/town/scene/hospital/cache_scaled_service_result_g00738.c",
       "headers": [
         "include/town/scene/service/cache_scaled_service_result_g00738.h",
         "include/common.h"
@@ -93751,7 +93751,7 @@
       "members": [
         {
           "id": "town/func_8060127C",
-          "source": "src/town/scene/service/cache_scaled_service_result_g00738.c",
+          "source": "src/town/scene/hospital/cache_scaled_service_result_g00738.c",
           "function": "func_8001627C",
           "foff": 5771900,
           "vma": 2147574396,
@@ -93759,7 +93759,7 @@
         },
         {
           "id": "town/func_806012DC",
-          "source": "src/town/scene/service/cache_scaled_service_result_g00738.c",
+          "source": "src/town/scene/hospital/cache_scaled_service_result_g00738.c",
           "function": "func_800162DC",
           "foff": 5771996,
           "vma": 2147574492,
@@ -95836,7 +95836,7 @@
       "container": "town",
       "name": "dispatch_town_callback_fallback_g00763.c",
       "region": "row_6f48d0_800160d0_lacepi",
-      "source": "src/town/scene/dispatch_town_callback_fallback_g00763.c",
+      "source": "src/town/scene/opening/dispatch_town_callback_fallback_g00763.c",
       "headers": [
         "include/town/scene/dispatch_town_callback_fallback_g00763.h",
         "include/common.h"
@@ -95848,7 +95848,7 @@
       "members": [
         {
           "id": "town/func_807748D0",
-          "source": "src/town/scene/dispatch_town_callback_fallback_g00763.c",
+          "source": "src/town/scene/opening/dispatch_town_callback_fallback_g00763.c",
           "function": "func_800160D0",
           "foff": 7293136,
           "vma": 2147573968,
@@ -95856,7 +95856,7 @@
         },
         {
           "id": "town/func_80774928",
-          "source": "src/town/scene/dispatch_town_callback_fallback_g00763.c",
+          "source": "src/town/scene/opening/dispatch_town_callback_fallback_g00763.c",
           "function": "func_80016128",
           "foff": 7293224,
           "vma": 2147574056,
@@ -96262,7 +96262,7 @@
       "container": "town",
       "name": "prepend_scene_list_node_g01118.c",
       "region": "xfer_town_B000",
-      "source": "src/town/scene/object/prepend_scene_list_node_g01118.c",
+      "source": "src/town/system/collision/prepend_scene_list_node_g01118.c",
       "headers": [
         "include/town/scene/object/prepend_scene_list_node_g01118.h",
         "include/common.h"
@@ -96274,7 +96274,7 @@
       "members": [
         {
           "id": "town/func_80091840",
-          "source": "src/town/scene/object/prepend_scene_list_node_g01118.c",
+          "source": "src/town/system/collision/prepend_scene_list_node_g01118.c",
           "function": "func_8008EFA0",
           "foff": 71744,
           "vma": 2148069280,
@@ -96282,7 +96282,7 @@
         },
         {
           "id": "town/func_80091880",
-          "source": "src/town/scene/object/prepend_scene_list_node_g01118.c",
+          "source": "src/town/system/collision/prepend_scene_list_node_g01118.c",
           "function": "func_8008EFE0",
           "foff": 71808,
           "vma": 2148069344,
@@ -96290,7 +96290,7 @@
         },
         {
           "id": "town/func_800918BC",
-          "source": "src/town/scene/object/prepend_scene_list_node_g01118.c",
+          "source": "src/town/system/collision/prepend_scene_list_node_g01118.c",
           "function": "func_8008F01C",
           "foff": 71868,
           "vma": 2148069404,
@@ -96332,7 +96332,7 @@
       "container": "town",
       "name": "group_history.c",
       "region": "link_ll34_3e5000_80016000",
-      "source": "src/town/scene/history/group_history.c",
+      "source": "src/town/scene/common/history/group_history.c",
       "headers": [
         "include/town/scene/history.h",
         "include/common.h"
@@ -96344,7 +96344,7 @@
       "members": [
         {
           "id": "town/func_8046C188",
-          "source": "src/town/scene/history/group_history.c",
+          "source": "src/town/scene/common/history/group_history.c",
           "function": "func_8001D188",
           "foff": 4112776,
           "vma": 2147602824,
@@ -96352,7 +96352,7 @@
         },
         {
           "id": "town/func_8046C280",
-          "source": "src/town/scene/history/group_history.c",
+          "source": "src/town/scene/common/history/group_history.c",
           "function": "func_8001D280",
           "foff": 4113024,
           "vma": 2147603072,
@@ -97074,7 +97074,7 @@
       "container": "town",
       "name": "state_lookup.c",
       "region": "link_image_3ef000",
-      "source": "src/town/scene/state_lookup.c",
+      "source": "src/town/scene/general_store/state_lookup.c",
       "headers": [
         "include/town/scene.h",
         "include/common.h"
@@ -97086,7 +97086,7 @@
       "members": [
         {
           "id": "town/func_8046F1C8",
-          "source": "src/town/scene/state_lookup.c",
+          "source": "src/town/scene/general_store/state_lookup.c",
           "function": "func_800161C8",
           "foff": 4125128,
           "vma": 2147574216,
@@ -97094,7 +97094,7 @@
         },
         {
           "id": "town/func_8046F224",
-          "source": "src/town/scene/state_lookup.c",
+          "source": "src/town/scene/general_store/state_lookup.c",
           "function": "func_80016224",
           "foff": 4125220,
           "vma": 2147574308,
@@ -97102,7 +97102,7 @@
         },
         {
           "id": "town/func_8046F28C",
-          "source": "src/town/scene/state_lookup.c",
+          "source": "src/town/scene/general_store/state_lookup.c",
           "function": "func_8001628C",
           "foff": 4125324,
           "vma": 2147574412,
@@ -97245,7 +97245,7 @@
       "container": "town",
       "name": "event_counter.c",
       "region": "link_image_49e800",
-      "source": "src/town/scene/event_counter.c",
+      "source": "src/town/scene/theater/event_counter.c",
       "headers": [
         "include/town/scene.h",
         "include/common.h"
@@ -97257,7 +97257,7 @@
       "members": [
         {
           "id": "town/func_8051EA54",
-          "source": "src/town/scene/event_counter.c",
+          "source": "src/town/scene/theater/event_counter.c",
           "function": "func_80016254",
           "foff": 4844116,
           "vma": 2147574356,
@@ -97265,7 +97265,7 @@
         },
         {
           "id": "town/func_8051EA90",
-          "source": "src/town/scene/event_counter.c",
+          "source": "src/town/scene/theater/event_counter.c",
           "function": "func_80016290",
           "foff": 4844176,
           "vma": 2147574416,
@@ -97319,7 +97319,7 @@
       "container": "town",
       "name": "threshold_counter.c",
       "region": "link_ll34_581000_80016000",
-      "source": "src/town/scene/threshold_counter.c",
+      "source": "src/town/scene/common/threshold_counter.c",
       "headers": [
         "include/town/scene.h",
         "include/common.h"
@@ -97331,7 +97331,7 @@
       "members": [
         {
           "id": "town/func_80601310",
-          "source": "src/town/scene/threshold_counter.c",
+          "source": "src/town/scene/common/threshold_counter.c",
           "function": "func_80016310",
           "foff": 5772048,
           "vma": 2147574544,
@@ -97339,7 +97339,7 @@
         },
         {
           "id": "town/func_80601338",
-          "source": "src/town/scene/threshold_counter.c",
+          "source": "src/town/scene/common/threshold_counter.c",
           "function": "func_80016338",
           "foff": 5772088,
           "vma": 2147574584,
@@ -97389,7 +97389,7 @@
       "container": "town",
       "name": "saved_values.c",
       "region": "link_ll34_5db800_80016000",
-      "source": "src/town/scene/service/saved_values.c",
+      "source": "src/town/scene/carpenter/saved_values.c",
       "headers": [
         "include/town/scene/service.h",
         "include/common.h"
@@ -97401,7 +97401,7 @@
       "members": [
         {
           "id": "town/func_8065C2C4",
-          "source": "src/town/scene/service/saved_values.c",
+          "source": "src/town/scene/carpenter/saved_values.c",
           "function": "func_80016AC4",
           "foff": 6144708,
           "vma": 2147576516,
@@ -97409,7 +97409,7 @@
         },
         {
           "id": "town/func_8065C308",
-          "source": "src/town/scene/service/saved_values.c",
+          "source": "src/town/scene/carpenter/saved_values.c",
           "function": "func_80016B08",
           "foff": 6144776,
           "vma": 2147576584,
@@ -97467,7 +97467,7 @@
       "container": "town",
       "name": "handler_commands.c",
       "region": "link_ll34_5db800_80016000",
-      "source": "src/town/scene/handler_commands.c",
+      "source": "src/town/scene/carpenter/handler_commands.c",
       "headers": [
         "include/town/scene.h",
         "include/common.h"
@@ -97479,7 +97479,7 @@
       "members": [
         {
           "id": "town/func_8065C34C",
-          "source": "src/town/scene/handler_commands.c",
+          "source": "src/town/scene/carpenter/handler_commands.c",
           "function": "func_80016B4C",
           "foff": 6144844,
           "vma": 2147576652,
@@ -97487,7 +97487,7 @@
         },
         {
           "id": "town/func_8065C3AC",
-          "source": "src/town/scene/handler_commands.c",
+          "source": "src/town/scene/carpenter/handler_commands.c",
           "function": "func_80016BAC",
           "foff": 6144940,
           "vma": 2147576748,
@@ -97528,7 +97528,7 @@
         "reviewer": "project review"
       },
       "review_inputs": [
-        "src/town/scene/handler_commands.c",
+        "src/town/scene/carpenter/handler_commands.c",
         "docs/evidence/town_handler_commands.md",
         "docs/evidence/town_handler_commands.membership.json",
         "docs/evidence/town_handler_commands.recipe.json"
@@ -97556,7 +97556,7 @@
               "consumers": [
                 "func_80016B4C"
               ],
-              "source": "src/town/scene/handler_commands.c"
+              "source": "src/town/scene/carpenter/handler_commands.c"
             }
           ]
         },
@@ -97578,7 +97578,7 @@
       "key": "town_square_gate_choices",
       "container": "town",
       "name": "square_gate_choices",
-      "source": "src/town/scene/apply_entry_mia_bikou_start.c",
+      "source": "src/town/scene/outside/apply_entry_mia_bikou_start.c",
       "region": "sweep_2AB9C0",
       "headers": [
         "include/town/scene.h",
@@ -97590,19 +97590,19 @@
       },
       "owned_data": [],
       "review_inputs": [
-        "src/town/scene/apply_entry_mia_bikou_start.c",
+        "src/town/scene/outside/apply_entry_mia_bikou_start.c",
         "docs/evidence/square_gate_choices.json",
         "docs/evidence/r124w_carve1_run12.md",
-        "src/town/scene/find_eligible_entry.c",
-        "src/town/scene/save_context_and_dispatch_entry_type.c",
-        "src/town/scene/apply_selected_entry_values.c",
+        "src/town/scene/library_of_scenes/find_eligible_entry.c",
+        "src/town/scene/library_of_scenes/save_context_and_dispatch_entry_type.c",
+        "src/town/scene/library_of_scenes/apply_selected_entry_values.c",
         "docs/evidence/square-load-map.json"
       ],
       "allocation_model": "separated-symbolic-allocations-v1",
       "data_members": [
         {
           "id": "town/D_803309EC",
-          "source": "src/town/scene/apply_entry_mia_bikou_start.c",
+          "source": "src/town/scene/outside/apply_entry_mia_bikou_start.c",
           "symbol": "D_8001B1EC",
           "foff": 2820588,
           "vma": 2147594732,
@@ -97612,7 +97612,7 @@
       "members": [
         {
           "id": "town/func_8032B96C",
-          "source": "src/town/scene/apply_entry_mia_bikou_start.c",
+          "source": "src/town/scene/outside/apply_entry_mia_bikou_start.c",
           "function": "func_8001616C",
           "foff": 2799980,
           "vma": 2147574124,
@@ -97639,7 +97639,7 @@
               "symbol": "D_8001B1EC",
               "offset": 0,
               "size": 64,
-              "source": "src/town/scene/apply_entry_mia_bikou_start.c",
+              "source": "src/town/scene/outside/apply_entry_mia_bikou_start.c",
               "type": "SceneChoice",
               "declaration": "include/town/scene/object.h",
               "owner": "town/func_8032B96C",
@@ -97773,7 +97773,7 @@
       "key": "town_square_progress_choices",
       "container": "town",
       "name": "square_progress_choices",
-      "source": "src/town/scene/apply_entry_selfy_rescued.c",
+      "source": "src/town/scene/outside/apply_entry_selfy_rescued.c",
       "region": "sweep_2AB9C0",
       "headers": [
         "include/town/scene.h",
@@ -97785,19 +97785,19 @@
       },
       "owned_data": [],
       "review_inputs": [
-        "src/town/scene/apply_entry_selfy_rescued.c",
+        "src/town/scene/outside/apply_entry_selfy_rescued.c",
         "docs/evidence/square_progress_choices.json",
         "docs/evidence/r124w_carve1_run12.md",
-        "src/town/scene/find_eligible_entry.c",
-        "src/town/scene/save_context_and_dispatch_entry_type.c",
-        "src/town/scene/apply_selected_entry_values.c",
+        "src/town/scene/library_of_scenes/find_eligible_entry.c",
+        "src/town/scene/library_of_scenes/save_context_and_dispatch_entry_type.c",
+        "src/town/scene/library_of_scenes/apply_selected_entry_values.c",
         "docs/evidence/square-load-map.json"
       ],
       "allocation_model": "separated-symbolic-allocations-v1",
       "data_members": [
         {
           "id": "town/D_8033140C",
-          "source": "src/town/scene/apply_entry_selfy_rescued.c",
+          "source": "src/town/scene/outside/apply_entry_selfy_rescued.c",
           "symbol": "D_8001BC0C",
           "foff": 2823180,
           "vma": 2147597324,
@@ -97807,7 +97807,7 @@
       "members": [
         {
           "id": "town/func_8032C9A0",
-          "source": "src/town/scene/apply_entry_selfy_rescued.c",
+          "source": "src/town/scene/outside/apply_entry_selfy_rescued.c",
           "function": "func_800171A0",
           "foff": 2804128,
           "vma": 2147578272,
@@ -97834,7 +97834,7 @@
               "symbol": "D_8001BC0C",
               "offset": 0,
               "size": 96,
-              "source": "src/town/scene/apply_entry_selfy_rescued.c",
+              "source": "src/town/scene/outside/apply_entry_selfy_rescued.c",
               "type": "SceneChoice",
               "declaration": "include/town/scene/object.h",
               "owner": "town/func_8032C9A0",
@@ -98023,7 +98023,7 @@
       "key": "town_square_flag_choices",
       "container": "town",
       "name": "square_flag_choices",
-      "source": "src/town/scene/apply_checked_entry_selfy_rescued.c",
+      "source": "src/town/scene/outside/apply_checked_entry_selfy_rescued.c",
       "region": "sweep_2AB9C0",
       "headers": [
         "include/town/scene.h",
@@ -98035,19 +98035,19 @@
       },
       "owned_data": [],
       "review_inputs": [
-        "src/town/scene/apply_checked_entry_selfy_rescued.c",
+        "src/town/scene/outside/apply_checked_entry_selfy_rescued.c",
         "docs/evidence/square_flag_choices.json",
         "docs/evidence/r124w_carve1_run12.md",
-        "src/town/scene/find_eligible_entry.c",
-        "src/town/scene/save_context_and_dispatch_entry_type.c",
-        "src/town/scene/apply_selected_entry_values.c",
+        "src/town/scene/library_of_scenes/find_eligible_entry.c",
+        "src/town/scene/library_of_scenes/save_context_and_dispatch_entry_type.c",
+        "src/town/scene/library_of_scenes/apply_selected_entry_values.c",
         "docs/evidence/square-load-map.json"
       ],
       "allocation_model": "separated-symbolic-allocations-v1",
       "data_members": [
         {
           "id": "town/D_8033149C",
-          "source": "src/town/scene/apply_checked_entry_selfy_rescued.c",
+          "source": "src/town/scene/outside/apply_checked_entry_selfy_rescued.c",
           "symbol": "D_8001BC9C",
           "foff": 2823324,
           "vma": 2147597468,
@@ -98057,7 +98057,7 @@
       "members": [
         {
           "id": "town/func_8032CEF4",
-          "source": "src/town/scene/apply_checked_entry_selfy_rescued.c",
+          "source": "src/town/scene/outside/apply_checked_entry_selfy_rescued.c",
           "function": "func_800176F4",
           "foff": 2805492,
           "vma": 2147579636,
@@ -98084,7 +98084,7 @@
               "symbol": "D_8001BC9C",
               "offset": 0,
               "size": 272,
-              "source": "src/town/scene/apply_checked_entry_selfy_rescued.c",
+              "source": "src/town/scene/outside/apply_checked_entry_selfy_rescued.c",
               "type": "SceneChoice",
               "declaration": "include/town/scene/object.h",
               "owner": "town/func_8032CEF4",
@@ -98444,7 +98444,7 @@
       "key": "town_square_record_choices",
       "container": "town",
       "name": "square_record_choices",
-      "source": "src/town/scene/flag_entry_if_record_eleven.c",
+      "source": "src/town/scene/outside/flag_entry_if_record_eleven.c",
       "region": "sweep_2AB9C0",
       "headers": [
         "include/town/scene.h",
@@ -98456,19 +98456,19 @@
       },
       "owned_data": [],
       "review_inputs": [
-        "src/town/scene/flag_entry_if_record_eleven.c",
+        "src/town/scene/outside/flag_entry_if_record_eleven.c",
         "docs/evidence/square_record_choices.json",
         "docs/evidence/r124w_carve1_run12.md",
-        "src/town/scene/find_eligible_entry.c",
-        "src/town/scene/save_context_and_dispatch_entry_type.c",
-        "src/town/scene/apply_selected_entry_values.c",
+        "src/town/scene/library_of_scenes/find_eligible_entry.c",
+        "src/town/scene/library_of_scenes/save_context_and_dispatch_entry_type.c",
+        "src/town/scene/library_of_scenes/apply_selected_entry_values.c",
         "docs/evidence/square-load-map.json"
       ],
       "allocation_model": "separated-symbolic-allocations-v1",
       "data_members": [
         {
           "id": "town/D_803315C4",
-          "source": "src/town/scene/flag_entry_if_record_eleven.c",
+          "source": "src/town/scene/outside/flag_entry_if_record_eleven.c",
           "symbol": "D_8001BDC4",
           "foff": 2823620,
           "vma": 2147597764,
@@ -98478,7 +98478,7 @@
       "members": [
         {
           "id": "town/func_8032DB70",
-          "source": "src/town/scene/flag_entry_if_record_eleven.c",
+          "source": "src/town/scene/outside/flag_entry_if_record_eleven.c",
           "function": "func_80018370",
           "foff": 2808688,
           "vma": 2147582832,
@@ -98505,7 +98505,7 @@
               "symbol": "D_8001BDC4",
               "offset": 0,
               "size": 64,
-              "source": "src/town/scene/flag_entry_if_record_eleven.c",
+              "source": "src/town/scene/outside/flag_entry_if_record_eleven.c",
               "type": "SceneChoice",
               "declaration": "include/town/scene/object.h",
               "owner": "town/func_8032DB70",
@@ -98650,7 +98650,7 @@
       "key": "town_terminal_choice_705000",
       "container": "town",
       "name": "terminal_choice_705000",
-      "source": "src/town/scene/attach_scene_event_data.c",
+      "source": "src/town/scene/player_home/attach_scene_event_data.c",
       "region": "r121c2_7051EC",
       "headers": [
         "include/town/scene.h"
@@ -98661,19 +98661,19 @@
       },
       "owned_data": [],
       "review_inputs": [
-        "src/town/scene/attach_scene_event_data.c",
+        "src/town/scene/player_home/attach_scene_event_data.c",
         "docs/evidence/terminal_choice_705000.json",
         "docs/evidence/r124w_carve1_run13.md",
-        "src/town/scene/find_eligible_entry.c",
-        "src/town/scene/save_context_and_dispatch_entry_type.c",
-        "src/town/scene/apply_selected_entry_values.c",
+        "src/town/scene/library_of_scenes/find_eligible_entry.c",
+        "src/town/scene/library_of_scenes/save_context_and_dispatch_entry_type.c",
+        "src/town/scene/library_of_scenes/apply_selected_entry_values.c",
         "docs/evidence/town_scene_loader_receipt.json"
       ],
       "allocation_model": "separated-symbolic-allocations-v1",
       "data_members": [
         {
           "id": "town/D_80785074",
-          "source": "src/town/scene/attach_scene_event_data.c",
+          "source": "src/town/scene/player_home/attach_scene_event_data.c",
           "symbol": "D_80016074",
           "foff": 7360628,
           "vma": 2147573876,
@@ -98683,7 +98683,7 @@
       "members": [
         {
           "id": "town/func_807851EC",
-          "source": "src/town/scene/attach_scene_event_data.c",
+          "source": "src/town/scene/player_home/attach_scene_event_data.c",
           "function": "func_800161EC",
           "foff": 7361004,
           "vma": 2147574252,
@@ -98710,7 +98710,7 @@
               "symbol": "D_80016074",
               "offset": 0,
               "size": 16,
-              "source": "src/town/scene/attach_scene_event_data.c",
+              "source": "src/town/scene/player_home/attach_scene_event_data.c",
               "type": "TownTerminalChoice",
               "declaration": "include/town/scene.h",
               "owner": "town/func_807851EC",
@@ -98844,7 +98844,7 @@
       "members": [
         {
           "id": "town/func_80469D04",
-          "source": "src/town/scene/store_choice_value_pair_in_mode_ten.c",
+          "source": "src/town/scene/player_home/store_choice_value_pair_in_mode_ten.c",
           "function": "func_8001AD04",
           "foff": 4103428,
           "vma": 2147593476,
@@ -98867,9 +98867,9 @@
         "config/link/town/image_3e8000.json",
         "config/link/town/ll34_3e5000_80016000.json",
         "config/overlays/town.rowbase.jsonl",
-        "src/town/scene/prepare_stored_value_pair.c"
+        "src/town/scene/player_home/prepare_stored_value_pair.c"
       ],
-      "source": "src/town/scene/store_choice_value_pair_in_mode_ten.c"
+      "source": "src/town/scene/player_home/store_choice_value_pair_in_mode_ten.c"
     },
     {
       "container": "main",
@@ -98955,7 +98955,7 @@
       "members": [
         {
           "id": "town/func_8063217C",
-          "source": "src/town/scene/process_entry_with_sbs17_pad03.c",
+          "source": "src/town/scene/temple/process_entry_with_sbs17_pad03.c",
           "function": "func_8001617C",
           "foff": 5972348,
           "vma": 2147574140,
@@ -98978,10 +98978,10 @@
         "config/link/town/ll34_5b2000_80016000.json",
         "config/overlays/town.rowbase.jsonl",
         "src/town/player/state/get_script_flag_mask.c",
-        "src/town/scene/flags/set_current_entry_script_flag.c",
-        "src/town/scene/process_checked_entry.c"
+        "src/town/scene/library_of_scenes/set_current_entry_script_flag.c",
+        "src/town/scene/library_of_scenes/process_checked_entry.c"
       ],
-      "source": "src/town/scene/process_entry_with_sbs17_pad03.c"
+      "source": "src/town/scene/temple/process_entry_with_sbs17_pad03.c"
     },
     {
       "container": "main",
@@ -99039,14 +99039,14 @@
       "container": "town",
       "key": "town_apply_entry_mia_bikou_end",
       "name": "apply_entry_mia_bikou_end.c",
-      "source": "src/town/scene/apply_entry_mia_bikou_end.c",
+      "source": "src/town/scene/library/apply_entry_mia_bikou_end.c",
       "headers": [
         "include/town/scene.h"
       ],
       "members": [
         {
           "id": "town/func_804B8524",
-          "source": "src/town/scene/apply_entry_mia_bikou_end.c",
+          "source": "src/town/scene/library/apply_entry_mia_bikou_end.c",
           "function": "func_80016D24",
           "foff": 4424996,
           "vma": 2147577124,

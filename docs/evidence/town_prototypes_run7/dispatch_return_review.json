@@ -12,7 +12,7 @@
     "src/town/devkit/refresh_status_when_gate_and_counter_pass.c",
     "src/town/devkit/refresh_status_when_alt_gate_passes.c",
     "src/town/devkit/refresh_status_when_second_gate_passes.c",
-    "src/town/scene/hooks/return_argument_b.c"
+    "src/town/devkit/return_argument_b.c"
   ],
   "result": "All four callbacks have s32 results; the three refresh wrappers return this dispatcher result recursively, and the last callback returns its input. The dispatcher must preserve the callback result. finish_stage_for_index also consumes its scan-and-dispatch result as an s32. Both corrected dispatchers pass raw/canonical complete-TU identity.",
   "qualification": "No invented meaning for the returned word. Existing callback addresses and control flow are preserved.",

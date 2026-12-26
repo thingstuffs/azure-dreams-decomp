@@ -10,7 +10,7 @@
     {
       "row": "town/func_8035A4BC",
       "home": "town/func_8035A4BC",
-      "tu": "src/town/scene/event/give_and_equip_event15_kewne.c",
+      "tu": "src/town/scene/outside/event/give_and_equip_event15_kewne.c",
       "foff": "0x2da4bc",
       "vma": "0x8001e98c",
       "size": 240,
@@ -19,7 +19,7 @@
     {
       "row": "town/func_8035A5E4",
       "home": "town/func_8035A5E4",
-      "tu": "src/town/scene/invoke_callback_with_zero.c",
+      "tu": "src/town/scene/common/invoke_callback_with_zero.c",
       "foff": "0x2da5e4",
       "vma": "0x8001eab4",
       "size": 56,

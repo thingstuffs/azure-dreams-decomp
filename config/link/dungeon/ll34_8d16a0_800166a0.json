@@ -22,7 +22,7 @@
     },
     {
       "row": "dungeon/func_808B1704",
-      "tu": "src/town/scene/run_callbacks_until_zero.c",
+      "tu": "src/town/scene/draft/run_callbacks_until_zero.c",
       "home": "town/func_8094D708",
       "foff": "0x8D1704",
       "vma": "0x80016704",

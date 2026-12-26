@@ -21419,7 +21419,7 @@
     },
     {
       "container": "town",
-      "source": "src/town/scene/object/init_object_set_runtime_pointers.c",
+      "source": "src/town/scene/library_of_scenes/init_object_set_runtime_pointers.c",
       "source_sha256": "83bdf3e83c1ed51f0e7674fe7e409305593aadb82fee2c1194c4a73269a8ed2f",
       "vma": 2147591300,
       "foff": 2817156,
@@ -22025,7 +22025,7 @@
     },
     {
       "container": "town",
-      "source": "src/town/scene/object/build_object_set_and_select_lists.c",
+      "source": "src/town/scene/library_of_scenes/build_object_set_and_select_lists.c",
       "source_sha256": "3a5115d5d7220037eb395daf57fcd6ab73d87067e681801cbf23ca2a43d57219",
       "vma": 2147590212,
       "foff": 2816068,
@@ -25925,7 +25925,7 @@
     },
     {
       "container": "town",
-      "source": "src/town/scene/find_masked_record_and_initialize.c",
+      "source": "src/town/scene/library_of_scenes/find_masked_record_and_initialize.c",
       "source_sha256": "941ea646446953ce33c45274272668555b81f93ff3867c5aa36ff504ebabbb8c",
       "vma": 2147587812,
       "foff": 2813668,
@@ -26549,7 +26549,7 @@
     },
     {
       "container": "town",
-      "source": "src/town/scene/event/initialize_active_event_data.c",
+      "source": "src/town/scene/outside/event/initialize_active_event_data.c",
       "source_sha256": "719dbe2b61cad7724c304686ab85328ee5b6d27cb3faa3c0d8e730595cbc8ca8",
       "vma": 2147575624,
       "foff": 2801480,

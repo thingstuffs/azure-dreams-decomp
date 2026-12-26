@@ -27,8 +27,8 @@ The `motion`, `position`, `object`, `state`, `mesh`, `particle` and other
 subfolders separate those kinds of work. Use the
 [dungeon row index](../../src/dungeon/INDEX.md) for row membership and the
 [source resolver](../LAYOUT.md#find-the-file-of-a-row) for merged files and shared homes.
-[`func_80F90A60.c`](../../src/dungeon/func_80F90A60.c) at the top of the folder is a second copy
-of other code that refers to other symbols; it keeps its address name.
+[`update_zu_bark_slot_copy.c`](../../src/dungeon/monster/zu/update_zu_bark_slot_copy.c) is a second copy
+of the bark of Zu; only the symbols it refers to differ.
 Monster variant labels are provisional where the
 [layout decisions](../DECISIONS.md) say so; a directory name alone
 does not establish a species-to-bank mapping.

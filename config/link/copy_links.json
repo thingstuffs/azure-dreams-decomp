@@ -2606,7 +2606,7 @@
   "town/func_806D462C": {
    "func_80019BC0": {
     "copy": "func_80017724",
-    "source": "src/town/scene/flags/set_current_entry_script_flag.c",
+    "source": "src/town/scene/library_of_scenes/set_current_entry_script_flag.c",
     "foff": "0x655724"
    },
    "func_80019D44": "func_800178A8",
@@ -2647,7 +2647,7 @@
   "town/func_806D4B50": {
    "func_80019B54": {
     "copy": "func_800176B8",
-    "source": "src/town/scene/apply_selected_entry_values.c"
+    "source": "src/town/scene/library_of_scenes/apply_selected_entry_values.c"
    },
    "func_8001ACE8": "func_80018594",
    "func_8001B168": "func_800188E8"
@@ -2937,14 +2937,14 @@
   "town/func_8081791C": {
    "func_80529134": {
     "copy": "func_80022C2C",
-    "source": "src/town/scene/fall_to_ground_height.c",
+    "source": "src/town/old_minigame/fall_to_ground_height.c",
     "foff": "0x798C2C"
    }
   },
   "town/func_80818F60": {
    "func_80529134": {
     "copy": "func_80023934",
-    "source": "src/town/scene/fall_to_ground_height.c",
+    "source": "src/town/old_minigame/fall_to_ground_height.c",
     "foff": "0x799934"
    }
   },
@@ -2952,7 +2952,7 @@
    "func_8052B1EC": {
     "copy": "func_8002222C",
     "foff": "0x79FA2C",
-    "source": "src/town/scene/fall_to_height_capped_at_zero.c"
+    "source": "src/town/old_minigame/fall_to_height_capped_at_zero.c"
    }
   },
   "town/func_80874C08": {

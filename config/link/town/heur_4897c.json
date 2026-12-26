@@ -9,7 +9,7 @@
   "entries": [
     {
       "row": "town/func_8004897C",
-      "tu": "src/town/scene/init_cherrl_pool_person.c",
+      "tu": "src/town/person/init_cherrl_pool_person.c",
       "home": "town/func_800D1E48",
       "foff": "0x4897c",
       "vma": "0x800c60dc",

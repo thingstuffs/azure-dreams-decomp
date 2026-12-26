@@ -10,7 +10,7 @@
     {
       "row": "town/func_804682E8",
       "home": "town/func_804682E8",
-      "tu": "src/town/scene/service/play_event08_sound_1703.c",
+      "tu": "src/town/scene/player_home/service/play_event08_sound_1703.c",
       "foff": "0x3e82e8",
       "vma": "0x800192e8",
       "size": 56,
@@ -19,7 +19,7 @@
     {
       "row": "town/func_804686F8",
       "home": "town/func_806D4E68",
-      "tu": "src/town/scene/service/call_scene_service_zero.c",
+      "tu": "src/town/scene/common/service/call_scene_service_zero.c",
       "foff": "0x3e86f8",
       "vma": "0x800196f8",
       "size": 56,
@@ -28,7 +28,7 @@
     {
       "row": "town/func_80469150",
       "home": "town/func_80469150",
-      "tu": "src/town/scene/call_scene_service_one.c",
+      "tu": "src/town/scene/player_home/call_scene_service_one.c",
       "foff": "0x3E9150",
       "vma": "0x8001A150",
       "size": 56,
@@ -36,7 +36,7 @@
     },
     {
       "row": "town/func_803C96D0",
-      "tu": "src/town/scene/prepare_selected_entry_buffer.c",
+      "tu": "src/town/scene/player_home/prepare_selected_entry_buffer.c",
       "home": "town/func_80469664",
       "foff": "0x3E96D0",
       "vma": "0x8001A6D0",
@@ -49,7 +49,7 @@
     {
       "row": "town/func_80469D04",
       "home": "town/func_80469D04",
-      "tu": "src/town/scene/store_choice_value_pair_in_mode_ten.c",
+      "tu": "src/town/scene/player_home/store_choice_value_pair_in_mode_ten.c",
       "foff": "0x3e9d04",
       "vma": "0x8001ad04",
       "size": 104,
@@ -58,7 +58,7 @@
     {
       "row": "town/func_80469D90",
       "home": "town/func_80469D90",
-      "tu": "src/town/scene/store_two_record_block_in_mode_ten_entry.c",
+      "tu": "src/town/scene/player_home/store_two_record_block_in_mode_ten_entry.c",
       "foff": "0x3e9d90",
       "vma": "0x8001ad90",
       "size": 104,
@@ -67,7 +67,7 @@
     {
       "row": "town/func_80469EC4",
       "home": "town/func_80469EC4",
-      "tu": "src/town/scene/store_two_record_block_in_mode_seven_entry.c",
+      "tu": "src/town/scene/player_home/store_two_record_block_in_mode_seven_entry.c",
       "foff": "0x3e9ec4",
       "vma": "0x8001aec4",
       "size": 104,
@@ -76,7 +76,7 @@
     {
       "row": "town/func_80469F2C",
       "home": "town/func_80469F2C",
-      "tu": "src/town/scene/store_choice_value_block_in_mode_eight.c",
+      "tu": "src/town/scene/player_home/store_choice_value_block_in_mode_eight.c",
       "foff": "0x3e9f2c",
       "vma": "0x8001af2c",
       "size": 104,
@@ -85,7 +85,7 @@
     {
       "row": "town/func_80469FB8",
       "home": "town/func_80469FB8",
-      "tu": "src/town/scene/store_choice_three_records_in_mode_eight.c",
+      "tu": "src/town/scene/player_home/store_choice_three_records_in_mode_eight.c",
       "foff": "0x3e9fb8",
       "vma": "0x8001afb8",
       "size": 104,
@@ -94,7 +94,7 @@
     {
       "row": "town/func_8046A074",
       "home": "town/func_8046A074",
-      "tu": "src/town/scene/store_choice_value_pair_in_mode_five.c",
+      "tu": "src/town/scene/player_home/store_choice_value_pair_in_mode_five.c",
       "foff": "0x3ea074",
       "vma": "0x8001b074",
       "size": 104,
@@ -103,7 +103,7 @@
     {
       "row": "town/func_8046A39C",
       "home": "town/func_8046A308",
-      "tu": "src/town/scene/event/store_prepared_buffer_if_mode_three.c",
+      "tu": "src/town/scene/player_home/event/store_prepared_buffer_if_mode_three.c",
       "foff": "0x3EA39C",
       "vma": "0x8001B39C",
       "size": 108,
@@ -116,7 +116,7 @@
     {
       "row": "town/func_8046AC04",
       "home": "town/func_8046AC04",
-      "tu": "src/town/scene/prepare_choice_and_mark_ending_step.c",
+      "tu": "src/town/scene/player_home/prepare_choice_and_mark_ending_step.c",
       "foff": "0x3eac04",
       "vma": "0x8001bc04",
       "size": 80,
@@ -125,7 +125,7 @@
     {
       "row": "town/func_8046B3C0",
       "home": "town/func_8046B3C0",
-      "tu": "src/town/scene/event/test_event_flag_unless_entry_two.c",
+      "tu": "src/town/scene/player_home/event/test_event_flag_unless_entry_two.c",
       "foff": "0x3eb3c0",
       "vma": "0x8001c3c0",
       "size": 68,
@@ -134,7 +134,7 @@
     {
       "row": "town/func_8046B404",
       "home": "town/func_8046B404",
-      "tu": "src/town/scene/event/test_event_flag_unless_entry_three.c",
+      "tu": "src/town/scene/player_home/event/test_event_flag_unless_entry_three.c",
       "foff": "0x3eb404",
       "vma": "0x8001c404",
       "size": 68,
@@ -143,7 +143,7 @@
     {
       "row": "town/func_8046B448",
       "home": "town/func_8046B448",
-      "tu": "src/town/scene/event/test_event_flag_unless_entry_six.c",
+      "tu": "src/town/scene/player_home/event/test_event_flag_unless_entry_six.c",
       "foff": "0x3eb448",
       "vma": "0x8001c448",
       "size": 68,
@@ -152,7 +152,7 @@
     {
       "row": "town/func_8046B698",
       "home": "town/func_80480198",
-      "tu": "src/town/scene/service/run_scene_service_2dc_zero.c",
+      "tu": "src/town/scene/player_home/service/run_scene_service_2dc_zero.c",
       "foff": "0x3eb698",
       "vma": "0x8001c698",
       "size": 56,
@@ -161,7 +161,7 @@
     {
       "row": "town/func_8046B6D0",
       "home": "town/func_8046B6D0",
-      "tu": "src/town/scene/service/set_event09_camera_brightness_5.c",
+      "tu": "src/town/scene/player_home/service/set_event09_camera_brightness_5.c",
       "foff": "0x3eb6d0",
       "vma": "0x8001c6d0",
       "size": 56,
@@ -170,7 +170,7 @@
     {
       "row": "town/func_8046B740",
       "home": "town/func_8046B740",
-      "tu": "src/town/scene/service/play_event08_and_09_sound_d1.c",
+      "tu": "src/town/scene/player_home/service/play_event08_and_09_sound_d1.c",
       "foff": "0x3eb740",
       "vma": "0x8001c740",
       "size": 56,
@@ -179,7 +179,7 @@
     {
       "row": "town/func_8046C010",
       "home": "town/func_8046C010",
-      "tu": "src/town/scene/service/call_service_2cc_with_zero.c",
+      "tu": "src/town/scene/player_home/service/call_service_2cc_with_zero.c",
       "foff": "0x3ec010",
       "vma": "0x8001d010",
       "size": 56,
@@ -199,7 +199,7 @@
     },
     {
       "row": "town/func_8046D4B0",
-      "tu": "src/town/scene/copy_words.c",
+      "tu": "src/town/scene/library_of_scenes/copy_words.c",
       "home": "town/func_8032EC1C",
       "foff": "0x3ED4B0",
       "vma": "0x8001E4B0",
@@ -211,7 +211,7 @@
     },
     {
       "row": "town/func_8046D4DC",
-      "tu": "src/town/scene/dialogue/copy_string.c",
+      "tu": "src/town/scene/library_of_scenes/copy_string.c",
       "home": "town/func_8032EC48",
       "foff": "0x3ED4DC",
       "vma": "0x8001E4DC",
@@ -223,7 +223,7 @@
     },
     {
       "row": "town/func_8046D518",
-      "tu": "src/town/scene/dialogue/append_string.c",
+      "tu": "src/town/scene/library_of_scenes/append_string.c",
       "home": "town/func_8032EC84",
       "foff": "0x3ED518",
       "vma": "0x8001E518",

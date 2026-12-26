@@ -10,7 +10,7 @@
     {
       "row": "town/func_8065C8D8",
       "home": "town/func_8032F060",
-      "tu": "src/town/scene/update_dependent_entry_ids.c",
+      "tu": "src/town/scene/library_of_scenes/update_dependent_entry_ids.c",
       "foff": "0x5dc8d8",
       "vma": "0x800170d8",
       "size": 148,

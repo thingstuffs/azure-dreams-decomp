@@ -324,7 +324,7 @@
     },
     {
       "row": "dungeon/func_80F9CA60",
-      "tu": "src/dungeon/func_80F90A60.c",
+      "tu": "src/dungeon/monster/zu/update_zu_bark_slot_copy.c",
       "home": "dungeon/func_80F90A60",
       "foff": "0xFBCA60",
       "vma": "0x80162260",
